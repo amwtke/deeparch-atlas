@@ -1,0 +1,47 @@
+https://marc.info/?l=git&m=111362766931476&w=2
+2026-11-22
+
+
+ 'Re: [PATCH 3/2] merge-trees script for Linus git' - MARC
+
+[prev in list] [next in list] [prev in thread] [next in thread] 
+
+List:       git
+Subject:    Re: [PATCH 3/2] merge-trees script for Linus git
+From:       Linus Torvalds <torvalds () osdl ! org>
+Date:       2005-04-16 5:02:36
+Message-ID: Pine.LNX.4.58.0504152152580.7211 () ppc970 ! osdl ! org
+[Download RAW message or body]
+
+On Fri, 15 Apr 2005, Junio C Hamano wrote:
+> 
+> I'd take the hint, but I would say the current Perl version
+> would be far more usable than the C version I would come up with
+> by the end of this weekend because:
+
+Actually, it turns out that I have a cunning plan.
+
+I'm full of cunning plans, in fact. It turns out that I can do merges even
+more simply, if I just allow the notion of "state" into an index entry,
+and allow multiple index entries with the same name as long as they differ
+in "state".
+
+And that means that I can do all the merging in the regular index tree, 
+using very simple rules.
+
+Let's see how that works out. I'm writing the code now.
+
+		Linus
+-
+To unsubscribe from this list: send the line "unsubscribe git" in
+the body of a message to majordomo@vger.kernel.org
+More majordomo info at  http://vger.kernel.org/majordomo-info.html
+[prev in list] [next in list] [prev in thread] [next in thread] 
+
+    Configure | 
+
+    About |
+    News |
+    Add a list |
+    Sponsored by KoreLogic
+

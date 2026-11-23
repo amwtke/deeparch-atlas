@@ -1,0 +1,34 @@
+https://marc.info/?l=git&m=111967720228172&w=2
+2026-11-22
+
+ 'Re: kernel.org and GIT tree rebuilding' - MARC
+[prev in list] [next in list] [prev in thread] [next in thread] 
+List:       git
+Subject:    Re: kernel.org and GIT tree rebuilding
+From:       Linus Torvalds <torvalds () osdl ! org>
+Date:       2005-06-25 5:23:05
+Message-ID: Pine.LNX.4.58.0506242208210.11175 () ppc970 ! osdl ! org
+[Download RAW message or body]
+On Sat, 25 Jun 2005, Jeff Garzik wrote:
+> 
+> This is all due to the rsync sweeps, which have to scan metric tons of 
+> inodes and dentries.  Orders of magnitude over the pre-git days.
+Well, the real solution is to use a git-aware protocol, not rsync.
+rsync is wonderful for prototyping, and I wanted to make the database 
+rsync'able for that reason, but it clearly doesn't scale.
+I think I'll make a "pack"/"unpack" pair that just packs all the necessary
+objects between two commits. Then you can basically sync the object file 
+by doing
+	git-pack OLD..NEW | ssh other-end git-unpack
+and you'd basically be done. It looks pretty easy to do, too..
+			Linus
+-
+To unsubscribe from this list: send the line "unsubscribe git" in
+the body of a message to majordomo@vger.kernel.org
+More majordomo info at  http://vger.kernel.org/majordomo-info.html
+[prev in list] [next in list] [prev in thread] [next in thread] 
+    Configure | 
+    About |
+    News |
+    Add a list |
+    Sponsored by KoreLogic

@@ -1,0 +1,37 @@
+https://marc.info/?l=git&m=111967328611632&w=2
+2026-11-22
+
+ 'kernel.org and GIT tree rebuilding' - MARC
+[prev in list] [next in list] [prev in thread] [next in thread] 
+List:       git
+Subject:    kernel.org and GIT tree rebuilding
+From:       "David S. Miller" <davem () davemloft ! net>
+Date:       2005-06-25 4:20:09
+Message-ID: 20050624.212009.92584730.davem () davemloft ! net
+[Download RAW message or body]
+To get a clean history to push to Linus, I typically blow
+away my trees and make fresh ones to stick patches into
+which I want to merge.
+That mostly works fine here on my local systems, but I know this
+brings the master.org mirroring system to it's knees.  So what is the
+generally condoned way to do stuff like this in a more friendly way?
+Should I:
+1) Do a git pull from Linus's tree once he takes my changes, then
+   ask GIT to prune the tree?  How do I do that and how does it work?
+2) Should I use .git/object/ database symlinking?
+   Are there any scripts out there which do this automatically?
+   Something as simple to run as "git-pull-script" and it takes
+   care of using links when possible on a local filesystem.
+It takes sometimes an hour for my tree updates on master.kernel.org
+to propagate to rsync.kernel.org so I can ask Linus to pull.
+That's crazy.
+-
+To unsubscribe from this list: send the line "unsubscribe git" in
+the body of a message to majordomo@vger.kernel.org
+More majordomo info at  http://vger.kernel.org/majordomo-info.html
+[prev in list] [next in list] [prev in thread] [next in thread] 
+    Configure | 
+    About |
+    News |
+    Add a list |
+    Sponsored by KoreLogic

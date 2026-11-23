@@ -590,6 +590,7 @@
 - 2026-11-23 提交前的整理:仓库在 GitHub 上是公开的。video-notes 下的脚本、任务书、封面模板,以及 PROGRESS.md、source-notes 里的本机路径都换掉(脚本改成按自身位置推导路径,封面重新生成后与原图逐字节相同);stages/05-deep/src/git-2.53.0/ 补上上游的 COPYING 和一份来源说明;stages/*/src/pages/(存档的第三方网页原文,347 个文件)不提交;实验日志目录按仓库原有的忽略规则不入库。
 - 2026-11-23 16:10 上传 B 站(用户已明确授权):一个稿件 8 个分 P,BV1X6ynzrEnx,https://www.bilibili.com/video/BV1X6ynzrEnx ,标题「Git 核心原理 大电影 — 7 集深度解读」,封面 cover-atlas.png,简介 git-ep0-toc.desc.txt。请求和回执在 upload-request.json、upload-receipt.json;审核状态没有查询。
 - 2026-11-23 提交本目录并推送 main(用户已明确授权「推送main分支」)。
+- 2026-11-23 用户原话:「好的把mp4文件都删除掉。然后 推送没有推送的文件」。做了:删掉仓库工作区里全部 mp4(本期、cgroup核心原理、linux的进程调度器三期各 8 个,加各自 parts/ 下的 8 个硬链接,共 48 个文件名,约 1.5 GB;都已上传 B 站,可由脚本重新渲染);把之前没提交的 stages/*/src/pages/(存档的第三方网页原文,347 个文件)提交并推送,这是用户看过说明后的决定;cgroup 那一期 PROGRESS.md 里 2026-11-21 的一行未提交记录一并提交。cgroup 目录下的 .PROGRESS.md.swp 是一个还开着的 vimdiff 的交换文件,没有提交。
 
 ## 选定的对比对象(Comparison Hook 后填入)
 - Subversion(只选了这一个,比细;实际跑 + 官方文档)

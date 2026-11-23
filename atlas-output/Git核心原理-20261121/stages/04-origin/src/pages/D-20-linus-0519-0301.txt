@@ -1,0 +1,52 @@
+https://marc.info/?l=git&m=111647162629099&w=2
+2026-11-22
+
+
+ 'Re: [preview] diff-helper rename detection.' - MARC
+
+[prev in list] [next in list] [prev in thread] [next in thread] 
+
+List:       git
+Subject:    Re: [preview] diff-helper rename detection.
+From:       Linus Torvalds <torvalds () osdl ! org>
+Date:       2005-05-19 3:01:03
+Message-ID: Pine.LNX.4.58.0505181952260.2322 () ppc970 ! osdl ! org
+[Download RAW message or body]
+
+On Wed, 18 May 2005, Junio C Hamano wrote:
+> 
+> This is not yet a request for inclusion but is a preview
+> requesting for testing and comments, especially from Linus (for
+> general usability comments and suggestions for cut-off-points in
+> heuristics) and Nico (in case I had blatantly misused the
+> diff-delta interface).
+
+I think this is great, although I also bet that we'll tweak the heuristics
+later.
+
+I suspect that one tweak may be to try to find the "best" rename first,
+rather than look at files in the order they were discovered (ie you'd
+create a _matrix_ of the delta scores, rather than walk through the newly
+created files in order). That would then potentially allow for a more
+relaxed definitions of "rename", without any possibility of losing sight
+of a better rename due to finding a bad one first.
+
+But I think the simple heurstic is probably fine as a first cut.
+
+So my only nit so far is that you declare "patch_delta()", even though you
+don't actually have it. Just remove it.
+
+		Linus
+-
+To unsubscribe from this list: send the line "unsubscribe git" in
+the body of a message to majordomo@vger.kernel.org
+More majordomo info at  http://vger.kernel.org/majordomo-info.html
+[prev in list] [next in list] [prev in thread] [next in thread] 
+
+    Configure | 
+
+    About |
+    News |
+    Add a list |
+    Sponsored by KoreLogic
+

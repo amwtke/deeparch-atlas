@@ -1,0 +1,106 @@
+https://lkml.iu.edu/hypermail/linux/kernel/0504.2/0556.html
+2026-11-22
+
+
+ -->
+
+Linux-Kernel Archive: Re: [GIT PATCH] I2C and W1 bugfixes for 2.6.12-rc2
+
+Re: [GIT PATCH] I2C and W1 bugfixes for 2.6.12-rc2
+
+From: Linus Torvalds
+
+Date:  Tue Apr 19 2005 - 14:41:02 EST
+
+Next message:   Arjan van de Ven: "Re: [2.6 patch] drivers/ieee1394/: remove unneeded EXPORT_SYMBOL's"
+
+Previous message:   Eric Van Hensbergen: "Re: [RFC] FUSE permission modell (Was: fuse review bits)"
+
+In reply to:   Greg KH: "Re: [GIT PATCH] I2C and W1 bugfixes for 2.6.12-rc2"
+
+Next in thread:   Greg KH: "Re: [GIT PATCH] I2C and W1 bugfixes for 2.6.12-rc2"
+
+Messages sorted by: [ date ] [ thread ] [ subject ] [ author ]
+
+On Tue, 19 Apr 2005, Greg KH wrote:
+
+> 
+
+> Nice, it looks like the merge of this tree, and my usb tree worked just
+
+> fine.
+
+Yup, it all seems to work out.
+
+> So, what does this now mean?  Is your kernel.org git tree now going to
+
+> be the "real" kernel tree that you will be working off of now?  Should
+
+> we crank up the nightly snapshots and emails to the -commits list?
+
+I'm not quite ready to consider it "real", but I'm getting there.
+
+I'm still working out some performance issues with merges (the actual
+
+"merge" operation itself is very fast, but I've been trying to make the
+
+subsequent "update the working directory tree to the right thing" be much
+
+better).
+
+> Can I rely on the fact that these patches are now in your tree and I can
+
+> forget about them? :)
+
+> 
+
+> Just wondering how comfortable you feel with your git tree so far.
+
+Hold off for one more day. I'm very comfortable with how well git has 
+
+worked out so far, and yes, mentally I consider this "the tree", but the 
+
+fact is, git isn't exactly easy on "normal users".
+
+I think my merge stuff and Pasky's scripts are getting there, but I want
+
+to make sure that we have a version of Pasky's scripts that use the new
+
+"read-tree -m" optimizations to make tracking a tree faster, and I'd like
+
+to have them _tested_ a bit first.
+
+In other words, I want it to be at the point where people can do
+
+	git pull <repo-address>
+
+and it will "just work", at least for people who don't have any local
+
+changes in their tree. None of this "check out all the files again" crap.
+
+But how about a plan that we go "live" tomorrow - assuming nobody finds
+
+any problems before that, of course.
+
+			Linus
+
+-
+
+To unsubscribe from this list: send the line "unsubscribe linux-kernel" in
+
+the body of a message to majordomo@xxxxxxxxxxxxxxx
+
+More majordomo info at  http://vger.kernel.org/majordomo-info.html
+
+Please read the FAQ at  http://www.tux.org/lkml/
+
+Next message:   Arjan van de Ven: "Re: [2.6 patch] drivers/ieee1394/: remove unneeded EXPORT_SYMBOL's"
+
+Previous message:   Eric Van Hensbergen: "Re: [RFC] FUSE permission modell (Was: fuse review bits)"
+
+In reply to:   Greg KH: "Re: [GIT PATCH] I2C and W1 bugfixes for 2.6.12-rc2"
+
+Next in thread:   Greg KH: "Re: [GIT PATCH] I2C and W1 bugfixes for 2.6.12-rc2"
+
+Messages sorted by: [ date ] [ thread ] [ subject ] [ author ]
+

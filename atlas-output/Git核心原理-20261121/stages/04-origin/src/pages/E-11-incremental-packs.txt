@@ -1,0 +1,72 @@
+https://marc.info/?l=git&m=112043168020684&w=2
+2026-11-22
+
+ '"Incremental packs"' - MARC
+[prev in list] [next in list] [prev in thread] [next in thread] 
+List:       git
+Subject:    "Incremental packs"
+From:       Linus Torvalds <torvalds () osdl ! org>
+Date:       2005-07-03 23:00:52
+Message-ID: Pine.LNX.4.58.0507031543170.3570 () g5 ! osdl ! org
+[Download RAW message or body]
+Ok,
+ I've changed things around a bit to make it much easier to create various 
+incremental packs. It's still not the "just append everything" thing that 
+Peter envisions, but it should hopefully be fairly usable in practice, and 
+might even be worth trying on kernel.org now.
+One big user-visible change: in order to allow multiple packs, where the 
+pack-name itself does not cause clashes when you rsync them between 
+repositories, I changed git-pack-objects to add the SHA1 of all the 
+objects added to the pack to the name.
+So when you do
+	git-pack-objects pack
+it will create two files: "pack-xyz.idx" and "pack-xyz.pack", where the 
+"xyz" is the SHA1 of all the object names that were added to the pack. The 
+command also writes that SHA1 to its standard output, so you can do
+	packname=$(git-rev-list ... | git-pack-objects pack)
+and "packname" will contain the part you're missing (ie then you can look
+at "pack-$packname.idx" to see the index).
+I've also added flags to make it possible to easily do "incremental 
+packs", which just pack the stuff that wasn't already packed. So 
+"git-rev-list --unpacked" will consider any packed commit to be 
+un-interesting, and "git-pack-objects --incremental" will similarly just 
+ignore any objects that already exist in a pack.
+This, together with "git-rev-parse --all", which shows all the current 
+refs, makes it possible to do "git repack", which basically boils down to
+	packname=$(git-rev-list --unpacked --objects $(git-rev-parse --all) |
+		git-pack-objects --non-empty --incremental .tmp-pack)
+where "non-empty" means that if the list of objects is empty, we won't
+create a pack at all (and git-pack-objects will not write any SHA1 to its 
+stdout, so "packname" will be empty).
+Look at "git repack" for all the small details if you care, but basically 
+it's designed so that you can run "git repack" on a git archive every 
+week, and it will create pack-files of any new data.
+Now, once you actually trust the pack-files, you can then do
+	git-prune-packed
+which will remove all unpacked objects that are available in a pack. 
+CAREFUL! Only do this once you trust the pack! "git repack" will not do 
+this on its own.
+The theory behind all this is that since the pack-files are now named 
+according to their contents, they are also distributable exactly the same 
+way the normal object files are, so you can still use "rsync" if you 
+really want to distribute the resulting mess. A git-aware distribution is 
+obviously preferable, but at least rsync won't corrupt any archive, and 
+this allows you to get rid of the "millions of small files" effect.
+It might be worth trying out on kernel.org. Peter, what do you think? 
+Doing the initial "git repack" is pretty expensive, but then the weekly 
+incremental packs should be pretty cheap. And it really should not be done 
+very often, because then the pack-files end up just being many and small, 
+which is what we're trying to avoid in the first place.
+Oh, one (obvious) detail: in order for webgit to continue working,
+www.kernel.org needs to have a recent enough git, of course.
+		Linus
+-
+To unsubscribe from this list: send the line "unsubscribe git" in
+the body of a message to majordomo@vger.kernel.org
+More majordomo info at  http://vger.kernel.org/majordomo-info.html
+[prev in list] [next in list] [prev in thread] [next in thread] 
+    Configure | 
+    About |
+    News |
+    Add a list |
+    Sponsored by KoreLogic

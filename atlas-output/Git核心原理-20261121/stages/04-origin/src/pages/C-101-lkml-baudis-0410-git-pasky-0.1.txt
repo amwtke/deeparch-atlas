@@ -1,0 +1,122 @@
+https://lkml.iu.edu/hypermail/linux/kernel/0504.1/0565.html
+2026-11-22
+
+
+ -->
+
+Linux-Kernel Archive: [ANNOUNCE] git-pasky-0.1
+
+[ANNOUNCE] git-pasky-0.1
+
+From: Petr Baudis
+
+Date:  Sun Apr 10 2005 - 11:28:34 EST
+
+Next message:   Derek Cheung: "RE: [PATCH] kernel 2.6.11.6 -  I2C adaptor for ColdFire 5282 CPU"
+
+Previous message:   Linus Torvalds: "Re: more git updates.."
+
+In reply to:   Petr Baudis: "Re: Re: more git updates.."
+
+Next in thread:   Linus Torvalds: "Re: [ANNOUNCE] git-pasky-0.1"
+
+Messages sorted by: [ date ] [ thread ] [ subject ] [ author ]
+
+  Hello,
+
+  so I "released" git-pasky-0.1, my set of patches and scripts upon
+
+Linus' git, aimed at human usability and to an extent a SCM-like usage.
+
+  You can get it at
+
+	http://pasky.or.cz/~pasky/dev/git/git-pasky-base.tar.bz2
+
+and after unpacking and building (make) do
+
+	git pull pasky
+
+to get the latest changes from my branch. If you already have some git
+
+from my branch which can do pulling, you can bring yourself up to date
+
+by doing just
+
+	gitpull.sh pasky
+
+(but this style of usage is deprecated now). Please see the README for
+
+some details regarding usage etc. You can find the changes from the last
+
+announcement in the ChangeLog (the previous announcement corresponds to
+
+commit id 5125d089ad862f16a306b4942155092e1dce1c2d). The most important
+
+change is probably recursive diff addition, and making git ignore the
+
+nsec of ctime and mtime, since it is totally unreliable and likes to
+
+taint random files as modified.
+
+  My near future plans include especially some merge support; I think it
+
+should be rather easy, actually. I'll also add some simple tagging
+
+mechanism. I've decided to postpone the file moving detection, since
+
+there's no big demand for it now. ;-)
+
+  I will also need to do more testing on the linux kernel tree.
+
+Committing patch-2.6.7 on 2.6.6 kernel and then diffing results in
+
+	$ time gitdiff.sh `parent-id` `tree-id` >p
+
+	real    5m37.434s
+
+	user    1m27.113s
+
+	sys     2m41.036s
+
+which is pretty horrible, it seems to me. Any benchmarking help is of
+
+course welcomed, as well as any other feedback.
+
+  BTW, what would be the best (most complete) source for the BK tree
+
+metadata? Should I dig it from the BKCVS gateway, or is there a better
+
+source? Where did you get the sparse git database from, Linus? (BTW, it
+
+would be nice to get sparse.git with the directories as separate.)
+
+  Have fun,
+
+-- 
+
+				Petr "Pasky" Baudis
+
+Stuff: http://pasky.or.cz/
+
+98% of the time I am right. Why worry about the other 3%.
+
+-
+
+To unsubscribe from this list: send the line "unsubscribe linux-kernel" in
+
+the body of a message to majordomo@xxxxxxxxxxxxxxx
+
+More majordomo info at  http://vger.kernel.org/majordomo-info.html
+
+Please read the FAQ at  http://www.tux.org/lkml/
+
+Next message:   Derek Cheung: "RE: [PATCH] kernel 2.6.11.6 -  I2C adaptor for ColdFire 5282 CPU"
+
+Previous message:   Linus Torvalds: "Re: more git updates.."
+
+In reply to:   Petr Baudis: "Re: Re: more git updates.."
+
+Next in thread:   Linus Torvalds: "Re: [ANNOUNCE] git-pasky-0.1"
+
+Messages sorted by: [ date ] [ thread ] [ subject ] [ author ]
+

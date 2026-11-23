@@ -1,0 +1,49 @@
+https://marc.info/?l=git&m=111454540821607&w=2
+2026-11-22
+
+
+ 'Re: Merge with git-pasky II.' - MARC
+
+[prev in list] [next in list] [prev in thread] [next in thread] 
+
+List:       git
+Subject:    Re: Merge with git-pasky II.
+From:       Linus Torvalds <torvalds () osdl ! org>
+Date:       2005-04-26 19:58:18
+Message-ID: Pine.LNX.4.58.0504261256150.18901 () ppc970 ! osdl ! org
+[Download RAW message or body]
+
+On Tue, 26 Apr 2005, Bram Cohen wrote:
+> 
+> If one person renames a file and another person modifies it then the
+> changes should be applied to the moved file.
+
+Bzzt. Wrong answer.
+
+The _right_ answer is "if one person moves a function, and another person 
+modifies the function, the changes should be applied to the moved 
+function".
+
+Which is clearly a _much_ more common case than file renames.
+
+In other words, if your algorithm doesn't handle the latter, then there is 
+no point in handling the former either.
+
+And _if_ your algorithm handles the latter, then there's no point in 
+handling file renames specially, since the algorithm will have done that 
+too, as a small part of it.
+
+		Linus
+-
+To unsubscribe from this list: send the line "unsubscribe git" in
+the body of a message to majordomo@vger.kernel.org
+More majordomo info at  http://vger.kernel.org/majordomo-info.html
+[prev in list] [next in list] [prev in thread] [next in thread] 
+
+    Configure | 
+
+    About |
+    News |
+    Add a list |
+    Sponsored by KoreLogic
+

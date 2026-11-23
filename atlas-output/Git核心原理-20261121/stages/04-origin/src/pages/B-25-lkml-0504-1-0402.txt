@@ -1,0 +1,64 @@
+https://lkml.iu.edu/hypermail/linux/kernel/0504.1/0402.html
+2026-11-22
+
+ -->
+Linux-Kernel Archive: Re: Kernel SCM saga..
+Re: Kernel SCM saga..
+From: Linus Torvalds
+Date:  Sat Apr 09 2005 - 11:16:01 EST
+Next message:   Paul Jackson: "Re: Kernel SCM saga.."
+Previous message:   Paul Jackson: "Re: Kernel SCM saga.."
+In reply to:   Paul Jackson: "Re: Kernel SCM saga.."
+Next in thread:   Paul Jackson: "Re: Kernel SCM saga.."
+Messages sorted by: [ date ] [ thread ] [ subject ] [ author ]
+On Sat, 9 Apr 2005, Paul Jackson wrote:
+> 
+> I must be missing something here ...
+> 
+> If the stat shows a possible change, then you shouldn't have to open the
+> original version to determine if it really changed - just compute the
+> SHA1 of the new file, and see if that changed from the original SHA1.
+Yes. However, I've got two reasons for this:
+ (a) it may actually be cheaper to just unpack the compressed thing than
+     it is to compute the sha, _especially_ since it's very likely that
+     you have to do that anyway (ie if it turns out that they _are_
+     different, you need the unpacked data to then look at the
+     differences).
+     So when you come from your backup angle, you only care about "has it 
+     changed", and you'll do a backup. In "git", you usually care about 
+     the old contents too.
+ (b) while I depend on the fact that if the SHA of an object matches, the 
+     objects are the same, I generally try to avoid the reverse 
+     dependency. Why? Because if I end up changing the way I pack objects,
+     and still want to work with old objects, I may end up in the 
+     situation that two identical objects could get different object 
+     names.
+I don't actually know how valid a point "(b)" is, and I don't think it's 
+likely, but imagine that SHA1 ends up being broken (*) and I decide that I 
+want to pack new objects with a new-and-improved-SHA256 or something. Such 
+a thing would obviously mean that you end up with lots of _duplicate_ data 
+(any new data that is repackaged with the new name will now cause a new 
+git object), but "duplicate" is better than "broken".
+I don't actually guarantee that "git" could handle that right, but I've
+been idly trying to avoid locking myself into the mindset that "file
+equality has to mean name equality over the long run". So while the system 
+right now works on the 1:1 "name" <-> "content" mapping, it's possible 
+that it _could_ work with a more relaxed 1:n "content" -> "name" mapping.
+But it's entirely possible that I'm being a git about this.
+		Linus 
+(*) yeah, yeah, I know about the current theoretical case, and I don't
+care. Not only is it theoretical, the way my objects are packed you'd have
+to not just generate the same SHA1 for it, it would have to _also_ still
+be a valid zlib object _and_ get the header to match the "type + length"  
+of object part. IOW, the object validity checks are actually even stricter
+than just "sha1 matches".
+-
+To unsubscribe from this list: send the line "unsubscribe linux-kernel" in
+the body of a message to majordomo@xxxxxxxxxxxxxxx
+More majordomo info at  http://vger.kernel.org/majordomo-info.html
+Please read the FAQ at  http://www.tux.org/lkml/
+Next message:   Paul Jackson: "Re: Kernel SCM saga.."
+Previous message:   Paul Jackson: "Re: Kernel SCM saga.."
+In reply to:   Paul Jackson: "Re: Kernel SCM saga.."
+Next in thread:   Paul Jackson: "Re: Kernel SCM saga.."
+Messages sorted by: [ date ] [ thread ] [ subject ] [ author ]

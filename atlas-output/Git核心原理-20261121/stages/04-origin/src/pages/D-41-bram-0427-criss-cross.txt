@@ -1,0 +1,94 @@
+https://marc.info/?l=git&m=111463358500362&w=2
+2026-11-22
+
+
+ 'The criss-cross merge case' - MARC
+
+[prev in list] [next in list] [prev in thread] [next in thread] 
+
+List:       git
+Subject:    The criss-cross merge case
+From:       Bram Cohen <bram () bitconjurer ! org>
+Date:       2005-04-27 20:25:18
+Message-ID: Pine.LNX.4.44.0504271254120.4678-100000 () wax ! eds ! org
+[Download RAW message or body]
+
+Here's an example of where simple three-way merge can't do the right
+thing. Each letter represents a snapshot of the history, and time goes
+downwards. The numbers after some letters refer to which line number was
+modified at that time.
+
+A
+|\
+| \
+|  \
+|   \
+|    \
+|     \
+|      \
+B8      C3
+|\     /|
+| \   / |
+|  \ /  |
+|   X   |
+|  / \  |
+| /   \ |
+|/     \|
+D8      E3
+ \      |
+  \     |
+   \    |
+    \   |
+     \  |
+      \ |
+       \|
+        ?
+
+In this case the ? should have a clean merge with the D vesion of line 8
+(because it was made with the B version already in the history) and the E
+version of line 3 (because it was made with the C version already in the
+history).
+
+The problem is that there's no single ancestor for the three-way merge
+which does the right thing. If one picks B, then there will be an
+unnecessary merge conflict at line 3, because D will have the C version
+and E will have the E version but B will have neither. Likewise if one
+picks C, there will be an unnecessary conflict at line 8 because D will
+have the D version and E will have the B version but C will have neither.
+Picking A will cause unnecessary conflicts on *both* lines.
+
+The problem can actually be much worse than a simple unnecesary conflict,
+because if the later updates were strict undos of the earlier updates,
+then picking either B or C will merge something *wrong*. Using A as the
+ancestor will keep that from happening, but it also maximizes unnecessary
+conflicts.
+
+Note that the above criss-cross case only involves two branches, using the
+methodology of each one modifying their own section and pulling in old
+versions of the other one from time to time. Cogito's interface encourages
+exactly this work flow, which is not a bad thing from a work flow
+perspective, but does make it hit this case regularly.
+
+The way Git handles this currently is very bad, because it forces the
+common ancestor to be from the same snapshot across all files, so this
+problem will happen if the modifications are made even in different files,
+not just different lines within the same file. That could be improved
+greatly by finding an LCA for each file individually, which is what
+Monotone does. Darcs, Codeville, and all the Arch descendants have better
+merge algorithms which don't have to pick a single common ancestor.
+
+-Bram
+
+-
+To unsubscribe from this list: send the line "unsubscribe git" in
+the body of a message to majordomo@vger.kernel.org
+More majordomo info at  http://vger.kernel.org/majordomo-info.html
+[prev in list] [next in list] [prev in thread] [next in thread] 
+
+    Configure | 
+
+    About |
+    News |
+    Add a list |
+    Sponsored by KoreLogic
+

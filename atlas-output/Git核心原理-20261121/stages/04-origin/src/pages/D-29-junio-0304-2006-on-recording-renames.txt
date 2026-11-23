@@ -1,0 +1,131 @@
+https://marc.info/?l=git&m=114144503318380&w=2
+2026-11-22
+
+
+ 'On recording renames' - MARC
+
+[prev in list] [next in list] [prev in thread] [next in thread] 
+
+List:       git
+Subject:    On recording renames
+From:       Junio C Hamano <junkio () cox ! net>
+Date:       2006-03-04 4:03:32
+Message-ID: 7vfylyx3e3.fsf () assigned-by-dhcp ! cox ! net
+[Download RAW message or body]
+
+Recently some people said "I want to tell git that I renamed
+fileA to fileB" on the list and #git channel, and I made some
+vague comments on the issue that might have confused people.
+This message is to clarify where I stand.
+
+First of all, I understand some people "want to tell git", but
+at the same time, I know very well that "git does not even want
+to hear".  It does not care about names -- it only tracks
+contents [*1*].
+
+Having said that, there are at least two cases that renamed
+files matter in practice from the end user's point of view.
+Diff and merge.
+
+For diff, it is often __very__ frustrating when you know you
+renamed hello.c to world.c and then edited just a bit and "git
+diff -M hello.c world.c" does not notice.  You can do one of two
+things to help:
+
+ (1) figure out why git (diffcore-rename) does not think they
+     are similar enough, and improve its similarity estimator.
+     Some of you who are paying attention to what is in my
+     "next" branch might have noticed that I have been working
+     in this area recently.
+
+ (2) add a way to tell git-diff-files to compare hello.c in the
+     index with working tree file world.c:
+
+     	$ git-diff-files -p 'hello.c->world.c'
+
+And people who "want to tell git" are after the second way.
+Although this can probably be implemented as an extension to
+diffcore-rename [*2*], I have to say that is kludging around the
+real problem.  Only as a workaround for pathological cases it
+may be OK, but I am really reluctant to accept such a change
+without trying avenue (1) first.
+
+About merge.  Currently recursive merge strategy claims to
+handle renames and I've seen it handle renames well in some
+cases.  However, it only uses three trees.  The rename between
+merge base and one head, and the rename between merge base and
+the other head are computed, compared and usual three-way merge
+rules are applied (e.g. if you kept it there while she moved it
+to somewhere else, result is to move it to somewhere else).  If
+two development tracks forked long time ago are being merged,
+and corresponding files deviated from each other beyond
+recognition, there is no way for any heuristics to figure out
+one is a rename-edit of the other only by looking at these three
+trees:
+
+       a1--a2--a3--a4--a5--A
+      /                     \
+  ---O---b1--b2--b3--b4--B---* 
+
+    O has hello.c
+    a1 renames file hello.c to world.c and a2-a5-A modifies world.c
+    b1-b4-B modifies hello.c 
+    we are about to merge A and B
+
+    comparing O and A may not notice O's hello.c and A's world.c
+    are similar!
+
+But you are allowed to write a new merge strategy that is more
+careful about renames.  There is no reason you can only look at
+three trees.  Such a merge strategy, when given commit A and B,
+would walk the history back, running "diff-tree -M" for each
+commit along the way, and difference between O's hello.c and
+a1's world.c would be hopefully *much* smaller than O's hello.c
+and A's world.c -- even the current similarity estimator may
+recognize it is a rename.
+
+That is the first thing I'd like to see.  I do not want to even
+think about recording renames in commit objects before anybody
+explores that avenue.
+
+Even with that, if O's hello.c and a1's world.c are _so_
+different that if the changes are beyond recognition, you
+_might_ want to "tell git" about the rename, or even record such
+a rename in the commit object a1.  But I personally doubt it
+would help anything in practice.  After such a huge rewrite
+between O->a1, merging between A and B will be very hard anyway,
+and you would need some off-line method to extract the intention
+of the developer who originally did a1 commit while merging A
+and B.  And when you inspect that change yourself, you may
+decide O's hello.c correspond to a1's world.c yourself.  At that
+point you will be hand merging the mess, so your being able to tell
+git about it would not help you much.
+
+[Footnotes]
+
+*1* This is by design, and I am not going to debate if that is a
+good design or not here.  There is a "Linus once said 'you say
+users know better but users cannot be trusted -- trust me'"
+factor involved.  I am a trusting kind and somebody needs to
+convince me not to trust Linus.
+
+*2* You would supply "in what you are comparing, the source path
+hello.c and destination path world.c are similar with similarity
+index 80% -- do not bother to estimate yourself, I am telling
+you their similarity index so trust me".
+
+	$ git-diff-files -p -M --similarity='hello.c world.c 80%'
+
+-
+To unsubscribe from this list: send the line "unsubscribe git" in
+the body of a message to majordomo@vger.kernel.org
+More majordomo info at  http://vger.kernel.org/majordomo-info.html
+[prev in list] [next in list] [prev in thread] [next in thread] 
+
+    Configure | 
+
+    About |
+    News |
+    Add a list |
+    Sponsored by KoreLogic
+

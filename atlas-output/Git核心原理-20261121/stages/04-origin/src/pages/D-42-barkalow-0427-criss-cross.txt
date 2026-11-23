@@ -1,0 +1,64 @@
+https://marc.info/?l=git&m=111464483019654&w=2
+2026-11-22
+
+
+ 'Re: The criss-cross merge case' - MARC
+
+[prev in list] [next in list] [prev in thread] [next in thread] 
+
+List:       git
+Subject:    Re: The criss-cross merge case
+From:       Daniel Barkalow <barkalow () iabervon ! org>
+Date:       2005-04-27 23:32:08
+Message-ID: Pine.LNX.4.21.0504271854240.30848-100000 () iabervon ! org
+[Download RAW message or body]
+
+On Wed, 27 Apr 2005, Bram Cohen wrote:
+
+> The way Git handles this currently is very bad, because it forces the
+> common ancestor to be from the same snapshot across all files, so this
+> problem will happen if the modifications are made even in different files,
+> not just different lines within the same file. That could be improved
+> greatly by finding an LCA for each file individually, which is what
+> Monotone does.
+
+The git core is perfectly sufficient for getting all LCAs or
+per-file best LCAs; merge-base doesn't bother, currently, because the
+deficiencies of "merge" (a.k.a. diff3) are worse than the issues with
+chosing a suboptimal LCA.
+
+My plan is to implement multi-file diff and merge with a suffix tree-based
+algorithm, and then revisit the history stuff once we have a merger that
+can do sensible things with this information.
+
+Note that the present very bad merger is actually seems to be sufficient
+for the Linux kernel, where patches from different sides of a merge are
+generally either unrelated or are identical, and, otherwise, they tend to
+be true conflicts where people fixed the same bug independantly in
+different ways.
+
+> Darcs, Codeville, and all the Arch descendants have better merge
+> algorithms which don't have to pick a single common ancestor.
+
+I've been looking at Darcs (which seems to have a good method, although I
+think the underlying diff isn't great), and Codeville still doesn't have
+any documentation. Arch's method is strictly weaker than 3-way merge, and
+generates more rejects (not even conflicts) in my experience than even
+CVS. 
+
+	-Daniel
+*This .sig left intentionally blank*
+
+-
+To unsubscribe from this list: send the line "unsubscribe git" in
+the body of a message to majordomo@vger.kernel.org
+More majordomo info at  http://vger.kernel.org/majordomo-info.html
+[prev in list] [next in list] [prev in thread] [next in thread] 
+
+    Configure | 
+
+    About |
+    News |
+    Add a list |
+    Sponsored by KoreLogic
+

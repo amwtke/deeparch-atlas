@@ -1,0 +1,64 @@
+https://marc.info/?l=git&m=112994592731184&w=2
+2026-11-22
+
+
+ 'Re: Handling renames.' - MARC
+
+[prev in list] [next in list] [prev in thread] [next in thread] 
+
+List:       git
+Subject:    Re: Handling renames.
+From:       Petr Baudis <pasky () suse ! cz>
+Date:       2005-10-22 1:51:09
+Message-ID: 20051022015109.GO30889 () pasky ! or ! cz
+[Download RAW message or body]
+
+> Every single thing that said that renames were a bad idea to track
+> when git started is still equally true.
+
+It'd be good to clarify whether we discuss whether the idea of tracking
+renames is good or bad, or whether having the user explicitly specify
+renames is better than figuring that out automagically. Your first
+comment would indicate the former, but the rest of your reply the
+latter.
+
+> You can follow renames _afterwards_. 
+
+I can - crudely, but what's the point, if the user is dying to give me
+the information.
+
+> Git tracks contents. And I think we've proven that figuring out renames 
+> after-the-fact from those contents is not only doable, but very well 
+> supported already.
+
+It's unreliable and it's slow (well, perhaps I should get some numbers
+to back that out, but given how it is done I take it for granted). Does
+not sound too "very well" to me.
+
+> I'm convinced that git handles renames better than any other SCM ever. 
+> Exactly because we figure it out when it matters.
+
+It matters at least every time you show per-file history and every time
+you merge cross the rename. I think that can be both pretty common if
+you ever do the rename. That means you can do an expensive guess
+every time you hit that, and the guess can get it wrong, in which case
+there is no way around that and you lose.
+
+-- 
+				Petr "Pasky" Baudis
+Stuff: http://pasky.or.cz/
+VI has two modes: the one in which it beeps and the one in which
+it doesn't.
+-
+To unsubscribe from this list: send the line "unsubscribe git" in
+the body of a message to majordomo@vger.kernel.org
+More majordomo info at  http://vger.kernel.org/majordomo-info.html
+[prev in list] [next in list] [prev in thread] [next in thread] 
+
+    Configure | 
+
+    About |
+    News |
+    Add a list |
+    Sponsored by KoreLogic
+

@@ -1,0 +1,50 @@
+https://marc.info/?l=git&m=111350453017266&w=2
+2026-11-22
+
+
+ 'Re: Handling renames.' - MARC
+
+[prev in list] [next in list] [prev in thread] [next in thread] 
+
+List:       git
+Subject:    Re: Handling renames.
+From:       Linus Torvalds <torvalds () osdl ! org>
+Date:       2005-04-14 18:48:44
+Message-ID: Pine.LNX.4.58.0504141145220.7211 () ppc970 ! osdl ! org
+[Download RAW message or body]
+
+On Thu, 14 Apr 2005, H. Peter Anvin wrote:
+> 
+> Although Linus is correct in that an SCM doesn't *have* to handle this, 
+> it really feels like shooting for mediocracy to me.  We might as well 
+> design it right from the beginning.
+
+No. git is not an SCM. it's a filesystem designed to _host_ an SCM, and 
+that _is_ doing it right from the beginning.
+
+Keep the abstractions clean. Do _not_ get confused into thinking that git 
+is an SCM. If you think of it that way, you'll end up with crap you can't 
+think about.
+
+And at a filesystem layer, "rename" already exists. It's moving an object 
+to a new name in a tree. git already does that very well, thank you very 
+much.
+
+But a filesystem rename is _not_ the same thing as an SCM rename.  An SCM 
+rename is built on top of a filesystem rename, but it has its own issues 
+that may or may not make sense for the filesystem.
+
+		Linus
+-
+To unsubscribe from this list: send the line "unsubscribe git" in
+the body of a message to majordomo@vger.kernel.org
+More majordomo info at  http://vger.kernel.org/majordomo-info.html
+[prev in list] [next in list] [prev in thread] [next in thread] 
+
+    Configure | 
+
+    About |
+    News |
+    Add a list |
+    Sponsored by KoreLogic
+

@@ -1,0 +1,55 @@
+URL: https://svnbook.red-bean.com/en/1.7/svn.ref.svn.c.commit.html
+Fetched: 2026-11-23
+svn commit (ci)
+This documentation was written to describe the 1.7.x series of Apache™ Subversion®. If you are running a different version of Subversion, you are strongly encouraged to visit http://www.svnbook.com/ and instead consult the version of this documentation appropriate for your version of Subversion.
+svn commit (ci)
+Prev svn Subcommands Next
+Name
+svn commit (ci) — Send changes from your working copy to the repository.
+Synopsis
+svn commit [PATH...]
+Description
+Send changes from your working copy to the repository. If you do not supply a log message with your commit by using either the --file (-F) or --message (-m) option, svn will launch your editor for you to compose a commit message. See the editor-cmd list entry in the section called “Config”.
+svn commit will send any lock tokens that it finds and will release locks on all PATHs committed (recursively) unless --no-unlock is passed.
+Tip
+If you begin a commit and Subversion launches your editor to compose the commit message, you can still abort without committing your changes. If you want to cancel your commit, just quit your editor without saving your commit message and Subversion will prompt you to either abort the commit, continue with no message, or edit the message again.
+Options
+--changelist (--cl) ARG
+--depth ARG
+--editor-cmd CMD
+--encoding ENC
+--file (-F) FILENAME
+--force-log
+--keep-changelists
+--message (-m) MESSAGE
+--no-unlock
+--quiet (-q)
+--targets FILENAME
+--with-revprop ARG
+Examples
+Commit a simple modification to a file with the commit message on the command line and an implicit target of your current directory (“.”):
+$ svn commit -m "added howto section."
+Sending a
+Transmitting file data .
+Committed revision 3.
+Commit a modification to the file foo.c (explicitly specified on the command line) with the commit message in a file named msg:
+$ svn commit -F msg foo.c
+Sending foo.c
+Transmitting file data .
+Committed revision 5.
+If you want to use a file that's under version control for your commit message with --file (-F), you need to pass the --force-log option:
+$ svn commit -F file_under_vc.txt foo.c
+svn: E205004: Log message file is a versioned file; use '--force-log' to override
+$ svn commit --force-log -F file_under_vc.txt foo.c
+Sending foo.c
+Transmitting file data .
+Committed revision 6.
+To commit a file scheduled for deletion:
+$ svn commit -m "removed file 'c'."
+Deleting c
+Committed revision 7.
+Prev Up Next
+svn cleanup Home svn copy (cp)
+You are reading Version Control with Subversion (for Subversion 1.7), by Ben Collins-Sussman, Brian W. Fitzpatrick, and C. Michael Pilato.
+This work is licensed under the Creative Commons Attribution License v2.0.
+To submit comments, corrections, or other contributions to the text, please visit http://www.svnbook.com/.

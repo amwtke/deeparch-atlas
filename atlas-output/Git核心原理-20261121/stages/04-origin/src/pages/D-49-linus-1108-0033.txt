@@ -1,0 +1,52 @@
+https://marc.info/?l=git&m=113141014610269&w=2
+2026-11-22
+
+
+ 'Re: Comments on recursive merge..' - MARC
+
+[prev in list] [next in list] [prev in thread] [next in thread] 
+
+List:       git
+Subject:    Re: Comments on recursive merge..
+From:       Linus Torvalds <torvalds () osdl ! org>
+Date:       2005-11-08 0:33:56
+Message-ID: Pine.LNX.4.64.0511071629270.3247 () g5 ! osdl ! org
+[Download RAW message or body]
+
+On Mon, 7 Nov 2005, Junio C Hamano wrote:
+> 
+> This is the first time I see you pleased by something in git
+> that was done without very close supervision from you.
+
+That sounds like a backhanded way of saying that I'm micromanagering, 
+picky and difficult to work with ;)
+
+> Another thing to consider is if it is fast enough for everyday
+> trivial merges.
+
+Hmm. True. The _really_ trivial in-index case triggers for me pretty 
+often, but I haven't done any statistics. It might be only 50% of the 
+time.
+
+Is the recursive thing noticeably slower for the "easy" cases (ie things 
+that the old regular resolve strategy does well)?
+
+It's certainly an option to just do what I just did, namely use the 
+default one until it breaks, and then just do "git reset --hard" and re-do 
+the pull with "-s recursive". A bit sad, and it would be good to have 
+coverage on the recursive strategy..
+
+		Linus
+-
+To unsubscribe from this list: send the line "unsubscribe git" in
+the body of a message to majordomo@vger.kernel.org
+More majordomo info at  http://vger.kernel.org/majordomo-info.html
+[prev in list] [next in list] [prev in thread] [next in thread] 
+
+    Configure | 
+
+    About |
+    News |
+    Add a list |
+    Sponsored by KoreLogic
+

@@ -1,0 +1,106 @@
+https://lkml.iu.edu/hypermail/linux/kernel/0504.1/0217.html
+2026-11-22
+
+
+ -->
+
+Linux-Kernel Archive: Re: Kernel SCM saga..
+
+Re: Kernel SCM saga..
+
+From: Linus Torvalds
+
+Date:  Fri Apr 08 2005 - 14:03:12 EST
+
+Next message:   Russell King: "Re: PATCH add support for system on chip (SoC) devices."
+
+Previous message:   Florian Weimer: "Re: Kernel SCM saga.."
+
+In reply to:   Chris Wedgwood: "Re: Kernel SCM saga.."
+
+Next in thread:   Chris Wedgwood: "Re: Kernel SCM saga.."
+
+Messages sorted by: [ date ] [ thread ] [ subject ] [ author ]
+
+On Fri, 8 Apr 2005, Chris Wedgwood wrote:
+
+> 
+
+> Actually, I could probably make this *much* still faster with a
+
+> caveat.  Given that my editor when I write a file will write a
+
+> temporary file and rename it, for files in directories where nlink==2
+
+> I can check chat first and skip the stat of the individual files.
+
+Yes, doing the stat just on the directory (on leaf directories only, of
+
+course, but nlink==2 does say that on most filesystems) is indeed a huge
+
+potential speedup.
+
+It doesn't matter so much for the cached case, but it _does_ matter for
+
+the uncached one. Makes a huge difference, in fact (I was playing with
+
+exactly that back when I started doing "bkr" in BK/tools - three years
+
+ago).
+
+It turns out that I expect to cache my source tree (at least the mail
+
+outline), and that guides my optimizations, but yes, your dir stat does
+
+help in the case of "occasionally working with lots of large projects"  
+
+rather than "mostly working on the same ones with enough RAM to cache it
+
+all".
+
+And "git" is actually fairly anal in this respect: it not only stats all
+
+files, but the index file contains a lot more of the stat info than you'd
+
+expect. So for example, it checks both ctime and mtime to the nanosecond
+
+(did I mention that I didn't worry too much about portability?) exactly so
+
+that it can catch any changes except for actively malicious things.
+
+And if you do actively malicious things in your own directory, you get
+
+what you deserve. It's actually _hard_ to try to fool git into believing a
+
+file hasn't changed: you need to not only replace it with the exact same
+
+file length and ctime/mtime, you need to reuse the same inode/dev numbers
+
+(again - I didn't worry about portability, and filesystems where those
+
+aren't stable are a "don't do that then") and keep the mode the same. Oh,
+
+and uid/gid, but that was much me being silly.
+
+			Linus
+
+-
+
+To unsubscribe from this list: send the line "unsubscribe linux-kernel" in
+
+the body of a message to majordomo@xxxxxxxxxxxxxxx
+
+More majordomo info at  http://vger.kernel.org/majordomo-info.html
+
+Please read the FAQ at  http://www.tux.org/lkml/
+
+Next message:   Russell King: "Re: PATCH add support for system on chip (SoC) devices."
+
+Previous message:   Florian Weimer: "Re: Kernel SCM saga.."
+
+In reply to:   Chris Wedgwood: "Re: Kernel SCM saga.."
+
+Next in thread:   Chris Wedgwood: "Re: Kernel SCM saga.."
+
+Messages sorted by: [ date ] [ thread ] [ subject ] [ author ]
+

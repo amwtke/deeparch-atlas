@@ -1,0 +1,34 @@
+https://marc.info/?l=git&m=115881147401337&w=2
+2026-11-22
+
+ '[PATCH 0/6] packed deltas with offset to base instead of sha1' - MARC
+[prev in list] [next in list] [prev in thread] [next in thread] 
+List:       git
+Subject:    [PATCH 0/6] packed deltas with offset to base instead of sha1
+From:       Nicolas Pitre <nico () cam ! org>
+Date:       2006-09-21 4:04:14
+Message-ID: Pine.LNX.4.64.0609202350450.2627 () xanadu ! home
+[Download RAW message or body]
+The following patches are the result of my work to allow deltas to have
+their base specified as an offset within a pack instead of a 20 byte 
+sha1.
+This turned to be somewhat more involved than I originally expected. 
+Given the relative pack reduction resulting from that, I might have 
+decided against doing this if I had known beforehand how much work was 
+needed.
+But since it is done now I think it is worth merging nevertheless.  Some 
+parts are still pure code cleanups anyway.
+Overall the larger projects are likely to benefit more as they have a 
+larger proportion of deltas.  On the historic Linux archive the pack 
+reduction is about 5%.
+Nicolas
+-
+To unsubscribe from this list: send the line "unsubscribe git" in
+the body of a message to majordomo@vger.kernel.org
+More majordomo info at  http://vger.kernel.org/majordomo-info.html
+[prev in list] [next in list] [prev in thread] [next in thread] 
+    Configure | 
+    About |
+    News |
+    Add a list |
+    Sponsored by KoreLogic

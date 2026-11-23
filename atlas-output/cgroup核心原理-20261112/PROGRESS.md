@@ -258,3 +258,4 @@
 - 同日提交 run 目录并推送 origin main
 - 2026-11-19 用户「删除上次cgroup生成的视频。重新生成一下」:配音把 cgroup 读错(听起来像 Crope),应读作 C group(control group)。改法:deeparch-video 的 scripts/data/pronunciations.json 加一条 cgroup→cGroup(等长替换,只影响配音,字幕仍显示 cgroup;该仓库未提交)。删本地 8 个 mp4 + parts/ 下 8 个硬链接,vmd 不变,8 集重渲全部 PASS(合计约 83.8 分钟);整段回听(语音识别)约 61 处全部读作 C group
 - 2026-11-19 用户「删掉旧稿件,重新上传」:旧稿件 BV1xQsB6EEHM 的删除接口要验证码(340022),未删成,已请用户在创作中心手动删;新稿件 BV1KHsY6eEWx(aid 117643482765252)上传成功,8 个分 P,标题 / 封面 / 简介 / 分 P 名不变,状态审核中。upload-request.json / upload-receipt.json 已换成新稿件;本次改动未提交 git(等用户指示)
+- 2026-11-21 用户「把cgroup的大电影设置成充电视频」:BV1KHsY6eEWx 设为充电专属(前 300 秒免费预览),复核 charging_pay=1,稿件进入「修改内容待审核」;旧稿 BV1xQsB6EEHM 已确认为「已删除」
