@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 635" font-family="JetBrains Mono, Consolas, monospace" font-size="14">
+  <rect width="1200" height="635" fill="#0a0c10"/>
+  <rect x="8" y="8" width="1184" height="619" rx="10" fill="#0d1117" stroke="#30363d"/>
+  <path d="M8,42 L1192,42" stroke="#30363d"/>
+  <circle cx="30" cy="25" r="6" fill="#ff5f56"/><circle cx="50" cy="25" r="6" fill="#ffbd2e"/><circle cx="70" cy="25" r="6" fill="#27c93f"/>
+  <text x="600.0" y="30" text-anchor="middle" fill="#8892a0" font-size="13">Linux 虚拟机 git-lab · 实跑日志摘录</text>
+  <text x="28" y="64" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 步骤 8: 两个互不相干的仓库,用 file:// 访问,不经过服务器</text>
+  <text x="28" y="85" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">svnadmin create repo2</tspan></text>
+  <text x="28" y="106" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">svnadmin create repo3</tspan></text>
+  <text x="28" y="127" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">svn --non-interactive checkout file:///home/lima.guest/lab/why-small/w3a/run1/repo2 C2</tspan></text>
+  <text x="28" y="148" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">Checked out revision 0.</text>
+  <text x="28" y="169" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">svn --non-interactive checkout file:///home/lima.guest/lab/why-small/w3a/run1/repo3 C3</tspan></text>
+  <text x="28" y="190" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">Checked out revision 0.</text>
+  <text x="28" y="211" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">svn --non-interactive add C2/note.txt</tspan></text>
+  <text x="28" y="232" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">A         C2/note.txt</text>
+  <text x="28" y="253" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">cd C2 &amp;&amp; svn --non-interactive commit -m &#x27;alice note&#x27;; cd ..</tspan></text>
+  <text x="28" y="274" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">Adding         note.txt</text>
+  <text x="28" y="295" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">Transmitting file data .done</text>
+  <text x="28" y="316" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">Committing transaction...</text>
+  <text x="28" y="337" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">Committed revision 1.</text>
+  <text x="28" y="358" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">svn --non-interactive add C3/note.txt</tspan></text>
+  <text x="28" y="379" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">A         C3/note.txt</text>
+  <text x="28" y="400" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">cd C3 &amp;&amp; svn --non-interactive commit -m &#x27;bob note&#x27;; cd ..</tspan></text>
+  <text x="28" y="421" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">Adding         note.txt</text>
+  <text x="28" y="442" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">Transmitting file data .done</text>
+  <text x="28" y="463" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">Committing transaction...</text>
+  <text x="28" y="484" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">Committed revision 1.</text>
+  <text x="28" y="505" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">svn --non-interactive cat -r1 file:///home/lima.guest/lab/why-small/w3a/run1/repo2/note.txt</tspan></text>
+  <text x="28" y="526" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">written by alice</text>
+  <text x="28" y="547" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">svn --non-interactive cat -r1 file:///home/lima.guest/lab/why-small/w3a/run1/repo3/note.txt</tspan></text>
+  <text x="28" y="568" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">written by bob</text>
+  <text x="600.0" y="613" text-anchor="middle" fill="#5c6675" font-size="11">W3a-svn-small.log 第 150–174 行 · 图中每一行都逐字取自日志</text>
+</svg>

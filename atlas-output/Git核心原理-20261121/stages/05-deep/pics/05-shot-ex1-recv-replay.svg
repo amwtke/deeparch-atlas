@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 593" font-family="JetBrains Mono, Consolas, monospace" font-size="14">
+  <rect width="1200" height="593" fill="#0a0c10"/>
+  <rect x="8" y="8" width="1184" height="577" rx="10" fill="#0d1117" stroke="#30363d"/>
+  <path d="M8,42 L1192,42" stroke="#30363d"/>
+  <circle cx="30" cy="25" r="6" fill="#ff5f56"/><circle cx="50" cy="25" r="6" fill="#ffbd2e"/><circle cx="70" cy="25" r="6" fill="#27c93f"/>
+  <text x="600.0" y="30" text-anchor="middle" fill="#8892a0" font-size="13">Linux 虚拟机 git-lab · 实跑日志摘录</text>
+  <text x="28" y="64" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">=== STOP receive-pack.c:2317 unpack() 里, 准备建隔离目录之前</text>
+  <text x="28" y="85" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">  hdr.hdr_signature=0x4b434150 hdr.hdr_version(网络序)=0x2000000 hdr.hdr_entries(网络序)=0x4000000</text>
+  <text x="28" y="106" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">  对象数(主机序)=4   unpack_limit=100 (receive_unpack_limit=-1 transfer_unpack_limit=-1)</text>
+  <text x="28" y="127" xml:space="preserve" style="white-space:pre" fill="#a8b3c2"></text>
+  <text x="28" y="148" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">=== STOP tmp_objdir_create  prefix=incoming  r-&gt;objects-&gt;sources-&gt;path=./objects</text>
+  <text x="28" y="169" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">#0  tmp_objdir_create (r=0xaaaaaaff2ad8 &lt;the_repo&gt;, prefix=0xaaaaaaec2150 &quot;incoming&quot;) at tmp-objdir.c:124</text>
+  <text x="28" y="190" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">#1  0x0000aaaaaab9b070 in unpack (err_fd=4, si=0xfffffffff090) at builtin/receive-pack.c:2317</text>
+  <text x="28" y="211" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">#2  0x0000aaaaaab9b500 in unpack_with_sideband (si=0xfffffffff090) at builtin/receive-pack.c:2412</text>
+  <text x="28" y="232" xml:space="preserve" style="white-space:pre" fill="#a8b3c2"></text>
+  <text x="28" y="253" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">=== STOP receive-pack.c:2332 判断 unpack-objects 还是 index-pack</text>
+  <text x="28" y="274" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">  child.env (传给子进程, 指向隔离目录):</text>
+  <text x="28" y="295" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">    GIT_ALTERNATE_OBJECT_DIRECTORIES=&lt;RUN&gt;/remote.git/./objects</text>
+  <text x="28" y="316" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">    GIT_OBJECT_DIRECTORY=&lt;RUN&gt;/remote.git/./objects/tmp_objdir-incoming-MG6K3T</text>
+  <text x="28" y="337" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">    GIT_QUARANTINE_PATH=&lt;RUN&gt;/remote.git/./objects/tmp_objdir-incoming-MG6K3T</text>
+  <text x="28" y="358" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">  条件: 对象数 4 &lt; unpack_limit 100 ?</text>
+  <text x="28" y="379" xml:space="preserve" style="white-space:pre" fill="#a8b3c2"></text>
+  <text x="28" y="400" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">=== STOP start_command  git_cmd=1 use_shell=0</text>
+  <text x="28" y="421" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">  args[0]=unpack-objects</text>
+  <text x="28" y="442" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">  args[1]=--pack_header=2,4</text>
+  <text x="28" y="463" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">  args[2]=-q</text>
+  <text x="28" y="484" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">  env[0]=GIT_ALTERNATE_OBJECT_DIRECTORIES=&lt;RUN&gt;/remote.git/./objects</text>
+  <text x="28" y="505" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">  env[1]=GIT_OBJECT_DIRECTORY=&lt;RUN&gt;/remote.git/./objects/tmp_objdir-incoming-MG6K3T</text>
+  <text x="28" y="526" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">  env[2]=GIT_QUARANTINE_PATH=&lt;RUN&gt;/remote.git/./objects/tmp_objdir-incoming-MG6K3T</text>
+  <text x="600.0" y="571" text-anchor="middle" fill="#5c6675" font-size="11">D1-c-push-recv.log 第 49–71 行 · 图中每一行都逐字取自日志</text>
+</svg>

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 719" font-family="JetBrains Mono, Consolas, monospace" font-size="14">
+  <rect width="1200" height="719" fill="#0a0c10"/>
+  <rect x="8" y="8" width="1184" height="703" rx="10" fill="#0d1117" stroke="#30363d"/>
+  <path d="M8,42 L1192,42" stroke="#30363d"/>
+  <circle cx="30" cy="25" r="6" fill="#ff5f56"/><circle cx="50" cy="25" r="6" fill="#ffbd2e"/><circle cx="70" cy="25" r="6" fill="#27c93f"/>
+  <text x="600.0" y="30" text-anchor="middle" fill="#8892a0" font-size="13">Linux 虚拟机 git-lab · 实跑日志摘录</text>
+  <text x="28" y="64" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">GIT_AUTHOR_DATE=2026-11-21T11:00:00+08:00 GIT_COMMITTER_DATE=2026-11-21T11:00:00+08:00 git commit -q -m &#x27;one-line change&#x27;</tspan></text>
+  <text x="28" y="85" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">0.012 real 0.005 user 0.015 sys</text>
+  <text x="28" y="106" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">git count-objects -v</tspan></text>
+  <text x="28" y="127" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">count: 6</text>
+  <text x="28" y="148" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">size: 52</text>
+  <text x="28" y="169" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">in-pack: 31622</text>
+  <text x="28" y="190" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">packs: 1</text>
+  <text x="28" y="211" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">size-pack: 57604</text>
+  <text x="28" y="232" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">prune-packable: 0</text>
+  <text x="28" y="253" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">garbage: 0</text>
+  <text x="28" y="274" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">size-garbage: 0</text>
+  <text x="28" y="295" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 自标记文件之后新建的所有松散对象: 哈希 类型 大小(字节)</text>
+  <text x="28" y="316" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">find .git/objects -type f -newer /home/lima.guest/lab/why-big/scr/marker1 | sed -E &#x27;s#^\.git/objects/([0-9a-f]{2})/#\1#&#x27; | sort | whi</tspan></text>
+  <text x="28" y="337" xml:space="preserve" style="white-space:pre" fill="#e0e6f0">le read h; do echo &quot;$h $(git cat-file -t $h) $(git cat-file -s $h)&quot;; done</text>
+  <text x="28" y="358" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">236c0fad7b27322fe29b94fcc2f50536495d9d0c tree 347</text>
+  <text x="28" y="379" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">28050937b5aa368e3062947ddfcb381520dc3bdc blob 88161</text>
+  <text x="28" y="400" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">7e671d36465e12ca384ed5a443f2e2e3f87b56ae tree 736</text>
+  <text x="28" y="421" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">8737b42db5fd90ce807c1e3f9df0856ee282e2f0 tree 8940</text>
+  <text x="28" y="442" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">a419e6d3d1b70addb435733db77690ce0d602a68 commit 220</text>
+  <text x="28" y="463" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">a8cfb204cf6d4c791b3a0861500c6c2423919f48 tree 1595</text>
+  <text x="28" y="484" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">find .git/objects -type f -newer /home/lima.guest/lab/why-big/scr/marker1 | wc -l</tspan></text>
+  <text x="28" y="505" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">6</text>
+  <text x="28" y="526" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">python3 /home/lima.guest/lab/why-big/02-index-ext.py --summary .git/index</tspan></text>
+  <text x="28" y="547" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">entries: 17291</text>
+  <text x="28" y="568" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">extensions: TREE(34081)</text>
+  <text x="28" y="589" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">TREE nodes: 1076</text>
+  <text x="28" y="610" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">TREE invalid: 0</text>
+  <text x="28" y="631" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">git diff-tree -r --name-status HEAD~1 HEAD</tspan></text>
+  <text x="28" y="652" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">M       drivers/net/e1000/e1000_main.c</text>
+  <text x="600.0" y="697" text-anchor="middle" fill="#5c6675" font-size="11">W5b-commit-2005.log 第 54–81 行 · 图中每一行都逐字取自日志</text>
+</svg>

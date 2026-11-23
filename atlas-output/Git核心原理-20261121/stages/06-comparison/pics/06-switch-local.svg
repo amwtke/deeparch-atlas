@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 850" width="1200" height="850" font-family="JetBrains Mono, Consolas, monospace">
+<rect width="1200" height="850" fill="#0a0c10"/>
+<defs><marker id="ag" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#8090a8"/></marker></defs>
+<text x="30" y="36" text-anchor="start" fill="#e2e8f0" font-size="20">带着本地改动切换：同一个改动，两个系统各怎么处理</text>
+<text x="30" y="58" text-anchor="start" fill="#8090a8" font-size="13">起点是主干（Git 是 main）、内容相同的 B，目标是 feature 分支；svn switch 加了 --non-interactive，冲突时不提问直接记为冲突</text>
+<rect x="372" y="72" width="390" height="32" rx="6" fill="#151a24" stroke="#405070" stroke-width="2"/>
+<text x="567.0" y="93" text-anchor="middle" fill="#c8d0e0" font-size="15">Subversion 1.14.5 · svn switch</text>
+<rect x="774" y="72" width="396" height="32" rx="6" fill="#151a24" stroke="#405070" stroke-width="2"/>
+<text x="972.0" y="93" text-anchor="middle" fill="#c8d0e0" font-size="15">Git 2.53.0 · git checkout</text>
+<text x="30" y="93" text-anchor="start" fill="#8090a8" font-size="14">本地的改动</text>
+<text x="30" y="138" text-anchor="start" fill="#88c0ff" font-size="15">(a)</text>
+<text x="64" y="138" text-anchor="start" fill="#c8d0e0" font-size="13">README.md 本地加一行，两边相同</text>
+<rect x="372" y="114" width="390" height="74" rx="10" fill="#1e5f3a" stroke="#40c060" stroke-width="2" fill-opacity="0.6"/>
+<text x="384" y="138" text-anchor="start" fill="#88ff88" font-size="15">保留</text>
+<text x="750" y="138" text-anchor="end" fill="#88ff88" font-size="13">退出码 0</text>
+<text x="384" y="160" text-anchor="start" fill="#c8d0e0" font-size="13">切过去了，README.md 仍带这一行（status 为 M）</text>
+<rect x="774" y="114" width="396" height="74" rx="10" fill="#1e5f3a" stroke="#40c060" stroke-width="2" fill-opacity="0.6"/>
+<text x="786" y="138" text-anchor="start" fill="#88ff88" font-size="15">保留</text>
+<text x="1158" y="138" text-anchor="end" fill="#88ff88" font-size="13">退出码 0</text>
+<text x="786" y="160" text-anchor="start" fill="#c8d0e0" font-size="13">切过去了，输出 M README.md，status 为 ## feature 和</text>
+<text x="786" y="177" text-anchor="start" fill="#c8d0e0" font-size="13">M README.md</text>
+<text x="30" y="222" text-anchor="start" fill="#88c0ff" font-size="15">(b)</text>
+<text x="64" y="222" text-anchor="start" fill="#c8d0e0" font-size="13">src/main.c 末尾加一行，分支改的是另一行</text>
+<rect x="372" y="198" width="390" height="74" rx="10" fill="#1e5f3a" stroke="#40c060" stroke-width="2" fill-opacity="0.6"/>
+<text x="384" y="222" text-anchor="start" fill="#88ff88" font-size="15">合并进去 G</text>
+<text x="750" y="222" text-anchor="end" fill="#88ff88" font-size="13">退出码 0</text>
+<text x="384" y="244" text-anchor="start" fill="#c8d0e0" font-size="13">输出 G src/main.c，diff 里只剩你加的那一行</text>
+<rect x="774" y="198" width="396" height="74" rx="2" fill="#5f1e1e" stroke="#c04040" stroke-width="2.5" stroke-dasharray="7 4" fill-opacity="0.55"/>
+<text x="786" y="222" text-anchor="start" fill="#ff8888" font-size="15">整个拒绝</text>
+<text x="1158" y="222" text-anchor="end" fill="#ff8888" font-size="13">退出码 1</text>
+<text x="786" y="244" text-anchor="start" fill="#c8d0e0" font-size="13">提示 src/main.c 的本地改动会被覆盖；什么都没变</text>
+<text x="30" y="306" text-anchor="start" fill="#88c0ff" font-size="15">(c)</text>
+<text x="64" y="306" text-anchor="start" fill="#c8d0e0" font-size="13">README.md 和 src/main.c 两个都改</text>
+<rect x="372" y="282" width="390" height="74" rx="10" fill="#1e5f3a" stroke="#40c060" stroke-width="2" fill-opacity="0.6"/>
+<text x="384" y="306" text-anchor="start" fill="#88ff88" font-size="15">合并进去 G</text>
+<text x="750" y="306" text-anchor="end" fill="#88ff88" font-size="13">退出码 0</text>
+<text x="384" y="328" text-anchor="start" fill="#c8d0e0" font-size="13">src/main.c 为 G；status 为 M README.md 和</text>
+<text x="384" y="345" text-anchor="start" fill="#c8d0e0" font-size="13">M src/main.c</text>
+<rect x="774" y="282" width="396" height="74" rx="2" fill="#5f1e1e" stroke="#c04040" stroke-width="2.5" stroke-dasharray="7 4" fill-opacity="0.55"/>
+<text x="786" y="306" text-anchor="start" fill="#ff8888" font-size="15">整个拒绝</text>
+<text x="1158" y="306" text-anchor="end" fill="#ff8888" font-size="13">退出码 1</text>
+<text x="786" y="328" text-anchor="start" fill="#c8d0e0" font-size="13">只因 src/main.c 被拒；add 之后也被拒，提交之后才切得过</text>
+<text x="786" y="345" text-anchor="start" fill="#c8d0e0" font-size="13">去</text>
+<text x="30" y="390" text-anchor="start" fill="#88c0ff" font-size="15">(d)</text>
+<text x="64" y="390" text-anchor="start" fill="#c8d0e0" font-size="13">src/main.c 改了分支也改的那一行</text>
+<rect x="372" y="366" width="390" height="74" rx="10" fill="#5f1e1e" stroke="#c04040" stroke-width="2.5" fill-opacity="0.55"/>
+<text x="384" y="390" text-anchor="start" fill="#ff8888" font-size="15">文本冲突 C</text>
+<text x="750" y="390" text-anchor="end" fill="#ff8888" font-size="13">退出码 0</text>
+<text x="384" y="412" text-anchor="start" fill="#c8d0e0" font-size="13">留下 main.c.mine、main.c.r5、main.c.2.r5，</text>
+<text x="384" y="429" text-anchor="start" fill="#c8d0e0" font-size="13">main.c 里写入冲突标记</text>
+<rect x="774" y="366" width="396" height="74" rx="2" fill="#5f1e1e" stroke="#c04040" stroke-width="2.5" stroke-dasharray="7 4" fill-opacity="0.55"/>
+<text x="786" y="390" text-anchor="start" fill="#ff8888" font-size="15">整个拒绝</text>
+<text x="1158" y="390" text-anchor="end" fill="#ff8888" font-size="13">退出码 1</text>
+<text x="786" y="412" text-anchor="start" fill="#c8d0e0" font-size="13">提示 src/main.c 会被覆盖；什么都没变，.git/index 前</text>
+<text x="786" y="429" text-anchor="start" fill="#c8d0e0" font-size="13">后字节相同</text>
+<text x="30" y="474" text-anchor="start" fill="#88c0ff" font-size="15">(e)</text>
+<text x="64" y="474" text-anchor="start" fill="#c8d0e0" font-size="13">docs/guide.md 本地改了，分支删了它</text>
+<rect x="372" y="450" width="390" height="74" rx="10" fill="#5f1e1e" stroke="#c04040" stroke-width="2.5" fill-opacity="0.55"/>
+<text x="384" y="474" text-anchor="start" fill="#ff8888" font-size="15">树冲突</text>
+<text x="750" y="474" text-anchor="end" fill="#ff8888" font-size="13">退出码 0</text>
+<text x="384" y="496" text-anchor="start" fill="#c8d0e0" font-size="13">guide.md 还在，带本地那一行；status 为 A + C，标注</text>
+<text x="384" y="513" text-anchor="start" fill="#c8d0e0" font-size="13">local file edit, incoming file delete</text>
+<rect x="774" y="450" width="396" height="74" rx="2" fill="#5f1e1e" stroke="#c04040" stroke-width="2.5" stroke-dasharray="7 4" fill-opacity="0.55"/>
+<text x="786" y="474" text-anchor="start" fill="#ff8888" font-size="15">整个拒绝</text>
+<text x="1158" y="474" text-anchor="end" fill="#ff8888" font-size="13">退出码 1</text>
+<text x="786" y="496" text-anchor="start" fill="#c8d0e0" font-size="13">提示 docs/guide.md 会被覆盖；什么都没变</text>
+<text x="30" y="558" text-anchor="start" fill="#88c0ff" font-size="15">(f)</text>
+<text x="64" y="558" text-anchor="start" fill="#c8d0e0" font-size="13">本地有一个没纳入管理的 src/net/socket.c，</text>
+<text x="64" y="576" text-anchor="start" fill="#c8d0e0" font-size="13">分支新增这个路径</text>
+<rect x="372" y="534" width="390" height="74" rx="10" fill="#5f1e1e" stroke="#c04040" stroke-width="2.5" fill-opacity="0.55"/>
+<text x="384" y="558" text-anchor="start" fill="#ff8888" font-size="15">树冲突</text>
+<text x="750" y="558" text-anchor="end" fill="#ff8888" font-size="13">退出码 0</text>
+<text x="384" y="580" text-anchor="start" fill="#c8d0e0" font-size="13">socket.c 在，内容仍是本地版；冲突记在 src/net 这个目</text>
+<text x="384" y="597" text-anchor="start" fill="#c8d0e0" font-size="13">录上</text>
+<rect x="774" y="534" width="396" height="74" rx="2" fill="#5f1e1e" stroke="#c04040" stroke-width="2.5" stroke-dasharray="7 4" fill-opacity="0.55"/>
+<text x="786" y="558" text-anchor="start" fill="#ff8888" font-size="15">整个拒绝</text>
+<text x="1158" y="558" text-anchor="end" fill="#ff8888" font-size="13">退出码 1</text>
+<text x="786" y="580" text-anchor="start" fill="#c8d0e0" font-size="13">提示未跟踪的 src/net/socket.c 会被覆盖；什么都没变</text>
+<text x="30" y="642" text-anchor="start" fill="#88c0ff" font-size="15">(g)</text>
+<text x="64" y="642" text-anchor="start" fill="#c8d0e0" font-size="13">新文件 notes.txt 已 add，没提交</text>
+<rect x="372" y="618" width="390" height="74" rx="10" fill="#1e5f3a" stroke="#40c060" stroke-width="2" fill-opacity="0.6"/>
+<text x="384" y="642" text-anchor="start" fill="#88ff88" font-size="15">带过去</text>
+<text x="750" y="642" text-anchor="end" fill="#88ff88" font-size="13">退出码 0</text>
+<text x="384" y="664" text-anchor="start" fill="#c8d0e0" font-size="13">status 为 A notes.txt，文件在</text>
+<rect x="774" y="618" width="396" height="74" rx="10" fill="#1e5f3a" stroke="#40c060" stroke-width="2" fill-opacity="0.6"/>
+<text x="786" y="642" text-anchor="start" fill="#88ff88" font-size="15">带过去</text>
+<text x="1158" y="642" text-anchor="end" fill="#88ff88" font-size="13">退出码 0</text>
+<text x="786" y="664" text-anchor="start" fill="#c8d0e0" font-size="13">输出 A notes.txt；切到 feature 后仍是已 add 的状态</text>
+<text x="30" y="716" text-anchor="start" fill="#8090a8" font-size="13">Subversion 所有用例切换后 relative-url 都是 ^/branches/feature：冲突时切换也已完成，没有回滚。</text>
+<text x="30" y="738" text-anchor="start" fill="#8090a8" font-size="13">Git 被拒绝的用例：HEAD、index、工作文件都没动，只在退出时删掉短暂存在的 index.lock。</text>
+<rect x="30" y="764" width="22" height="16" rx="10" fill="#1e5f3a" stroke="#40c060" stroke-width="2" fill-opacity="0.6"/>
+<text x="60" y="776" text-anchor="start" fill="#8090a8" font-size="13">绿色实线圆角：切过去了，本地改动还在</text>
+<rect x="400" y="764" width="22" height="16" rx="10" fill="#5f1e1e" stroke="#c04040" stroke-width="2.5" fill-opacity="0.55"/>
+<text x="430" y="776" text-anchor="start" fill="#8090a8" font-size="13">红色实线圆角：冲突，切换已完成，冲突记在文件或目录上</text>
+<rect x="30" y="790" width="22" height="16" rx="2" fill="#5f1e1e" stroke="#c04040" stroke-width="2.5" stroke-dasharray="7 4" fill-opacity="0.55"/>
+<text x="60" y="802" text-anchor="start" fill="#8090a8" font-size="13">红色虚线直角：拒绝，切换没有发生，什么都没变</text>
+<text x="1170" y="802" text-anchor="end" fill="#8090a8" font-size="13">每格右上角是命令的退出码</text>
+</svg>

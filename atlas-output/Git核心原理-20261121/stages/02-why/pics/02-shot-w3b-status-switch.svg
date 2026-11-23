@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 698" font-family="JetBrains Mono, Consolas, monospace" font-size="14">
+  <rect width="1200" height="698" fill="#0a0c10"/>
+  <rect x="8" y="8" width="1184" height="682" rx="10" fill="#0d1117" stroke="#30363d"/>
+  <path d="M8,42 L1192,42" stroke="#30363d"/>
+  <circle cx="30" cy="25" r="6" fill="#ff5f56"/><circle cx="50" cy="25" r="6" fill="#ffbd2e"/><circle cx="70" cy="25" r="6" fill="#27c93f"/>
+  <text x="600.0" y="30" text-anchor="middle" fill="#8892a0" font-size="13">Linux 虚拟机 git-lab · 实跑日志摘录</text>
+  <text x="28" y="64" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># ===== 5. 没有任何改动时的 svn status =====</text>
+  <text x="28" y="85" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">svn --non-interactive --config-dir /home/lima.guest/lab/why-old/svn-work/cfg status | wc -l</tspan></text>
+  <text x="28" y="106" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">0</text>
+  <text x="28" y="127" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">svn --non-interactive --config-dir /home/lima.guest/lab/why-old/svn-work/cfg status | wc -l</tspan></text>
+  <text x="28" y="148" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># uptime:  22:28:35 up 46 min,  1 user,  load average: 0.83, 0.39, 0.20</text>
+  <text x="28" y="169" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 热身 1 次(不记) + 记录 5 次,每行是 bash time 的 real/user/sys(秒)</text>
+  <text x="28" y="190" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">0.050 real 0.034 user 0.016 sys</text>
+  <text x="28" y="211" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">0.049 real 0.021 user 0.030 sys</text>
+  <text x="28" y="232" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">0.049 real 0.028 user 0.022 sys</text>
+  <text x="28" y="253" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">0.050 real 0.022 user 0.029 sys</text>
+  <text x="28" y="274" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">0.051 real 0.032 user 0.019 sys</text>
+  <text x="28" y="295" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># ===== 6. 在内容完全相同的两个分支之间 switch,5 个来回,每一段单独计时 =====</text>
+  <text x="28" y="316" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># svn switch -q ^/branches/b1(trunk -&gt; b1)与 svn switch -q ^/trunk(b1 -&gt; trunk)。b1 是 trunk 的拷贝,内容相同。第 1 来回的去程之后用标记</text>
+  <text x="28" y="337" xml:space="preserve" style="white-space:pre" fill="#ffaa55">文件法数工作区里 mtime 变了的文件(排除 .svn)</text>
+  <text x="28" y="358" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">svn --non-interactive --config-dir /home/lima.guest/lab/why-old/svn-work/cfg switch -q ^/branches/b1    # round 1, leg 1</tspan></text>
+  <text x="28" y="379" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># uptime:  22:28:36 up 46 min,  1 user,  load average: 0.83, 0.39, 0.20</text>
+  <text x="28" y="400" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">0.177 real 0.133 user 0.026 sys</text>
+  <text x="28" y="421" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">find . -path ./.svn -prune -o -type f -newer /home/lima.guest/lab/why-old/svn-work/marker -print | wc -l</tspan></text>
+  <text x="28" y="442" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">0</text>
+  <text x="28" y="463" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">svn --non-interactive --config-dir /home/lima.guest/lab/why-old/svn-work/cfg info --show-item relative-url</tspan></text>
+  <text x="28" y="484" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">^/branches/b1</text>
+  <text x="28" y="505" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">svn --non-interactive --config-dir /home/lima.guest/lab/why-old/svn-work/cfg switch -q ^/trunk    # round 1, leg 2</tspan></text>
+  <text x="28" y="526" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">0.177 real 0.129 user 0.033 sys</text>
+  <text x="28" y="547" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 第 1 来回的回程之后(标记在去程之后重新打的),mtime 变了的文件数:</text>
+  <text x="28" y="568" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">find . -path ./.svn -prune -o -type f -newer /home/lima.guest/lab/why-old/svn-work/marker -print | wc -l</tspan></text>
+  <text x="28" y="589" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">0</text>
+  <text x="28" y="610" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">svn --non-interactive --config-dir /home/lima.guest/lab/why-old/svn-work/cfg info --show-item relative-url</tspan></text>
+  <text x="28" y="631" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">^/trunk</text>
+  <text x="600.0" y="676" text-anchor="middle" fill="#5c6675" font-size="11">W3b-svn-2005.log 第 136–162 行 · 图中每一行都逐字取自日志</text>
+</svg>

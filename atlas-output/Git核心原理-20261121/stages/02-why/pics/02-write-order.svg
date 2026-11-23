@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 775" width="1200" height="775" font-family="JetBrains Mono, Consolas, monospace">
+<rect width="1200" height="775" fill="#0a0c10"/>
+<defs><marker id="ag" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#b0b8c4"/></marker><marker id="ar" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#ff8888"/></marker></defs>
+<text x="30" y="36" text-anchor="start" fill="#e2e8f0" font-size="20">git commit 实际的写文件顺序（strace 实录，小仓库第二次提交）</text>
+<rect x="125" y="70" width="1065" height="92" rx="6" fill="#5f3a1e" stroke="#c08040" stroke-width="1" fill-opacity="0.12" stroke-opacity="0.35"/>
+<rect x="20" y="70" width="100" height="92" rx="6" fill="#5f3a1e" stroke="#c08040" stroke-width="2"/>
+<text x="70" y="121" text-anchor="middle" fill="#ffaa55" font-size="15">index</text>
+<rect x="125" y="170" width="1065" height="176" rx="6" fill="#3a1e5f" stroke="#8040c0" stroke-width="1" fill-opacity="0.12" stroke-opacity="0.35"/>
+<rect x="20" y="170" width="100" height="176" rx="6" fill="#3a1e5f" stroke="#8040c0" stroke-width="2"/>
+<text x="70" y="263" text-anchor="middle" fill="#c088ff" font-size="15">对象库</text>
+<rect x="125" y="354" width="1065" height="176" rx="6" fill="#1e5f3a" stroke="#40c060" stroke-width="1" fill-opacity="0.12" stroke-opacity="0.35"/>
+<rect x="20" y="354" width="100" height="176" rx="6" fill="#1e5f3a" stroke="#40c060" stroke-width="2"/>
+<text x="70" y="447" text-anchor="middle" fill="#88ff88" font-size="15">引用</text>
+<text x="130" y="58" text-anchor="start" fill="#a0aec0" font-size="13">时间</text>
+<polyline points="166,54 1185,54" fill="none" stroke="#6a7a8c" stroke-width="1.2" marker-end="url(#ag)"/>
+<rect x="130" y="78" width="190" height="76" rx="6" fill="#5f3a1e" stroke="#c08040" stroke-width="2"/>
+<rect x="138" y="86" width="24" height="20" rx="10" fill="#0a0c10" stroke="#e2e8f0" stroke-width="1"/>
+<text x="150" y="101" text-anchor="middle" fill="#e2e8f0" font-size="13">1</text>
+<text x="168" y="100" text-anchor="start" fill="#ffaa55" font-size="14">创建 index.lock</text>
+<rect x="230" y="178" width="290" height="76" rx="6" fill="#3a1e5f" stroke="#8040c0" stroke-width="2"/>
+<rect x="238" y="186" width="24" height="20" rx="10" fill="#0a0c10" stroke="#e2e8f0" stroke-width="1"/>
+<text x="250" y="201" text-anchor="middle" fill="#e2e8f0" font-size="13">2</text>
+<text x="268" y="200" text-anchor="start" fill="#c088ff" font-size="14">tree 83494ae：</text>
+<text x="268" y="218" text-anchor="start" fill="#c088ff" font-size="14">先写临时文件 tmp_obj_…，</text>
+<text x="268" y="236" text-anchor="start" fill="#c088ff" font-size="14">再链接成最终名字，删掉临时名</text>
+<rect x="330" y="262" width="290" height="76" rx="6" fill="#3a1e5f" stroke="#8040c0" stroke-width="2"/>
+<rect x="338" y="270" width="24" height="20" rx="10" fill="#0a0c10" stroke="#e2e8f0" stroke-width="1"/>
+<text x="350" y="285" text-anchor="middle" fill="#e2e8f0" font-size="13">3</text>
+<text x="368" y="284" text-anchor="start" fill="#c088ff" font-size="14">tree 8983cd7：同上</text>
+<rect x="430" y="78" width="190" height="76" rx="6" fill="#5f3a1e" stroke="#c08040" stroke-width="2"/>
+<rect x="438" y="86" width="24" height="20" rx="10" fill="#0a0c10" stroke="#e2e8f0" stroke-width="1"/>
+<text x="450" y="101" text-anchor="middle" fill="#e2e8f0" font-size="13">4</text>
+<text x="468" y="100" text-anchor="start" fill="#ffaa55" font-size="14">index.lock 改名成</text>
+<text x="468" y="118" text-anchor="start" fill="#ffaa55" font-size="14">index</text>
+<rect x="530" y="178" width="340" height="76" rx="6" fill="#3a1e5f" stroke="#8040c0" stroke-width="2"/>
+<rect x="538" y="186" width="24" height="20" rx="10" fill="#0a0c10" stroke="#e2e8f0" stroke-width="1"/>
+<text x="550" y="201" text-anchor="middle" fill="#e2e8f0" font-size="13">5</text>
+<text x="568" y="200" text-anchor="start" fill="#c088ff" font-size="14">commit 30dd457：临时文件 → 最终名字</text>
+<rect x="630" y="362" width="190" height="76" rx="6" fill="#1e5f3a" stroke="#40c060" stroke-width="2"/>
+<rect x="638" y="370" width="24" height="20" rx="10" fill="#0a0c10" stroke="#e2e8f0" stroke-width="1"/>
+<text x="650" y="385" text-anchor="middle" fill="#e2e8f0" font-size="13">6</text>
+<text x="668" y="384" text-anchor="start" fill="#88ff88" font-size="14">创建 HEAD.lock</text>
+<rect x="730" y="446" width="196" height="76" rx="6" fill="#1e5f3a" stroke="#40c060" stroke-width="2"/>
+<rect x="738" y="454" width="24" height="20" rx="10" fill="#0a0c10" stroke="#e2e8f0" stroke-width="1"/>
+<text x="750" y="469" text-anchor="middle" fill="#e2e8f0" font-size="13">7</text>
+<text x="768" y="468" text-anchor="start" fill="#88ff88" font-size="14">创建 refs/heads/</text>
+<text x="768" y="486" text-anchor="start" fill="#88ff88" font-size="14">main.lock，</text>
+<text x="768" y="504" text-anchor="start" fill="#88ff88" font-size="14">里面写 30dd457</text>
+<rect x="830" y="362" width="190" height="76" rx="6" fill="#1e5f3a" stroke="#40c060" stroke-width="2"/>
+<rect x="838" y="370" width="24" height="20" rx="10" fill="#0a0c10" stroke="#e2e8f0" stroke-width="1"/>
+<text x="850" y="385" text-anchor="middle" fill="#e2e8f0" font-size="13">8</text>
+<text x="868" y="384" text-anchor="start" fill="#88ff88" font-size="14">往两个日志文件各追加</text>
+<text x="868" y="402" text-anchor="start" fill="#88ff88" font-size="14">一行</text>
+<rect x="930" y="446" width="190" height="76" rx="6" fill="#1e5f3a" stroke="#40c060" stroke-width="2"/>
+<rect x="938" y="454" width="24" height="20" rx="10" fill="#0a0c10" stroke="#e2e8f0" stroke-width="1"/>
+<text x="950" y="469" text-anchor="middle" fill="#e2e8f0" font-size="13">9</text>
+<text x="968" y="468" text-anchor="start" fill="#88ff88" font-size="14">main.lock 改名成</text>
+<text x="968" y="486" text-anchor="start" fill="#88ff88" font-size="14">main</text>
+<rect x="1030" y="362" width="150" height="76" rx="6" fill="#1e5f3a" stroke="#40c060" stroke-width="2"/>
+<rect x="1038" y="370" width="24" height="20" rx="10" fill="#0a0c10" stroke="#e2e8f0" stroke-width="1"/>
+<text x="1050" y="385" text-anchor="middle" fill="#e2e8f0" font-size="13">10</text>
+<text x="1068" y="384" text-anchor="start" fill="#88ff88" font-size="14">删掉</text>
+<text x="1068" y="402" text-anchor="start" fill="#88ff88" font-size="14">HEAD.lock</text>
+<polyline points="130,534 130,540 920,540 920,534" fill="none" stroke="#a0aec0" stroke-width="1.8"/>
+<text x="130" y="562" text-anchor="start" fill="#e2e8f0" font-size="14">停在第 1～8 步中任何一步之后：main 还是 5e79627，新对象没人指向，仓库照常能用</text>
+<polyline points="930,534 930,540 1130,540 1130,534" fill="none" stroke="#a0aec0" stroke-width="1.8"/>
+<text x="930" y="562" text-anchor="start" fill="#e2e8f0" font-size="14">第 9 步是一次改名：</text>
+<text x="930" y="581" text-anchor="start" fill="#e2e8f0" font-size="14">main 要么还是旧值，</text>
+<text x="930" y="600" text-anchor="start" fill="#e2e8f0" font-size="14">要么已经是新值</text>
+<rect x="20" y="618" width="330" height="66" rx="6" fill="#5f1e1e" stroke="#c04040" stroke-width="2"/>
+<text x="34" y="644" text-anchor="start" fill="#ff8888" font-size="14">反过来做：先把 main 写成 30dd457，</text>
+<text x="34" y="663" text-anchor="start" fill="#ff8888" font-size="14">对象还没存</text>
+<polyline points="352,651 386,651" fill="none" stroke="#ff8888" stroke-width="1.8" marker-end="url(#ar)"/>
+<rect x="388" y="618" width="296" height="66" rx="6" fill="#5f1e1e" stroke="#c04040" stroke-width="2"/>
+<text x="402" y="644" text-anchor="start" fill="#ff8888" font-size="14">git log：fatal: bad object HEAD</text>
+<rect x="700" y="614" width="480" height="119" rx="6" fill="#1a1f29" stroke="#4a5568" stroke-width="1.5"/>
+<text x="714" y="638" text-anchor="start" fill="#e2e8f0" font-size="16">强制落盘（fsync）</text>
+<text x="714" y="664" text-anchor="start" fill="#e2e8f0" font-size="14">默认配置：整次提交 0 次</text>
+<text x="714" y="683" text-anchor="start" fill="#e2e8f0" font-size="14">core.fsync=all：5 次，落在第 2、3、5 步的临时文件上，</text>
+<text x="714" y="702" text-anchor="start" fill="#e2e8f0" font-size="14">以及 index.lock 和 main.lock 改名之前</text>
+<rect x="840" y="748" width="16" height="16" fill="#5f3a1e" stroke="#c08040"/>
+<text x="864" y="761" text-anchor="start" fill="#ffaa55" font-size="14">index</text>
+<rect x="938" y="748" width="16" height="16" fill="#3a1e5f" stroke="#8040c0"/>
+<text x="962" y="761" text-anchor="start" fill="#c088ff" font-size="14">对象库</text>
+<rect x="1036" y="748" width="16" height="16" fill="#1e5f3a" stroke="#40c060"/>
+<text x="1060" y="761" text-anchor="start" fill="#88ff88" font-size="14">引用</text>
+<rect x="1120" y="748" width="16" height="16" fill="#5f1e1e" stroke="#c04040"/>
+<text x="1144" y="761" text-anchor="start" fill="#ff8888" font-size="14">出错</text>
+</svg>

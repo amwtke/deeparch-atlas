@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 467" font-family="JetBrains Mono, Consolas, monospace" font-size="14">
+  <rect width="1200" height="467" fill="#0a0c10"/>
+  <rect x="8" y="8" width="1184" height="451" rx="10" fill="#0d1117" stroke="#30363d"/>
+  <path d="M8,42 L1192,42" stroke="#30363d"/>
+  <circle cx="30" cy="25" r="6" fill="#ff5f56"/><circle cx="50" cy="25" r="6" fill="#ffbd2e"/><circle cx="70" cy="25" r="6" fill="#27c93f"/>
+  <text x="600.0" y="30" text-anchor="middle" fill="#8892a0" font-size="13">Linux 虚拟机 git-lab · 实跑日志摘录</text>
+  <text x="28" y="64" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 3d. 工作区路径上的 openat/open: 调用开始的行数(含被拆成两行的),其中返回值已知的成功次数,按是否 O_DIRECTORY 分</text>
+  <text x="28" y="85" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">awk &#x27;$2 ~ /^(openat|open)\(/ { if (match($0, /&quot;[^&quot;]*&quot;/)) { p=substr($0,RSTART+1,RLENGTH-2); if (p !~ /^\// &amp;&amp; p !~ /^\.git(\/|$)/) { </tspan></text>
+  <text x="28" y="106" xml:space="preserve" style="white-space:pre" fill="#e0e6f0">all++; if ($0 ~ /unfinished/) unf++; else if ($0 ~ /= -1 /) fail++; else if ($0 ~ /O_DIRECTORY/) dir++; else oth++ } } } END{print all+</text>
+  <text x="28" y="127" xml:space="preserve" style="white-space:pre" fill="#e0e6f0">0, &quot;opens started on work-tree paths;&quot;, dir+0, &quot;successful O_DIRECTORY;&quot;, oth+0, &quot;successful other;&quot;, fail+0, &quot;failed;&quot;, unf+0, &quot;unfini</text>
+  <text x="28" y="148" xml:space="preserve" style="white-space:pre" fill="#e0e6f0">shed (return unknown)&quot;}&#x27; /home/lima.guest/lab/why-big/scr/tr.txt</text>
+  <text x="28" y="169" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">1259 opens started on work-tree paths; 1076 successful O_DIRECTORY; 0 successful other; 183 failed; 0 unfinished (return unknown)</text>
+  <text x="28" y="190" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 成功的、非 O_DIRECTORY 的 open(最多列 20 条;只列路径和标志)</text>
+  <text x="28" y="211" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">awk &#x27;$2 ~ /^(openat|open)\(/ &amp;&amp; $0 !~ /unfinished/ &amp;&amp; $0 !~ /= -1 / &amp;&amp; $0 !~ /O_DIRECTORY/ { if (match($0, /&quot;[^&quot;]*&quot;/)) { p=substr($0,</tspan></text>
+  <text x="28" y="232" xml:space="preserve" style="white-space:pre" fill="#e0e6f0">RSTART+1,RLENGTH-2); if (p !~ /^\// &amp;&amp; p !~ /^\.git(\/|$)/) print $0 } }&#x27; /home/lima.guest/lab/why-big/scr/tr.txt | head -20</text>
+  <text x="28" y="253" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">awk &#x27;$2 ~ /^(openat|open)\(/ &amp;&amp; $0 !~ /unfinished/ &amp;&amp; $0 !~ /= -1 / &amp;&amp; $0 !~ /O_DIRECTORY/ { if (match($0, /&quot;[^&quot;]*&quot;/)) { p=substr($0,</tspan></text>
+  <text x="28" y="274" xml:space="preserve" style="white-space:pre" fill="#e0e6f0">RSTART+1,RLENGTH-2); if (p !~ /^\// &amp;&amp; p !~ /^\.git(\/|$)/) n++ } } END{print n+0, &quot;in total&quot;}&#x27; /home/lima.guest/lab/why-big/scr/tr.txt</text>
+  <text x="28" y="295" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">0 in total</text>
+  <text x="28" y="316" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 有没有任何 openat 打开了 index 里的跟踪文件(路径与 git ls-files 取交集,含失败的)</text>
+  <text x="28" y="337" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">awk &#x27;$2 ~ /^(openat|open)\(/ { if (match($0, /&quot;[^&quot;]*&quot;/)) { p=substr($0,RSTART+1,RLENGTH-2); if (p !~ /^\// &amp;&amp; p !~ /^\.git(\/|$)/) pr</tspan></text>
+  <text x="28" y="358" xml:space="preserve" style="white-space:pre" fill="#e0e6f0">int p } }&#x27; /home/lima.guest/lab/why-big/scr/tr.txt | sort -u &gt; /home/lima.guest/lab/why-big/scr/opened.txt; comm -12 /home/lima.guest/l</text>
+  <text x="28" y="379" xml:space="preserve" style="white-space:pre" fill="#e0e6f0">ab/why-big/scr/opened.txt /home/lima.guest/lab/why-big/scr/tracked.txt | wc -l</text>
+  <text x="28" y="400" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">0</text>
+  <text x="600.0" y="445" text-anchor="middle" fill="#5c6675" font-size="11">W5a-status-2005.log 第 86–95 行 · 图中每一行都逐字取自日志</text>
+</svg>

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 761" font-family="JetBrains Mono, Consolas, monospace" font-size="14">
+  <rect width="1200" height="761" fill="#0a0c10"/>
+  <rect x="8" y="8" width="1184" height="745" rx="10" fill="#0d1117" stroke="#30363d"/>
+  <path d="M8,42 L1192,42" stroke="#30363d"/>
+  <circle cx="30" cy="25" r="6" fill="#ff5f56"/><circle cx="50" cy="25" r="6" fill="#ffbd2e"/><circle cx="70" cy="25" r="6" fill="#27c93f"/>
+  <text x="600.0" y="30" text-anchor="middle" fill="#8892a0" font-size="13">Linux 实验虚拟机 · 实跑日志摘录</text>
+  <text x="28" y="64" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">cd &lt;MNT&gt; &amp;&amp; sha1sum proj/big.txt snap1/big.txt</tspan></text>
+  <text x="28" y="85" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">f6b9ce65a3313ab32a379343ad92ada05c1a201f  proj/big.txt</text>
+  <text x="28" y="106" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">f6b9ce65a3313ab32a379343ad92ada05c1a201f  snap1/big.txt</text>
+  <text x="28" y="127" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">sudo btrfs filesystem du &lt;MNT&gt;/proj/big.txt &lt;MNT&gt;/snap1/big.txt</tspan></text>
+  <text x="28" y="148" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">     Total   Exclusive  Set shared  Filename</text>
+  <text x="28" y="169" xml:space="preserve" style="white-space:pre" fill="#a8b3c2"> 196.00KiB     4.00KiB   192.00KiB  &lt;MNT&gt;/proj/big.txt</text>
+  <text x="28" y="190" xml:space="preserve" style="white-space:pre" fill="#a8b3c2"> 196.00KiB       0.00B   196.00KiB  &lt;MNT&gt;/snap1/big.txt</text>
+  <text x="28" y="211" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">sudo btrfs filesystem du &lt;MNT&gt;/proj/big.txt</tspan></text>
+  <text x="28" y="232" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">     Total   Exclusive  Set shared  Filename</text>
+  <text x="28" y="253" xml:space="preserve" style="white-space:pre" fill="#a8b3c2"> 196.00KiB     4.00KiB   192.00KiB  &lt;MNT&gt;/proj/big.txt</text>
+  <text x="28" y="274" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">sudo btrfs filesystem du &lt;MNT&gt;/snap1/big.txt</tspan></text>
+  <text x="28" y="295" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">     Total   Exclusive  Set shared  Filename</text>
+  <text x="28" y="316" xml:space="preserve" style="white-space:pre" fill="#a8b3c2"> 196.00KiB       0.00B   196.00KiB  &lt;MNT&gt;/snap1/big.txt</text>
+  <text x="28" y="337" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">filefrag -v &lt;MNT&gt;/proj/big.txt</tspan></text>
+  <text x="28" y="358" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">Filesystem type is: 9123683e</text>
+  <text x="28" y="379" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">File size of &lt;MNT&gt;/proj/big.txt is 200000 (49 blocks of 4096 bytes)</text>
+  <text x="28" y="400" xml:space="preserve" style="white-space:pre" fill="#a8b3c2"> ext:     logical_offset:        physical_offset: length:   expected: flags:</text>
+  <text x="28" y="421" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">   0:        0..      23:       3328..      3351:     24:             shared</text>
+  <text x="28" y="442" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">   1:       24..      24:      33633..     33633:      1:       3352:</text>
+  <text x="28" y="463" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">   2:       25..      48:       3353..      3376:     24:      33634: last,shared,eof</text>
+  <text x="28" y="484" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">&lt;MNT&gt;/proj/big.txt: 3 extents found</text>
+  <text x="28" y="505" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">filefrag -v &lt;MNT&gt;/snap1/big.txt</tspan></text>
+  <text x="28" y="526" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">Filesystem type is: 9123683e</text>
+  <text x="28" y="547" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">File size of &lt;MNT&gt;/snap1/big.txt is 200000 (49 blocks of 4096 bytes)</text>
+  <text x="28" y="568" xml:space="preserve" style="white-space:pre" fill="#a8b3c2"> ext:     logical_offset:        physical_offset: length:   expected: flags:</text>
+  <text x="28" y="589" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">   0:        0..      48:       3328..      3376:     49:             last,shared,eof</text>
+  <text x="28" y="610" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">&lt;MNT&gt;/snap1/big.txt: 1 extent found</text>
+  <text x="28" y="631" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">sudo btrfs filesystem du -s &lt;MNT&gt;/proj &lt;MNT&gt;/snap1</tspan></text>
+  <text x="28" y="652" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">     Total   Exclusive  Set shared  Filename</text>
+  <text x="28" y="673" xml:space="preserve" style="white-space:pre" fill="#a8b3c2"> 196.00KiB     4.00KiB   192.00KiB  &lt;MNT&gt;/proj</text>
+  <text x="28" y="694" xml:space="preserve" style="white-space:pre" fill="#a8b3c2"> 196.00KiB       0.00B   196.00KiB  &lt;MNT&gt;/snap1</text>
+  <text x="600.0" y="739" text-anchor="middle" fill="#5c6675" font-size="11">SB-S3-change-run1.log 第 186–216 行 · 图中每一行都逐字取自日志</text>
+</svg>

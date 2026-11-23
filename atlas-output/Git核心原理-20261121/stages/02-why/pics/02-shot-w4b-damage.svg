@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 341" font-family="JetBrains Mono, Consolas, monospace" font-size="14">
+  <rect width="1200" height="341" fill="#0a0c10"/>
+  <rect x="8" y="8" width="1184" height="325" rx="10" fill="#0d1117" stroke="#30363d"/>
+  <path d="M8,42 L1192,42" stroke="#30363d"/>
+  <circle cx="30" cy="25" r="6" fill="#ff5f56"/><circle cx="50" cy="25" r="6" fill="#ffbd2e"/><circle cx="70" cy="25" r="6" fill="#27c93f"/>
+  <text x="600.0" y="30" text-anchor="middle" fill="#8892a0" font-size="13">Linux 虚拟机 git-lab · 实跑日志摘录</text>
+  <text x="28" y="64" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># ===== 2. 把 21c9551(第一版 main.c)的对象文件换成一个合法 zlib 文件,内容只有一个字符不同 =====</text>
+  <text x="28" y="85" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ls -l .git/objects/21/c95519c0624784ddc4edbbd0057a6bf3db08a8</tspan></text>
+  <text x="28" y="106" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">-r--r--r-- 1 lima lima 86 Nov 21 22:16 .git/objects/21/c95519c0624784ddc4edbbd0057a6bf3db08a8</text>
+  <text x="28" y="127" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">chmod u+w .git/objects/21/c95519c0624784ddc4edbbd0057a6bf3db08a8</tspan></text>
+  <text x="28" y="148" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">python3 -c &quot;import zlib; p=&#x27;.git/objects/21/c95519c0624784ddc4edbbd0057a6bf3db08a8&#x27;; d=zlib.decompress(open(p,&#x27;rb&#x27;).read()); assert d</tspan></text>
+  <text x="28" y="169" xml:space="preserve" style="white-space:pre" fill="#e0e6f0">.startswith(b&#x27;blob 76&#x27;); print(&#x27;before:&#x27;, len(d)); d=d.replace(b&#x27;hello&#x27;, b&#x27;hellO&#x27;); open(p,&#x27;wb&#x27;).write(zlib.compress(d)); print(&#x27;after:</text>
+  <text x="28" y="190" xml:space="preserve" style="white-space:pre" fill="#e0e6f0">&#x27;, len(d))&quot;</text>
+  <text x="28" y="211" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">before: 84</text>
+  <text x="28" y="232" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">after: 84</text>
+  <text x="28" y="253" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ls -l .git/objects/21/c95519c0624784ddc4edbbd0057a6bf3db08a8</tspan></text>
+  <text x="28" y="274" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">-rw-r--r-- 1 lima lima 86 Nov 21 22:16 .git/objects/21/c95519c0624784ddc4edbbd0057a6bf3db08a8</text>
+  <text x="600.0" y="319" text-anchor="middle" fill="#5c6675" font-size="11">W4b-tamper.log 第 5–13 行 · 图中每一行都逐字取自日志</text>
+</svg>

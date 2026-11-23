@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 341" font-family="JetBrains Mono, Consolas, monospace" font-size="14">
+  <rect width="1200" height="341" fill="#0a0c10"/>
+  <rect x="8" y="8" width="1184" height="325" rx="10" fill="#0d1117" stroke="#30363d"/>
+  <path d="M8,42 L1192,42" stroke="#30363d"/>
+  <circle cx="30" cy="25" r="6" fill="#ff5f56"/><circle cx="50" cy="25" r="6" fill="#ffbd2e"/><circle cx="70" cy="25" r="6" fill="#27c93f"/>
+  <text x="600.0" y="30" text-anchor="middle" fill="#8892a0" font-size="13">Linux 虚拟机 git-lab · 实跑日志摘录</text>
+  <text x="28" y="64" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># ===== 2. 如果每个提交都存成自己的一整份 =====</text>
+  <text x="28" y="85" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 对 v2.6.12 能到达的每个提交: git ls-tree -r -t -l &lt;提交&gt; 列出所有文件(blob,带大小)和所有子目录(tree,不含根)。</text>
+  <text x="28" y="106" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 约定: 目录数 = 列出的 tree 数 + 1(根目录);每个提交的对象数 = 文件数 + 目录数 + 1(提交对象本身)。</text>
+  <text x="28" y="127" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># uptime:  22:19:59 up 38 min,  1 user,  load average: 0.12, 0.15, 0.07</text>
+  <text x="28" y="148" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">for c in $(git rev-list v2.6.12); do git ls-tree -r -t -l $c; echo COMMIT; done | awk ...</tspan></text>
+  <text x="28" y="169" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">commits: 1860</text>
+  <text x="28" y="190" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">sum of file counts: 32246466  (per commit: min 17291, max 17365)</text>
+  <text x="28" y="211" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">sum of blob bytes: 368091340346  = 368.1 GB (10^9) = 342.8 GiB</text>
+  <text x="28" y="232" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">sum of directory counts (incl. root): 2002100</text>
+  <text x="28" y="253" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">sum of (files + directories + 1 commit) = objects with no sharing: 34250426</text>
+  <text x="28" y="274" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 这个循环的运行时间(秒,date 前后相减): 25.4</text>
+  <text x="600.0" y="319" text-anchor="middle" fill="#5c6675" font-size="11">W5d-storage-2005.log 第 31–41 行 · 图中每一行都逐字取自日志</text>
+</svg>

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 509" font-family="JetBrains Mono, Consolas, monospace" font-size="14">
+  <rect width="1200" height="509" fill="#0a0c10"/>
+  <rect x="8" y="8" width="1184" height="493" rx="10" fill="#0d1117" stroke="#30363d"/>
+  <path d="M8,42 L1192,42" stroke="#30363d"/>
+  <circle cx="30" cy="25" r="6" fill="#ff5f56"/><circle cx="50" cy="25" r="6" fill="#ffbd2e"/><circle cx="70" cy="25" r="6" fill="#27c93f"/>
+  <text x="600.0" y="30" text-anchor="middle" fill="#8892a0" font-size="13">Linux 虚拟机 git-lab · 实跑日志摘录</text>
+  <text x="28" y="64" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">git diff-tree -r --name-status &#x27;v2.6.12-rc2^{commit}&#x27; a419e6d</tspan></text>
+  <text x="28" y="85" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">M       drivers/net/e1000/e1000_main.c</text>
+  <text x="28" y="106" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># ===== 1. 层: 根目录 =====</text>
+  <text x="28" y="127" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">git ls-tree &#x27;v2.6.12-rc2^{tree}&#x27; | wc -l</tspan></text>
+  <text x="28" y="148" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">22</text>
+  <text x="28" y="169" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">git ls-tree &#x27;a419e6d^{tree}&#x27; | wc -l</tspan></text>
+  <text x="28" y="190" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">22</text>
+  <text x="28" y="211" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">git ls-tree &#x27;v2.6.12-rc2^{tree}&#x27; &gt; /home/lima.guest/lab/supp/lvl-old.txt; git ls-tree &#x27;a419e6d^{tree}&#x27; &gt; /home/lima.guest/lab/supp/lv</tspan></text>
+  <text x="28" y="232" xml:space="preserve" style="white-space:pre" fill="#e0e6f0">l-new.txt</text>
+  <text x="28" y="253" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">diff /home/lima.guest/lab/supp/lvl-old.txt /home/lima.guest/lab/supp/lvl-new.txt; echo &quot;exit=$?&quot;</tspan></text>
+  <text x="28" y="274" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">10c10</text>
+  <text x="28" y="295" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">&lt; 040000 tree 0f7a760bb8e08046dc02da0d04849b27e25c0914  drivers</text>
+  <text x="28" y="316" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">---</text>
+  <text x="28" y="337" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">&gt; 040000 tree a8cfb204cf6d4c791b3a0861500c6c2423919f48  drivers</text>
+  <text x="28" y="358" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">exit=1</text>
+  <text x="28" y="379" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">awk -F&#x27;\t&#x27; &#x27;FNR==NR{o[$2]=$0;next}{n[$2]=$0} END{for(k in o){if(k in n){if(o[k]==n[k])s++;else d++}else x++} for(k in n) if(!(k in o)</tspan></text>
+  <text x="28" y="400" xml:space="preserve" style="white-space:pre" fill="#e0e6f0">) x++; print &quot;identical=&quot; s+0 &quot; differ=&quot; d+0 &quot; one_side=&quot; x+0}&#x27; /home/lima.guest/lab/supp/lvl-old.txt /home/lima.guest/lab/supp/lvl-new</text>
+  <text x="28" y="421" xml:space="preserve" style="white-space:pre" fill="#e0e6f0">.txt | tee -a /home/lima.guest/lab/supp/lvl-sum.txt</text>
+  <text x="28" y="442" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">identical=21 differ=1 one_side=0</text>
+  <text x="600.0" y="487" text-anchor="middle" fill="#5c6675" font-size="11">W5b3-level-diff-2005.log 第 6–21 行 · 图中每一行都逐字取自日志</text>
+</svg>

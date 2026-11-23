@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 446" font-family="JetBrains Mono, Consolas, monospace" font-size="14">
+  <rect width="1200" height="446" fill="#0a0c10"/>
+  <rect x="8" y="8" width="1184" height="430" rx="10" fill="#0d1117" stroke="#30363d"/>
+  <path d="M8,42 L1192,42" stroke="#30363d"/>
+  <circle cx="30" cy="25" r="6" fill="#ff5f56"/><circle cx="50" cy="25" r="6" fill="#ffbd2e"/><circle cx="70" cy="25" r="6" fill="#27c93f"/>
+  <text x="600.0" y="30" text-anchor="middle" fill="#8892a0" font-size="13">Linux 虚拟机 git-lab · 实跑日志摘录</text>
+  <text x="28" y="64" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># ===== 2. 一个提交里有多少树和 blob =====</text>
+  <text x="28" y="85" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">git ls-tree -r -t A | awk &#x27;{print $2}&#x27; | sort | uniq -c</tspan></text>
+  <text x="28" y="106" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">    100 blob</text>
+  <text x="28" y="127" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">     25 tree</text>
+  <text x="28" y="148" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">git cat-file -t &#x27;A^{tree}&#x27;</tspan></text>
+  <text x="28" y="169" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">tree</text>
+  <text x="28" y="190" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 上面不含根树,所以一个提交里的树 = 上面的 tree 数 + 1(根树)</text>
+  <text x="28" y="211" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">git ls-tree -r -t B | awk &#x27;{print $2}&#x27; | sort | uniq -c</tspan></text>
+  <text x="28" y="232" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">    100 blob</text>
+  <text x="28" y="253" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">     25 tree</text>
+  <text x="28" y="274" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">git rev-list --objects A..B | while read h rest; do echo &quot;$h $(git cat-file -t $h) $rest&quot;; done</tspan></text>
+  <text x="28" y="295" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">8226fee7ecd75f4f3978b4d0bdd0e556572e5e7c commit </text>
+  <text x="28" y="316" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">9e539bbb85c320953954b6790842d0bf1ca9d94b tree </text>
+  <text x="28" y="337" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">e6fddaeb847ea9f8daf674662b9abe03cac705c2 tree d3</text>
+  <text x="28" y="358" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">22552ece25606fda5871f96662a37b69721d4976 tree d3/s2</text>
+  <text x="28" y="379" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">5bd63c32d3d2f9f5f76cdbb37a233c67b02f5702 blob d3/s2/f4.txt</text>
+  <text x="600.0" y="424" text-anchor="middle" fill="#5c6675" font-size="11">H3b-switch-objects.log 第 30–45 行 · 图中每一行都逐字取自日志</text>
+</svg>

@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1013" font-family="JetBrains Mono, Consolas, monospace" font-size="14">
+  <rect width="1200" height="1013" fill="#0a0c10"/>
+  <rect x="8" y="8" width="1184" height="997" rx="10" fill="#0d1117" stroke="#30363d"/>
+  <path d="M8,42 L1192,42" stroke="#30363d"/>
+  <circle cx="30" cy="25" r="6" fill="#ff5f56"/><circle cx="50" cy="25" r="6" fill="#ffbd2e"/><circle cx="70" cy="25" r="6" fill="#27c93f"/>
+  <text x="600.0" y="30" text-anchor="middle" fill="#8892a0" font-size="13">Mac 终端 · 一个新建的小仓库 demo(git 2.54.0) · S05z-plumbing(1/2)</text>
+  <text x="28" y="64" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 仓库已经做到第一次提交之后(HEAD = 5e79627);脚本已把 src/main.c 改成第二版</text>
+  <text x="28" y="85" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 下面不用 git add 和 git commit,改用五条底层命令;每条之后列出 .git 里新增和变了的文件</text>
+  <text x="28" y="106" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">git status --short</tspan></text>
+  <text x="28" y="127" xml:space="preserve" style="white-space:pre" fill="#a8b3c2"> M src/main.c</text>
+  <text x="28" y="148" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">git count-objects</tspan></text>
+  <text x="28" y="169" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">5 objects, 20 kilobytes</text>
+  <text x="28" y="190" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># ===== 第 1 步:把文件内容存成 blob =====</text>
+  <text x="28" y="211" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">git hash-object -w src/main.c</tspan></text>
+  <text x="28" y="232" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">cb4f446986c1758b30302a94a80e1b3b7527dc3d</text>
+  <text x="28" y="253" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># .git 里新增的文件(脚本前后对比算出来的,不是 git 的输出)</text>
+  <text x="28" y="274" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">.git/objects/cb/4f446986c1758b30302a94a80e1b3b7527dc3d</text>
+  <text x="28" y="295" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># .git 里内容变了的文件</text>
+  <text x="28" y="316" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># (没有)</text>
+  <text x="28" y="337" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">git ls-files -s src/main.c</tspan></text>
+  <text x="28" y="358" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">100644 21c95519c0624784ddc4edbbd0057a6bf3db08a8 0       src/main.c</text>
+  <text x="28" y="379" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">git count-objects</tspan></text>
+  <text x="28" y="400" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">6 objects, 24 kilobytes</text>
+  <text x="28" y="421" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># ===== 第 2 步:在 index 里把 src/main.c 这一行改成新 blob 的哈希 =====</text>
+  <text x="28" y="442" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">git update-index --cacheinfo 100644,cb4f446986c1758b30302a94a80e1b3b7527dc3d,src/main.c</tspan></text>
+  <text x="28" y="463" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># .git 里新增的文件(脚本前后对比算出来的,不是 git 的输出)</text>
+  <text x="28" y="484" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># (没有)</text>
+  <text x="28" y="505" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># .git 里内容变了的文件</text>
+  <text x="28" y="526" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">.git/index</text>
+  <text x="28" y="547" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">git ls-files -s src/main.c</tspan></text>
+  <text x="28" y="568" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">100644 cb4f446986c1758b30302a94a80e1b3b7527dc3d 0       src/main.c</text>
+  <text x="28" y="589" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">git count-objects</tspan></text>
+  <text x="28" y="610" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">6 objects, 24 kilobytes</text>
+  <text x="28" y="631" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># ===== 第 3 步:按 index 生成 tree =====</text>
+  <text x="28" y="652" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">git write-tree</tspan></text>
+  <text x="28" y="673" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">8983cd7ea0dbe7614427ad56dd1ba396ce9e4acd</text>
+  <text x="28" y="694" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># .git 里新增的文件(脚本前后对比算出来的,不是 git 的输出)</text>
+  <text x="28" y="715" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">.git/objects/83/494aebe23d6a30881a61c762d4b53c91274ca5</text>
+  <text x="28" y="736" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">.git/objects/89/83cd7ea0dbe7614427ad56dd1ba396ce9e4acd</text>
+  <text x="28" y="757" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># .git 里内容变了的文件</text>
+  <text x="28" y="778" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">.git/index</text>
+  <text x="28" y="799" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">git count-objects</tspan></text>
+  <text x="28" y="820" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">8 objects, 32 kilobytes</text>
+  <text x="28" y="841" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># ===== 第 4 步:生成 commit 对象(tree 用第 3 步的输出,parent 是第一次提交) =====</text>
+  <text x="28" y="862" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">GIT_AUTHOR_DATE=2026-11-21T10:05:00+08:00 GIT_COMMITTER_DATE=2026-11-21T10:05:00+08:00 git commit-tree 8983cd7ea0dbe7614427ad56dd1ba3</tspan></text>
+  <text x="28" y="883" xml:space="preserve" style="white-space:pre" fill="#e0e6f0">96ce9e4acd -p 5e79627c3727b78a3fa7acf0bb86864026214ae1 -m &#x27;second commit&#x27;</text>
+  <text x="28" y="904" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">30dd457270450d83b3a5e1e71daaa237cf80ac44</text>
+  <text x="28" y="925" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># .git 里新增的文件(脚本前后对比算出来的,不是 git 的输出)</text>
+  <text x="28" y="946" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">.git/objects/30/dd457270450d83b3a5e1e71daaa237cf80ac44</text>
+  <text x="600.0" y="991" text-anchor="middle" fill="#5c6675" font-size="11">实跑留档 2026-11-21 · 日志原文 src/logs/S05z-plumbing.log(第 1/2 张) · 图中每一行都逐字取自日志</text>
+</svg>

@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 929" font-family="JetBrains Mono, Consolas, monospace" font-size="14">
+  <rect width="1200" height="929" fill="#0a0c10"/>
+  <rect x="8" y="8" width="1184" height="913" rx="10" fill="#0d1117" stroke="#30363d"/>
+  <path d="M8,42 L1192,42" stroke="#30363d"/>
+  <circle cx="30" cy="25" r="6" fill="#ff5f56"/><circle cx="50" cy="25" r="6" fill="#ffbd2e"/><circle cx="70" cy="25" r="6" fill="#27c93f"/>
+  <text x="600.0" y="30" text-anchor="middle" fill="#8892a0" font-size="13">Linux 虚拟机 git-lab · 实跑日志摘录</text>
+  <text x="28" y="64" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">stat -c &#x27;%n size=%s mtime=%y ctime=%z ino=%i&#x27; src/main.c</tspan></text>
+  <text x="28" y="85" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">src/main.c size=76 mtime=2026-11-22 01:20:56.280385019 +0800 ctime=2026-11-22 01:20:56.280385019 +0800 ino=1854616</text>
+  <text x="28" y="106" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">git ls-files --debug src/main.c</tspan></text>
+  <text x="28" y="127" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">src/main.c</text>
+  <text x="28" y="148" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">  ctime: 1795281656:280385019</text>
+  <text x="28" y="169" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">  mtime: 1795281656:280385019</text>
+  <text x="28" y="190" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">  dev: 64769    ino: 1854616</text>
+  <text x="28" y="211" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">  uid: 502      gid: 1000</text>
+  <text x="28" y="232" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">  size: 76      flags: 0</text>
+  <text x="28" y="253" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">git status --short; echo &quot;exit=$?&quot;</tspan></text>
+  <text x="28" y="274" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">exit=0</text>
+  <text x="28" y="295" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># --- 2. 改内容(长度不变),再把修改时间放回 2026-11-22 01:20:56.280385019 +0800 ---</text>
+  <text x="28" y="316" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">sed -i &#x27;s/hello/HELLO/&#x27; src/main.c</tspan></text>
+  <text x="28" y="337" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">touch -d &#x27;2026-11-22 01:20:56.280385019 +0800&#x27; src/main.c</tspan></text>
+  <text x="28" y="358" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">stat -c &#x27;%n size=%s mtime=%y ctime=%z ino=%i&#x27; src/main.c</tspan></text>
+  <text x="28" y="379" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">src/main.c size=76 mtime=2026-11-22 01:20:56.280385019 +0800 ctime=2026-11-22 01:20:58.296387446 +0800 ino=1854622</text>
+  <text x="28" y="400" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">git hash-object src/main.c</tspan></text>
+  <text x="28" y="421" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">8446d79ac31013a187704f7043b662dac7648c94</text>
+  <text x="28" y="442" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">git ls-files -s src/main.c</tspan></text>
+  <text x="28" y="463" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">100644 21c95519c0624784ddc4edbbd0057a6bf3db08a8 0       src/main.c</text>
+  <text x="28" y="484" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># --- 4. core.trustctime=false ---</text>
+  <text x="28" y="505" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">strace -f -o ../trace-sed-noctime.txt -e trace=openat git -c core.trustctime=false status --short; echo &quot;exit=$?&quot;</tspan></text>
+  <text x="28" y="526" xml:space="preserve" style="white-space:pre" fill="#a8b3c2"> M src/main.c</text>
+  <text x="28" y="547" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">exit=0</text>
+  <text x="28" y="568" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">grep -E &#x27; = [0-9]+$&#x27; ../trace-sed-noctime.txt | grep -v O_DIRECTORY | sed -n -E &quot;s/^[0-9]+ +openat\([A-Za-z_0-9]+, \&quot;([^\&quot;]*)\&quot;.*/\1/</tspan></text>
+  <text x="28" y="589" xml:space="preserve" style="white-space:pre" fill="#e0e6f0">p&quot; | grep -v -e &#x27;^/&#x27; -e &#x27;^\.git/&#x27; &gt; ../trace-sed-noctime.txt.opens; echo count=$(wc -l &lt; ../trace-sed-noctime.txt.opens); cat ../trace-</text>
+  <text x="28" y="610" xml:space="preserve" style="white-space:pre" fill="#e0e6f0">sed-noctime.txt.opens</text>
+  <text x="28" y="631" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">count=1</text>
+  <text x="28" y="652" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">src/main.c</text>
+  <text x="28" y="673" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">git -c core.trustctime=false diff --stat; echo &quot;exit=$?&quot;</tspan></text>
+  <text x="28" y="694" xml:space="preserve" style="white-space:pre" fill="#a8b3c2"> src/main.c | 2 +-</text>
+  <text x="28" y="715" xml:space="preserve" style="white-space:pre" fill="#a8b3c2"> 1 file changed, 1 insertion(+), 1 deletion(-)</text>
+  <text x="28" y="736" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">exit=0</text>
+  <text x="28" y="757" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">git -c core.trustctime=false update-index --really-refresh; echo &quot;exit=$?&quot;</tspan></text>
+  <text x="28" y="778" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">src/main.c: needs update</text>
+  <text x="28" y="799" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">exit=1</text>
+  <text x="28" y="820" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">git -c core.trustctime=false status --short; echo &quot;exit=$?&quot;</tspan></text>
+  <text x="28" y="841" xml:space="preserve" style="white-space:pre" fill="#a8b3c2"> M src/main.c</text>
+  <text x="28" y="862" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">exit=0</text>
+  <text x="600.0" y="907" text-anchor="middle" fill="#5c6675" font-size="11">H1c-index-mtime-restore.log 第 41–77 行 · 图中每一行都逐字取自日志</text>
+</svg>

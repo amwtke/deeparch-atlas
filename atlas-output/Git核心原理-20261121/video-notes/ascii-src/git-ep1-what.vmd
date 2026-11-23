@@ -1,0 +1,866 @@
+# 第 1 集 What 阶段 — Git 在磁盘上到底存了什么，每条命令改了哪里？
+
+[intro-line] 今天从一个只有三个文件的小仓库讲起，看 Git 到底是什么，每条命令在磁盘上写了什么。
+
+## 1 开场
+
+[visual: spotlight]
+现在我们来看 What 阶段
+Git 到底是什么？
+
+[narration]
+这是 Git 系列的第 1 集。你每天敲 git add、git commit、git switch，但这几条命令在磁盘上到底写了什么，可能没有认真看过。
+
+这一集不讲为什么这样设计，只做一件事：拿一个小仓库，每敲一条命令，就打开 git 目录看一眼，记下新增了什么、改变了什么。为什么这样设计，放到第 2 集。
+
+---
+
+## 2 开头的问题
+
+[visual: text title=这个系列从一段话出发]
+这次我想探索 git 如何维护版本，分支，
+操作文件的，想了解 git 用什么技术，
+什么核心原理来解决这些问题的。
+比如，如何快速创建分支，如何快速切换分支，
+怎么支持切换分支的时候文件也快速的切换。
+三大区域的功能是什么，
+如何支持 git 完成这些工作的。
+
+[sidebar]
+版本怎么维护
+分支怎么建、怎么切
+文件怎么跟着换
+三大区域各管什么
+
+[narration]
+整个系列从这段话出发。你想弄清 Git 是怎么维护版本、维护分支、操作文件的，用的是什么技术，什么原理。
+
+话里有具体的例子：怎么快速创建分支，怎么快速切换分支，切换的时候文件怎么也跟着快速换掉。最后还问到三大区域各有什么功能。
+
+---
+
+## 3 三个问题和一个前提
+
+[visual: text title=拆成三个问题，加一个前提]
+1 Git 靠什么存下成千上万个版本
+2 建分支、切分支为什么快，
+  切分支时文件怎么跟着换
+3 工作目录、index、对象库
+  三个区域各管什么
+前提：没有一台大家都能写的服务器，
+所以每个人手里那份仓库必须自己什么都能做
+
+[sidebar]
+问题 1：怎么存
+问题 2：分支和切换
+问题 3：三个区域
+前提：没有中央服务器
+
+[narration]
+这段话可以拆成三个问题。第一，Git 靠什么存下成千上万个版本。第二，建分支、切分支为什么快，切分支时文件怎么跟着换。第三，工作目录、index、对象库这三个区域各管什么。
+
+整个系列还有一个前提：没有一台大家都能写的服务器。所以每个人手里那份仓库，必须自己什么都能做，不能事事问别的机器。
+
+这一集先看东西，回答是什么这一半。为什么这样设计，后面的集数再讲。
+
+---
+
+## 4 实验设计
+
+[visual: text title=实验设计：一个小仓库，每步之后看 .git]
+在一个空目录里建仓库 demo
+三个文件：README.md 43 字节，
+src/main.c 第一版 76、第二版 81 字节，
+src/util.c 44 字节
+连续跑 11 步：init、写文件、add、提交、
+改文件再提交、建分支、切分支……
+每步之后列出 .git 里新增的文件
+和内容变了的文件
+预期：每条命令只动 .git 里很少几个文件
+
+[sidebar]
+demo：三个文件
+11 步，每步一份日志
+固定作者和提交时间
+跑四遍，哈希不变
+
+[narration]
+先说实验怎么做。在一个空目录里建仓库 demo，先后有三个文件：README 文件 43 字节，主程序文件 main.c 第一版 76 字节、第二版 81 字节，util.c 44 字节。后面看到的对象大小，会和这些字节数对上。
+
+连续跑 11 步，每步做完，都列出 git 目录里新增了哪些文件、哪些文件内容变了。我们预期，每条命令只会动里面很少几个文件。
+
+脚本固定了作者和提交时间，同一个脚本在新目录里跑了四遍，13 个对象的哈希每遍都一样，结果可以复现。
+
+---
+
+## 5 总图，上半
+
+[visual: html_slide image="pics/01-overview.png" title=三个区域：工作目录、index、版本库]
+
+[step: auto]
+scroll auto
+
+[narration]
+先看总图。这张图要回答：Git 管的东西放在哪几个地方。图里每个方框是一个区域，实线箭头是命令，把内容从一个区域写到另一个区域，虚线箭头只是指向。
+
+最上面蓝色的是工作目录，就是你平时能看到、能编辑的那些文件，图里画了 README 和 main.c 两个。
+
+中间橙色的是 index，是下一次提交要包含哪些文件的清单。也有人叫它暂存区，之后我们都叫它 index。它在磁盘上是 git 目录里的一个文件。
+
+---
+
+## 6 总图，下半
+
+[visual: html_slide image="pics/01-overview.png" title=总图：版本库里的对象库和引用]
+
+[step: auto]
+scroll auto
+
+[narration]
+再看下面带边框的版本库，里面有两样。紫色的是对象库，存全部历史，只增不改。里面只有三种对象：文件对象 blob 存一个文件的内容；目录对象 tree 存一个目录里有哪些名字；提交对象 commit 存一次提交。
+
+绿色的是引用：分支文件记下分支指向哪次提交，HEAD 记下当前在哪个分支。
+
+再看箭头上的命令。git add 把内容存成 blob，再在 index 里记下它的哈希。git commit 按 index 生成 tree 和 commit，再让分支指向新提交。最右边是切分支，让 index 和工作目录跟着换，后面看结果。
+
+---
+
+## 7 新建仓库
+
+[visual: html_slide image="pics/tall/01-shot-s01-init-a.png" title=实测：git init 之后 git 目录里有什么]
+
+[step: 第一屏]
+scroll 0
+
+[step: 第二屏]
+scroll 560
+
+[narration]
+第一步，git init 新建仓库。我们想知道：一个刚建好、还没有任何提交的仓库，git 目录里已经有什么。
+
+看输出。git 目录里已经有 HEAD、config 这些固定文件，还有一批示例脚本。objects 和 refs 下面只有空目录。
+
+HEAD 的内容是指向 main 分支，但 main 这个分支文件还不存在，因为还没有任何提交。这时也没有 index 这个文件，没有任何对象。
+
+---
+
+## 8 写两个文件
+
+[visual: html_slide image="pics/tall/01-shot-s02-write.png" title=实测：只在工作目录写文件，git 目录没有变化]
+
+[step: 第一屏]
+scroll 0
+
+[step: 第二屏]
+scroll 358
+
+[narration]
+第二步，只往工作目录里写 README 文件和主程序文件。问题是：Git 会不会因此保存什么？
+
+输出里，git 目录没有任何新增，也没有任何文件内容变化。git status 显示这两个文件前面是两个问号：Git 看到了它们，但还没有登记。
+
+列出 index 内容的命令没有输出，说明 index 里什么都没有。所以只在工作目录里写文件，Git 不保存任何东西。
+
+---
+
+## 9 git add
+
+[visual: html_slide image="pics/tall/01-shot-s03-add.png" title=实测：git add 之后]
+
+[step: 第一屏]
+scroll 0
+
+[step: 第二屏]
+scroll 661
+
+[narration]
+第三步，git add。问题是：add 存了什么，存在哪里？
+
+git 目录新增三个文件：一个 index，两个对象文件。用查看对象的命令看，两个对象都是 blob，大小 43 和 76 字节，正好等于两个文件的字节数，打出来就是文件内容。
+
+blob 里没有文件名。文件名登记在 index 里：每一行是模式、blob 的哈希、一个 0、路径。对象文件的位置，是哈希前 2 位当目录名，后 38 位当文件名，文件是压缩过的。
+
+---
+
+## 10 第一次提交
+
+[visual: html_slide image="pics/tall/01-shot-s04-commit1-a.png" title=实测：第一次提交之后]
+
+[step: 第一屏]
+scroll 0
+
+[step: 第二屏]
+scroll 493
+
+[narration]
+第四步，第一次提交。问题是：提交又多写了什么？
+
+新增了 3 个对象：一个 commit，一个根目录的 tree，一个 src 目录的 tree。另外多了几个文件：分支文件 main，两个日志文件，还有提交说明文件。
+
+分支文件 main 第一次出现，41 字节，内容是这次提交的 40 位哈希，加一个换行。到这里对象库一共 5 个对象：2 个 blob，2 个 tree，1 个 commit。
+
+---
+
+## 11 三个对象的内容
+
+[visual: code_explain lang=bash title="实测：第一次提交的 commit、根 tree、src tree（git cat-file -p）"]
+tree f50ddd4220234df7fe7e3c446efacf9143496191
+author Demo User <demo@example.com> 1795226400 +0800
+committer Demo User <demo@example.com> 1795226400 +0800
+
+first commit
+
+100644 blob 1a1d68ef1537738d7a47fa2ed5b6c588f7cf1420    README.md
+040000 tree ad2abc3ce46872d5b75f87e03951e5fde3aaa17e    src
+
+100644 blob 21c95519c0624784ddc4edbbd0057a6bf3db08a8    main.c
+===HIGHLIGHT===
+lines=1-1
+commit 第一行是根 tree 的哈希
+从这里能找到整个目录
+===HIGHLIGHT===
+lines=2-5
+作者、提交者、时间、提交说明
+没有文件内容，也没有改了哪几行
+时间是 1970 年起的秒数加时区
+===HIGHLIGHT===
+lines=7-8
+根 tree 两行：模式、类型、哈希、名字
+README.md 对应一个 blob
+src 对应另一个 tree
+===HIGHLIGHT===
+lines=10-10
+src 这个 tree 只有一行
+main.c 对应第一版的 blob
+
+[narration]
+打开这三个新对象。commit 的第一行是根 tree 的哈希，后面是作者、提交者、时间和说明，没有文件内容，也没有改了哪几行。
+
+根 tree 有两行，每行是模式、类型、哈希、名字：README 指向一个 blob，src 指向另一个 tree。src 这个 tree 只有一行：主程序文件，指向第一版的 blob。
+
+---
+
+## 12 对象怎么连
+
+[visual: ascii title=从分支文件出发，顺着哈希走到每个文件]
+┌──────────────────────────────────┐
+│ main：41 字节，写着 5e79627      │
+└──────────────────────────────────┘
+                 ▼
+┌──────────────────────────────────┐
+│ commit 5e79627                   │
+│ 记着：根 tree f50ddd4            │
+└──────────────────────────────────┘
+                 ▼
+┌──────────────────────────────────┐
+│ 根 tree f50ddd4                  │
+│ README.md -> blob 1a1d68e        │
+│ src       -> tree ad2abc3        │
+└──────────────────────────────────┘
+        ▼                     ▼
+┌──────────────────┐  ┌──────────────────┐    ┌──────────────────────┐
+│ blob 1a1d68e     │  │ tree ad2abc3     │    │ blob 21c9551         │
+│ README.md 的内容 │  │ src 目录的清单   │ -> │ main.c 第一版的内容  │
+└──────────────────┘  └──────────────────┘    └──────────────────────┘
+
+[sidebar]
+main：分支文件
+commit：一次提交
+tree：一个目录
+blob：一个文件
+
+[narration]
+把这五个对象连起来，从上往下读，每个方框里的哈希就是下一个方框。main 文件里是 commit 的哈希，commit 里是根 tree 的哈希，根 tree 里是 README 的 blob 和 src 子 tree，子 tree 里是主程序文件的 blob。
+
+所以从分支名出发，顺着哈希能找到这次提交的每个文件。对象之间只有哈希这一种连接。
+
+---
+
+## 13 第二次提交
+
+[visual: html_slide image="pics/tall/01-shot-s05-commit2-a.png" title=实测：改 main.c，add，第二次提交]
+
+[step: 第一屏]
+scroll 0
+
+[step: 第二屏]
+scroll 694
+
+[narration]
+接下来改主程序文件，只把打印的那一行改了，再 add、commit。问题是：只改了一个文件，对象库会多出什么？
+
+改完还没 add 时，git status 显示第二列有一个 M。add 加 commit 之后，新增了 4 个对象，对象库共 9 个。
+
+新 commit 比第一次多了一行 parent，指向上一次提交。分支文件 main 的内容，从第一次提交的哈希，变成了第二次提交的哈希。
+
+---
+
+## 14 第二次提交新增的 4 个对象
+
+[visual: ascii title=只改 main.c，第二次提交新增 4 个对象]
+┌───────────────────────────────┐   ┌───────────────────────────────┐
+│ 第一次提交的根 tree           │   │ 第二次提交的根 tree           │
+├───────────────────────────────┤   ├───────────────────────────────┤
+│ README.md  blob 1a1d68e       │   │ README.md  blob 1a1d68e       │
+│ src        tree ad2abc3       │   │ src        tree 83494ae       │
+│                               │   │                               │
+│ src 里只有 main.c 第一版      │   │ src 是新 tree，里面是第二版   │
+└───────────────────────────────┘   └───────────────────────────────┘
+
+只改 main.c，新增 4 个对象，对象库 5 -> 9：
+┌──────────────────────────────────────────────┐
+│ blob cb4f446    main.c 第二版                │
+│ tree 83494ae    新的 src 目录                │
+│ tree 8983cd7    新的根目录                   │
+│ commit 30dd457  第二次提交，带 parent        │
+└──────────────────────────────────────────────┘
+
+[sidebar]
+没改的 README.md 复用
+路径上的 tree 全换新
+新增 4 个对象
+
+[narration]
+为什么改一个文件要新增 4 个对象？看两栏，是两次提交的根 tree。README 那行两边相同，指向同一个 blob：没改，就没有再存一份。
+
+src 那行变了。主程序文件变了，有新 blob；src 这个 tree 登记着它的哈希，所以也是新 tree；根 tree 登记着 src 的哈希，也是新的；再加新 commit，共 4 个。
+
+改一个文件，从它所在目录到根目录，每层 tree 都换成新的，没改的继续用原来的。
+
+---
+
+## 15 第二次提交的 commit
+
+[visual: code_explain lang=bash title="实测：第二次提交的 commit（git cat-file -p）"]
+tree 8983cd7ea0dbe7614427ad56dd1ba396ce9e4acd
+parent 5e79627c3727b78a3fa7acf0bb86864026214ae1
+author Demo User <demo@example.com> 1795226700 +0800
+committer Demo User <demo@example.com> 1795226700 +0800
+
+second commit
+===HIGHLIGHT===
+lines=1-1
+新的根 tree
+列出全部条目，不只是改动的部分
+===HIGHLIGHT===
+lines=2-2
+parent：上一次提交的哈希
+提交一个接一个连成链
+===HIGHLIGHT===
+lines=3-6
+作者、时间、说明
+仍然没有文件内容
+
+[narration]
+第二次提交的 commit，第一行是新根 tree，它列出全部条目，不只是改动的部分。每次提交记下整个目录当时的样子，这就是快照。
+
+第二行是新出现的 parent，写着上一次提交的哈希。有了它，每次提交都知道自己从哪来，提交连成一条链。第一版的 blob 仍在对象库里，没改也没删。
+
+---
+
+## 16 三个时刻报幕
+
+[visual: spotlight]
+三个时刻
+改完、add 完、commit 完，main.c 各是哪一版？
+
+[narration]
+刚才第二次提交，其实是三个动作：改文件，add，commit。这三个动作之间，工作目录、index、版本库里的主程序文件，各是哪一版？这是这一集最要紧的问题。
+
+---
+
+## 17 三个时刻那张表
+
+[visual: ascii title=三个时刻：三个地方的 main.c 各是哪一版]
+┌────────────────────┬──────────────┬──────────────┬──────────────┐
+│ 看什么             │ 时刻 1       │ 时刻 2       │ 时刻 3       │
+│                    │ 改完 没 add  │ add 完       │ commit 完    │
+├────────────────────┼──────────────┼──────────────┼──────────────┤
+│ 工作目录的 main.c  │ 第二版       │ 第二版       │ 第二版       │
+├────────────────────┼──────────────┼──────────────┼──────────────┤
+│ index 里登记的     │ 第一版       │ 第二版       │ 第二版       │
+├────────────────────┼──────────────┼──────────────┼──────────────┤
+│ 对象库有第二版吗   │ 没有         │ 有           │ 有           │
+├────────────────────┼──────────────┼──────────────┼──────────────┤
+│ main 指向的提交里  │ 第一版       │ 第一版       │ 第二版       │
+├────────────────────┼──────────────┼──────────────┼──────────────┤
+│ main 文件的内容    │ 5e79627      │ 5e79627      │ 30dd457      │
+├────────────────────┼──────────────┼──────────────┼──────────────┤
+│ 对象总数           │ 5            │ 6            │ 9            │
+├────────────────────┼──────────────┼──────────────┼──────────────┤
+│ git status --short │  M src/main.c│ M  src/main.c│ 无输出       │
+└────────────────────┴──────────────┴──────────────┴──────────────┘
+
+[sidebar]
+时刻 1：改完没 add
+时刻 2：add 完
+时刻 3：commit 完
+
+[narration]
+先说怎么读。每列是一个时刻，每行是一个地方或一个数；最后一列的 main 指向的提交，指 main 当前指向的那次提交里，主程序文件是哪一版。
+
+时刻 1，改完没 add。工作目录是第二版，刚改完。index 还是第一版，没 add。对象库里还没有第二版，总数 5。main 指向的提交里是第一版。
+
+时刻 2，add 完没 commit。工作目录还是第二版。index 换成第二版，add 就是改 index 这一行。第二版内容存进了对象库，总数 6。但 main 没动，提交里还是第一版。
+
+时刻 3，commit 完。总数 9，多出两个 tree 和一个 commit。main 文件换成新提交的哈希，提交里是第二版，三处才一致。最后一行是 git status 的输出：时刻 1 的 M 在第二列，时刻 2 在第一列，时刻 3 没有输出。
+
+---
+
+## 18 三个时刻的实测
+
+[visual: html_slide image="pics/tall/01-shot-s05x-moments-a.png" title=实测：把第二次提交拆成三个时刻]
+
+[step: 第一屏]
+scroll 0
+
+[step: 第二屏]
+scroll 694
+
+[narration]
+这张表是实测的。另写脚本，先做到第一次提交，再把第二次提交拆成三个时刻，每个时刻打印同样几样东西，两个新目录各跑一遍，日志逐字节相同。
+
+时刻 1 里有一条只算哈希、不写入的命令，它算出工作目录里主程序文件的哈希，和 index 里登记的不是同一个。拿它去查对象库，报错，说明第二版还没存进去。
+
+再看 git diff。时刻 2 里，工作目录和提交里的版本不一样，不带选项的 git diff 却没有输出，加了选项的才列出文件。时刻 1 正好相反。所以 add 完再敲 git diff，看不到刚才的改动。
+
+---
+
+## 19 五步，add 的两步
+
+[visual: html_slide image="pics/tall/01-add-commit-steps.png" title=git add 拆成两步，每一步只写一个地方]
+
+[step: 第一屏]
+scroll 0
+
+[step: 第二屏]
+scroll 320
+
+[narration]
+为看清每一格为什么变，把 add 和 commit 拆成五条只做一件事的底层命令，把第二次提交重做一遍。
+
+图怎么读：横向四列是工作目录、index、对象库、引用 main；纵向从上到下是五步；亮着的格子是这一步写了的地方。左边括号标出前两步是 git add，后三步是 git commit，右边标出时刻 1、2、3。
+
+起点是时刻 1：工作目录第二版，index 第一版，对象库 5 个，main 指向第一次提交。第 1 步读工作目录的文件存成 blob，只有对象库亮，变成 6 个。第 2 步把 index 里这一行换成新哈希，只有 index 亮，这就是时刻 2。
+
+---
+
+## 20 五步，commit 的三步
+
+[visual: html_slide image="pics/tall/01-add-commit-steps.png" title=git commit 拆成三步，没有一步读工作目录]
+
+[step: 第一屏]
+scroll 0
+
+[step: 第二屏]
+scroll 320
+
+[narration]
+第 3 步按 index 生成两个 tree，对象库变成 8 个。第 4 步生成 commit，里面写着根 tree、parent、作者、时间、说明，变成 9 个。第 5 步把 main 文件改成新提交的哈希，只有引用那格亮，这就是时刻 3。
+
+左下角那行小字：后三步没有一步读工作目录，提交进去的是 index 里登记的版本。五步做出来的 commit，和平时 add 加 commit 做出来的完全相同。
+
+---
+
+## 21 为什么是这个顺序
+
+[visual: ascii title=五步的顺序：先存被记哈希的，最后改 main]
+┌───┬──────────────────────────┐
+│ 1 │ 存 blob，对象 5 -> 6     │
+├───┼──────────────────────────┤
+│ 2 │ index 换成新 blob 的哈希 │
+├───┼──────────────────────────┤
+│ 3 │ 存两个 tree，对象 6 -> 8 │
+├───┼──────────────────────────┤
+│ 4 │ 存 commit，对象 8 -> 9   │
+├───┼──────────────────────────┤
+│ 5 │ 最后改 main              │
+└───┴──────────────────────────┘
+
+[sidebar]
+共 5 步
+从上往下是先后顺序
+
+[narration]
+这个顺序有三条原因。一，文件内容只存在对象库里，别处只记哈希：index、tree、commit、main 各记下一层的哈希。
+
+二，所以先存被记哈希的，再存记它的：blob、tree、commit，最后才改 main。
+
+三，后三步没有一步读工作目录，commit 只读 index。下一个实验就用到这一点。
+
+---
+
+## 22 第三版不 add 就提交
+
+[visual: html_slide image="pics/tall/01-shot-s05y-third-version-a.png" title=实测：add 之后改成第三版，不 add 就提交]
+
+[step: 第一屏]
+scroll 0
+
+[step: 第二屏]
+scroll 694
+
+[narration]
+问题：add 之后又把主程序文件改成第三版，没有再 add 就 commit，提交里是哪一版？第三版只把打印那一行改成 hello 逗号 git v3。
+
+提交前，三处是三个版本：工作目录第三版，index 第二版，提交第一版。git status 两列都有 M：对照前面，时刻 1 的 M 在第二列，时刻 2 的在第一列，现在两处都不一样，所以两列都有。
+
+提交后，提交里是第二版，不是第三版，哈希和前面正常做的第二次提交完全一样。第三版没进对象库，查它报错，总数仍是 9。提交里有什么由 index 决定，和提交那刻工作目录里是什么无关。要让第三版进下一次提交，得再 add。
+
+---
+
+## 23 停在第 4 步，左边
+
+[visual: html_slide image="pics/01-unreachable-commit.png" title=停在第 4 步：新提交存进去了，但没有引用指向它]
+
+[step: auto]
+scroll auto
+
+[narration]
+如果做完第 4 步就停，没做第 5 步，会怎样？这个实验模拟的是命令做到第 4 步就不再往下做。
+
+图怎么读：左边是停在第 4 步，右边是做完第 5 步；绿色是引用，紫色是 commit，虚线是只记哈希的指向，红色是没有引用能走到的 commit。
+
+看左边：main 记的还是第一次提交，从它出发只能走到第一次提交。对象库里第二次提交是红色的，它有 parent 指向第一次提交，却没有引用指向它。
+
+---
+
+## 24 做完第 5 步，右边
+
+[visual: html_slide image="pics/01-unreachable-commit.png" title=做完第 5 步：差别只在 main 这一个文件]
+
+[step: auto]
+scroll auto
+
+[narration]
+看右边，做完第 5 步。main 记的是第二次提交，先走到它，再顺着 parent 走到第一次提交，两个都走得到。
+
+两边对象库里的东西完全一样，唯一的差别是 main 这一个 41 字节的文件里写的哪个哈希。图下的字是说：git log 从 HEAD 出发顺着 parent 往回走，走不到的不显示。
+
+---
+
+## 25 停在第 4 步的实测
+
+[visual: html_slide image="pics/tall/01-shot-s05za-stop-before-ref.png" title=实测：做完第 4 步就停]
+
+[step: 第一屏]
+scroll 0
+
+[step: 第二屏]
+scroll 493
+
+[narration]
+实测一致。git log 只列出第一次提交，git status 的 M 在第一列，和 add 完没 commit 时一样。检查仓库的 git fsck 只报一行：有一个没人指向的提交，没有别的问题。
+
+这次提交没丢：对象总数是 9，把哈希直接交给 git log，就列出两次提交。所以 git log 是从分支文件出发顺着 parent 往回走，不是到对象库里找提交。
+
+补上第 5 步，git log 列出两次，git status 和 git fsck 都没有输出。真断电可能有文件没落盘，这个实验没有模拟。
+
+---
+
+## 26 建分支的实验设计
+
+[visual: text title=建分支：写完那一刻，git log feature 能列几次提交]
+先把仓库做到第二次提交，只有 main 一个分支
+1 git branch feature
+2 不用 git branch，手写文件 byhand，内容同 feature
+3 手写文件 old，内容是第一次提交的哈希
+预期：feature 和 byhand 列出两次提交
+old 只列出一次，对象总数不变
+
+[sidebar]
+feature：git branch 建
+byhand：手写，同一个哈希
+old：手写，第一次提交
+
+[narration]
+分支就是一个 41 字节的文件，里面是一个提交的哈希。那手写这样一个文件，Git 应该也认。
+
+实验三件事：用 git branch 建 feature；直接手写文件 by hand，内容同 feature；手写文件 old，内容是第一次提交的哈希。预期 feature 和 by hand 的 git log 列出两次提交，old 一次，对象总数不变。
+
+---
+
+## 27 git branch feature
+
+[visual: html_slide image="pics/tall/01-shot-s06-branch.png" title=实测：git branch feature]
+
+[step: 第一屏]
+scroll 0
+
+[step: 第二屏]
+scroll 526
+
+[narration]
+先看正常建分支。git branch feature 之后，git 目录只多了两个文件：分支文件 feature，和它的日志文件。
+
+feature 文件 41 字节，内容和 main 一样，指向第二次提交。对象总数还是 9，没有新增任何对象。工作目录和 index 都没变。
+
+HEAD 仍然指向 main：建分支不会自动切过去。
+
+---
+
+## 28 手写分支文件
+
+[visual: html_slide image="pics/tall/01-shot-s06x-branch-by-hand-a.png" title=实测：手写分支文件，git 也认]
+
+[step: 第一屏]
+scroll 0
+
+[step: 第二屏]
+scroll 728
+
+[narration]
+手写 by hand，写入第二次提交的哈希，数字节是 41，就是 40 位哈希加一个换行。写完 git branch 清单里就有它，git log by hand 和 feature 一样，对象总数仍是 9。
+
+手写 old，写第一次提交的哈希，git log old 只有一行。分支文件里写哪个哈希，列出来的就是从那个提交往回的一段。
+
+git branch 建的有日志文件，手写的没有；手写后 git fsck 没有输出。建分支的工作量，就是写一个 41 字节的文件。
+
+---
+
+## 29 切到 feature
+
+[visual: html_slide image="pics/01-shot-s07-switch-feature.png" title=实测：git switch feature]
+
+[step: auto]
+scroll auto
+
+[narration]
+再看切分支。这时 main 和 feature 指向同一个提交，切到 feature，Git 要动什么？
+
+输出里，内容变了的只有 HEAD，变成指向 feature，和 HEAD 的日志文件。工作目录没变，index 一个字节也没变。git status 只有一行，表示在 feature，没有文件被列出。
+
+---
+
+## 30 在 feature 上提交
+
+[visual: html_slide image="pics/tall/01-shot-s08-commit3-a.png" title=实测：在 feature 上做第三次提交]
+
+[step: 第一屏]
+scroll 0
+
+[step: 第二屏]
+scroll 627
+
+[narration]
+在 feature 上加 util.c，add，提交。分支往前走一步，磁盘上变了什么？
+
+新增 4 个对象：util.c 的 blob，新 src tree，新根 tree，新 commit，parent 是第二次提交。feature 文件变成新提交的哈希，main 不变。对象库共 13 个。
+
+---
+
+## 31 切回 main
+
+[visual: html_slide image="pics/tall/01-shot-s09-switch-main.png" title=实测：git switch main]
+
+[step: 第一屏]
+scroll 0
+
+[step: 第二屏]
+scroll 224
+
+[narration]
+切回 main，两个分支指向的提交不一样了。HEAD 变回指向 main；列出 src，只剩主程序文件，util.c 没有了；index 只剩两条。
+
+看清单：git 目录没有新增文件，内容变了的只有 HEAD、index 和 HEAD 的日志，对象库没动。
+
+---
+
+## 32 切回 feature
+
+[visual: html_slide image="pics/tall/01-shot-s10-switch-back.png" title=实测：再切回 feature，util.c 回来]
+
+[step: 第一屏]
+scroll 0
+
+[step: 第二屏]
+scroll 392
+
+[narration]
+再切回 feature，util.c 能原样回来吗？能：打开内容和当初一样，index 变回三条。git 目录同样没有新增文件，变的只有 HEAD、index 和 HEAD 的日志。util.c 能回来，是因为它的内容一直以 blob 存在对象库里。
+
+---
+
+## 33 切分支小结
+
+[visual: ascii title=切分支和在分支上提交，.git 里改了什么]
+┌───┬───────────────────┬──────────────────────────────────────────┐
+│ 1 │ 切到 feature      │ 两个分支指向同一个提交，只改 HEAD        │
+├───┼───────────────────┼──────────────────────────────────────────┤
+│ 2 │ 在 feature 上提交 │ 新增 4 个对象，只改写 feature 文件，main │
+│   │                   │ 留在原处                                 │
+├───┼───────────────────┼──────────────────────────────────────────┤
+│ 3 │ 切回 main         │ 改 HEAD 和 index，util.c 从工作目        │
+│   │                   │ 录里消失                                 │
+├───┼───────────────────┼──────────────────────────────────────────┤
+│ 4 │ 切回 feature      │ util.c 原样回来，对象库没动              │
+└───┴───────────────────┴──────────────────────────────────────────┘
+
+[sidebar]
+切到 feature
+在 feature 上提交
+切回 main
+切回 feature
+
+[narration]
+四步放在一起。切到 feature，只改 HEAD。在 feature 上提交，新增 4 个对象，只改 feature 文件。切回 main，改 HEAD 和 index，util.c 从工作目录消失。切回 feature，util.c 回来。
+
+两次切换对象库都没动，工作目录里的文件却增减了。Git 怎么决定动哪些文件，这一集只记现象，后面再讲。
+
+---
+
+## 34 13 个对象，上半
+
+[visual: html_slide image="pics/tall/01-example-objects.png" title=13 个对象：引用、commit、根 tree]
+
+[step: 第一屏]
+scroll 0
+
+[step: 第二屏]
+scroll 256
+
+[narration]
+三次提交、两个分支，对象库一共 13 个对象。这张图把它们的关系画出来。怎么读：纵向五层，从上到下是引用、commit、根 tree、src tree、blob；紫色是对象，绿色是引用，虚线箭头是指向，箭头上的字是 tree 里登记的名字或 commit 的字段名。
+
+最上层：main 指向第二次提交，feature 指向第三次提交，HEAD 指向 feature。第二层三个 commit，后两个各有 parent 指向前一个，每个 commit 通过 tree 指向一个根 tree。
+
+---
+
+## 35 13 个对象，下半
+
+[visual: html_slide image="pics/tall/01-example-objects.png" title=13 个对象：哪些被共用]
+
+[step: 第一屏]
+scroll 0
+
+[step: 第二屏]
+scroll 256
+
+[sidebar]
+C1·相邻版本大多相同
+C2·版本要记来源
+
+[narration]
+往下看。三个根 tree 各指向一个 src tree，共三个。三个根 tree 都有一条 README 的线，落在同一个 blob 上：README 的 blob 被三个根 tree 共用，只存了一份。
+
+最下层有 4 个 blob。主程序文件第二版的 blob 被两个 src tree 共用；util.c 的 blob 只有第三次提交用到。
+
+所以是 3 个 commit、6 个 tree、4 个 blob。没改的不再多存一份，这是 C1，相邻版本大多相同的结果；每个 commit 记有 parent，这是 C2，版本要记来源。
+
+---
+
+## 36 三种对象
+
+[visual: layers title=三种对象各存什么，只靠哈希互相指向]
+分支文件：41 字节，里面是一个提交的哈希
+commit：根 tree 的哈希、parent、作者、时间、说明
+tree：一个目录的清单，每行是模式、类型、哈希、名字
+blob：一个文件的内容，字节原样，没有文件名
+
+[narration]
+再总结三种对象。blob 存一个文件的内容，没有文件名；tree 存一个目录的清单，只有哈希，没有内容；commit 存根 tree、parent、作者、时间、说明，没有改了什么。
+
+实验里看到：内容相同哈希就相同，README 的 blob 三次提交是同一个；脚本重跑，13 个哈希一致。哈希用什么算，第 2 集讲。
+
+---
+
+## 37 三个区域各管什么
+
+[visual: ascii title=三个区域各自保存一份内容，可以互不相同]
+┌──────────┬────────────────────────┬──────────────────────────────┐
+│ 区域     │ 磁盘上的位置           │ 管什么                       │
+├──────────┼────────────────────────┼──────────────────────────────┤
+│ 工作目录 │ demo/ 下               │ 你正在编辑的那一份           │
+│          │ .git 以外的文件        │                              │
+├──────────┼────────────────────────┼──────────────────────────────┤
+│ index    │ .git/index             │ 下一次提交的清单：           │
+│          │                        │ 每个路径对应哪个 blob        │
+├──────────┼────────────────────────┼──────────────────────────────┤
+│ 版本库   │ .git/objects/          │ 对象库：存所有版本的内容     │
+│          │ .git/refs/             │ 引用：记分支指向哪次提交     │
+│          │ .git/HEAD              │ HEAD：记当前在哪个分支       │
+└──────────┴────────────────────────┴──────────────────────────────┘
+
+[sidebar]
+工作目录：编辑的那份
+index：下一次提交的清单
+版本库：对象库加引用
+
+[narration]
+回到第三个问题。工作目录是 demo 目录下 git 目录以外的文件，管你正在编辑的那一份。index 是 git 目录里的一个文件，管下一次提交的清单。版本库里，对象库存所有版本，引用记分支指向哪次提交，HEAD 记当前分支。
+
+三个区域可以互不相同。实验里有四个这样的时刻：写完文件，index 和对象库都是空的；改完没 add；add 完没 commit；add 之后又改成第三版，三处是三个版本。
+
+---
+
+## 38 Git 不是什么
+
+[visual: text title=Git 不是什么]
+1 不是按差异存的：新的根 tree 列出全部条目
+2 不是 GitHub：实验全程没联网，没有远程仓库
+3 不是把整个文件夹再复制一份：
+  README.md 三次提交只存了一份
+.git 里全是普通的文件和目录
+
+[sidebar]
+不是按差异存
+不是 GitHub
+不是整份复制
+对象是压缩文件
+
+[narration]
+Git 不是三样东西。不是按差异存的：新的根 tree 列出全部条目，记的是整个目录的清单。不是 GitHub：Git 是本机上的程序加一个 git 目录，实验全程没联网。
+
+不是把整个文件夹再复制一份：README 的内容三次提交只存了一份。git 目录里全是普通文件和目录，对象是压缩文件，分支是文本文件。
+
+---
+
+## 39 留给后面的问题
+
+[visual: text title=留给后面的六个问题]
+1 每次提交都是完整的，仓库为什么不会越来越大
+2 分支只有 41 字节，切分支怎么知道动哪些文件
+3 哈希拿什么算，换目录重跑为什么一个都不变
+4 index 除了清单，还记了什么
+5 提交为什么要经过 index
+6 五步里为什么最后才改 main
+
+[sidebar]
+线索：main.c 两版两个 blob
+线索：切到 feature 没动文件
+线索：切回 main 删了 util.c
+线索：两遍日志逐行相同
+
+[narration]
+留下六个问题，后面逐个回答。一，每次提交都是完整的，仓库为什么不会越来越大；线索是主程序文件两版是 76 和 81 字节两个完整 blob。二，切分支怎么知道动哪些文件；线索是切到 feature 没动文件，切回 main 删了 util.c。三，哈希拿什么算。
+
+四，提交后 index 的输出没变，文件内容却变了，它还记有什么。五，提交为什么要经过 index。六，为什么最后才改 main。
+
+---
+
+## 40 本集总结
+
+[visual: html_slide image="pics/ep1-summary-card.png" title=第 1 集总结：Git 是什么]
+
+[step: auto]
+scroll auto
+
+[narration]
+收一下。第一，对象库里只有 blob、tree、commit 三种对象，只增不改，靠哈希互相指向。第二，改一个文件，新增 4 个对象，没改的继续共用。
+
+第三，三个时刻对象总数是 5、6、9，index 最先变，提交只看 index。第四，分支是一个 41 字节的文件，建分支就是写它，手写也行。第五，切分支改 HEAD、index 和工作目录，对象库不动。
+
+---
+
+## 41 下集预告
+
+[visual: spotlight]
+本集就到这里，下集见
+下一集：更早的做法，在哪里做不下去
+
+[narration]
+你现在能指着 git 目录里的文件，说出每条命令改了哪里。还不知道的是，为什么要这样存。
+
+下一集回到 2005 年的内核源码，把更早的几种做法各跑一遍，看它们在哪里做不下去。本集就到这里，下集见。
+
+---

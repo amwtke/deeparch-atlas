@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 362" font-family="JetBrains Mono, Consolas, monospace" font-size="14">
+  <rect width="1200" height="362" fill="#0a0c10"/>
+  <rect x="8" y="8" width="1184" height="346" rx="10" fill="#0d1117" stroke="#30363d"/>
+  <path d="M8,42 L1192,42" stroke="#30363d"/>
+  <circle cx="30" cy="25" r="6" fill="#ff5f56"/><circle cx="50" cy="25" r="6" fill="#ffbd2e"/><circle cx="70" cy="25" r="6" fill="#27c93f"/>
+  <text x="600.0" y="30" text-anchor="middle" fill="#8892a0" font-size="13">Linux 虚拟机 git-lab · 实跑日志摘录</text>
+  <text x="28" y="64" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">git verify-pack -v .git/objects/pack/pack-2ef25f24d6a64cd0d7fd055dc10b0a7f4ef8f062.idx &gt; &lt;临时文件&gt;</tspan></text>
+  <text x="28" y="85" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">1.559 real 1.864 user 0.071 sys</text>
+  <text x="28" y="106" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># verify-pack 行格式: 对象名 类型 未压缩大小 pack里大小 偏移 [深度 基对象名](只有差分才有后两列)</text>
+  <text x="28" y="127" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">awk 取出第一列在这些 blob 名里的行</tspan></text>
+  <text x="28" y="148" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">f69c4a5361e3b8eae8f092d9718aa6d062924910 blob   126896 44000 50705683</text>
+  <text x="28" y="169" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">f12a0c8a7d98d0cbda8507dd9fa8233acb51f087 blob   711 510 50749683 1 f69c4a5361e3b8eae8f092d9718aa6d062924910</text>
+  <text x="28" y="190" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">0dc3158667a2c7aba86f65fad19989e32a1baf8e blob   630 448 50750193 1 f69c4a5361e3b8eae8f092d9718aa6d062924910</text>
+  <text x="28" y="211" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">66b2ed784822739b1c2e46c317dca2e3324fc6f1 blob   42 53 50750641 2 f12a0c8a7d98d0cbda8507dd9fa8233acb51f087</text>
+  <text x="28" y="232" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">9bb7489ee64509eca180fe3cfe755db49b153702 blob   130 145 50750694 2 0dc3158667a2c7aba86f65fad19989e32a1baf8e</text>
+  <text x="28" y="253" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">5dadcc6df7dd111b94473877da3b69ae2176094a blob   41 56 50750839 2 0dc3158667a2c7aba86f65fad19989e32a1baf8e</text>
+  <text x="28" y="274" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">awk 这些行里第 6 列(深度)的最大值</tspan></text>
+  <text x="28" y="295" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">max depth among these blobs: 2</text>
+  <text x="600.0" y="340" text-anchor="middle" fill="#5c6675" font-size="11">H5d-pack-deltas-2005.log 第 43–54 行 · 图中每一行都逐字取自日志</text>
+</svg>

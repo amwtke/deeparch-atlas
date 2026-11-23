@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 790" width="1200" height="790" font-family="JetBrains Mono, Consolas, monospace">
+<rect width="1200" height="790" fill="#0a0c10"/>
+<defs><marker id="ag" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#8090a8"/></marker></defs>
+<text x="30" y="36" text-anchor="start" fill="#e2e8f0" font-size="20">一条命令怎么走到 cmd_xxx</text>
+<text x="310.0" y="36" text-anchor="start" fill="#8090a8" font-size="13">例:在工作目录根运行 git commit</text>
+<rect x="40" y="84" width="290" height="56" rx="6" fill="#151a24" stroke="#405070" stroke-width="2"/>
+<text x="52" y="108" text-anchor="start" fill="#e2e8f0" font-size="15">main</text>
+<text x="52" y="128" text-anchor="start" fill="#8090a8" font-size="13">common-main.c:4-14</text>
+<polyline points="185.0,140 185.0,170" fill="none" stroke="#8090a8" stroke-width="1.5" marker-end="url(#ag)"/>
+<text x="350" y="117.0" text-anchor="start" fill="#c8d0e0" font-size="13">只做两件事:调 init_git,再调 cmd_main</text>
+<polyline points="332,112.0 344,112.0" fill="none" stroke="#4a5568" stroke-width="1.5"/>
+<rect x="40" y="170" width="290" height="56" rx="6" fill="#151a24" stroke="#405070" stroke-width="2"/>
+<text x="52" y="194" text-anchor="start" fill="#e2e8f0" font-size="15">init_git</text>
+<text x="52" y="214" text-anchor="start" fill="#8090a8" font-size="13">common-init.c:34</text>
+<polyline points="185.0,226 185.0,256" fill="none" stroke="#8090a8" stroke-width="1.5" marker-end="url(#ag)"/>
+<text x="350" y="194.0" text-anchor="start" fill="#c8d0e0" font-size="13">第 53 行 initialize_repository 建出</text>
+<text x="350" y="212.0" text-anchor="start" fill="#c8d0e0" font-size="13">the_repository 的内部结构;gitdir 还是空</text>
+<polyline points="332,198.0 344,198.0" fill="none" stroke="#4a5568" stroke-width="1.5"/>
+<rect x="40" y="256" width="290" height="56" rx="6" fill="#151a24" stroke="#405070" stroke-width="2"/>
+<text x="52" y="280" text-anchor="start" fill="#e2e8f0" font-size="15">cmd_main</text>
+<text x="52" y="300" text-anchor="start" fill="#8090a8" font-size="13">git.c:916</text>
+<polyline points="185.0,312 185.0,342" fill="none" stroke="#8090a8" stroke-width="1.5" marker-end="url(#ag)"/>
+<text x="350" y="280.0" text-anchor="start" fill="#c8d0e0" font-size="13">handle_options (git.c:157) 吃掉 -C、-c、--git-dir</text>
+<text x="350" y="298.0" text-anchor="start" fill="#c8d0e0" font-size="13">等全局选项,再进 run_argv</text>
+<polyline points="332,284.0 344,284.0" fill="none" stroke="#4a5568" stroke-width="1.5"/>
+<rect x="40" y="342" width="290" height="56" rx="6" fill="#151a24" stroke="#405070" stroke-width="2"/>
+<text x="52" y="366" text-anchor="start" fill="#e2e8f0" font-size="15">run_argv</text>
+<text x="52" y="386" text-anchor="start" fill="#8090a8" font-size="13">git.c:835</text>
+<polyline points="185.0,398 185.0,428" fill="none" stroke="#8090a8" stroke-width="1.5" marker-end="url(#ag)"/>
+<text x="350" y="366.0" text-anchor="start" fill="#c8d0e0" font-size="13">先试内建,第 862 行 handle_builtin;</text>
+<text x="350" y="384.0" text-anchor="start" fill="#c8d0e0" font-size="13">没命中才找独立程序 git-xxx</text>
+<polyline points="332,370.0 344,370.0" fill="none" stroke="#4a5568" stroke-width="1.5"/>
+<rect x="40" y="428" width="290" height="56" rx="6" fill="#151a24" stroke="#405070" stroke-width="2"/>
+<text x="52" y="452" text-anchor="start" fill="#e2e8f0" font-size="15">handle_builtin</text>
+<text x="52" y="472" text-anchor="start" fill="#8090a8" font-size="13">git.c:747</text>
+<polyline points="185.0,484 185.0,514" fill="none" stroke="#8090a8" stroke-width="1.5" marker-end="url(#ag)"/>
+<text x="350" y="452.0" text-anchor="start" fill="#c8d0e0" font-size="13">get_builtin (git.c:684) 在 commands[] 里</text>
+<text x="350" y="470.0" text-anchor="start" fill="#c8d0e0" font-size="13">线性 strcmp;命中后第 779 行调 run_builtin</text>
+<polyline points="332,456.0 344,456.0" fill="none" stroke="#4a5568" stroke-width="1.5"/>
+<rect x="40" y="514" width="290" height="56" rx="6" fill="#151a24" stroke="#405070" stroke-width="2"/>
+<text x="52" y="538" text-anchor="start" fill="#e2e8f0" font-size="15">run_builtin</text>
+<text x="52" y="558" text-anchor="start" fill="#8090a8" font-size="13">git.c:466</text>
+<polyline points="185.0,570 185.0,600" fill="none" stroke="#8090a8" stroke-width="1.5" marker-end="url(#ag)"/>
+<rect x="40" y="600" width="290" height="56" rx="6" fill="#151a24" stroke="#405070" stroke-width="2"/>
+<text x="52" y="624" text-anchor="start" fill="#e2e8f0" font-size="15">cmd_commit</text>
+<text x="52" y="644" text-anchor="start" fill="#8090a8" font-size="13">builtin/commit.c:1698</text>
+<text x="350" y="633.0" text-anchor="start" fill="#c8d0e0" font-size="13">git.c:506 的 p-&gt;fn(...) 调到这里</text>
+<polyline points="332,628.0 344,628.0" fill="none" stroke="#4a5568" stroke-width="1.5"/>
+<rect x="350" y="492" width="372" height="108" rx="6" fill="#1a1f29" stroke="#4a5568" stroke-width="1.5"/>
+<text x="360" y="511" text-anchor="start" fill="#e2e8f0" font-size="13">调 cmd_commit 之前先做:</text>
+<text x="360" y="531" text-anchor="start" fill="#c8d0e0" font-size="13">setup_git_directory (setup.c:2061)</text>
+<text x="360" y="551" text-anchor="start" fill="#8090a8" font-size="13">  向上找 .git,设好 gitdir</text>
+<text x="360" y="571" text-anchor="start" fill="#c8d0e0" font-size="13">setup_work_tree (setup.c:488)</text>
+<text x="360" y="591" text-anchor="start" fill="#8090a8" font-size="13">  chdir 到工作目录根(表项带 NEED_WORK_TREE)</text>
+<polyline points="332,542.0 344,542.0" fill="none" stroke="#4a5568" stroke-width="1.5"/>
+<text x="738" y="84" text-anchor="start" fill="#e2e8f0" font-size="16">commands[] 表，共 146 项</text>
+<text x="738" y="104" text-anchor="start" fill="#8090a8" font-size="13">git.c:529-682,按命令名排序;每项 { cmd, fn, option }</text>
+<rect x="738" y="116" width="442" height="28" rx="6" fill="#1a1f29" stroke="#4a5568" stroke-width="1"/>
+<text x="746" y="135" text-anchor="start" fill="#8090a8" font-size="13">命令</text>
+<text x="854" y="135" text-anchor="start" fill="#8090a8" font-size="13">表项在 git.c</text>
+<text x="970" y="135" text-anchor="start" fill="#8090a8" font-size="13">option 位</text>
+<rect x="738" y="144" width="442" height="50" rx="6" fill="#151a24" stroke="#405070" stroke-width="1"/>
+<text x="746" y="174" text-anchor="start" fill="#e2e8f0" font-size="13">add</text>
+<text x="854" y="174" text-anchor="start" fill="#c8d0e0" font-size="13">git.c:530</text>
+<text x="970" y="174" text-anchor="start" fill="#c8d0e0" font-size="13">RUN_SETUP | NEED_WORK_TREE</text>
+<rect x="738" y="194" width="442" height="50" rx="6" fill="#151a24" stroke="#405070" stroke-width="1"/>
+<text x="746" y="224" text-anchor="start" fill="#e2e8f0" font-size="13">commit</text>
+<text x="854" y="224" text-anchor="start" fill="#c8d0e0" font-size="13">git.c:556</text>
+<text x="970" y="224" text-anchor="start" fill="#c8d0e0" font-size="13">RUN_SETUP | NEED_WORK_TREE</text>
+<rect x="738" y="244" width="442" height="50" rx="6" fill="#151a24" stroke="#405070" stroke-width="1"/>
+<text x="746" y="274" text-anchor="start" fill="#e2e8f0" font-size="13">checkout</text>
+<text x="854" y="274" text-anchor="start" fill="#c8d0e0" font-size="13">git.c:546-548</text>
+<text x="970" y="274" text-anchor="start" fill="#c8d0e0" font-size="13">RUN_SETUP | NEED_WORK_TREE</text>
+<rect x="738" y="294" width="442" height="50" rx="6" fill="#151a24" stroke="#405070" stroke-width="1"/>
+<text x="746" y="315" text-anchor="start" fill="#e2e8f0" font-size="13">push</text>
+<text x="854" y="315" text-anchor="start" fill="#c8d0e0" font-size="13">git.c:628</text>
+<text x="970" y="315" text-anchor="start" fill="#c8d0e0" font-size="13">RUN_SETUP</text>
+<text x="970" y="334" text-anchor="start" fill="#8090a8" font-size="13">没有 NEED_WORK_TREE</text>
+<rect x="738" y="344" width="442" height="50" rx="6" fill="#151a24" stroke="#405070" stroke-width="1"/>
+<text x="746" y="365" text-anchor="start" fill="#e2e8f0" font-size="13">receive-pack</text>
+<text x="854" y="365" text-anchor="start" fill="#c8d0e0" font-size="13">git.c:632</text>
+<text x="970" y="365" text-anchor="start" fill="#c8d0e0" font-size="13">0</text>
+<text x="970" y="384" text-anchor="start" fill="#8090a8" font-size="13">没有 RUN_SETUP</text>
+<text x="738" y="410" text-anchor="start" fill="#8090a8" font-size="13">option 是位:RUN_SETUP = 1,NEED_WORK_TREE = 8,</text>
+<text x="738" y="429" text-anchor="start" fill="#8090a8" font-size="13">commit 的表项值是 9 (git.c:21-29)。</text>
+<text x="738" y="448" text-anchor="start" fill="#8090a8" font-size="13">run_builtin 按这些位决定调用前做什么。</text>
+<rect x="40" y="700" width="1140" height="58" rx="6" fill="#151a24" stroke="#405070" stroke-width="1.5"/>
+<text x="60" y="725" text-anchor="start" fill="#e2e8f0" font-size="15">git-add、git-receive-pack 这些文件名是同一个可执行文件的硬链接</text>
+<text x="60" y="746" text-anchor="start" fill="#8090a8" font-size="13">按 argv[0] 的 git- 前缀,cmd_main 在 git.c:943-952 直接调 handle_builtin,所以走到同一张 commands[] 表</text>
+<rect x="1002.0" y="770" width="16" height="16" rx="0" fill="#151a24" stroke="#405070" stroke-width="1"/>
+<text x="1026.0" y="783" text-anchor="start" fill="#c8d0e0" font-size="14">函数框:名字 + 文件:行</text>
+</svg>

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 971" font-family="JetBrains Mono, Consolas, monospace" font-size="14">
+  <rect width="1200" height="971" fill="#0a0c10"/>
+  <rect x="8" y="8" width="1184" height="955" rx="10" fill="#0d1117" stroke="#30363d"/>
+  <path d="M8,42 L1192,42" stroke="#30363d"/>
+  <circle cx="30" cy="25" r="6" fill="#ff5f56"/><circle cx="50" cy="25" r="6" fill="#ffbd2e"/><circle cx="70" cy="25" r="6" fill="#27c93f"/>
+  <text x="600.0" y="30" text-anchor="middle" fill="#8892a0" font-size="13">Linux 虚拟机 git-lab · 实跑日志摘录</text>
+  <text x="28" y="64" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># ===== 6. 再提交 =====</text>
+  <text x="28" y="85" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">GIT_AUTHOR_DATE=2026-11-21T10:31:00+08:00 GIT_COMMITTER_DATE=2026-11-21T10:31:00+08:00 git commit -q -m &#x27;back to third version&#x27;</tspan></text>
+  <text x="28" y="106" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">git count-objects -v</tspan></text>
+  <text x="28" y="127" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">count: 21</text>
+  <text x="28" y="148" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">size: 84</text>
+  <text x="28" y="169" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">in-pack: 0</text>
+  <text x="28" y="190" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">packs: 0</text>
+  <text x="28" y="211" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">size-pack: 0</text>
+  <text x="28" y="232" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">prune-packable: 0</text>
+  <text x="28" y="253" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">garbage: 0</text>
+  <text x="28" y="274" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">size-garbage: 0</text>
+  <text x="28" y="295" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 自第一个标记文件之后新建的所有松散对象</text>
+  <text x="28" y="316" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">find .git/objects -type f -newer /home/lima.guest/lab/why-git-small/w7a/run1/marker | sed -E &#x27;s#^\.git/objects/([0-9a-f]{2})/#\1#&#x27; | </tspan></text>
+  <text x="28" y="337" xml:space="preserve" style="white-space:pre" fill="#e0e6f0">sort | while read h; do echo &quot;$h $(git cat-file -t $h) $(git cat-file -s $h)&quot;; done</text>
+  <text x="28" y="358" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">0d38494c7768d6b834a788de4ce59b715b0c6aee blob 84</text>
+  <text x="28" y="379" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">277d3c4af23d147e08491a2741c8c6e7c7176005 commit 226</text>
+  <text x="28" y="400" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">756f0f53f44a6195fe3e90b878d81c89dfac76b0 blob 84</text>
+  <text x="28" y="421" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">97c9978a2c55041380505c28c34223e8aee19fa4 tree 67</text>
+  <text x="28" y="442" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">9a0a23fab15edab3e1096074a170437f8db7d3f1 tree 67</text>
+  <text x="28" y="463" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">b4de3f492f3f6c0d6fca21aa38c6e7d8511e6e71 tree 68</text>
+  <text x="28" y="484" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">c64eddd0541f1e44445c00286adb661e55685e0f commit 219</text>
+  <text x="28" y="505" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">f55bbf695eb4da3252075326f6727460999a7d06 tree 68</text>
+  <text x="28" y="526" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">find .git/objects -type f -newer /home/lima.guest/lab/why-git-small/w7a/run1/marker | wc -l</tspan></text>
+  <text x="28" y="547" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">8</text>
+  <text x="28" y="568" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 自第二个标记文件(第 4 步之后)新建的松散对象</text>
+  <text x="28" y="589" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">find .git/objects -type f -newer /home/lima.guest/lab/why-git-small/w7a/run1/marker2 | sed -E &#x27;s#^\.git/objects/([0-9a-f]{2})/#\1#&#x27; |</tspan></text>
+  <text x="28" y="610" xml:space="preserve" style="white-space:pre" fill="#e0e6f0"> sort | while read h; do echo &quot;$h $(git cat-file -t $h) $(git cat-file -s $h)&quot;; done</text>
+  <text x="28" y="631" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">0d38494c7768d6b834a788de4ce59b715b0c6aee blob 84</text>
+  <text x="28" y="652" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">277d3c4af23d147e08491a2741c8c6e7c7176005 commit 226</text>
+  <text x="28" y="673" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">97c9978a2c55041380505c28c34223e8aee19fa4 tree 67</text>
+  <text x="28" y="694" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">f55bbf695eb4da3252075326f6727460999a7d06 tree 68</text>
+  <text x="28" y="715" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">find .git/objects -type f -newer /home/lima.guest/lab/why-git-small/w7a/run1/marker2 | wc -l</tspan></text>
+  <text x="28" y="736" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">4</text>
+  <text x="28" y="757" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">git fsck --no-progress; echo &quot;exit=$?&quot;</tspan></text>
+  <text x="28" y="778" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">exit=0</text>
+  <text x="28" y="799" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">git log --oneline</tspan></text>
+  <text x="28" y="820" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">277d3c4 back to third version</text>
+  <text x="28" y="841" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">c64eddd fourth version</text>
+  <text x="28" y="862" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">db00dc5 add util</text>
+  <text x="28" y="883" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">30dd457 second commit</text>
+  <text x="28" y="904" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">5e79627 first commit</text>
+  <text x="600.0" y="949" text-anchor="middle" fill="#5c6675" font-size="11">W7a-add-twice.log 第 122–160 行 · 图中每一行都逐字取自日志</text>
+</svg>

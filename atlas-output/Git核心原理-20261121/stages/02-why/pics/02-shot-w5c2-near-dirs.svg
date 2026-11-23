@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 635" font-family="JetBrains Mono, Consolas, monospace" font-size="14">
+  <rect width="1200" height="635" fill="#0a0c10"/>
+  <rect x="8" y="8" width="1184" height="619" rx="10" fill="#0d1117" stroke="#30363d"/>
+  <path d="M8,42 L1192,42" stroke="#30363d"/>
+  <circle cx="30" cy="25" r="6" fill="#ff5f56"/><circle cx="50" cy="25" r="6" fill="#ffbd2e"/><circle cx="70" cy="25" r="6" fill="#27c93f"/>
+  <text x="600.0" y="30" text-anchor="middle" fill="#8892a0" font-size="13">Linux 虚拟机 git-lab · 实跑日志摘录</text>
+  <text x="28" y="64" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># ===== 找 A 在通往 v2.6.12 的路上的第一个孩子 =====</text>
+  <text x="28" y="85" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">git rev-list --reverse --ancestry-path v2.6.12-rc2..v2.6.12 | head -1</tspan></text>
+  <text x="28" y="106" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">8d38eadb7a97f265f7b3a9e8a30df358c3a546c8</text>
+  <text x="28" y="127" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">git log -1 --format=&#x27;%h %s&#x27; 8d38eadb7a97f265f7b3a9e8a30df358c3a546c8</tspan></text>
+  <text x="28" y="148" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">8d38eadb [PATCH] mmtimer build fix</text>
+  <text x="28" y="169" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">git rev-list --count v2.6.12-rc2..8d38eadb7a97f265f7b3a9e8a30df358c3a546c8</tspan></text>
+  <text x="28" y="190" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">1</text>
+  <text x="28" y="211" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">git diff-tree -r --name-status v2.6.12-rc2 8d38eadb7a97f265f7b3a9e8a30df358c3a546c8</tspan></text>
+  <text x="28" y="232" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">M       drivers/char/mmtimer.c</text>
+  <text x="28" y="253" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 每个目录一行 &lt;路径&gt;TAB&lt;tree 完整名&gt;,根目录写作 (root);按路径合并比较,输出 路径 A的名字 B的名字(7 位)</text>
+  <text x="28" y="274" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">wc -l &lt; $SA   # A 的目录数(含根)</tspan></text>
+  <text x="28" y="295" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">1076</text>
+  <text x="28" y="316" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">wc -l &lt; $SB   # B 的目录数(含根)</tspan></text>
+  <text x="28" y="337" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">1076</text>
+  <text x="28" y="358" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">awk -F&#x27;\t&#x27; &#x27;NR==FNR{a[$1]=$2; next} {if(!($1 in a)) print &quot;only-in-B&quot;, $1; else if(a[$1]!=$2) print $1, substr(a[$1],1,7), substr($2,</tspan></text>
+  <text x="28" y="379" xml:space="preserve" style="white-space:pre" fill="#e0e6f0">1,7)}&#x27; $SA $SB | sort</text>
+  <text x="28" y="400" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">(root) 0bba044 263e5b2</text>
+  <text x="28" y="421" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">drivers 0f7a760 8a2f69e</text>
+  <text x="28" y="442" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">drivers/char dfbd6f6 a2a58fe</text>
+  <text x="28" y="463" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">awk -F&#x27;\t&#x27; &#x27;NR==FNR{a[$1]=$2; next} {t++; if($1 in a &amp;&amp; a[$1]==$2) same++; else if($1 in a) diff++; else only++} END{print &quot;differ:&quot;,</tspan></text>
+  <text x="28" y="484" xml:space="preserve" style="white-space:pre" fill="#e0e6f0"> diff+0; print &quot;identical:&quot;, same+0; print &quot;only in B:&quot;, only+0; print &quot;total (directories in B):&quot;, t}&#x27; $SA $SB</text>
+  <text x="28" y="505" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">differ: 3</text>
+  <text x="28" y="526" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">identical: 1073</text>
+  <text x="28" y="547" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">only in B: 0</text>
+  <text x="28" y="568" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">total (directories in B): 1076</text>
+  <text x="600.0" y="613" text-anchor="middle" fill="#5c6675" font-size="11">W5c2-near-dirs-2005.log 第 2–24 行 · 图中每一行都逐字取自日志</text>
+</svg>

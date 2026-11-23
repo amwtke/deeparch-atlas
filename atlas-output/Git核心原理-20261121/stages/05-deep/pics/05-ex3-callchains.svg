@@ -1,0 +1,176 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1040" width="1200" height="1040" font-family="JetBrains Mono, Consolas, monospace">
+<rect width="1200" height="1040" fill="#0a0c10"/>
+<defs><marker id="ag" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#8090a8"/></marker><marker id="ar" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#c04040"/></marker><marker id="aw" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#e2e8f0"/></marker><marker id="agr" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#40c060"/></marker></defs>
+<text x="30.0" y="34.0" text-anchor="start" fill="#e2e8f0" font-size="20">merge 和 rebase 在代码里：两条调用链，中间是同一段</text>
+<text x="40.0" y="62.0" text-anchor="start" fill="#e2e8f0" font-size="15">git merge topic（在 main 上）</text>
+<text x="700.0" y="62.0" text-anchor="start" fill="#e2e8f0" font-size="15">git rebase main（在 topic 上）</text>
+<rect x="700.0" y="74.0" width="460.0" height="28.0" rx="6" fill="#151a24" stroke="#405070" stroke-width="2"/>
+<text x="712.0" y="93.0" text-anchor="start" fill="#c8d0e0" font-size="14">cmd_rebase</text>
+<text x="1148.0" y="93.0" text-anchor="end" fill="#8090a8" font-size="13">builtin/rebase.c:1087</text>
+<rect x="700.0" y="114.0" width="460.0" height="28.0" rx="6" fill="#151a24" stroke="#405070" stroke-width="2"/>
+<text x="712.0" y="133.0" text-anchor="start" fill="#c8d0e0" font-size="14">run_sequencer_rebase</text>
+<text x="1148.0" y="133.0" text-anchor="end" fill="#8090a8" font-size="13">builtin/rebase.c:337</text>
+<rect x="700.0" y="154.0" width="460.0" height="28.0" rx="6" fill="#151a24" stroke="#405070" stroke-width="2"/>
+<text x="712.0" y="173.0" text-anchor="start" fill="#c8d0e0" font-size="14">sequencer_make_script</text>
+<text x="1148.0" y="173.0" text-anchor="end" fill="#8090a8" font-size="13">sequencer.c:6055</text>
+<rect x="700.0" y="194.0" width="460.0" height="44.0" rx="6" fill="#151a24" stroke="#405070" stroke-width="2"/>
+<text x="712.0" y="213.0" text-anchor="start" fill="#c8d0e0" font-size="14">checkout_onto</text>
+<text x="1148.0" y="213.0" text-anchor="end" fill="#8090a8" font-size="13">sequencer.c:4804</text>
+<text x="736.0" y="231.0" text-anchor="start" fill="#c8d0e0" font-size="14">→ reset_head</text>
+<text x="1148.0" y="231.0" text-anchor="end" fill="#8090a8" font-size="13">reset.c:89</text>
+<text x="850.0" y="231.0" text-anchor="start" fill="#c8d0e0" font-size="13">（HEAD 先移到 M2，脱离分支）</text>
+<rect x="700.0" y="250.0" width="460.0" height="28.0" rx="6" fill="#151a24" stroke="#405070" stroke-width="2"/>
+<text x="712.0" y="269.0" text-anchor="start" fill="#c8d0e0" font-size="14">pick_commits</text>
+<text x="1148.0" y="269.0" text-anchor="end" fill="#8090a8" font-size="13">sequencer.c:4938</text>
+<polyline points="930.0,102.0 930.0,114.0" fill="none" stroke="#8090a8" stroke-width="1.5" marker-end="url(#ag)"/>
+<polyline points="930.0,142.0 930.0,154.0" fill="none" stroke="#8090a8" stroke-width="1.5" marker-end="url(#ag)"/>
+<polyline points="930.0,182.0 930.0,194.0" fill="none" stroke="#8090a8" stroke-width="1.5" marker-end="url(#ag)"/>
+<polyline points="930.0,238.0 930.0,250.0" fill="none" stroke="#8090a8" stroke-width="1.5" marker-end="url(#ag)"/>
+<polyline points="930.0,278.0 930.0,316.0" fill="none" stroke="#8090a8" stroke-width="1.5" marker-end="url(#ag)"/>
+<rect x="690.0" y="290.0" width="480.0" height="144.0" rx="6" fill="none" stroke="#8090a8" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="702.0" y="307.0" text-anchor="start" fill="#e2e8f0" font-size="13">每个被搬的提交一次</text>
+<rect x="700.0" y="316.0" width="460.0" height="28.0" rx="6" fill="#151a24" stroke="#405070" stroke-width="2"/>
+<text x="712.0" y="335.0" text-anchor="start" fill="#c8d0e0" font-size="14">do_pick_commit</text>
+<text x="1148.0" y="335.0" text-anchor="end" fill="#8090a8" font-size="13">sequencer.c:2249</text>
+<rect x="700.0" y="356.0" width="460.0" height="28.0" rx="6" fill="#151a24" stroke="#405070" stroke-width="2"/>
+<text x="712.0" y="375.0" text-anchor="start" fill="#c8d0e0" font-size="14">do_recursive_merge</text>
+<text x="1148.0" y="375.0" text-anchor="end" fill="#8090a8" font-size="13">sequencer.c:744</text>
+<rect x="700.0" y="396.0" width="460.0" height="28.0" rx="6" fill="#151a24" stroke="#405070" stroke-width="2"/>
+<text x="712.0" y="415.0" text-anchor="start" fill="#c8d0e0" font-size="14">merge_incore_nonrecursive</text>
+<text x="1148.0" y="415.0" text-anchor="end" fill="#8090a8" font-size="13">merge-ort.c:5389</text>
+<polyline points="930.0,344.0 930.0,356.0" fill="none" stroke="#8090a8" stroke-width="1.5" marker-end="url(#ag)"/>
+<polyline points="930.0,384.0 930.0,396.0" fill="none" stroke="#8090a8" stroke-width="1.5" marker-end="url(#ag)"/>
+<rect x="40.0" y="74.0" width="400.0" height="28.0" rx="6" fill="#151a24" stroke="#405070" stroke-width="2"/>
+<text x="52.0" y="93.0" text-anchor="start" fill="#c8d0e0" font-size="14">cmd_merge</text>
+<text x="428.0" y="93.0" text-anchor="end" fill="#8090a8" font-size="13">builtin/merge.c:1362</text>
+<polyline points="240.0,102.0 240.0,138.4" fill="none" stroke="#8090a8" stroke-width="1.5" marker-end="url(#ag)"/>
+<text x="458.0" y="125.2" text-anchor="start" fill="#c8d0e0" font-size="13">求出共同祖先 B（b945320）</text>
+<rect x="40.0" y="138.4" width="400.0" height="28.0" rx="6" fill="#151a24" stroke="#405070" stroke-width="2"/>
+<text x="52.0" y="157.4" text-anchor="start" fill="#c8d0e0" font-size="14">repo_get_merge_bases</text>
+<text x="428.0" y="157.4" text-anchor="end" fill="#8090a8" font-size="13">commit-reach.c:490</text>
+<polyline points="240.0,166.4 240.0,202.8" fill="none" stroke="#8090a8" stroke-width="1.5" marker-end="url(#ag)"/>
+<text x="458.0" y="189.6" text-anchor="start" fill="#c8d0e0" font-size="13">不是快进，策略是 ort</text>
+<rect x="40.0" y="202.8" width="400.0" height="28.0" rx="6" fill="#151a24" stroke="#405070" stroke-width="2"/>
+<text x="52.0" y="221.8" text-anchor="start" fill="#c8d0e0" font-size="14">try_merge_strategy</text>
+<text x="428.0" y="221.8" text-anchor="end" fill="#8090a8" font-size="13">builtin/merge.c:788</text>
+<polyline points="240.0,230.8 240.0,267.2" fill="none" stroke="#8090a8" stroke-width="1.5" marker-end="url(#ag)"/>
+<text x="458.0" y="254.0" text-anchor="start" fill="#c8d0e0" font-size="13">ort 的入口，参数是三个提交</text>
+<rect x="40.0" y="267.2" width="400.0" height="28.0" rx="6" fill="#151a24" stroke="#405070" stroke-width="2"/>
+<text x="52.0" y="286.2" text-anchor="start" fill="#c8d0e0" font-size="14">merge_ort_recursive</text>
+<text x="428.0" y="286.2" text-anchor="end" fill="#8090a8" font-size="13">merge-ort-wrappers.c:54</text>
+<polyline points="240.0,295.2 240.0,331.6" fill="none" stroke="#8090a8" stroke-width="1.5" marker-end="url(#ag)"/>
+<text x="458.0" y="318.4" text-anchor="start" fill="#c8d0e0" font-size="13">只有一个共同祖先，直接往下</text>
+<rect x="40.0" y="331.6" width="400.0" height="28.0" rx="6" fill="#151a24" stroke="#405070" stroke-width="2"/>
+<text x="52.0" y="350.6" text-anchor="start" fill="#c8d0e0" font-size="14">merge_incore_recursive</text>
+<text x="428.0" y="350.6" text-anchor="end" fill="#8090a8" font-size="13">merge-ort.c:5415</text>
+<polyline points="240.0,359.6 240.0,396.0" fill="none" stroke="#8090a8" stroke-width="1.5" marker-end="url(#ag)"/>
+<rect x="40.0" y="396.0" width="400.0" height="28.0" rx="6" fill="#151a24" stroke="#405070" stroke-width="2"/>
+<text x="52.0" y="415.0" text-anchor="start" fill="#c8d0e0" font-size="14">merge_ort_internal</text>
+<text x="428.0" y="415.0" text-anchor="end" fill="#8090a8" font-size="13">merge-ort.c:5299</text>
+<rect x="20.0" y="466.0" width="1160.0" height="234.0" rx="6" fill="#0f131b" stroke="#8090a8" stroke-width="2"/>
+<text x="36.0" y="488.0" text-anchor="start" fill="#e2e8f0" font-size="16">同一段合并代码</text>
+<text x="1164.0" y="488.0" text-anchor="end" fill="#c8d0e0" font-size="13">merge 走 1 次，rebase 走 2 次（每个被搬的提交一次）</text>
+<rect x="50.0" y="500.0" width="500.0" height="28.0" rx="6" fill="#151a24" stroke="#405070" stroke-width="2"/>
+<text x="62.0" y="519.0" text-anchor="start" fill="#8090a8" font-size="13">1</text>
+<text x="86.0" y="519.0" text-anchor="start" fill="#c8d0e0" font-size="14">merge_ort_nonrecursive_internal</text>
+<text x="538.0" y="519.0" text-anchor="end" fill="#8090a8" font-size="13">merge-ort.c:5231</text>
+<polyline points="300.0,528.0 300.0,540.0" fill="none" stroke="#8090a8" stroke-width="1.5" marker-end="url(#ag)"/>
+<rect x="50.0" y="540.0" width="500.0" height="28.0" rx="6" fill="#151a24" stroke="#405070" stroke-width="2"/>
+<text x="62.0" y="559.0" text-anchor="start" fill="#8090a8" font-size="13">2</text>
+<text x="86.0" y="559.0" text-anchor="start" fill="#c8d0e0" font-size="14">collect_merge_info</text>
+<text x="538.0" y="559.0" text-anchor="end" fill="#8090a8" font-size="13">merge-ort.c:1719</text>
+<polyline points="300.0,568.0 300.0,580.0" fill="none" stroke="#8090a8" stroke-width="1.5" marker-end="url(#ag)"/>
+<rect x="50.0" y="580.0" width="500.0" height="28.0" rx="6" fill="#151a24" stroke="#405070" stroke-width="2"/>
+<text x="62.0" y="599.0" text-anchor="start" fill="#8090a8" font-size="13">3</text>
+<text x="86.0" y="599.0" text-anchor="start" fill="#c8d0e0" font-size="14">process_entries</text>
+<text x="538.0" y="599.0" text-anchor="end" fill="#8090a8" font-size="13">merge-ort.c:4483</text>
+<polyline points="300.0,608.0 300.0,620.0" fill="none" stroke="#8090a8" stroke-width="1.5" marker-end="url(#ag)"/>
+<rect x="50.0" y="620.0" width="500.0" height="28.0" rx="6" fill="#151a24" stroke="#405070" stroke-width="2"/>
+<text x="62.0" y="639.0" text-anchor="start" fill="#8090a8" font-size="13">4</text>
+<text x="86.0" y="639.0" text-anchor="start" fill="#c8d0e0" font-size="14">handle_content_merge</text>
+<text x="538.0" y="639.0" text-anchor="end" fill="#8090a8" font-size="13">merge-ort.c:2161</text>
+<polyline points="300.0,648.0 300.0,660.0" fill="none" stroke="#8090a8" stroke-width="1.5" marker-end="url(#ag)"/>
+<rect x="50.0" y="660.0" width="500.0" height="28.0" rx="6" fill="#151a24" stroke="#405070" stroke-width="2"/>
+<text x="62.0" y="679.0" text-anchor="start" fill="#8090a8" font-size="13">5</text>
+<text x="86.0" y="679.0" text-anchor="start" fill="#c8d0e0" font-size="14">ll_merge</text>
+<text x="538.0" y="679.0" text-anchor="end" fill="#8090a8" font-size="13">merge-ll.c:406</text>
+<rect x="650.0" y="500.0" width="500.0" height="28.0" rx="6" fill="#151a24" stroke="#405070" stroke-width="2"/>
+<text x="662.0" y="519.0" text-anchor="start" fill="#8090a8" font-size="13">6</text>
+<text x="686.0" y="519.0" text-anchor="start" fill="#c8d0e0" font-size="14">xdl_merge</text>
+<text x="1138.0" y="519.0" text-anchor="end" fill="#8090a8" font-size="13">xdiff/xmerge.c:684</text>
+<polyline points="900.0,528.0 900.0,540.0" fill="none" stroke="#8090a8" stroke-width="1.5" marker-end="url(#ag)"/>
+<rect x="650.0" y="540.0" width="500.0" height="28.0" rx="6" fill="#3a1e5f" stroke="#8040c0" stroke-width="2"/>
+<text x="662.0" y="559.0" text-anchor="start" fill="#8090a8" font-size="13">7</text>
+<text x="686.0" y="559.0" text-anchor="start" fill="#c088ff" font-size="14">write_tree</text>
+<text x="1138.0" y="559.0" text-anchor="end" fill="#8090a8" font-size="13">merge-ort.c:3825</text>
+<polyline points="900.0,568.0 900.0,580.0" fill="none" stroke="#8090a8" stroke-width="1.5" marker-end="url(#ag)"/>
+<rect x="650.0" y="580.0" width="500.0" height="28.0" rx="6" fill="#151a24" stroke="#405070" stroke-width="2"/>
+<text x="662.0" y="599.0" text-anchor="start" fill="#8090a8" font-size="13">8</text>
+<text x="686.0" y="599.0" text-anchor="start" fill="#c8d0e0" font-size="14">merge_switch_to_result</text>
+<text x="1138.0" y="599.0" text-anchor="end" fill="#8090a8" font-size="13">merge-ort.c:4913</text>
+<polyline points="900.0,608.0 900.0,620.0" fill="none" stroke="#8090a8" stroke-width="1.5" marker-end="url(#ag)"/>
+<rect x="650.0" y="620.0" width="500.0" height="28.0" rx="6" fill="#151a24" stroke="#405070" stroke-width="2"/>
+<text x="662.0" y="639.0" text-anchor="start" fill="#8090a8" font-size="13">9</text>
+<text x="686.0" y="639.0" text-anchor="start" fill="#c8d0e0" font-size="14">checkout</text>
+<text x="1138.0" y="639.0" text-anchor="end" fill="#8090a8" font-size="13">merge-ort.c:4590</text>
+<polyline points="900.0,648.0 900.0,660.0" fill="none" stroke="#8090a8" stroke-width="1.5" marker-end="url(#ag)"/>
+<rect x="650.0" y="660.0" width="500.0" height="28.0" rx="6" fill="#151a24" stroke="#405070" stroke-width="2"/>
+<text x="662.0" y="679.0" text-anchor="start" fill="#8090a8" font-size="13">10</text>
+<text x="686.0" y="679.0" text-anchor="start" fill="#c8d0e0" font-size="14">unpack_trees(两棵树, twoway_merge)</text>
+<text x="1138.0" y="679.0" text-anchor="end" fill="#8090a8" font-size="13">unpack-trees.c:1883</text>
+<polyline points="550.0,674.0 600.0,674.0 600.0,514.0 650.0,514.0" fill="none" stroke="#8090a8" stroke-width="1.5" marker-end="url(#ag)"/>
+<polyline points="240.0,424.0 240.0,500.0" fill="none" stroke="#8090a8" stroke-width="1.5" marker-end="url(#ag)"/>
+<polyline points="930.0,434.0 930.0,450.0 420.0,450.0 420.0,500.0" fill="none" stroke="#8090a8" stroke-width="1.5" marker-end="url(#ag)"/>
+<text x="40.0" y="722.0" text-anchor="start" fill="#e2e8f0" font-size="15">merge 收尾</text>
+<text x="500.0" y="722.0" text-anchor="start" fill="#e2e8f0" font-size="15">rebase 收尾</text>
+<polyline points="260.0,700.0 260.0,758.0" fill="none" stroke="#8090a8" stroke-width="1.5" marker-end="url(#ag)"/>
+<polyline points="840.0,700.0 840.0,758.0" fill="none" stroke="#8090a8" stroke-width="1.5" marker-end="url(#ag)"/>
+<rect x="40.0" y="758.0" width="440.0" height="28.0" rx="6" fill="#151a24" stroke="#405070" stroke-width="2"/>
+<text x="52.0" y="777.0" text-anchor="start" fill="#c8d0e0" font-size="14">finish_automerge</text>
+<text x="468.0" y="777.0" text-anchor="end" fill="#8090a8" font-size="13">builtin/merge.c:1013</text>
+<rect x="40.0" y="798.0" width="440.0" height="28.0" rx="6" fill="#3a1e5f" stroke="#8040c0" stroke-width="2"/>
+<text x="52.0" y="817.0" text-anchor="start" fill="#c088ff" font-size="14">commit_tree</text>
+<text x="156.4" y="817.0" text-anchor="start" fill="#c8d0e0" font-size="13">（两个父提交）</text>
+<text x="468.0" y="817.0" text-anchor="end" fill="#8090a8" font-size="13">commit.c:1541</text>
+<polyline points="260.0,786.0 260.0,798.0" fill="none" stroke="#8090a8" stroke-width="1.5" marker-end="url(#ag)"/>
+<rect x="40.0" y="838.0" width="440.0" height="44.0" rx="6" fill="#1e5f3a" stroke="#40c060" stroke-width="2"/>
+<text x="52.0" y="857.0" text-anchor="start" fill="#88ff88" font-size="14">refs_update_ref</text>
+<text x="468.0" y="857.0" text-anchor="end" fill="#8090a8" font-size="13">builtin/merge.c:501</text>
+<text x="52.0" y="875.0" text-anchor="start" fill="#c8d0e0" font-size="13">HEAD：main 4f4995a → 9d364d2</text>
+<polyline points="260.0,826.0 260.0,838.0" fill="none" stroke="#8090a8" stroke-width="1.5" marker-end="url(#ag)"/>
+<rect x="500.0" y="732.0" width="670.0" height="184.0" rx="6" fill="none" stroke="#8090a8" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="512.0" y="749.0" text-anchor="start" fill="#e2e8f0" font-size="13">每个被搬的提交一次</text>
+<rect x="512.0" y="758.0" width="646.0" height="28.0" rx="6" fill="#151a24" stroke="#405070" stroke-width="2"/>
+<text x="524.0" y="777.0" text-anchor="start" fill="#c8d0e0" font-size="14">do_commit</text>
+<text x="1146.0" y="777.0" text-anchor="end" fill="#8090a8" font-size="13">sequencer.c:1710</text>
+<rect x="512.0" y="798.0" width="646.0" height="28.0" rx="6" fill="#151a24" stroke="#405070" stroke-width="2"/>
+<text x="524.0" y="817.0" text-anchor="start" fill="#c8d0e0" font-size="14">try_to_commit</text>
+<text x="1146.0" y="817.0" text-anchor="end" fill="#8090a8" font-size="13">sequencer.c:1519</text>
+<rect x="512.0" y="838.0" width="646.0" height="28.0" rx="6" fill="#3a1e5f" stroke="#8040c0" stroke-width="2"/>
+<text x="524.0" y="857.0" text-anchor="start" fill="#c088ff" font-size="14">commit_tree_extended</text>
+<text x="704.0" y="857.0" text-anchor="start" fill="#c8d0e0" font-size="13">（一个父提交，作者照抄）</text>
+<text x="1146.0" y="857.0" text-anchor="end" fill="#8090a8" font-size="13">commit.c:1713</text>
+<rect x="512.0" y="878.0" width="646.0" height="28.0" rx="6" fill="#1e5f3a" stroke="#40c060" stroke-width="2"/>
+<text x="524.0" y="897.0" text-anchor="start" fill="#88ff88" font-size="14">update_head_with_reflog</text>
+<text x="729.2" y="897.0" text-anchor="start" fill="#c8d0e0" font-size="13">（脱离分支的 HEAD）</text>
+<text x="1146.0" y="897.0" text-anchor="end" fill="#8090a8" font-size="13">sequencer.c:1257</text>
+<polyline points="835.0,786.0 835.0,798.0" fill="none" stroke="#8090a8" stroke-width="1.5" marker-end="url(#ag)"/>
+<polyline points="835.0,826.0 835.0,838.0" fill="none" stroke="#8090a8" stroke-width="1.5" marker-end="url(#ag)"/>
+<polyline points="835.0,866.0 835.0,878.0" fill="none" stroke="#8090a8" stroke-width="1.5" marker-end="url(#ag)"/>
+<text x="500.0" y="934.0" text-anchor="start" fill="#8090a8" font-size="13">循环结束后</text>
+<polyline points="660.0,916.0 660.0,942.0" fill="none" stroke="#8090a8" stroke-width="1.5" marker-end="url(#ag)"/>
+<rect x="500.0" y="942.0" width="330.0" height="44.0" rx="6" fill="#1e5f3a" stroke="#40c060" stroke-width="2"/>
+<text x="512.0" y="961.0" text-anchor="start" fill="#88ff88" font-size="14">refs_update_ref</text>
+<text x="818.0" y="961.0" text-anchor="end" fill="#8090a8" font-size="13">sequencer.c:5092</text>
+<text x="512.0" y="979.0" text-anchor="start" fill="#c8d0e0" font-size="13">refs/heads/topic：8b65486 → 9aaa672</text>
+<rect x="860.0" y="942.0" width="310.0" height="44.0" rx="6" fill="#1e5f3a" stroke="#40c060" stroke-width="2"/>
+<text x="872.0" y="961.0" text-anchor="start" fill="#88ff88" font-size="14">refs_update_symref</text>
+<text x="1158.0" y="961.0" text-anchor="end" fill="#8090a8" font-size="13">sequencer.c:5100</text>
+<text x="872.0" y="979.0" text-anchor="start" fill="#c8d0e0" font-size="13">HEAD 重新指向 refs/heads/topic</text>
+<polyline points="830.0,964.0 858.0,964.0" fill="none" stroke="#8090a8" stroke-width="1.5" marker-end="url(#ag)"/>
+<text x="30.0" y="1018.0" text-anchor="start" fill="#8090a8" font-size="13">函数名后面的数字是 git 2.53.0 源码里的文件和行号</text>
+<text x="1170.0" y="1015.0" text-anchor="end" fill="#88ff88" font-size="13">更新引用</text>
+<rect x="1094.0" y="1002.0" width="16.0" height="16.0" rx="0" fill="#1e5f3a" stroke="#40c060" stroke-width="2"/>
+<text x="1072.0" y="1015.0" text-anchor="end" fill="#c088ff" font-size="13">写出目录对象、提交对象</text>
+<rect x="905.0" y="1002.0" width="16.0" height="16.0" rx="0" fill="#3a1e5f" stroke="#8040c0" stroke-width="2"/>
+</svg>

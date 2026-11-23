@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1055" font-family="JetBrains Mono, Consolas, monospace" font-size="14">
+  <rect width="1200" height="1055" fill="#0a0c10"/>
+  <rect x="8" y="8" width="1184" height="1039" rx="10" fill="#0d1117" stroke="#30363d"/>
+  <path d="M8,42 L1192,42" stroke="#30363d"/>
+  <circle cx="30" cy="25" r="6" fill="#ff5f56"/><circle cx="50" cy="25" r="6" fill="#ffbd2e"/><circle cx="70" cy="25" r="6" fill="#27c93f"/>
+  <text x="600.0" y="30" text-anchor="middle" fill="#8892a0" font-size="13">Mac 终端 · 一个新建的小仓库 demo(git 2.54.0) · S06x-branch-by-hand(1/2)</text>
+  <text x="28" y="64" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 仓库已经做到第二次提交之后(HEAD = 30dd457,只有 main 一个分支)</text>
+  <text x="28" y="85" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">git log --oneline</tspan></text>
+  <text x="28" y="106" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">30dd457 second commit</text>
+  <text x="28" y="127" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">5e79627 first commit</text>
+  <text x="28" y="148" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">git count-objects</tspan></text>
+  <text x="28" y="169" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">9 objects, 36 kilobytes</text>
+  <text x="28" y="190" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># ===== 用 git branch 建分支 =====</text>
+  <text x="28" y="211" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">git branch feature</tspan></text>
+  <text x="28" y="232" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">cat .git/refs/heads/feature</tspan></text>
+  <text x="28" y="253" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">30dd457270450d83b3a5e1e71daaa237cf80ac44</text>
+  <text x="28" y="274" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">git log --oneline feature</tspan></text>
+  <text x="28" y="295" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">30dd457 second commit</text>
+  <text x="28" y="316" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">5e79627 first commit</text>
+  <text x="28" y="337" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">git count-objects</tspan></text>
+  <text x="28" y="358" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">9 objects, 36 kilobytes</text>
+  <text x="28" y="379" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># ===== 不用 git branch,直接手写一个文件 =====</text>
+  <text x="28" y="400" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">echo 30dd457270450d83b3a5e1e71daaa237cf80ac44 &gt; .git/refs/heads/byhand</tspan></text>
+  <text x="28" y="421" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">wc -c .git/refs/heads/byhand</tspan></text>
+  <text x="28" y="442" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">      41 .git/refs/heads/byhand</text>
+  <text x="28" y="463" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">git branch</tspan></text>
+  <text x="28" y="484" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">  byhand</text>
+  <text x="28" y="505" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">  feature</text>
+  <text x="28" y="526" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">* main</text>
+  <text x="28" y="547" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">git log --oneline byhand</tspan></text>
+  <text x="28" y="568" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">30dd457 second commit</text>
+  <text x="28" y="589" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">5e79627 first commit</text>
+  <text x="28" y="610" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">git count-objects</tspan></text>
+  <text x="28" y="631" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">9 objects, 36 kilobytes</text>
+  <text x="28" y="652" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># ===== 再手写一个,让它记第一次提交的哈希 =====</text>
+  <text x="28" y="673" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">echo 5e79627c3727b78a3fa7acf0bb86864026214ae1 &gt; .git/refs/heads/old</tspan></text>
+  <text x="28" y="694" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">git log --oneline old</tspan></text>
+  <text x="28" y="715" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">5e79627 first commit</text>
+  <text x="28" y="736" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">git branch -v</tspan></text>
+  <text x="28" y="757" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">  byhand  30dd457 second commit</text>
+  <text x="28" y="778" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">  feature 30dd457 second commit</text>
+  <text x="28" y="799" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">* main    30dd457 second commit</text>
+  <text x="28" y="820" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">  old     5e79627 first commit</text>
+  <text x="28" y="841" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># git branch 建的和手写的,在 .git 里差在哪</text>
+  <text x="28" y="862" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">find .git/refs/heads .git/logs/refs/heads -type f | sort</tspan></text>
+  <text x="28" y="883" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">.git/logs/refs/heads/feature</text>
+  <text x="28" y="904" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">.git/logs/refs/heads/main</text>
+  <text x="28" y="925" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">.git/refs/heads/byhand</text>
+  <text x="28" y="946" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">.git/refs/heads/feature</text>
+  <text x="28" y="967" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">.git/refs/heads/main</text>
+  <text x="28" y="988" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">.git/refs/heads/old</text>
+  <text x="600.0" y="1033" text-anchor="middle" fill="#5c6675" font-size="11">实跑留档 2026-11-21 · 日志原文 src/logs/S06x-branch-by-hand.log(第 1/2 张) · 图中每一行都逐字取自日志</text>
+</svg>

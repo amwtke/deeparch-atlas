@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 950" font-family="JetBrains Mono, Consolas, monospace" font-size="14">
+  <rect width="1200" height="950" fill="#0a0c10"/>
+  <rect x="8" y="8" width="1184" height="934" rx="10" fill="#0d1117" stroke="#30363d"/>
+  <path d="M8,42 L1192,42" stroke="#30363d"/>
+  <circle cx="30" cy="25" r="6" fill="#ff5f56"/><circle cx="50" cy="25" r="6" fill="#ffbd2e"/><circle cx="70" cy="25" r="6" fill="#27c93f"/>
+  <text x="600.0" y="30" text-anchor="middle" fill="#8892a0" font-size="13">Linux 虚拟机 git-lab · 实跑日志摘录</text>
+  <text x="28" y="64" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">######## 2d.2 让现代 git 读它 (在 scratch 副本里)</text>
+  <text x="28" y="85" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">rm -rf /home/lima.guest/lab/origin/play-scratch; cp -a /home/lima.guest/lab/origin/play /home/lima.guest/lab/origin/play-scratch</tspan></text>
+  <text x="28" y="106" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">GIT_DIR=.dircache git status; echo exit=$?</tspan></text>
+  <text x="28" y="127" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">fatal: not a git repository: &#x27;.dircache&#x27;</text>
+  <text x="28" y="148" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">exit=128</text>
+  <text x="28" y="169" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">GIT_OBJECT_DIRECTORY=.dircache/objects git cat-file -t bcaf36bf291377edeb6b24e6ff1fb9e95b462643; echo exit=$?</tspan></text>
+  <text x="28" y="190" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">fatal: not a git repository (or any of the parent directories): .git</text>
+  <text x="28" y="211" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">exit=128</text>
+  <text x="28" y="232" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 补充: 在一个新的空 git 仓库里把对象目录指向 2005 对象库 (git 的对象目录布局与 2005 的一样)</text>
+  <text x="28" y="253" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">rm -rf /home/lima.guest/lab/origin/play-scratch/modern &amp;&amp; git init -q /home/lima.guest/lab/origin/play-scratch/modern &amp;&amp; cd /home/lim</tspan></text>
+  <text x="28" y="274" xml:space="preserve" style="white-space:pre" fill="#e0e6f0">a.guest/lab/origin/play-scratch/modern &amp;&amp; GIT_OBJECT_DIRECTORY=/home/lima.guest/lab/origin/play-scratch/.dircache/objects git cat-file </text>
+  <text x="28" y="295" xml:space="preserve" style="white-space:pre" fill="#e0e6f0">-t bcaf36bf291377edeb6b24e6ff1fb9e95b462643; echo exit=$?</text>
+  <text x="28" y="316" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">blob</text>
+  <text x="28" y="337" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">exit=0</text>
+  <text x="28" y="358" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">cd /home/lima.guest/lab/origin/play-scratch/modern &amp;&amp; GIT_OBJECT_DIRECTORY=/home/lima.guest/lab/origin/play-scratch/.dircache/objects</tspan></text>
+  <text x="28" y="379" xml:space="preserve" style="white-space:pre" fill="#e0e6f0"> git cat-file -t 6cd4b23f6b0fd11b799828efa610fc3e683ed604; echo exit=$?</text>
+  <text x="28" y="400" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">tree</text>
+  <text x="28" y="421" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">exit=0</text>
+  <text x="28" y="442" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">cd /home/lima.guest/lab/origin/play-scratch/modern &amp;&amp; GIT_OBJECT_DIRECTORY=/home/lima.guest/lab/origin/play-scratch/.dircache/objects</tspan></text>
+  <text x="28" y="463" xml:space="preserve" style="white-space:pre" fill="#e0e6f0"> git cat-file -t e7d059f2800df583dc5f88b3caaa6c260b791dca; echo exit=$?</text>
+  <text x="28" y="484" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">commit</text>
+  <text x="28" y="505" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">exit=0</text>
+  <text x="28" y="526" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">cd /home/lima.guest/lab/origin/play-scratch/modern &amp;&amp; GIT_OBJECT_DIRECTORY=/home/lima.guest/lab/origin/play-scratch/.dircache/objects</tspan></text>
+  <text x="28" y="547" xml:space="preserve" style="white-space:pre" fill="#e0e6f0"> git fsck --full 2&gt;&amp;1 | head -10; echo exit=$?</text>
+  <text x="28" y="568" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">error: d41a76feb721d3396b7f1af515d4a699908a1aff: hash-path mismatch, found at: /home/lima.guest/lab/origin/play-scratch/.dircache/objec</text>
+  <text x="28" y="589" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">ts/15/075f974ab213a11df1090a24868390d7791f38</text>
+  <text x="28" y="610" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">error: 936dcf483079eea25e93e3cce4f4b2f5d3c62f0d: hash-path mismatch, found at: /home/lima.guest/lab/origin/play-scratch/.dircache/objec</text>
+  <text x="28" y="631" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">ts/5b/a68b77ea05aa9c7a93522992912894b43e31fd</text>
+  <text x="28" y="652" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">error: aeac99893662ebf52359fe71b8f71df4886d2f23: hash-path mismatch, found at: /home/lima.guest/lab/origin/play-scratch/.dircache/objec</text>
+  <text x="28" y="673" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">ts/6c/d4b23f6b0fd11b799828efa610fc3e683ed604</text>
+  <text x="28" y="694" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">error: 4f2814290254f088a0558da0d557725d25c9549a: hash-path mismatch, found at: /home/lima.guest/lab/origin/play-scratch/.dircache/objec</text>
+  <text x="28" y="715" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">ts/73/bbadfc2816d60f7d945638abaf48cddaf942b0</text>
+  <text x="28" y="736" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">error: 7f85762050b9af5b591022555a42d20a773fabb5: hash-path mismatch, found at: /home/lima.guest/lab/origin/play-scratch/.dircache/objec</text>
+  <text x="28" y="757" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">ts/96/6bf5237d7d01c54adde2f4f76e0b3b3fd71ff6</text>
+  <text x="28" y="778" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">error: 3b18e512dba79e4c8300dd08aeb37f8e728b8dad: hash-path mismatch, found at: /home/lima.guest/lab/origin/play-scratch/.dircache/objec</text>
+  <text x="28" y="799" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">ts/bc/af36bf291377edeb6b24e6ff1fb9e95b462643</text>
+  <text x="28" y="820" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">error: c9b3aeb76687762934efb575d2c71580439a81e4: hash-path mismatch, found at: /home/lima.guest/lab/origin/play-scratch/.dircache/objec</text>
+  <text x="28" y="841" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">ts/e7/d059f2800df583dc5f88b3caaa6c260b791dca</text>
+  <text x="28" y="862" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">notice: No default references</text>
+  <text x="28" y="883" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">exit=0</text>
+  <text x="600.0" y="928" text-anchor="middle" fill="#5c6675" font-size="11">O3-first-commit-run.log 第 274–301 行 · 图中每一行都逐字取自日志</text>
+</svg>

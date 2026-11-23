@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 593" font-family="JetBrains Mono, Consolas, monospace" font-size="14">
+  <rect width="1200" height="593" fill="#0a0c10"/>
+  <rect x="8" y="8" width="1184" height="577" rx="10" fill="#0d1117" stroke="#30363d"/>
+  <path d="M8,42 L1192,42" stroke="#30363d"/>
+  <circle cx="30" cy="25" r="6" fill="#ff5f56"/><circle cx="50" cy="25" r="6" fill="#ffbd2e"/><circle cx="70" cy="25" r="6" fill="#27c93f"/>
+  <text x="600.0" y="30" text-anchor="middle" fill="#8892a0" font-size="13">Linux 虚拟机 git-lab · 实跑日志摘录</text>
+  <text x="28" y="64" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># ===== case B: F=2026-01-01 00:00:04.800000000  I=2026-01-01 00:00:04.800000000 =====</text>
+  <text x="28" y="85" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">touch -d &#x27;2026-01-01 00:00:04.800000000&#x27; src/main.c README.md</tspan></text>
+  <text x="28" y="106" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">sleep 2</tspan></text>
+  <text x="28" y="127" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">git update-index --refresh; echo &quot;exit=$?&quot;</tspan></text>
+  <text x="28" y="148" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">exit=0</text>
+  <text x="28" y="169" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">git ls-files --debug src/main.c | sed -n &#x27;1,4p&#x27;</tspan></text>
+  <text x="28" y="190" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">src/main.c</text>
+  <text x="28" y="211" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">  ctime: 1795281813:391574171</text>
+  <text x="28" y="232" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">  mtime: 1767225604:800000000</text>
+  <text x="28" y="253" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">  dev: 64769    ino: 1854435</text>
+  <text x="28" y="274" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">touch -d &#x27;2026-01-01 00:00:04.800000000&#x27; .git/index</tspan></text>
+  <text x="28" y="295" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">stat -c &#x27;%n %y&#x27; .git/index src/main.c</tspan></text>
+  <text x="28" y="316" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">.git/index 2026-01-01 08:00:04.800000000 +0800</text>
+  <text x="28" y="337" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">src/main.c 2026-01-01 08:00:04.800000000 +0800</text>
+  <text x="28" y="358" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">strace -f -o ../trace-B.txt -e trace=openat git status --short; echo &quot;exit=$?&quot;</tspan></text>
+  <text x="28" y="379" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">exit=0</text>
+  <text x="28" y="400" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">grep -E &#x27; = [0-9]+$&#x27; ../trace-B.txt | grep -v O_DIRECTORY | sed -n -E &quot;s/^[0-9]+ +openat\([A-Za-z_0-9]+, \&quot;([^\&quot;]*)\&quot;.*/\1/p&quot; | grep </tspan></text>
+  <text x="28" y="421" xml:space="preserve" style="white-space:pre" fill="#e0e6f0">-v -e &#x27;^/&#x27; -e &#x27;^\.git/&#x27; &gt; ../trace-B.txt.opens; echo count=$(wc -l &lt; ../trace-B.txt.opens); cat ../trace-B.txt.opens</text>
+  <text x="28" y="442" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">count=2</text>
+  <text x="28" y="463" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">README.md</text>
+  <text x="28" y="484" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">src/main.c</text>
+  <text x="28" y="505" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">stat -c &#x27;%n %y&#x27; .git/index</tspan></text>
+  <text x="28" y="526" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">.git/index 2026-11-22 01:23:35.432576628 +0800</text>
+  <text x="600.0" y="571" text-anchor="middle" fill="#5c6675" font-size="11">H1b-index-racy.log 第 46–67 行 · 图中每一行都逐字取自日志</text>
+</svg>

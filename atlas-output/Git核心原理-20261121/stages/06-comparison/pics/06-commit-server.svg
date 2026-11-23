@@ -1,0 +1,153 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 941" width="1200" height="941" font-family="JetBrains Mono, Consolas, monospace">
+<rect width="1200" height="941" fill="#0a0c10"/>
+<defs><marker id="ag" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#8090a8"/></marker></defs>
+<text x="20" y="34" text-anchor="start" fill="#e2e8f0" font-size="20">提交状态 B 时，两边各自依次写了什么</text>
+<text x="20" y="54" text-anchor="start" fill="#8090a8" font-size="13">Subversion 的时刻是这次 strace 里系统调用开始的秒数；Git 一侧只记先后顺序</text>
+<rect x="20" y="66" width="600" height="34" rx="6" fill="#151a24" stroke="#405070" stroke-width="2"/>
+<text x="320" y="88" text-anchor="middle" fill="#c8d0e0" font-size="15">Subversion 1.14.5：svn commit</text>
+<rect x="650" y="66" width="530" height="34" rx="6" fill="#151a24" stroke="#405070" stroke-width="2"/>
+<text x="915" y="88" text-anchor="middle" fill="#c8d0e0" font-size="15">Git 2.53.0：git commit</text>
+<rect x="20" y="108" width="228" height="82" rx="6" fill="#3a1e5f" stroke="#8040c0" stroke-width="2"/>
+<text x="28" y="127" text-anchor="start" fill="#c088ff" font-size="14">原文副本写好</text>
+<text x="28" y="144" text-anchor="start" fill="#8090a8" font-size="13">+0.075</text>
+<text x="28" y="161" text-anchor="start" fill="#8090a8" font-size="13">.svn/pristine/35/351e1aa1…</text>
+<text x="28" y="178" text-anchor="start" fill="#8090a8" font-size="13">共 44 字节</text>
+<rect x="256" y="108" width="178" height="82" rx="6" fill="#151a24" stroke="#405070" stroke-width="2"/>
+<text x="264" y="127" text-anchor="start" fill="#c8d0e0" font-size="14">发出 486 字节</text>
+<text x="264" y="144" text-anchor="start" fill="#8090a8" font-size="13">+0.077</text>
+<text x="264" y="161" text-anchor="start" fill="#8090a8" font-size="13">在套接字上，之后等回复</text>
+<rect x="442" y="108" width="178" height="82" rx="6" fill="#151a24" stroke="#405070" stroke-width="2"/>
+<text x="450" y="127" text-anchor="start" fill="#c8d0e0" font-size="14">收到回复 94 字节</text>
+<text x="450" y="144" text-anchor="start" fill="#8090a8" font-size="13">+0.114</text>
+<text x="450" y="161" text-anchor="start" fill="#8090a8" font-size="13">客户端从 +0.077 起在等</text>
+<line x1="20" y1="206" x2="620" y2="206" stroke="#8090a8" stroke-width="1.5" stroke-dasharray="7 5"/>
+<rect x="290" y="196" width="60" height="20" fill="#0a0c10"/>
+<text x="320" y="211" text-anchor="middle" fill="#8090a8" font-size="13">网络</text>
+<text x="20" y="233" text-anchor="start" fill="#c8d0e0" font-size="14">服务器：svnserve 的子进程</text>
+<rect x="20" y="242" width="430" height="42" rx="6" fill="#151a24" stroke="#405070" stroke-width="2"/>
+<text x="30" y="260" text-anchor="start" fill="#c8d0e0" font-size="15">S1</text>
+<text x="30" y="276" text-anchor="start" fill="#8090a8" font-size="13">+0.059</text>
+<text x="98" y="259" text-anchor="start" fill="#c8d0e0" font-size="13">起子进程，读 db/format、conf/svnserve.conf、</text>
+<text x="98" y="275" text-anchor="start" fill="#c8d0e0" font-size="13">conf/passwd，读 db/revs/0/0</text>
+<rect x="20" y="287" width="430" height="122" rx="6" fill="#151a24" stroke="#405070" stroke-width="2"/>
+<text x="30" y="305" text-anchor="start" fill="#c8d0e0" font-size="15">S2</text>
+<text x="30" y="321" text-anchor="start" fill="#8090a8" font-size="13">+0.077</text>
+<text x="98" y="304" text-anchor="start" fill="#c8d0e0" font-size="13">flock db/txn-current-lock LOCK_EX</text>
+<text x="98" y="320" text-anchor="start" fill="#c8d0e0" font-size="13">读 db/current、db/txn-current</text>
+<text x="98" y="336" text-anchor="start" fill="#c8d0e0" font-size="13">写临时文件 db/svn-XXXXXX，2 字节</text>
+<text x="98" y="352" text-anchor="start" fill="#c8d0e0" font-size="13">fdatasync 临时文件</text>
+<circle cx="462" cy="348" r="5" fill="#e2e8f0"/>
+<text x="98" y="368" text-anchor="start" fill="#c8d0e0" font-size="13">rename → db/txn-current</text>
+<text x="98" y="384" text-anchor="start" fill="#c8d0e0" font-size="13">fdatasync(db 目录)</text>
+<circle cx="462" cy="380" r="5" fill="#e2e8f0"/>
+<text x="98" y="400" text-anchor="start" fill="#c8d0e0" font-size="13">flock db/txn-current-lock LOCK_UN</text>
+<rect x="20" y="412" width="430" height="106" rx="6" fill="#3a1e5f" stroke="#8040c0" stroke-width="2"/>
+<text x="30" y="430" text-anchor="start" fill="#c088ff" font-size="15">S3</text>
+<text x="30" y="446" text-anchor="start" fill="#8090a8" font-size="13">+0.085</text>
+<text x="98" y="429" text-anchor="start" fill="#c088ff" font-size="13">mkdir db/transactions/2-2.txn/</text>
+<text x="98" y="445" text-anchor="start" fill="#c088ff" font-size="13">在里面写 node.*、changes、next-ids、props、</text>
+<text x="98" y="461" text-anchor="start" fill="#c088ff" font-size="13">index.l2p、index.p2l</text>
+<text x="98" y="477" text-anchor="start" fill="#c088ff" font-size="13">以内容 SHA-1 命名的文件 351e1aa1…（91 字节）</text>
+<text x="98" y="493" text-anchor="start" fill="#c088ff" font-size="13">写 db/txn-protorevs/2-2.rev，共 1119 字节</text>
+<text x="98" y="509" text-anchor="start" fill="#c088ff" font-size="13">读写 db/rep-cache.db</text>
+<rect x="20" y="521" width="430" height="40" rx="6" fill="#151a24" stroke="#405070" stroke-width="2"/>
+<text x="30" y="539" text-anchor="start" fill="#c8d0e0" font-size="15">S4</text>
+<text x="30" y="555" text-anchor="start" fill="#8090a8" font-size="13">+0.100</text>
+<text x="98" y="538" text-anchor="start" fill="#c8d0e0" font-size="13">flock db/write-lock LOCK_EX</text>
+<rect x="20" y="564" width="430" height="58" rx="6" fill="#3a1e5f" stroke="#8040c0" stroke-width="2"/>
+<text x="30" y="582" text-anchor="start" fill="#c088ff" font-size="15">S5</text>
+<text x="30" y="598" text-anchor="start" fill="#8090a8" font-size="13">+0.108</text>
+<text x="98" y="581" text-anchor="start" fill="#c088ff" font-size="13">fdatasync db/txn-protorevs/2-2.rev</text>
+<circle cx="462" cy="577" r="5" fill="#e2e8f0"/>
+<text x="98" y="597" text-anchor="start" fill="#c088ff" font-size="13">rename → db/revs/0/3（1119 字节）</text>
+<text x="98" y="613" text-anchor="start" fill="#c088ff" font-size="13">fdatasync db/revs/0（目录）</text>
+<circle cx="462" cy="609" r="5" fill="#e2e8f0"/>
+<rect x="20" y="625" width="430" height="42" rx="6" fill="#151a24" stroke="#405070" stroke-width="2"/>
+<text x="30" y="643" text-anchor="start" fill="#c8d0e0" font-size="15">S6</text>
+<text x="30" y="659" text-anchor="start" fill="#8090a8" font-size="13">+0.109</text>
+<text x="98" y="642" text-anchor="start" fill="#c8d0e0" font-size="13">db/revprops/0/3 就地打开，写 104 字节</text>
+<text x="98" y="658" text-anchor="start" fill="#c8d0e0" font-size="13">fdatasync db/revprops/0/3</text>
+<circle cx="462" cy="654" r="5" fill="#e2e8f0"/>
+<rect x="20" y="670" width="430" height="74" rx="6" fill="#1e5f3a" stroke="#40c060" stroke-width="2"/>
+<text x="30" y="688" text-anchor="start" fill="#88ff88" font-size="15">S7</text>
+<text x="30" y="704" text-anchor="start" fill="#8090a8" font-size="13">+0.110</text>
+<text x="98" y="687" text-anchor="start" fill="#88ff88" font-size="13">写临时文件 db/svn-HHc9GS，2 字节</text>
+<text x="98" y="703" text-anchor="start" fill="#88ff88" font-size="13">fdatasync 临时文件</text>
+<circle cx="462" cy="699" r="5" fill="#e2e8f0"/>
+<text x="98" y="719" text-anchor="start" fill="#88ff88" font-size="13">rename → db/current（内容变成 3）</text>
+<text x="98" y="735" text-anchor="start" fill="#88ff88" font-size="13">fdatasync(db 目录)</text>
+<circle cx="462" cy="731" r="5" fill="#e2e8f0"/>
+<rect x="20" y="747" width="430" height="58" rx="6" fill="#151a24" stroke="#405070" stroke-width="2"/>
+<text x="30" y="765" text-anchor="start" fill="#c8d0e0" font-size="15">S8</text>
+<text x="30" y="781" text-anchor="start" fill="#8090a8" font-size="13">+0.111</text>
+<text x="98" y="764" text-anchor="start" fill="#c8d0e0" font-size="13">删除事务目录 2-2.txn 里的文件和目录本身</text>
+<text x="98" y="780" text-anchor="start" fill="#c8d0e0" font-size="13">删除 2-2.rev-lock</text>
+<text x="98" y="796" text-anchor="start" fill="#c8d0e0" font-size="13">flock db/write-lock LOCK_UN</text>
+<rect x="20" y="808" width="430" height="42" rx="6" fill="#151a24" stroke="#405070" stroke-width="2"/>
+<text x="30" y="826" text-anchor="start" fill="#c8d0e0" font-size="15">S9</text>
+<text x="30" y="842" text-anchor="start" fill="#8090a8" font-size="13">+0.112</text>
+<text x="98" y="825" text-anchor="start" fill="#c8d0e0" font-size="13">rep-cache.db 新增一行</text>
+<text x="98" y="841" text-anchor="start" fill="#c8d0e0" font-size="13">往套接字写 94 字节（+0.114）</text>
+<text x="30" y="0" text-anchor="start" fill="#8090a8" font-size="13"></text>
+<polyline points="474,300 480,300 480,396 474,396" fill="none" stroke="#405070" stroke-width="2"/>
+<text x="490" y="346" text-anchor="start" fill="#8090a8" font-size="13">txn-current-lock</text>
+<text x="490" y="363" text-anchor="start" fill="#8090a8" font-size="13">+0.077 → +0.085</text>
+<polyline points="474,534 480,534 480,792 474,792" fill="none" stroke="#405070" stroke-width="2"/>
+<text x="490" y="647" text-anchor="start" fill="#8090a8" font-size="13">db/write-lock</text>
+<text x="490" y="664" text-anchor="start" fill="#8090a8" font-size="13">持有 +0.100</text>
+<text x="490" y="681" text-anchor="start" fill="#8090a8" font-size="13">到 +0.112</text>
+<text x="490" y="720" text-anchor="start" fill="#88ff88" font-size="13">← 新版本可见</text>
+<text x="650" y="120" text-anchor="start" fill="#c8d0e0" font-size="14">依次写下的东西（只有先后顺序）</text>
+<rect x="650" y="130" width="530" height="28" rx="6" fill="#151a24" stroke="#405070" stroke-width="2"/>
+<text x="660" y="148" text-anchor="start" fill="#c8d0e0" font-size="14">G1</text>
+<text x="710" y="148" text-anchor="start" fill="#c8d0e0" font-size="13">创建 .git/index.lock</text>
+<rect x="650" y="161" width="530" height="42" rx="6" fill="#3a1e5f" stroke="#8040c0" stroke-width="2"/>
+<text x="660" y="179" text-anchor="start" fill="#c088ff" font-size="14">G2</text>
+<text x="710" y="179" text-anchor="start" fill="#c088ff" font-size="13">目录对象 dcd15e9：objects/dc/ 下分三步：先写临时文件</text>
+<text x="710" y="195" text-anchor="start" fill="#c088ff" font-size="13">tmp_obj_XXXXXX，53 字节；再 link 成最终名；再 unlink 临时文件</text>
+<rect x="650" y="206" width="530" height="28" rx="6" fill="#3a1e5f" stroke="#8040c0" stroke-width="2"/>
+<text x="660" y="224" text-anchor="start" fill="#c088ff" font-size="14">G3</text>
+<text x="710" y="224" text-anchor="start" fill="#c088ff" font-size="13">目录对象 f6490b8：objects/f6/ 下同样三步，112 字节</text>
+<rect x="650" y="237" width="530" height="28" rx="6" fill="#5f3a1e" stroke="#c08040" stroke-width="2"/>
+<text x="660" y="255" text-anchor="start" fill="#ffaa55" font-size="14">G4</text>
+<text x="710" y="255" text-anchor="start" fill="#ffaa55" font-size="13">index.lock 写 494 + 20 字节，rename 成 index</text>
+<rect x="650" y="268" width="530" height="28" rx="6" fill="#151a24" stroke="#405070" stroke-width="2"/>
+<text x="660" y="286" text-anchor="start" fill="#c8d0e0" font-size="14">G5</text>
+<text x="710" y="286" text-anchor="start" fill="#c8d0e0" font-size="13">COMMIT_EDITMSG 写 13 字节</text>
+<rect x="650" y="299" width="530" height="28" rx="6" fill="#3a1e5f" stroke="#8040c0" stroke-width="2"/>
+<text x="660" y="317" text-anchor="start" fill="#c088ff" font-size="14">G6</text>
+<text x="710" y="317" text-anchor="start" fill="#c088ff" font-size="13">提交对象 b945320：objects/b9/ 下同样三步，153 字节</text>
+<rect x="650" y="330" width="530" height="28" rx="6" fill="#1e5f3a" stroke="#40c060" stroke-width="2"/>
+<text x="660" y="348" text-anchor="start" fill="#88ff88" font-size="14">G7</text>
+<text x="710" y="348" text-anchor="start" fill="#88ff88" font-size="13">创建 HEAD.lock，再创建 refs/heads/main.lock</text>
+<rect x="650" y="361" width="530" height="28" rx="6" fill="#1e5f3a" stroke="#40c060" stroke-width="2"/>
+<text x="660" y="379" text-anchor="start" fill="#88ff88" font-size="14">G8</text>
+<text x="710" y="379" text-anchor="start" fill="#88ff88" font-size="13">往 refs/heads/main.lock 写 41 字节</text>
+<rect x="650" y="392" width="530" height="28" rx="6" fill="#151a24" stroke="#405070" stroke-width="2"/>
+<text x="660" y="410" text-anchor="start" fill="#c8d0e0" font-size="14">G9</text>
+<text x="710" y="410" text-anchor="start" fill="#c8d0e0" font-size="13">logs/HEAD 和 logs/refs/heads/main 各追加一行（146 字节）</text>
+<rect x="650" y="423" width="530" height="28" rx="6" fill="#1e5f3a" stroke="#40c060" stroke-width="3"/>
+<text x="660" y="441" text-anchor="start" fill="#88ff88" font-size="14">G10</text>
+<text x="710" y="441" text-anchor="start" fill="#88ff88" font-size="13">rename refs/heads/main.lock → refs/heads/main</text>
+<rect x="650" y="454" width="530" height="28" rx="6" fill="#151a24" stroke="#405070" stroke-width="2"/>
+<text x="660" y="472" text-anchor="start" fill="#c8d0e0" font-size="14">G11</text>
+<text x="710" y="472" text-anchor="start" fill="#c8d0e0" font-size="13">删除 HEAD.lock</text>
+<rect x="650" y="489" width="530" height="36" rx="6" fill="#151a24" stroke="#405070" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="915" y="512" text-anchor="middle" fill="#e2e8f0" font-size="14">这次跟踪里没有 fsync</text>
+<rect x="20" y="857" width="600" height="48" rx="6" fill="#1e5f3a" stroke="#40c060" stroke-width="3"/>
+<text x="32" y="877" text-anchor="start" fill="#88ff88" font-size="13">新版本从 +0.111 的 rename → db/current 起对别人可见</text>
+<text x="32" y="894" text-anchor="start" fill="#8090a8" font-size="13">（此前 db/current 的内容仍是 2）</text>
+<rect x="650" y="857" width="530" height="48" rx="6" fill="#1e5f3a" stroke="#40c060" stroke-width="3"/>
+<text x="662" y="877" text-anchor="start" fill="#88ff88" font-size="13">新提交从 rename refs/heads/main.lock 起对别的命令可见</text>
+<text x="662" y="894" text-anchor="start" fill="#8090a8" font-size="13">（此前 refs/heads/main 仍指向 1fc4a4e）</text>
+<rect x="825" y="918" width="14" height="14" rx="3" fill="#3a1e5f" stroke="#8040c0" stroke-width="1.5"/>
+<text x="845" y="929" text-anchor="start" fill="#8090a8" font-size="13">内容和历史</text>
+<rect x="930" y="918" width="14" height="14" rx="3" fill="#5f3a1e" stroke="#c08040" stroke-width="1.5"/>
+<text x="950" y="929" text-anchor="start" fill="#8090a8" font-size="13">本地记录</text>
+<rect x="1022" y="918" width="14" height="14" rx="3" fill="#1e5f3a" stroke="#40c060" stroke-width="1.5"/>
+<text x="1042" y="929" text-anchor="start" fill="#8090a8" font-size="13">当前指向</text>
+<rect x="1114" y="918" width="14" height="14" rx="3" fill="#151a24" stroke="#405070" stroke-width="1.5"/>
+<text x="1134" y="929" text-anchor="start" fill="#8090a8" font-size="13">其他</text>
+<circle cx="28" cy="925" r="5" fill="#e2e8f0"/>
+<text x="40" y="929" text-anchor="start" fill="#8090a8" font-size="13">fdatasync（服务器共 7 次）</text>
+</svg>

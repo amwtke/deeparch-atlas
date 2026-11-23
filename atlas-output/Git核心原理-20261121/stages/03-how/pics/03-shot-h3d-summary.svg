@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 992" font-family="JetBrains Mono, Consolas, monospace" font-size="14">
+  <rect width="1200" height="992" fill="#0a0c10"/>
+  <rect x="8" y="8" width="1184" height="976" rx="10" fill="#0d1117" stroke="#30363d"/>
+  <path d="M8,42 L1192,42" stroke="#30363d"/>
+  <circle cx="30" cy="25" r="6" fill="#ff5f56"/><circle cx="50" cy="25" r="6" fill="#ffbd2e"/><circle cx="70" cy="25" r="6" fill="#27c93f"/>
+  <text x="600.0" y="30" text-anchor="middle" fill="#8892a0" font-size="13">Linux 虚拟机 git-lab · 实跑日志摘录</text>
+  <text x="28" y="64" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># ===== 汇总表(脚本生成) =====</text>
+  <text x="28" y="85" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># row   | I    | H    | M    | work tree | manual says                        | observed (index entry after, work-tree file after, exit</text>
+  <text x="28" y="106" xml:space="preserve" style="white-space:pre" fill="#ffaa55"> code) | agrees?</text>
+  <text x="28" y="127" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 0     | -    | -    | -    | none      | (does not happen)                  | idx=none wt=none exit=0 | n/a (does not happen)</text>
+  <text x="28" y="148" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 1     | -    | -    | M    | none      | use M                              | idx=M wt=M exit=0 | yes</text>
+  <text x="28" y="169" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 1u    | -    | -    | M    | untracked | use M                              | idx=none wt=U exit=128 | NO [extra: 手册没区分, 工作区</text>
+  <text x="28" y="190" xml:space="preserve" style="white-space:pre" fill="#ffaa55">有同名未跟踪文件]</text>
+  <text x="28" y="211" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 2     | -    | H    | -    | none      | remove path from index             | idx=none wt=none exit=0 | yes</text>
+  <text x="28" y="232" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 2u    | -    | H    | -    | untracked | remove path from index             | idx=none wt=U exit=128 | NO [extra: 手册没区分, 工作区</text>
+  <text x="28" y="253" xml:space="preserve" style="white-space:pre" fill="#ffaa55">有同名未跟踪文件]</text>
+  <text x="28" y="274" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 3a    | -    | S    | S    | none      | use M if &quot;initial checkout&quot;, keep index otherwise | idx=none wt=none exit=0 | yes [H==M, 索</text>
+  <text x="28" y="295" xml:space="preserve" style="white-space:pre" fill="#ffaa55">引里别的路径还在, 不是初次检出]</text>
+  <text x="28" y="316" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 3au   | -    | S    | S    | untracked | use M if &quot;initial checkout&quot;, keep index otherwise | idx=none wt=U exit=0 | yes [extra: H==M,</text>
+  <text x="28" y="337" xml:space="preserve" style="white-space:pre" fill="#ffaa55"> 未跟踪同名文件]</text>
+  <text x="28" y="358" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 3i    | -    | S    | S    | init      | use M if &quot;initial checkout&quot;, keep index otherwise | idx=S wt=S exit=0 | yes [H==M, 索引整个</text>
+  <text x="28" y="379" xml:space="preserve" style="white-space:pre" fill="#ffaa55">是空的 = 初次检出]</text>
+  <text x="28" y="400" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 3b    | -    | H    | M    | none      | fail                               | idx=none wt=none exit=128 | yes (nothing changed) [H!=M</text>
+  <text x="28" y="421" xml:space="preserve" style="white-space:pre" fill="#ffaa55">]</text>
+  <text x="28" y="442" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 3bu   | -    | H    | M    | untracked | fail                               | idx=none wt=U exit=128 | yes (nothing changed) [extra: </text>
+  <text x="28" y="463" xml:space="preserve" style="white-space:pre" fill="#ffaa55">H!=M, 未跟踪同名文件]</text>
+  <text x="28" y="484" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 4     | I    | -    | -    | clean     | keep index                         | idx=I wt=I exit=0 | yes</text>
+  <text x="28" y="505" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 5     | I    | -    | -    | dirty     | keep index                         | idx=I wt=W exit=0 | yes</text>
+  <text x="28" y="526" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 6     | M    | -    | M    | clean     | keep index                         | idx=M wt=M exit=0 | yes</text>
+  <text x="28" y="547" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 7     | M    | -    | M    | dirty     | keep index                         | idx=M wt=W exit=0 | yes</text>
+  <text x="28" y="568" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 8     | I    | -    | M    | clean     | fail                               | idx=I wt=I exit=128 | yes (nothing changed)</text>
+  <text x="28" y="589" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 9     | I    | -    | M    | dirty     | fail                               | idx=I wt=W exit=128 | yes (nothing changed)</text>
+  <text x="28" y="610" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 10    | H    | H    | -    | clean     | remove path from index             | idx=none wt=none exit=0 | yes</text>
+  <text x="28" y="631" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 11    | H    | H    | -    | dirty     | fail                               | idx=H wt=W exit=128 | yes (nothing changed)</text>
+  <text x="28" y="652" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 12    | I    | H    | -    | clean     | fail                               | idx=I wt=I exit=128 | yes (nothing changed)</text>
+  <text x="28" y="673" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 13    | I    | H    | -    | dirty     | fail                               | idx=I wt=W exit=128 | yes (nothing changed)</text>
+  <text x="28" y="694" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 14    | S    | S    | S    | clean     | keep index                         | idx=S wt=S exit=0 | yes [I==H==M; 手册没写 I 的条件]</text>
+  <text x="28" y="715" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 14b   | I    | S    | S    | clean     | keep index                         | idx=I wt=I exit=0 | yes [H==M, I 是第三种内容; 手册没写</text>
+  <text x="28" y="736" xml:space="preserve" style="white-space:pre" fill="#ffaa55"> I 的条件]</text>
+  <text x="28" y="757" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 15    | S    | S    | S    | dirty     | keep index                         | idx=S wt=W exit=0 | yes [I==H==M; 手册没写 I 的条件]</text>
+  <text x="28" y="778" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 15b   | I    | S    | S    | dirty     | keep index                         | idx=I wt=W exit=0 | yes [H==M, I 是第三种内容; 手册没写</text>
+  <text x="28" y="799" xml:space="preserve" style="white-space:pre" fill="#ffaa55"> I 的条件]</text>
+  <text x="28" y="820" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 16    | I    | H    | M    | clean     | fail                               | idx=I wt=I exit=128 | yes (nothing changed)</text>
+  <text x="28" y="841" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 17    | I    | H    | M    | dirty     | fail                               | idx=I wt=W exit=128 | yes (nothing changed)</text>
+  <text x="28" y="862" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 18    | M    | H    | M    | clean     | keep index                         | idx=M wt=M exit=0 | yes</text>
+  <text x="28" y="883" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 19    | M    | H    | M    | dirty     | keep index                         | idx=M wt=W exit=0 | yes</text>
+  <text x="28" y="904" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 20    | H    | H    | M    | clean     | use M                              | idx=M wt=M exit=0 | yes</text>
+  <text x="28" y="925" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 21    | H    | H    | M    | dirty     | fail                               | idx=H wt=W exit=128 | yes (nothing changed)</text>
+  <text x="600.0" y="970" text-anchor="middle" fill="#5c6675" font-size="11">H3d-twoway-table.log 第 1023–1054 行 · 图中每一行都逐字取自日志</text>
+</svg>

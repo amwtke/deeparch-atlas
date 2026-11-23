@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 614" font-family="JetBrains Mono, Consolas, monospace" font-size="14">
+  <rect width="1200" height="614" fill="#0a0c10"/>
+  <rect x="8" y="8" width="1184" height="598" rx="10" fill="#0d1117" stroke="#30363d"/>
+  <path d="M8,42 L1192,42" stroke="#30363d"/>
+  <circle cx="30" cy="25" r="6" fill="#ff5f56"/><circle cx="50" cy="25" r="6" fill="#ffbd2e"/><circle cx="70" cy="25" r="6" fill="#27c93f"/>
+  <text x="600.0" y="30" text-anchor="middle" fill="#8892a0" font-size="13">Linux 虚拟机 git-lab · 实跑日志摘录</text>
+  <text x="28" y="64" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># ===== 5. 读的代价 =====</text>
+  <text x="28" y="85" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">git cat-file -p f12a0c8a7d98d0cbda8507dd9fa8233acb51f087 &gt; /dev/null</tspan></text>
+  <text x="28" y="106" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># uptime:  01:24:10 up  3:42,  1 user,  load average: 0.30, 0.11, 0.04</text>
+  <text x="28" y="127" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 热身 1 次(不记) + 记录 5 次,每行是 bash time 的 real/user/sys(秒)</text>
+  <text x="28" y="148" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">0.001 real 0.001 user 0.000 sys</text>
+  <text x="28" y="169" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">0.001 real 0.000 user 0.001 sys</text>
+  <text x="28" y="190" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">0.001 real 0.001 user 0.000 sys</text>
+  <text x="28" y="211" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">0.001 real 0.001 user 0.000 sys</text>
+  <text x="28" y="232" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">0.001 real 0.001 user 0.000 sys</text>
+  <text x="28" y="253" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">git cat-file -p 66b2ed784822739b1c2e46c317dca2e3324fc6f1 &gt; /dev/null</tspan></text>
+  <text x="28" y="274" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># uptime:  01:24:10 up  3:42,  1 user,  load average: 0.30, 0.11, 0.04</text>
+  <text x="28" y="295" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 热身 1 次(不记) + 记录 5 次,每行是 bash time 的 real/user/sys(秒)</text>
+  <text x="28" y="316" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">0.001 real 0.001 user 0.000 sys</text>
+  <text x="28" y="337" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">0.001 real 0.001 user 0.000 sys</text>
+  <text x="28" y="358" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">0.001 real 0.001 user 0.000 sys</text>
+  <text x="28" y="379" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">0.001 real 0.000 user 0.001 sys</text>
+  <text x="28" y="400" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">0.001 real 0.000 user 0.001 sys</text>
+  <text x="28" y="421" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 补充(超出要求): 单次只有几毫秒,看不出差别,所以每种再连续跑 100 次取总时间; 对照组是不读对象的 git rev-parse HEAD</text>
+  <text x="28" y="442" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">time (for i in $(seq 100); do git cat-file -p f12a0c8a7d98d0cbda8507dd9fa8233acb51f087 &gt; /dev/null; done)   # 最新版本</tspan></text>
+  <text x="28" y="463" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">0.077 real 0.045 user 0.032 sys</text>
+  <text x="28" y="484" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">time (for i in $(seq 100); do git cat-file -p 66b2ed784822739b1c2e46c317dca2e3324fc6f1 &gt; /dev/null; done)   # 深度最大</tspan></text>
+  <text x="28" y="505" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">0.074 real 0.047 user 0.029 sys</text>
+  <text x="28" y="526" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">time (for i in $(seq 100); do git rev-parse HEAD &gt; /dev/null; done)   # 对照</tspan></text>
+  <text x="28" y="547" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">0.044 real 0.029 user 0.018 sys</text>
+  <text x="600.0" y="592" text-anchor="middle" fill="#5c6675" font-size="11">H5d-pack-deltas-2005.log 第 107–130 行 · 图中每一行都逐字取自日志</text>
+</svg>

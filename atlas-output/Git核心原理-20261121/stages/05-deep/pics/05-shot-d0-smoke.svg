@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 593" font-family="JetBrains Mono, Consolas, monospace" font-size="14">
+  <rect width="1200" height="593" fill="#0a0c10"/>
+  <rect x="8" y="8" width="1184" height="577" rx="10" fill="#0d1117" stroke="#30363d"/>
+  <path d="M8,42 L1192,42" stroke="#30363d"/>
+  <circle cx="30" cy="25" r="6" fill="#ff5f56"/><circle cx="50" cy="25" r="6" fill="#ffbd2e"/><circle cx="70" cy="25" r="6" fill="#27c93f"/>
+  <text x="600.0" y="30" text-anchor="middle" fill="#8892a0" font-size="13">Linux 虚拟机 git-lab · 实跑日志摘录</text>
+  <text x="28" y="64" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">=== STOP write_loose_object</text>
+  <text x="28" y="85" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">#0  write_loose_object (source=0xaaaaaaffc710, oid=0xaaaaab0090a0, hdr=0xffffffffee68 &quot;blob 6&quot;, hdrlen=7, buf=0xaaaaaafffd30, len=6, mt</text>
+  <text x="28" y="106" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">ime=0, flags=0) at object-file.c:965</text>
+  <text x="28" y="127" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">#1  0x0000aaaaaad040e4 in odb_source_loose_write_object (source=0xaaaaaaffc710, buf=0xaaaaaafffd30, len=6, type=OBJ_BLOB, oid=0xaaaaab0</text>
+  <text x="28" y="148" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">090a0, compat_oid_in=0x0, flags=0) at object-file.c:1170</text>
+  <text x="28" y="169" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">#2  0x0000aaaaaad126dc in odb_write_object_ext (odb=0xaaaaaaffc600, buf=0xaaaaaafffd30, len=6, type=OBJ_BLOB, oid=0xaaaaab0090a0, compa</text>
+  <text x="28" y="190" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">t_oid=0x0, flags=0) at odb.c:1016</text>
+  <text x="28" y="211" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">#3  0x0000aaaaaad01878 in odb_write_object (odb=0xaaaaaaffc600, buf=0xaaaaaafffd30, len=6, type=OBJ_BLOB, oid=0xaaaaab0090a0) at /home/</text>
+  <text x="28" y="232" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">lima.guest/lab/deep/git-2.53.0/odb.h:500</text>
+  <text x="28" y="253" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">#4  0x0000aaaaaad04598 in index_mem (istate=0xaaaaaaffb190, oid=0xaaaaab0090a0, buf=0xaaaaaafffd30, size=6, type=OBJ_BLOB, path=0xaaaaa</text>
+  <text x="28" y="274" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">affdc14 &quot;a.txt&quot;, flags=1) at object-file.c:1263</text>
+  <text x="28" y="295" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">#5  0x0000aaaaaad04994 in index_core (istate=0xaaaaaaffb190, oid=0xaaaaab0090a0, fd=4, size=6, type=OBJ_BLOB, path=0xaaaaaaffdc14 &quot;a.tx</text>
+  <text x="28" y="316" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">t&quot;, flags=1) at object-file.c:1333</text>
+  <text x="28" y="337" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">#6  0x0000aaaaaad0565c in index_fd (istate=0xaaaaaaffb190, oid=0xaaaaab0090a0, fd=4, st=0xfffffffff248, type=OBJ_BLOB, path=0xaaaaaaffd</text>
+  <text x="28" y="358" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">c14 &quot;a.txt&quot;, flags=1) at object-file.c:1629</text>
+  <text x="28" y="379" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">#7  0x0000aaaaaad057a8 in index_path (istate=0xaaaaaaffb190, oid=0xaaaaab0090a0, path=0xaaaaaaffdc14 &quot;a.txt&quot;, st=0xfffffffff248, flags=</text>
+  <text x="28" y="400" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">1) at object-file.c:1658</text>
+  <text x="28" y="421" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">#8  0x0000aaaaaad604cc in add_to_index (istate=0xaaaaaaffb190, path=0xaaaaaaffdc14 &quot;a.txt&quot;, st=0xfffffffff248, flags=0) at read-cache.c</text>
+  <text x="28" y="442" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">:778</text>
+  <text x="28" y="463" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">#9  0x0000aaaaaad606c0 in add_file_to_index (istate=0xaaaaaaffb190, path=0xaaaaaaffdc14 &quot;a.txt&quot;, flags=0) at read-cache.c:811</text>
+  <text x="28" y="484" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">#10 0x0000aaaaaaac4038 in add_files (repo=0xaaaaaaff2ad8 &lt;the_repo&gt;, dir=0xfffffffff410, flags=0) at builtin/add.c:360</text>
+  <text x="28" y="505" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">#11 0x0000aaaaaaac4d50 in cmd_add (argc=1, argv=0xaaaaaaffb908, prefix=0x0, repo=0xaaaaaaff2ad8 &lt;the_repo&gt;) at builtin/add.c:594</text>
+  <text x="28" y="526" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[Inferior 1 (process 410921) exited normally]</text>
+  <text x="600.0" y="571" text-anchor="middle" fill="#5c6675" font-size="11">D0-smoke.log 第 89–102 行 · 图中每一行都逐字取自日志</text>
+</svg>

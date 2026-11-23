@@ -1,0 +1,148 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900" font-family="JetBrains Mono, Consolas, monospace">
+<rect width="1200" height="900" fill="#0a0c10"/>
+<defs><marker id="mg" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#b0b8c4"/></marker><marker id="mp" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#c088ff"/></marker><marker id="mo" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#ffaa55"/></marker><marker id="mgr" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#88ff88"/></marker><marker id="mb" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#88c0ff"/></marker><marker id="mr" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#ff8888"/></marker></defs>
+<text x="30.0" y="36.0" text-anchor="start" fill="#e2e8f0" font-size="20">git add docs/guide.md：调用链和磁盘上的顺序</text>
+<text x="40.0" y="70.0" text-anchor="start" fill="#e2e8f0" font-size="15">调用顺序（自上而下）</text>
+<text x="700.0" y="70.0" text-anchor="start" fill="#e2e8f0" font-size="15">磁盘上的顺序（strace）</text>
+<rect x="30.0" y="286.0" width="500.0" height="330.0" rx="8" fill="#3a1e5f" stroke="#8040c0" stroke-width="1.5" fill-opacity="0.1" stroke-opacity="0.7"/>
+<text x="42.0" y="302.0" text-anchor="start" fill="#c088ff" font-size="14">写文件对象</text>
+<rect x="30.0" y="622.0" width="500.0" height="194.0" rx="8" fill="#5f3a1e" stroke="#c08040" stroke-width="1.5" fill-opacity="0.1" stroke-opacity="0.7"/>
+<text x="42.0" y="638.0" text-anchor="start" fill="#ffaa55" font-size="14">改 index</text>
+<rect x="40.0" y="84.0" width="480.0" height="28.0" rx="6" fill="#151a24" stroke="#405070" stroke-width="1.2" fill-opacity="1.0" stroke-opacity="1.0"/>
+<text x="50.0" y="103.0" text-anchor="start" fill="#c8d0e0" font-size="14">cmd_add</text>
+<text x="510.0" y="103.0" text-anchor="end" fill="#8090a8" font-size="13">builtin/add.c:383</text>
+<rect x="40.0" y="118.0" width="480.0" height="28.0" rx="6" fill="#151a24" stroke="#405070" stroke-width="1.2" fill-opacity="1.0" stroke-opacity="1.0"/>
+<text x="50.0" y="137.0" text-anchor="start" fill="#c8d0e0" font-size="14">repo_hold_locked_index</text>
+<text x="510.0" y="137.0" text-anchor="end" fill="#8090a8" font-size="13">repository.c:445</text>
+<rect x="40.0" y="152.0" width="480.0" height="28.0" rx="6" fill="#151a24" stroke="#405070" stroke-width="1.2" fill-opacity="1.0" stroke-opacity="1.0"/>
+<text x="50.0" y="171.0" text-anchor="start" fill="#c8d0e0" font-size="14">repo_read_index_preload</text>
+<text x="510.0" y="171.0" text-anchor="end" fill="#8090a8" font-size="13">builtin/add.c:490</text>
+<rect x="40.0" y="186.0" width="480.0" height="28.0" rx="6" fill="#151a24" stroke="#405070" stroke-width="1.2" fill-opacity="1.0" stroke-opacity="1.0"/>
+<text x="50.0" y="205.0" text-anchor="start" fill="#c8d0e0" font-size="14">add_files</text>
+<text x="510.0" y="205.0" text-anchor="end" fill="#8090a8" font-size="13">builtin/add.c:339</text>
+<rect x="40.0" y="220.0" width="480.0" height="28.0" rx="6" fill="#151a24" stroke="#405070" stroke-width="1.2" fill-opacity="1.0" stroke-opacity="1.0"/>
+<text x="50.0" y="239.0" text-anchor="start" fill="#c8d0e0" font-size="14">add_file_to_index</text>
+<text x="510.0" y="239.0" text-anchor="end" fill="#8090a8" font-size="13">read-cache.c:806</text>
+<rect x="40.0" y="254.0" width="480.0" height="28.0" rx="6" fill="#151a24" stroke="#405070" stroke-width="1.2" fill-opacity="1.0" stroke-opacity="1.0"/>
+<text x="50.0" y="273.0" text-anchor="start" fill="#c8d0e0" font-size="14">add_to_index</text>
+<text x="510.0" y="273.0" text-anchor="end" fill="#8090a8" font-size="13">read-cache.c:708</text>
+<rect x="40.0" y="310.0" width="480.0" height="28.0" rx="6" fill="#151a24" stroke="#405070" stroke-width="1.2" fill-opacity="1.0" stroke-opacity="1.0"/>
+<text x="50.0" y="329.0" text-anchor="start" fill="#c8d0e0" font-size="14">index_path</text>
+<text x="510.0" y="329.0" text-anchor="end" fill="#8090a8" font-size="13">object-file.c:1646</text>
+<rect x="40.0" y="344.0" width="480.0" height="28.0" rx="6" fill="#151a24" stroke="#405070" stroke-width="1.2" fill-opacity="1.0" stroke-opacity="1.0"/>
+<text x="50.0" y="363.0" text-anchor="start" fill="#c8d0e0" font-size="14">index_fd</text>
+<text x="510.0" y="363.0" text-anchor="end" fill="#8090a8" font-size="13">object-file.c:1611</text>
+<rect x="40.0" y="378.0" width="480.0" height="28.0" rx="6" fill="#151a24" stroke="#405070" stroke-width="1.2" fill-opacity="1.0" stroke-opacity="1.0"/>
+<text x="50.0" y="397.0" text-anchor="start" fill="#c8d0e0" font-size="14">index_core</text>
+<text x="510.0" y="397.0" text-anchor="end" fill="#8090a8" font-size="13">object-file.c:1314</text>
+<rect x="40.0" y="412.0" width="480.0" height="28.0" rx="6" fill="#151a24" stroke="#405070" stroke-width="1.2" fill-opacity="1.0" stroke-opacity="1.0"/>
+<text x="50.0" y="431.0" text-anchor="start" fill="#c8d0e0" font-size="14">index_mem</text>
+<text x="510.0" y="431.0" text-anchor="end" fill="#8090a8" font-size="13">object-file.c:1229</text>
+<rect x="40.0" y="446.0" width="480.0" height="28.0" rx="6" fill="#151a24" stroke="#405070" stroke-width="1.2" fill-opacity="1.0" stroke-opacity="1.0"/>
+<text x="50.0" y="465.0" text-anchor="start" fill="#c8d0e0" font-size="14">odb_write_object_ext</text>
+<text x="510.0" y="465.0" text-anchor="end" fill="#8090a8" font-size="13">odb.c:1009</text>
+<rect x="40.0" y="480.0" width="480.0" height="28.0" rx="6" fill="#151a24" stroke="#405070" stroke-width="1.2" fill-opacity="1.0" stroke-opacity="1.0"/>
+<text x="50.0" y="499.0" text-anchor="start" fill="#c8d0e0" font-size="14">odb_source_loose_write_object</text>
+<text x="510.0" y="499.0" text-anchor="end" fill="#8090a8" font-size="13">object-file.c:1137</text>
+<rect x="40.0" y="514.0" width="480.0" height="28.0" rx="6" fill="#151a24" stroke="#405070" stroke-width="1.2" fill-opacity="1.0" stroke-opacity="1.0"/>
+<text x="50.0" y="533.0" text-anchor="start" fill="#c8d0e0" font-size="14">write_loose_object</text>
+<text x="510.0" y="533.0" text-anchor="end" fill="#8090a8" font-size="13">object-file.c:961</text>
+<rect x="40.0" y="548.0" width="480.0" height="28.0" rx="6" fill="#151a24" stroke="#405070" stroke-width="1.2" fill-opacity="1.0" stroke-opacity="1.0"/>
+<text x="50.0" y="567.0" text-anchor="start" fill="#c8d0e0" font-size="14">create_tmpfile</text>
+<text x="510.0" y="567.0" text-anchor="end" fill="#8090a8" font-size="13">object-file.c:825</text>
+<rect x="40.0" y="582.0" width="480.0" height="28.0" rx="6" fill="#151a24" stroke="#405070" stroke-width="1.2" fill-opacity="1.0" stroke-opacity="1.0"/>
+<text x="50.0" y="601.0" text-anchor="start" fill="#c8d0e0" font-size="14">finalize_object_file_flags</text>
+<text x="510.0" y="601.0" text-anchor="end" fill="#8090a8" font-size="13">object-file.c:626</text>
+<rect x="40.0" y="646.0" width="480.0" height="28.0" rx="6" fill="#151a24" stroke="#405070" stroke-width="1.2" fill-opacity="1.0" stroke-opacity="1.0"/>
+<text x="50.0" y="665.0" text-anchor="start" fill="#c8d0e0" font-size="14">add_index_entry</text>
+<text x="510.0" y="665.0" text-anchor="end" fill="#8090a8" font-size="13">read-cache.c:1297</text>
+<rect x="40.0" y="680.0" width="480.0" height="28.0" rx="6" fill="#151a24" stroke="#405070" stroke-width="1.2" fill-opacity="1.0" stroke-opacity="1.0"/>
+<text x="50.0" y="699.0" text-anchor="start" fill="#c8d0e0" font-size="14">cache_tree_invalidate_path</text>
+<text x="510.0" y="699.0" text-anchor="end" fill="#8090a8" font-size="13">cache-tree.c:158</text>
+<rect x="40.0" y="714.0" width="480.0" height="28.0" rx="6" fill="#151a24" stroke="#405070" stroke-width="1.2" fill-opacity="1.0" stroke-opacity="1.0"/>
+<text x="50.0" y="733.0" text-anchor="start" fill="#c8d0e0" font-size="14">write_locked_index</text>
+<text x="510.0" y="733.0" text-anchor="end" fill="#8090a8" font-size="13">read-cache.c:3321</text>
+<rect x="40.0" y="748.0" width="480.0" height="28.0" rx="6" fill="#151a24" stroke="#405070" stroke-width="1.2" fill-opacity="1.0" stroke-opacity="1.0"/>
+<text x="50.0" y="767.0" text-anchor="start" fill="#c8d0e0" font-size="14">do_write_index</text>
+<text x="510.0" y="767.0" text-anchor="end" fill="#8090a8" font-size="13">read-cache.c:2810</text>
+<rect x="40.0" y="782.0" width="480.0" height="28.0" rx="6" fill="#151a24" stroke="#405070" stroke-width="1.2" fill-opacity="1.0" stroke-opacity="1.0"/>
+<text x="50.0" y="801.0" text-anchor="start" fill="#c8d0e0" font-size="14">commit_lock_file</text>
+<text x="510.0" y="801.0" text-anchor="end" fill="#8090a8" font-size="13">lockfile.c:208</text>
+<line x1="520.0" y1="132.0" x2="700.0" y2="132.0" stroke="#c08040" stroke-width="1" stroke-opacity="0.65"/>
+<circle cx="520.0" cy="132.0" r="2.5" fill="#c08040"/>
+<rect x="700.0" y="104.0" width="470.0" height="56.0" rx="6" fill="#5f3a1e" stroke="#c08040" stroke-width="1.5" fill-opacity="0.55" stroke-opacity="1.0"/>
+<circle cx="720.0" cy="132.0" r="11" fill="#5f3a1e" stroke="#c08040" stroke-width="1.5"/>
+<text x="720.0" y="136.7" text-anchor="middle" fill="#ffaa55" font-size="13">1</text>
+<text x="742.0" y="128.0" text-anchor="start" fill="#ffaa55" font-size="14">创建 index.lock</text>
+<text x="742.0" y="148.0" text-anchor="start" fill="#8090a8" font-size="13">openat(.git/index.lock, O_CREAT|O_EXCL)</text>
+<line x1="520.0" y1="166.0" x2="700.0" y2="205.8" stroke="#c08040" stroke-width="1" stroke-opacity="0.65"/>
+<circle cx="520.0" cy="166.0" r="2.5" fill="#c08040"/>
+<rect x="700.0" y="177.8" width="470.0" height="56.0" rx="6" fill="#5f3a1e" stroke="#c08040" stroke-width="1.5" fill-opacity="0.55" stroke-opacity="1.0"/>
+<circle cx="720.0" cy="205.8" r="11" fill="#5f3a1e" stroke="#c08040" stroke-width="1.5"/>
+<text x="720.0" y="210.5" text-anchor="middle" fill="#ffaa55" font-size="13">2</text>
+<text x="742.0" y="201.8" text-anchor="start" fill="#ffaa55" font-size="14">读 .git/index（此时 4 条）</text>
+<text x="742.0" y="221.8" text-anchor="start" fill="#8090a8" font-size="13">openat(.git/index)</text>
+<line x1="520.0" y1="562.0" x2="700.0" y2="279.6" stroke="#8040c0" stroke-width="1" stroke-opacity="0.65"/>
+<circle cx="520.0" cy="562.0" r="2.5" fill="#8040c0"/>
+<rect x="700.0" y="251.6" width="470.0" height="56.0" rx="6" fill="#3a1e5f" stroke="#8040c0" stroke-width="1.5" fill-opacity="0.55" stroke-opacity="1.0"/>
+<circle cx="720.0" cy="279.6" r="11" fill="#3a1e5f" stroke="#8040c0" stroke-width="1.5"/>
+<text x="720.0" y="284.2" text-anchor="middle" fill="#c088ff" font-size="13">3</text>
+<text x="742.0" y="275.6" text-anchor="start" fill="#c088ff" font-size="14">试建 objects/b8/tmp_obj_XXXXXX → ENOENT</text>
+<text x="742.0" y="295.6" text-anchor="start" fill="#8090a8" font-size="13">目录 objects/b8 还不存在</text>
+<line x1="520.0" y1="562.0" x2="700.0" y2="353.3" stroke="#8040c0" stroke-width="1" stroke-opacity="0.65"/>
+<circle cx="520.0" cy="562.0" r="2.5" fill="#8040c0"/>
+<rect x="700.0" y="325.3" width="470.0" height="56.0" rx="6" fill="#3a1e5f" stroke="#8040c0" stroke-width="1.5" fill-opacity="0.55" stroke-opacity="1.0"/>
+<circle cx="720.0" cy="353.3" r="11" fill="#3a1e5f" stroke="#8040c0" stroke-width="1.5"/>
+<text x="720.0" y="358.0" text-anchor="middle" fill="#c088ff" font-size="13">4</text>
+<text x="742.0" y="349.3" text-anchor="start" fill="#c088ff" font-size="14">mkdir objects/b8</text>
+<text x="742.0" y="369.3" text-anchor="start" fill="#8090a8" font-size="13">mkdirat(.git/objects/b8, 0777)</text>
+<line x1="520.0" y1="562.0" x2="700.0" y2="427.1" stroke="#8040c0" stroke-width="1" stroke-opacity="0.65"/>
+<circle cx="520.0" cy="562.0" r="2.5" fill="#8040c0"/>
+<rect x="700.0" y="399.1" width="470.0" height="56.0" rx="6" fill="#3a1e5f" stroke="#8040c0" stroke-width="1.5" fill-opacity="0.55" stroke-opacity="1.0"/>
+<circle cx="720.0" cy="427.1" r="11" fill="#3a1e5f" stroke="#8040c0" stroke-width="1.5"/>
+<text x="720.0" y="431.8" text-anchor="middle" fill="#c088ff" font-size="13">5</text>
+<text x="742.0" y="423.1" text-anchor="start" fill="#c088ff" font-size="14">建 tmp_obj_XXXXXX（6 位随机字符）</text>
+<text x="742.0" y="443.1" text-anchor="start" fill="#8090a8" font-size="13">openat(O_CREAT|O_EXCL, 0444)</text>
+<line x1="520.0" y1="528.0" x2="700.0" y2="500.9" stroke="#8040c0" stroke-width="1" stroke-opacity="0.65"/>
+<circle cx="520.0" cy="528.0" r="2.5" fill="#8040c0"/>
+<rect x="700.0" y="472.9" width="470.0" height="56.0" rx="6" fill="#3a1e5f" stroke="#8040c0" stroke-width="1.5" fill-opacity="0.55" stroke-opacity="1.0"/>
+<circle cx="720.0" cy="500.9" r="11" fill="#3a1e5f" stroke="#8040c0" stroke-width="1.5"/>
+<text x="720.0" y="505.6" text-anchor="middle" fill="#c088ff" font-size="13">6</text>
+<text x="742.0" y="496.9" text-anchor="start" fill="#c088ff" font-size="14">写 60 字节（zlib 压缩后）</text>
+<text x="742.0" y="516.9" text-anchor="start" fill="#8090a8" font-size="13">write(fd, 60)</text>
+<line x1="520.0" y1="596.0" x2="700.0" y2="574.7" stroke="#8040c0" stroke-width="1" stroke-opacity="0.65"/>
+<circle cx="520.0" cy="596.0" r="2.5" fill="#8040c0"/>
+<rect x="700.0" y="546.7" width="470.0" height="56.0" rx="6" fill="#3a1e5f" stroke="#8040c0" stroke-width="1.5" fill-opacity="0.55" stroke-opacity="1.0"/>
+<circle cx="720.0" cy="574.7" r="11" fill="#3a1e5f" stroke="#8040c0" stroke-width="1.5"/>
+<text x="720.0" y="579.3" text-anchor="middle" fill="#c088ff" font-size="13">7</text>
+<text x="742.0" y="570.7" text-anchor="start" fill="#c088ff" font-size="14">link 成最终名 b87e30d…</text>
+<text x="742.0" y="590.7" text-anchor="start" fill="#8090a8" font-size="13">linkat(tmp → objects/b8/7e30dfd…)</text>
+<line x1="520.0" y1="596.0" x2="700.0" y2="648.4" stroke="#8040c0" stroke-width="1" stroke-opacity="0.65"/>
+<circle cx="520.0" cy="596.0" r="2.5" fill="#8040c0"/>
+<rect x="700.0" y="620.4" width="470.0" height="56.0" rx="6" fill="#3a1e5f" stroke="#8040c0" stroke-width="1.5" fill-opacity="0.55" stroke-opacity="1.0"/>
+<circle cx="720.0" cy="648.4" r="11" fill="#3a1e5f" stroke="#8040c0" stroke-width="1.5"/>
+<text x="720.0" y="653.1" text-anchor="middle" fill="#c088ff" font-size="13">8</text>
+<text x="742.0" y="644.4" text-anchor="start" fill="#c088ff" font-size="14">unlink 临时名</text>
+<text x="742.0" y="664.4" text-anchor="start" fill="#8090a8" font-size="13">unlinkat(tmp_obj_XXXXXX)</text>
+<line x1="520.0" y1="762.0" x2="700.0" y2="722.2" stroke="#c08040" stroke-width="1" stroke-opacity="0.65"/>
+<circle cx="520.0" cy="762.0" r="2.5" fill="#c08040"/>
+<rect x="700.0" y="694.2" width="470.0" height="56.0" rx="6" fill="#5f3a1e" stroke="#c08040" stroke-width="1.5" fill-opacity="0.55" stroke-opacity="1.0"/>
+<circle cx="720.0" cy="722.2" r="11" fill="#5f3a1e" stroke="#c08040" stroke-width="1.5"/>
+<text x="720.0" y="726.9" text-anchor="middle" fill="#ffaa55" font-size="13">9</text>
+<text x="742.0" y="718.2" text-anchor="start" fill="#ffaa55" font-size="14">写 index.lock：446 + 20 字节</text>
+<text x="742.0" y="738.2" text-anchor="start" fill="#8090a8" font-size="13">write(446) 条目和 TREE，write(20) 校验和</text>
+<line x1="520.0" y1="796.0" x2="700.0" y2="796.0" stroke="#c08040" stroke-width="1" stroke-opacity="0.65"/>
+<circle cx="520.0" cy="796.0" r="2.5" fill="#c08040"/>
+<rect x="700.0" y="768.0" width="470.0" height="56.0" rx="6" fill="#5f3a1e" stroke="#c08040" stroke-width="1.5" fill-opacity="0.55" stroke-opacity="1.0"/>
+<circle cx="720.0" cy="796.0" r="11" fill="#5f3a1e" stroke="#c08040" stroke-width="1.5"/>
+<text x="720.0" y="800.7" text-anchor="middle" fill="#ffaa55" font-size="13">10</text>
+<text x="742.0" y="792.0" text-anchor="start" fill="#ffaa55" font-size="14">index.lock 改名为 index</text>
+<text x="742.0" y="812.0" text-anchor="start" fill="#8090a8" font-size="13">renameat(index.lock → index)</text>
+<text x="700.0" y="844.0" text-anchor="start" fill="#8090a8" font-size="13">全程没有 fsync。这次 add 只新增 1 个文件对象 b87e30d。</text>
+<rect x="912.6" y="863.0" width="14" height="14" rx="3" fill="#5f3a1e" stroke="#c08040" stroke-width="1.5"/>
+<text x="932.6" y="874.0" text-anchor="start" fill="#ffaa55" font-size="13">index</text>
+<rect x="993.6" y="863.0" width="14" height="14" rx="3" fill="#3a1e5f" stroke="#8040c0" stroke-width="1.5"/>
+<text x="1013.6" y="874.0" text-anchor="start" fill="#c088ff" font-size="13">对象库</text>
+<rect x="1074.6" y="863.0" width="14" height="14" rx="3" fill="#151a24" stroke="#405070" stroke-width="1.5"/>
+<text x="1094.6" y="874.0" text-anchor="start" fill="#c8d0e0" font-size="13">函数 / 其他</text>
+</svg>

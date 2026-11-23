@@ -1,0 +1,40 @@
+#!/bin/bash
+# 1c + 1d.13 (commit counts). 日期按 UTC 分月 (TZ=UTC),作者日期 %ad 与提交者日期 %cd 都统计
+# 说明: --date=format:%Y-%m 使用提交记录里自带的时区 (不是 UTC), 与 git log --date=iso-strict 显示一致
+r(){ echo "\$ $*"; "$@" 2>&1; }
+rs(){ echo "\$ $1"; bash -c "$1" 2>&1; }
+cd /home/lima.guest/lab/origin/git.git-src || exit 1
+export TZ=UTC
+echo "# 2005 全年总数 (作者日期)"
+rs "git log --since=2005-01-01T00:00:00Z --until=2006-01-01T00:00:00Z --format=%H --date=iso-strict | wc -l"
+echo "# 注意: --since/--until 针对提交者日期。下面用 awk 按作者日期 %ad 精确筛选"
+echo "# 每月提交数 (按作者日期)"
+rs "git log --format='%ad' --date=format:%Y-%m | grep -a ^2005 | sort | uniq -c"
+echo "# 每月提交数 (按提交者日期)"
+rs "git log --format='%cd' --date=format:%Y-%m | grep -a ^2005 | sort | uniq -c"
+echo "# 每月不同作者数 (按作者日期, 以作者姓名+邮箱区分)"
+rs "git log --format='%ad|%an <%ae>' --date=format:%Y-%m | grep -a ^2005 | sort -u | cut -d'|' -f1 | uniq -c"
+echo "# 每月不同作者数 (只按姓名区分)"
+rs "git log --format='%ad|%an' --date=format:%Y-%m | grep -a ^2005 | sort -u | cut -d'|' -f1 | uniq -c"
+echo "# 2005 年作者 top 15 (按姓名, 作者日期)"
+rs "git log --format='%ad|%an' --date=format:%Y | grep -a ^2005 | cut -d'|' -f2 | sort | uniq -c | sort -rn | head -15"
+echo "# 2005 年不同作者总数 (姓名)"
+rs "git log --format='%ad|%an' --date=format:%Y | grep -a ^2005 | cut -d'|' -f2 | sort -u | wc -l"
+echo "# 截至 2005-07-27 之前 (作者日期 < 2005-07-27, 仅 2005 年内)"
+rs "git log --format='%ad|%an' --date=format:%Y-%m-%d | awk -F'|' '\$1>=\"2005-01-01\" && \$1<\"2005-07-27\"' | wc -l"
+rs "git log --format='%ad|%an' --date=format:%Y-%m-%d | awk -F'|' '\$1>=\"2005-01-01\" && \$1<\"2005-07-27\"' | cut -d'|' -f2 | sort -u | wc -l"
+echo "# top 15 作者 (2005-01-01 .. 2005-07-26)"
+rs "git log --format='%ad|%an' --date=format:%Y-%m-%d | awk -F'|' '\$1>=\"2005-01-01\" && \$1<\"2005-07-27\"' | cut -d'|' -f2 | sort | uniq -c | sort -rn | head -15"
+echo "# 同期每月提交数 / 不同作者数 (< 2005-07-27)"
+rs "git log --format='%ad|%an' --date=format:%Y-%m-%d | awk -F'|' '\$1>=\"2005-01-01\" && \$1<\"2005-07-27\"' | cut -c1-7 | sort | uniq -c"
+rs "git log --format='%ad|%an' --date=format:%Y-%m-%d | awk -F'|' '\$1>=\"2005-01-01\" && \$1<\"2005-07-27\"' | sort -u | cut -c1-7 | uniq -c"
+echo "# 1d.13: 2005 每月 Linus Torvalds / Junio C Hamano 作为 committer 的提交数 (%cn, 提交者日期)"
+rs "git log --format='%cd|%cn' --date=format:%Y-%m | grep -a ^2005 | sort | uniq -c | grep -E 'Linus Torvalds|Junio C Hamano'"
+echo "# 2005 年 committer 总排名 (top 10)"
+rs "git log --format='%cd|%cn' --date=format:%Y | grep -a ^2005 | cut -d'|' -f2 | sort | uniq -c | sort -rn | head -10"
+echo "# 第一个 committer 为 Junio C Hamano 的提交"
+rs "git log --reverse --format='%h C:%cd %cn | A:%an | %s' --date=iso-strict --committer='Junio C Hamano' | head -3"
+echo "# 2005 年最后一个 committer 为 Linus Torvalds 的提交 (按提交者日期 <2006-01-01)"
+rs "git log --format='%h C:%cd %cn | A:%an | %s' --date=iso-strict --committer='Linus Torvalds' --until=2005-12-31T23:59:59Z | head -3"
+echo "# 以及按作者日期的 Linus 最后一个提交 (作者日期 2005 年内)"
+rs "git log --format='%h A:%ad %an C:%cd %cn | %s' --date=iso-strict --author='Linus Torvalds' | awk '\$2 ~ /^A:2005/' | head -3"

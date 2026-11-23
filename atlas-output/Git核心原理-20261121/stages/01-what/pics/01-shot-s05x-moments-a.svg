@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1034" font-family="JetBrains Mono, Consolas, monospace" font-size="14">
+  <rect width="1200" height="1034" fill="#0a0c10"/>
+  <rect x="8" y="8" width="1184" height="1018" rx="10" fill="#0d1117" stroke="#30363d"/>
+  <path d="M8,42 L1192,42" stroke="#30363d"/>
+  <circle cx="30" cy="25" r="6" fill="#ff5f56"/><circle cx="50" cy="25" r="6" fill="#ffbd2e"/><circle cx="70" cy="25" r="6" fill="#27c93f"/>
+  <text x="600.0" y="30" text-anchor="middle" fill="#8892a0" font-size="13">Mac 终端 · 一个新建的小仓库 demo(git 2.54.0) · S05x-moments(1/2)</text>
+  <text x="28" y="64" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 仓库已经做到第一次提交之后(HEAD = 5e79627),下面把第 5 步拆成三个时刻</text>
+  <text x="28" y="85" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># ===== 时刻 1:main.c 改成第二版,还没 git add =====</text>
+  <text x="28" y="106" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">git status --short</tspan></text>
+  <text x="28" y="127" xml:space="preserve" style="white-space:pre" fill="#a8b3c2"> M src/main.c</text>
+  <text x="28" y="148" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 只算哈希,不写入对象库</text>
+  <text x="28" y="169" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">git hash-object src/main.c</tspan></text>
+  <text x="28" y="190" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">cb4f446986c1758b30302a94a80e1b3b7527dc3d</text>
+  <text x="28" y="211" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># index 里登记的 main.c</text>
+  <text x="28" y="232" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">git ls-files -s src/main.c</tspan></text>
+  <text x="28" y="253" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">100644 21c95519c0624784ddc4edbbd0057a6bf3db08a8 0       src/main.c</text>
+  <text x="28" y="274" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># main 指向的提交里的 main.c</text>
+  <text x="28" y="295" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">git ls-tree -r HEAD src/main.c</tspan></text>
+  <text x="28" y="316" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">100644 blob 21c95519c0624784ddc4edbbd0057a6bf3db08a8    src/main.c</text>
+  <text x="28" y="337" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 对象库里有没有第二版的 blob(哈希取自上面 hash-object 的输出)</text>
+  <text x="28" y="358" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">git cat-file -t cb4f446986c1758b30302a94a80e1b3b7527dc3d</tspan></text>
+  <text x="28" y="379" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">fatal: git cat-file: could not get object info</text>
+  <text x="28" y="400" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">git count-objects</tspan></text>
+  <text x="28" y="421" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">5 objects, 20 kilobytes</text>
+  <text x="28" y="442" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># git diff 比的是工作目录和 index;git diff --cached 比的是 index 和 HEAD</text>
+  <text x="28" y="463" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">git diff --name-only</tspan></text>
+  <text x="28" y="484" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">src/main.c</text>
+  <text x="28" y="505" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">git diff --cached --name-only</tspan></text>
+  <text x="28" y="526" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># ===== 时刻 2:git add 之后,还没 git commit =====</text>
+  <text x="28" y="547" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">git add src/main.c</tspan></text>
+  <text x="28" y="568" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">git status --short</tspan></text>
+  <text x="28" y="589" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">M  src/main.c</text>
+  <text x="28" y="610" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">git ls-files -s src/main.c</tspan></text>
+  <text x="28" y="631" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">100644 cb4f446986c1758b30302a94a80e1b3b7527dc3d 0       src/main.c</text>
+  <text x="28" y="652" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">git ls-tree -r HEAD src/main.c</tspan></text>
+  <text x="28" y="673" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">100644 blob 21c95519c0624784ddc4edbbd0057a6bf3db08a8    src/main.c</text>
+  <text x="28" y="694" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">git cat-file -t cb4f446986c1758b30302a94a80e1b3b7527dc3d</tspan></text>
+  <text x="28" y="715" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">blob</text>
+  <text x="28" y="736" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">git count-objects</tspan></text>
+  <text x="28" y="757" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">6 objects, 24 kilobytes</text>
+  <text x="28" y="778" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">cat .git/refs/heads/main</tspan></text>
+  <text x="28" y="799" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">5e79627c3727b78a3fa7acf0bb86864026214ae1</text>
+  <text x="28" y="820" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">git diff --name-only</tspan></text>
+  <text x="28" y="841" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">git diff --cached --name-only</tspan></text>
+  <text x="28" y="862" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">src/main.c</text>
+  <text x="28" y="883" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># ===== 时刻 3:git commit 之后 =====</text>
+  <text x="28" y="904" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">GIT_AUTHOR_DATE=2026-11-21T10:05:00+08:00 GIT_COMMITTER_DATE=2026-11-21T10:05:00+08:00 git commit -q -m &#x27;second commit&#x27;</tspan></text>
+  <text x="28" y="925" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">git status --short</tspan></text>
+  <text x="28" y="946" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">git ls-files -s src/main.c</tspan></text>
+  <text x="28" y="967" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">100644 cb4f446986c1758b30302a94a80e1b3b7527dc3d 0       src/main.c</text>
+  <text x="600.0" y="1012" text-anchor="middle" fill="#5c6675" font-size="11">实跑留档 2026-11-21 · 日志原文 src/logs/S05x-moments.log(第 1/2 张) · 图中每一行都逐字取自日志</text>
+</svg>

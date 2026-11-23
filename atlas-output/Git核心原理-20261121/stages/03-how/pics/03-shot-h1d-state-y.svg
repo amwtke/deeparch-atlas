@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 761" font-family="JetBrains Mono, Consolas, monospace" font-size="14">
+  <rect width="1200" height="761" fill="#0a0c10"/>
+  <rect x="8" y="8" width="1184" height="745" rx="10" fill="#0d1117" stroke="#30363d"/>
+  <path d="M8,42 L1192,42" stroke="#30363d"/>
+  <circle cx="30" cy="25" r="6" fill="#ff5f56"/><circle cx="50" cy="25" r="6" fill="#ffbd2e"/><circle cx="70" cy="25" r="6" fill="#27c93f"/>
+  <text x="600.0" y="30" text-anchor="middle" fill="#8892a0" font-size="13">Linux 虚拟机 git-lab · 实跑日志摘录</text>
+  <text x="28" y="64" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># ---- 起点 Y: 改内容之前跑过一次 status(和实验 3 相同);下面 7 个尝试都从 Y 出发 ----</text>
+  <text x="28" y="85" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 脚本静默重建了只有第一次提交的小仓库(已核对提交哈希 5e79627),下面是这一份的状态</text>
+  <text x="28" y="106" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">sleep 2</tspan></text>
+  <text x="28" y="127" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">stat -c &#x27;%n size=%s mtime=%y ctime=%z ino=%i&#x27; src/main.c</tspan></text>
+  <text x="28" y="148" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">src/main.c size=76 mtime=2026-11-22 01:28:30.219931534 +0800 ctime=2026-11-22 01:28:30.219931534 +0800 ino=1862503</text>
+  <text x="28" y="169" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">git ls-files --debug src/main.c</tspan></text>
+  <text x="28" y="190" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">src/main.c</text>
+  <text x="28" y="211" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">  ctime: 1795282110:219931534</text>
+  <text x="28" y="232" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">  mtime: 1795282110:219931534</text>
+  <text x="28" y="253" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">  dev: 64769    ino: 1862503</text>
+  <text x="28" y="274" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">  uid: 502      gid: 1000</text>
+  <text x="28" y="295" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">  size: 76      flags: 0</text>
+  <text x="28" y="316" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">git -c core.trustctime=false status --short; echo &quot;exit=$?&quot;</tspan></text>
+  <text x="28" y="337" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">exit=0</text>
+  <text x="28" y="358" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">git ls-files --debug src/main.c</tspan></text>
+  <text x="28" y="379" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">src/main.c</text>
+  <text x="28" y="400" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">  ctime: 1795282110:219931534</text>
+  <text x="28" y="421" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">  mtime: 1795282110:219931534</text>
+  <text x="28" y="442" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">  dev: 64769    ino: 1862503</text>
+  <text x="28" y="463" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">  uid: 502      gid: 1000</text>
+  <text x="28" y="484" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">  size: 76      flags: 0</text>
+  <text x="28" y="505" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">python3 -c &quot;f=open(&#x27;src/main.c&#x27;,&#x27;r+b&#x27;); d=f.read(); f.seek(0); f.write(d.replace(b&#x27;hello&#x27;,b&#x27;HELLO&#x27;)); f.close()&quot;</tspan></text>
+  <text x="28" y="526" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">touch -d &#x27;2026-11-22 01:28:30.219931534 +0800&#x27; src/main.c</tspan></text>
+  <text x="28" y="547" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">stat -c &#x27;%n size=%s mtime=%y ctime=%z ino=%i&#x27; src/main.c</tspan></text>
+  <text x="28" y="568" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">src/main.c size=76 mtime=2026-11-22 01:28:30.219931534 +0800 ctime=2026-11-22 01:28:32.237933963 +0800 ino=1862503</text>
+  <text x="28" y="589" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">git hash-object src/main.c</tspan></text>
+  <text x="28" y="610" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">8446d79ac31013a187704f7043b662dac7648c94</text>
+  <text x="28" y="631" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">git ls-files -s src/main.c</tspan></text>
+  <text x="28" y="652" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">100644 21c95519c0624784ddc4edbbd0057a6bf3db08a8 0       src/main.c</text>
+  <text x="28" y="673" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">git -c core.trustctime=false status --short; echo &quot;exit=$?&quot;</tspan></text>
+  <text x="28" y="694" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">exit=0</text>
+  <text x="600.0" y="739" text-anchor="middle" fill="#5c6675" font-size="11">H1d-index-unnoticed.log 第 25–55 行 · 图中每一行都逐字取自日志</text>
+</svg>

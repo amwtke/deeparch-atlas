@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 698" font-family="JetBrains Mono, Consolas, monospace" font-size="14">
+  <rect width="1200" height="698" fill="#0a0c10"/>
+  <rect x="8" y="8" width="1184" height="682" rx="10" fill="#0d1117" stroke="#30363d"/>
+  <path d="M8,42 L1192,42" stroke="#30363d"/>
+  <circle cx="30" cy="25" r="6" fill="#ff5f56"/><circle cx="50" cy="25" r="6" fill="#ffbd2e"/><circle cx="70" cy="25" r="6" fill="#27c93f"/>
+  <text x="600.0" y="30" text-anchor="middle" fill="#8892a0" font-size="13">Linux 虚拟机 git-lab · 实跑日志摘录</text>
+  <text x="28" y="64" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">git diff --name-status v2.6.12-rc2 8d38eadb7a97f265f7b3a9e8a30df358c3a546c8 | awk &#x27;{print $1}&#x27; | sort | uniq -c</tspan></text>
+  <text x="28" y="85" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">      1 M</text>
+  <text x="28" y="106" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 上面是默认设置(会做改名检测,R 表示改名)。下面关掉改名检测,A/D/M 就是路径的增/删/改</text>
+  <text x="28" y="127" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">git diff --no-renames --name-status v2.6.12-rc2 8d38eadb7a97f265f7b3a9e8a30df358c3a546c8 | awk &#x27;{print $1}&#x27; | sort | uniq -c</tspan></text>
+  <text x="28" y="148" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">      1 M</text>
+  <text x="28" y="169" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">git diff --shortstat v2.6.12-rc2 8d38eadb7a97f265f7b3a9e8a30df358c3a546c8</tspan></text>
+  <text x="28" y="190" xml:space="preserve" style="white-space:pre" fill="#a8b3c2"> 1 file changed, 1 insertion(+), 1 deletion(-)</text>
+  <text x="28" y="211" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># --- 3. 有几个目录对象不同 ---</text>
+  <text x="28" y="232" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">git rev-parse v2.6.12-rc2^{tree} 8d38eadb7a97f265f7b3a9e8a30df358c3a546c8^{tree}</tspan></text>
+  <text x="28" y="253" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">0bba044c4ce775e45a88a51686b5d9f90697ea9d</text>
+  <text x="28" y="274" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">263e5b2c26f94d7583ae1f995bbe8a3b89ba2854</text>
+  <text x="28" y="295" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">wc -l &lt; /home/lima.guest/lab/why-big/scr/dirsA</tspan></text>
+  <text x="28" y="316" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">1076</text>
+  <text x="28" y="337" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">wc -l &lt; /home/lima.guest/lab/why-big/scr/dirsB</tspan></text>
+  <text x="28" y="358" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">1076</text>
+  <text x="28" y="379" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># dirsA/dirsB 每行是 &lt;目录路径&gt;TAB&lt;目录 tree 的哈希&gt;,根目录写作 . ;下面按路径合并比较</text>
+  <text x="28" y="400" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">awk -F&#x27;\t&#x27; &#x27;NR==FNR{a[$1]=$2; next} {b[$1]=$2} END{for(p in a){ if(!(p in b)) oa++; else if(a[p]==b[p]) same++; else diff++ } for(p i</tspan></text>
+  <text x="28" y="421" xml:space="preserve" style="white-space:pre" fill="#e0e6f0">n b){ if(!(p in a)) ob++ } print &quot;directories in A:&quot;, length(a); print &quot;directories in B:&quot;, length(b); print &quot;same path and same hash:&quot;</text>
+  <text x="28" y="442" xml:space="preserve" style="white-space:pre" fill="#e0e6f0">, same+0; print &quot;same path, different hash:&quot;, diff+0; print &quot;only in A:&quot;, oa+0; print &quot;only in B:&quot;, ob+0; print &quot;differ or one-sided (s</text>
+  <text x="28" y="463" xml:space="preserve" style="white-space:pre" fill="#e0e6f0">ame-path-different + only A + only B, counted per path):&quot;, diff+oa+ob+0}&#x27; /home/lima.guest/lab/why-big/scr/dirsA /home/lima.guest/lab/w</text>
+  <text x="28" y="484" xml:space="preserve" style="white-space:pre" fill="#e0e6f0">hy-big/scr/dirsB</text>
+  <text x="28" y="505" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">directories in A: 1076</text>
+  <text x="28" y="526" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">directories in B: 1076</text>
+  <text x="28" y="547" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">same path and same hash: 1073</text>
+  <text x="28" y="568" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">same path, different hash: 3</text>
+  <text x="28" y="589" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">only in A: 0</text>
+  <text x="28" y="610" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">only in B: 0</text>
+  <text x="28" y="631" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">differ or one-sided (same-path-different + only A + only B, counted per path): 3</text>
+  <text x="600.0" y="676" text-anchor="middle" fill="#5c6675" font-size="11">W5c-branch-switch-2005.log 第 70–93 行 · 图中每一行都逐字取自日志</text>
+</svg>

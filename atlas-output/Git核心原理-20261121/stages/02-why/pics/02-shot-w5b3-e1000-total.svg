@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 551" font-family="JetBrains Mono, Consolas, monospace" font-size="14">
+  <rect width="1200" height="551" fill="#0a0c10"/>
+  <rect x="8" y="8" width="1184" height="535" rx="10" fill="#0d1117" stroke="#30363d"/>
+  <path d="M8,42 L1192,42" stroke="#30363d"/>
+  <circle cx="30" cy="25" r="6" fill="#ff5f56"/><circle cx="50" cy="25" r="6" fill="#ffbd2e"/><circle cx="70" cy="25" r="6" fill="#27c93f"/>
+  <text x="600.0" y="30" text-anchor="middle" fill="#8892a0" font-size="13">Linux 虚拟机 git-lab · 实跑日志摘录</text>
+  <text x="28" y="64" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># ===== 1. 层: drivers/net/e1000 =====</text>
+  <text x="28" y="85" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">git ls-tree v2.6.12-rc2:drivers/net/e1000 | wc -l</tspan></text>
+  <text x="28" y="106" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">9</text>
+  <text x="28" y="127" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">git ls-tree a419e6d:drivers/net/e1000 | wc -l</tspan></text>
+  <text x="28" y="148" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">9</text>
+  <text x="28" y="169" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">git ls-tree v2.6.12-rc2:drivers/net/e1000 &gt; /home/lima.guest/lab/supp/lvl-old.txt; git ls-tree a419e6d:drivers/net/e1000 &gt; /home/lima</tspan></text>
+  <text x="28" y="190" xml:space="preserve" style="white-space:pre" fill="#e0e6f0">.guest/lab/supp/lvl-new.txt</text>
+  <text x="28" y="211" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">diff /home/lima.guest/lab/supp/lvl-old.txt /home/lima.guest/lab/supp/lvl-new.txt; echo &quot;exit=$?&quot;</tspan></text>
+  <text x="28" y="232" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">7c7</text>
+  <text x="28" y="253" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">&lt; 100644 blob 82549a6fcfb39500bf1a4ccd1d0cafc378e8d002  e1000_main.c</text>
+  <text x="28" y="274" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">---</text>
+  <text x="28" y="295" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">&gt; 100644 blob 28050937b5aa368e3062947ddfcb381520dc3bdc  e1000_main.c</text>
+  <text x="28" y="316" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">exit=1</text>
+  <text x="28" y="337" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">awk -F&#x27;\t&#x27; &#x27;FNR==NR{o[$2]=$0;next}{n[$2]=$0} END{for(k in o){if(k in n){if(o[k]==n[k])s++;else d++}else x++} for(k in n) if(!(k in o)</tspan></text>
+  <text x="28" y="358" xml:space="preserve" style="white-space:pre" fill="#e0e6f0">) x++; print &quot;identical=&quot; s+0 &quot; differ=&quot; d+0 &quot; one_side=&quot; x+0}&#x27; /home/lima.guest/lab/supp/lvl-old.txt /home/lima.guest/lab/supp/lvl-new</text>
+  <text x="28" y="379" xml:space="preserve" style="white-space:pre" fill="#e0e6f0">.txt | tee -a /home/lima.guest/lab/supp/lvl-sum.txt</text>
+  <text x="28" y="400" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">identical=8 differ=1 one_side=0</text>
+  <text x="28" y="421" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># ===== 3. 四层合计 =====</text>
+  <text x="28" y="442" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">awk &#x27;{split($1,a,&quot;=&quot;);split($2,b,&quot;=&quot;);i+=a[2];d+=b[2]} END{print &quot;identical_total=&quot; i &quot; differing_total=&quot; d}&#x27; /home/lima.guest/lab/su</tspan></text>
+  <text x="28" y="463" xml:space="preserve" style="white-space:pre" fill="#e0e6f0">pp/lvl-sum.txt</text>
+  <text x="28" y="484" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">identical_total=322 differing_total=4</text>
+  <text x="600.0" y="529" text-anchor="middle" fill="#5c6675" font-size="11">W5b3-level-diff-2005.log 第 74–90 行 · 图中每一行都逐字取自日志</text>
+</svg>

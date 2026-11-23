@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 362" font-family="JetBrains Mono, Consolas, monospace" font-size="14">
+  <rect width="1200" height="362" fill="#0a0c10"/>
+  <rect x="8" y="8" width="1184" height="346" rx="10" fill="#0d1117" stroke="#30363d"/>
+  <path d="M8,42 L1192,42" stroke="#30363d"/>
+  <circle cx="30" cy="25" r="6" fill="#ff5f56"/><circle cx="50" cy="25" r="6" fill="#ffbd2e"/><circle cx="70" cy="25" r="6" fill="#27c93f"/>
+  <text x="600.0" y="30" text-anchor="middle" fill="#8892a0" font-size="13">Linux 虚拟机 git-lab · 实跑日志摘录</text>
+  <text x="28" y="64" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">=== [4] cmd_merge 1638 行: merge base 已求出,还没做任何判断</text>
+  <text x="28" y="85" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">  head_commit   = 4f4995a6a9f2280bbd22a9d79364bcbe79bcef1c</text>
+  <text x="28" y="106" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">  remoteheads   = 8b65486821c56cbdf0761d9f5044d5bb9512fc04</text>
+  <text x="28" y="127" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">  common (merge base #1) = b94532096b793414a890410382c536b0e2365421  (tree f6490b8d72546f4f2792cab39876870c4a4ae936)</text>
+  <text x="28" y="148" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">  common-&gt;next = (nil)  (NULL 表示只有一个 merge base)</text>
+  <text x="28" y="169" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">  fast_forward = 1 (FF_NO=0 FF_ALLOW=1 FF_ONLY=2)  allow_trivial = 0  option_commit = 1</text>
+  <text x="28" y="190" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">=== [5] 快进判断 (builtin/merge.c:1638-1652 这一串 if / else if 走到快进那一支之前)</text>
+  <text x="28" y="211" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">  前一支  up-to-date 条件: common-&gt;item == remoteheads-&gt;item ?  0  (merge base 就是对方 -&gt; 已经是最新)</text>
+  <text x="28" y="232" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">  本支    快进条件: fast_forward != FF_NO (1) &amp;&amp; 单个对方 (1) &amp;&amp; 单个 merge base (1) &amp;&amp; oideq(merge base, HEAD) (0)</text>
+  <text x="28" y="253" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">      merge base = b94532096b793414a890410382c536b0e2365421</text>
+  <text x="28" y="274" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">      HEAD       = 4f4995a6a9f2280bbd22a9d79364bcbe79bcef1c</text>
+  <text x="28" y="295" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">  结论: 最后一项为 0, 所以 main 不是 topic 的祖先, 不能快进</text>
+  <text x="600.0" y="340" text-anchor="middle" fill="#5c6675" font-size="11">D3-c-merge.log 第 89–100 行 · 图中每一行都逐字取自日志</text>
+</svg>

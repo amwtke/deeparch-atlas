@@ -1,0 +1,2211 @@
+# 第 5 集 Deep 阶段 — add、commit、push、切分支、merge、rebase 在 Git 源码里各怎么做
+
+[intro-line] 今天钻进 Git 2.53.0 源码，顺着 add、commit、push，建分支和切分支，merge 和 rebase，看这些操作在源码里各做了什么。
+
+## 1 场景 1
+
+[visual: spotlight]
+现在我们钻进 Deep 阶段
+Git 2.53.0 源码里怎么写的？
+
+[narration]
+上一集讲了这些做法是怎么定下来的。这一集打开 Git 2.53.0 的源码。三个例子：git add、git commit 和 git push；建分支和切分支；git merge 和 git rebase。每个例子先说小仓库和预期，再看实际结果和源码。
+
+---
+
+## 2 场景 2
+
+[visual: text title=实验怎么做的]
+Git 2.53.0 源码，编成不优化、带调试信息的版本
+调试器在函数入口停下，打印调用链和变量
+系统调用跟踪（strace）记文件操作的先后
+
+[sidebar]
+调试版 Git
+调试器看函数
+系统调用跟踪看顺序
+
+[narration]
+先说怎么做实验。我把 Git 2.53.0 编成不优化、带调试信息的版本。调试器可以在函数入口停下来，打印是谁调用了它，以及变量的值。再用系统调用跟踪，看程序先后打开、写、改名了哪些文件。
+
+---
+
+## 3 场景 3
+
+[visual: text title=事先写下的 9 条预测]
+三个例子共用一个小仓库，提交时间写死
+所以每次建出来的提交名都一样
+动手之前，凭对源码的印象写了 9 条预测
+结果：4 条对，5 条有出入
+
+[sidebar]
+9 条预测
+4 条对
+5 条有出入
+
+[narration]
+三个例子共用一个小仓库，提交时间写死，所以每次建出来的提交名都一样。动手之前，我先凭对源码的印象写了 9 条预测。结果 4 条对，5 条有出入。有出入的地方，后面讲到时我会指出来，说清原来以为是什么，实际是什么。
+
+---
+
+## 4 场景 4
+
+[visual: layers title=四样东西在源码里是什么]
+工作目录：你编辑的文件，源码里只是一个路径
+对象库：.git/objects，存全部历史，只增不改
+对象有三种：文件对象（blob）、目录对象（tree）、提交对象（commit）
+index：.git/index，一份清单，记大小、修改时间、对象名
+引用：分支文件和 HEAD，对应 ref_store
+这几样都挂在 struct repository 上，整个进程只有一个
+
+[narration]
+先说清四样东西在源码里是什么，后面每一步都会指到它们。工作目录只是一个路径，里面是你编辑的文件。对象库存全部历史，只增不改，有文件对象、目录对象、提交对象三种。
+
+---
+
+## 5 场景 5
+
+[visual: layers title=四样东西在源码里是什么]
+工作目录：你编辑的文件，源码里只是一个路径
+对象库：.git/objects，存全部历史，只增不改
+对象有三种：文件对象（blob）、目录对象（tree）、提交对象（commit）
+index：.git/index，一份清单，记大小、修改时间、对象名
+引用：分支文件和 HEAD，对应 ref_store
+这几样都挂在 struct repository 上，整个进程只有一个
+
+[narration]
+index 是一份清单，记下了每个文件的大小、修改时间和对象名，也是下一次提交要包含什么，也有人叫它暂存区。引用是分支文件和 HEAD。这几样都挂在一个仓库结构上，一个进程里只有一个。
+
+---
+
+## 6 场景 6
+
+[visual: html_slide image="pics/tall/05-overview.png" title=七条命令各动哪里]
+
+[step: 第一屏]
+scroll 0
+
+[step: 第二屏]
+scroll 272
+
+[narration]
+这张总图先说怎么读。横向是五列：工作目录、index、对象库、引用、远端仓库。纵向是七条命令，分成三组，对应三个例子。格子里写的是这条命令在例子里往那一处写了什么，短横线表示没写，灰色小字是干这件事的函数名。
+
+---
+
+## 7 场景 7
+
+[visual: html_slide image="pics/tall/05-overview.png" title=七条命令各动哪里]
+
+[step: 第一屏]
+scroll 0
+
+[step: 第二屏]
+scroll 272
+
+[narration]
+从图上能看出几件事。git branch 只有引用一列有内容。git add 动两处，git commit 动三处。checkout、merge、rebase 四处都动，不过 checkout 对对象库只读不写。git push 在本机只改一个引用，其余都发生在远端。
+
+---
+
+## 8 场景 8
+
+[visual: html_slide image="pics/tall/05-dispatch.png" title=一条命令从 main 到 cmd_commit]
+
+[step: 第一屏]
+scroll 0
+
+[step: 第二屏]
+scroll 304
+
+[narration]
+这张图回答第一个问题：一条命令是怎么走到它自己的函数的。图从上到下是调用的先后。以 git commit 为例，从程序入口出发，经过四层分发，最后才到 commit 自己的函数。
+
+---
+
+## 9 场景 9
+
+[visual: html_slide image="pics/tall/05-dispatch.png" title=一条命令从 main 到 cmd_commit]
+
+[step: 第一屏]
+scroll 0
+
+[step: 第二屏]
+scroll 304
+
+[narration]
+四层分发里做的事很少。按名字在一张命令表里查，表里一共 146 项。再按表项里的选项位，找到仓库、找到工作目录。最后调用表项里的函数指针。所有命令走的都是同一条路，三个例子里的命令都在这张表里。
+
+---
+
+## 10 场景 10
+
+[visual: html_slide image="pics/tall/05-structs.png" title=提交 B 在内存里的样子]
+
+[step: 第一屏]
+scroll 0
+
+[step: 第二屏]
+scroll 736
+
+[narration]
+这张图画的是读进内存之后的提交 B。每个对象都是一个小结构，开头是一份公共信息，有对象名、类型，和有没有解析过的标记。提交 B 的结构里，有一个指向父提交的链表节点，还有一个指向根目录对象的指针。
+
+---
+
+## 11 场景 11
+
+[visual: html_slide image="pics/tall/05-structs.png" title=提交 B 在内存里的样子]
+
+[step: 第一屏]
+scroll 0
+
+[step: 第二屏]
+scroll 736
+
+[narration]
+注意这两个节点都只有名字，内容还没有读。父提交 A 的节点标记着没解析，根目录对象的内容也是空的。要用到时才去解析，遍历历史时只为用到的那一部分付代价。
+
+---
+
+## 12 场景 12
+
+[visual: html_slide image="pics/tall/05-index-bytes.png" title=index 文件 514 字节的分段]
+
+[step: 第一屏]
+scroll 0
+
+[step: 第二屏]
+scroll 192
+
+[narration]
+这张图把 index 文件的 514 字节按位置切开。左边是偏移，中间是这一段的字段，右边是它对应的结构。最前面 12 字节是头，写有签名、版本号和记录条数 5。
+
+---
+
+## 13 场景 13
+
+[visual: html_slide image="pics/tall/05-index-bytes.png" title=index 文件 514 字节的分段]
+
+[step: 第一屏]
+scroll 0
+
+[step: 第二屏]
+scroll 192
+
+[narration]
+接着是五条记录。每条记录前 40 字节是大小、修改时间、文件编号这些字段，后面是文件对象的名字、名字长度和路径，补零到 8 的倍数。尾部是目录缓存扩展，最后 20 字节是整个文件的校验。提交时没变的目录，靠这段缓存不用重新生成目录对象。
+
+---
+
+## 14 场景 14
+
+[visual: spotlight]
+例一
+add、commit、push
+
+[narration]
+先看例一：一个新文件，怎么从工作目录走到远端。
+
+---
+
+## 15 场景 15
+
+[visual: text title=例一：小仓库和要做的操作]
+起点：提交 A，4 个文件
+本地和远端各 7 个对象
+工作目录里多一个没跟踪的新文件 docs/guide.md，44 字节
+操作：git add，git commit，git push origin main
+
+[sidebar]
+提交 A
+7 个对象
+44 字节的新文件
+
+[narration]
+先说例一的小仓库。里面已有提交 A，有四个文件，本地和远端各有 7 个对象。工作目录里多了一个没跟踪的新文件，docs 目录下的指南文件，44 字节。要做的是三条命令：git add、git commit、git push。
+
+---
+
+## 16 场景 16
+
+[visual: text title=例一：预期看到什么]
+git add：写 1 个文件对象，index 多一条记录
+git commit：写 2 个目录对象、1 个提交对象，改分支文件
+git push：发 4 个对象，改远端的分支文件
+预期一共新增 4 个对象
+
+[sidebar]
+C3·一次改动跨多个文件
+add 先攒清单
+commit 一次生成目录对象
+
+[narration]
+预期看到什么？按我对 Git 的理解，add 写 1 个文件对象，commit 写 2 个目录对象和 1 个提交对象，一共新增 4 个。push 发过去的也应该是这 4 个。这对应 C3，一次改动跨多个文件：add 先攒清单，commit 再一次生成目录对象。
+
+---
+
+## 17 场景 17
+
+[visual: html_slide image="pics/tall/05-ex1-add.png" title=git add 的调用链]
+
+[step: 第一屏]
+scroll 0
+
+[step: 第二屏]
+scroll 480
+
+[narration]
+这张图是 git add 的调用链，从左到右分三个阶段。第一阶段是加锁并读旧 index：先创建 index 的锁文件，再读出旧的 index。第二阶段是为这个文件造一条记录并写对象：读文件内容，算出名字，写进对象库。
+
+---
+
+## 18 场景 18
+
+[visual: html_slide image="pics/tall/05-ex1-add.png" title=git add 的调用链]
+
+[step: 第一屏]
+scroll 0
+
+[step: 第二屏]
+scroll 480
+
+[narration]
+第三阶段是把新记录放进内存里的 index，再整份写回磁盘。注意图上的先后：对象库的写入发生在 index 改变之前，先有对象，后有指向它的记录。锁一直持有到最后一步改名，整条链都在一个进程里。
+
+---
+
+## 19 场景 19
+
+[visual: code_explain lang=c title="对象写入：先建硬链接再删临时名（Git 2.53.0 object-file.c）"]
+int finalize_object_file_flags(struct repository *repo,
+                   const char *tmpfile, const char *filename,
+                   enum finalize_object_file_flags flags)
+{
+    unsigned retries = 0;
+    int ret;
+
+retry:
+    ret = 0;
+
+    if (object_creation_mode == OBJECT_CREATION_USES_RENAMES)
+        goto try_rename;
+    else if (link(tmpfile, filename))
+        ret = errno;
+    else
+        unlink_or_warn(tmpfile);
+===HIGHLIGHT===
+lines=1-3
+输入：临时文件的路径、最终路径
+===HIGHLIGHT===
+lines=11-12
+选项指定用 rename 时，走 rename
+
+[narration]
+这段代码在 git add 写对象的最后一步。对象内容已经压缩，写进了对象目录下的一个临时文件。这个函数的输入有两个：临时文件的路径，和这个对象最终该叫的名字，名字由类型、长度和内容算出来。它要做的，是让最终名字出现，而且出现时内容已经完整。
+
+---
+
+## 20 场景 20
+
+[visual: code_explain lang=c title="对象写入：先建硬链接再删临时名（Git 2.53.0 object-file.c）"]
+int finalize_object_file_flags(struct repository *repo,
+                   const char *tmpfile, const char *filename,
+                   enum finalize_object_file_flags flags)
+{
+    unsigned retries = 0;
+    int ret;
+
+retry:
+    ret = 0;
+
+    if (object_creation_mode == OBJECT_CREATION_USES_RENAMES)
+        goto try_rename;
+    else if (link(tmpfile, filename))
+        ret = errno;
+    else
+        unlink_or_warn(tmpfile);
+===HIGHLIGHT===
+lines=13-14
+默认：link 给临时文件加一个最终名字
+===HIGHLIGHT===
+lines=15-16
+link 成功后，unlink 删掉临时名
+
+[narration]
+默认走第 13 行：给临时文件再建一个硬链接，新名字就是最终名字。成功后第 16 行删掉临时那个名字。只有配置指定，或者建硬链接失败时，才退回改名。如果直接往最终名字里写，写到一半被打断，就会留下半个对象，这回应 C9，随时会被打断。
+
+---
+
+## 21 场景 21
+
+[visual: html_slide image="pics/tall/05-shot-ex1-add-strace.png" title=实测：git add 的系统调用]
+
+[step: 第一屏]
+scroll 0
+
+[step: 第二屏]
+scroll 224
+
+[narration]
+这是同一次 git add 的系统调用跟踪。我先预测这里会用改名，实测却是建硬链接再删名字，这是 9 条预测里的第一处出入。另外，2.53.0 里已经没有我以为的那个写对象的函数名，中间多了三层转接。
+
+---
+
+## 22 场景 22
+
+[visual: html_slide image="pics/tall/05-shot-ex1-add-strace.png" title=实测：git add 的系统调用]
+
+[step: 第一屏]
+scroll 0
+
+[step: 第二屏]
+scroll 224
+
+[narration]
+看几行关键输出：index 的锁文件先被创建，然后才读旧 index。对象文件先建硬链接，再删临时名。锁文件写了两次，446 字节和 20 字节，最后一次改名换成 index。整段没有强制落盘的调用。
+
+---
+
+## 23 场景 23
+
+[visual: code_explain lang=c title="拿锁：create_tempfile_mode（Git 2.53.0 tempfile.c）"]
+struct tempfile *create_tempfile_mode(const char *path, int mode)
+{
+    struct tempfile *tempfile = new_tempfile();
+
+    strbuf_add_absolute_path(&tempfile->filename, path);
+    tempfile->fd = open(tempfile->filename.buf,
+                O_RDWR | O_CREAT | O_EXCL | O_CLOEXEC, mode);
+    if (O_CLOEXEC && tempfile->fd < 0 && errno == EINVAL)
+        /* Try again w/o O_CLOEXEC: the kernel might not support it */
+        tempfile->fd = open(tempfile->filename.buf,
+                    O_RDWR | O_CREAT | O_EXCL, mode);
+    if (tempfile->fd < 0) {
+        deactivate_tempfile(tempfile);
+        return NULL;
+    }
+    activate_tempfile(tempfile);
+===HIGHLIGHT===
+lines=1-5
+输入：锁文件的路径，例如 .git/index.lock
+===HIGHLIGHT===
+lines=6-7
+O_CREAT 加 O_EXCL 创建锁文件
+文件已存在就失败
+
+[narration]
+再看锁文件是怎么拿到的。改 index、改分支文件，都先拿一把锁。这个函数的输入是锁文件的路径，比如 index 的锁文件。第 6、7 行用只创建、不覆盖的方式打开它：文件已经存在，打开就失败。
+
+---
+
+## 24 场景 24
+
+[visual: code_explain lang=c title="拿锁：create_tempfile_mode（Git 2.53.0 tempfile.c）"]
+struct tempfile *create_tempfile_mode(const char *path, int mode)
+{
+    struct tempfile *tempfile = new_tempfile();
+
+    strbuf_add_absolute_path(&tempfile->filename, path);
+    tempfile->fd = open(tempfile->filename.buf,
+                O_RDWR | O_CREAT | O_EXCL | O_CLOEXEC, mode);
+    if (O_CLOEXEC && tempfile->fd < 0 && errno == EINVAL)
+        /* Try again w/o O_CLOEXEC: the kernel might not support it */
+        tempfile->fd = open(tempfile->filename.buf,
+                    O_RDWR | O_CREAT | O_EXCL, mode);
+    if (tempfile->fd < 0) {
+        deactivate_tempfile(tempfile);
+        return NULL;
+    }
+    activate_tempfile(tempfile);
+===HIGHLIGHT===
+lines=12-15
+创建失败：不登记，返回空
+===HIGHLIGHT===
+lines=16-16
+创建成功：登记，退出时清理
+
+[narration]
+所以两个进程同时想改 index，只有一个能创建成功，另一个立刻失败，不需要额外的锁服务。创建成功后，第 16 行把它登记进清单，进程退出或被终止信号杀掉时，清单里的锁文件会被删。我原先只预测了退出时清理，信号这一路是实测才发现的。
+
+---
+
+## 25 场景 25
+
+[visual: code_explain lang=c title="写 index：do_write_locked_index（Git 2.53.0 read-cache.c）"]
+    trace2_region_enter_printf("index", "do_write_index", the_repository,
+                   "%s", get_lock_file_path(lock));
+    ret = do_write_index(istate, lock->tempfile, write_extensions, flags);
+    trace2_region_leave_printf("index", "do_write_index", the_repository,
+                   "%s", get_lock_file_path(lock));
+
+    if (was_full)
+        ensure_full_index(istate);
+
+    if (ret)
+        return ret;
+    if (flags & COMMIT_LOCK)
+        ret = commit_locked_index(lock);
+    else
+        ret = close_lock_file_gently(lock);
+===HIGHLIGHT===
+lines=3-3
+头、全部记录、扩展和校验，都写进锁文件
+
+[narration]
+文件对象写完、新记录放进内存之后，要把整个 index 写回磁盘。输入是内存里的 index，和那把已经拿到的锁。第 3 行把头、全部记录、扩展和校验都写进锁文件，这时不碰正式的 index。
+
+---
+
+## 26 场景 26
+
+[visual: code_explain lang=c title="写 index：do_write_locked_index（Git 2.53.0 read-cache.c）"]
+    trace2_region_enter_printf("index", "do_write_index", the_repository,
+                   "%s", get_lock_file_path(lock));
+    ret = do_write_index(istate, lock->tempfile, write_extensions, flags);
+    trace2_region_leave_printf("index", "do_write_index", the_repository,
+                   "%s", get_lock_file_path(lock));
+
+    if (was_full)
+        ensure_full_index(istate);
+
+    if (ret)
+        return ret;
+    if (flags & COMMIT_LOCK)
+        ret = commit_locked_index(lock);
+    else
+        ret = close_lock_file_gently(lock);
+===HIGHLIGHT===
+lines=12-13
+带 COMMIT_LOCK：调 commit_locked_index
+里面就是一次 rename
+===HIGHLIGHT===
+lines=14-15
+不带：只关闭锁文件
+
+[narration]
+写完以后，带了提交锁的标志，第 12、13 行就把锁文件改名成 index。这是整条链上唯一让新 index 生效的一步。改名在同一个目录内是原子的，读 index 的进程，要么读到完整的旧文件，要么读到完整的新文件。这回应 C9，随时会被打断。
+
+---
+
+## 27 场景 27
+
+[visual: text title=被打断会留下什么：实验设计]
+实验：git add 在写 index 时被打断
+做法：调试器停在写 index 的函数里
+这时锁已经拿到，index.lock 是 0 字节
+三种打断：终止信号、强制杀掉、持锁时 exit
+预期：终止信号清掉锁，强制杀掉清不掉
+
+[sidebar]
+先停住
+再打断
+看磁盘
+
+[narration]
+再看被打断会留下什么。这个实验只测了一处：git add 在写 index 的时候被打断。让调试器停在写 index 的函数里，这时锁已经拿到，锁文件是 0 字节。分别发终止信号、强制杀掉、让进程持锁时调用 exit，每次做完看磁盘。预期终止信号清掉锁，强制杀掉清不掉。
+
+---
+
+## 28 场景 28
+
+[visual: ascii title=三种打断的结果]
+┌────────────────────┬──────────────┬──────────────────────────────┐
+│ 做法　　　　　　　　  │ 清理函数　　   │ 磁盘上剩下什么　　　            │
+├────────────────────┼──────────────┼──────────────────────────────┤
+│ 终止信号 SIGTERM　　 │ 跑了　　　　　 │ 没有 index.lock　　　　　　　　 │
+│                    │              │ index 没变　　　　　　　　　　　 │
+├────────────────────┼──────────────┼──────────────────────────────┤
+│ 强制杀掉 SIGKILL　　 │ 不会跑　　　　 │ index.lock 留下，0 字节　　    │
+├────────────────────┼──────────────┼──────────────────────────────┤
+│ 持锁时 exit(3)      │ 没直接看到　　 │ 没有 index.lock　             │
+└────────────────────┴──────────────┴──────────────────────────────┘
+
+SIGKILL 之后再 git add：
+报文件已存在，退出码 128
+手工删锁才恢复
+
+[sidebar]
+C9·随时会被打断
+新内容只在锁文件里
+正式 index 没被换
+
+[narration]
+结果和预期一致。发终止信号，清理函数跑了，锁文件没了，index 没变。强制杀掉，清理函数不会跑，锁文件留下，大小是 0 字节。持锁时调用 exit，锁文件也没了，不过清理函数有没有被调用，没有直接看到。
+
+---
+
+## 29 场景 29
+
+[visual: html_slide image="pics/05-shot-lock-kill.png" title=实测：强制杀掉之后锁文件留下]
+
+[step: auto]
+scroll auto
+
+[narration]
+这是强制杀掉之后的终端记录。锁文件还在，这时再运行 git add，会报文件已存在，退出码 128，并提示手工删掉锁文件。删掉之后就恢复正常。
+
+---
+
+## 30 场景 30
+
+[visual: html_slide image="pics/05-shot-lock-kill.png" title=实测：强制杀掉之后锁文件留下]
+
+[step: auto]
+scroll auto
+
+[narration]
+三种情况下，新内容都只写进了锁文件，没有换上去，所以正式的 index 没被写坏，这回应 C9，随时会被打断。要说明的是，这里只测了 git add 写 index 这一步，提交、切换、合并的其他步骤被打断后是什么状态，没有测。
+
+---
+
+## 31 场景 31
+
+[visual: html_slide image="pics/05-ex1-commit.png" title=git commit 的调用链]
+
+[step: auto]
+scroll auto
+
+[narration]
+这张图是 git commit 的调用链，也在一个进程里，分四个阶段。第一阶段整理 index 并生成目录对象：拿 index 的锁，核对每个文件的属性，再自底向上生成目录对象。
+
+---
+
+## 32 场景 32
+
+[visual: html_slide image="pics/05-ex1-commit.png" title=git commit 的调用链]
+
+[step: auto]
+scroll auto
+
+[narration]
+第二阶段写提交信息文件，第三阶段生成提交对象，第四阶段改引用并收尾。注意先后：目录对象早在第一阶段就写完了，提交对象写完之前，分支文件一直没有动。引用事务的对象是 HEAD，分支文件是跟着 HEAD 一起被锁的。
+
+---
+
+## 33 场景 33
+
+[visual: text title=commit 里 src 为什么不重写]
+目录对象从 index 按路径前缀切出来
+docs 和根：缓存条数是 -1，要重算，各写一个
+src：缓存有效，对象也存在，直接返回
+提交的代价看变化的路径，不看文件总数
+
+[sidebar]
+C1·相邻版本大多相同
+C8·文件上万操作频繁
+src 对象不重写
+
+[narration]
+再看这次提交实际写了哪些目录对象。docs 目录和根目录各写一个，因为 add 把它们的缓存作废了。src 目录没有变，缓存有效、对象也存在，函数直接返回，不重写。这是 C1，相邻版本大多相同，在源码里的样子，也是 C8，文件上万操作频繁：代价看变化的路径。
+
+---
+
+## 34 场景 34
+
+[visual: ascii title=git commit 的写入顺序]
+┌───┬─────────────────────────────────────────────────┐
+│ 1 │ 拿 index.lock　　　　　　　　　　　　               │
+├───┼─────────────────────────────────────────────────┤
+│ 2 │ 写 docs 目录对象，src 缓存有效，跳过                │
+├───┼─────────────────────────────────────────────────┤
+│ 3 │ 写根目录对象，写出 514 字节的 index　               │
+├───┼─────────────────────────────────────────────────┤
+│ 4 │ 写提交对象，正文 211 字节　　　                     │
+├───┼─────────────────────────────────────────────────┤
+│ 5 │ 取 HEAD.lock 和 main.lock，main.lock 写 41 字节　 │
+├───┼─────────────────────────────────────────────────┤
+│ 6 │ 两个日志各追加一行 146 字节　　                     │
+├───┼─────────────────────────────────────────────────┤
+│ 7 │ main.lock 改名成 main　　　　　　　　　　           │
+└───┴─────────────────────────────────────────────────┘
+
+[sidebar]
+共 7 步
+从上往下是先后顺序
+
+[narration]
+写入顺序是这样。先拿 index 的锁，再写 docs 和根两个目录对象，写出 514 字节的 index，再写提交对象，正文 211 字节。然后引用事务取 HEAD 和 main 两把锁，在 main 的锁文件里写 41 字节，两个引用日志各追加一行，最后把 main 的锁文件改名成 main。
+
+---
+
+## 35 场景 35
+
+[visual: html_slide image="pics/tall/05-ex1-push.png" title=git push 的进程树]
+
+[step: 第一屏]
+scroll 0
+
+[step: 第二屏]
+scroll 576
+
+[narration]
+这张图是 git push 的进程树。左边是本地一侧，右边是对方一侧，中间的管道上是数据。本地的 git push 启动了两个子进程：一个 shell，shell 里跑的是对方的接收程序；另一个是打包对象的程序，它不经过 shell。
+
+---
+
+## 36 场景 36
+
+[visual: html_slide image="pics/tall/05-ex1-push.png" title=git push 的进程树]
+
+[step: 第一屏]
+scroll 0
+
+[step: 第二屏]
+scroll 576
+
+[narration]
+对方的接收程序又启动三个子进程：一个拆包，一个检查连通性，一个做后台维护。对象数据只在管道上走，没有落成文件。对方只是一个普通目录，每次 push 临时起一个程序去改它，这回应 C4，没有人人可写的服务器。
+
+---
+
+## 37 场景 37
+
+[visual: text title=push 发哪些对象：问题和预测]
+例一里，新提交能走到 11 个对象
+对方已有 7 个，实际只发了 4 个
+问题：算法算的是「对方没有的」，还是别的
+
+[sidebar]
+11 个可达
+7 个对方已有
+发送 4 个
+
+[narration]
+再看 push 发哪些对象。例一里，新提交能走到 11 个对象，实际只发了 4 个。我原先预测，打包程序先收到新提交，再收到对方的旧提交，实测顺序相反，先收到旧的，再收到新的，这是第二处出入。要分清算法算的到底是什么，还要再做一个实验。
+
+---
+
+## 38 场景 38
+
+[visual: text title=push 发哪些对象：实验设计]
+在例一之后再 push 两次
+第一次：在 src/util.c 末尾加一行
+第二次：把 src/util.c 改回原样
+第二个新提交的三个对象，和更早的提交完全相同
+预期：第二次仍发 4 个，其中 3 个对方本来就有
+
+[sidebar]
+C4·没有人人可写的服务器
+只靠对方报出的旧提交
+算出要发什么
+
+[narration]
+实验是在例一之后再 push 两次。第一次在工具文件末尾加一行，第二次把它改回原样。这时第二个新提交的三个对象，和更早的提交完全相同。预期是第二次仍然发 4 个，其中 3 个对方本来就有。发送方只靠对方报出的旧提交来算，这回应 C4，没有人人可写的服务器。
+
+---
+
+## 39 场景 39
+
+[visual: html_slide image="pics/tall/05-ex1-objects.png" title=例一 push：发送 4 个对象]
+
+[step: 第一屏]
+scroll 0
+
+[step: 第二屏]
+scroll 320
+
+[narration]
+这张图画的是例一那次 push 的对象。上面是新提交 B 能走到的全部 11 个对象，下面左边是对方已有的 7 个，右边是要发送的 4 个。读法是两者相减。
+
+---
+
+## 40 场景 40
+
+[visual: html_slide image="pics/tall/05-ex1-objects.png" title=例一 push：发送 4 个对象]
+
+[step: 第一屏]
+scroll 0
+
+[step: 第二屏]
+scroll 320
+
+[narration]
+发送的 4 个，在包里按顺序是提交、根目录对象、docs 的目录对象、文件对象，包一共 388 字节，都是整份存放。新的根目录对象里，README 和 src 两条仍指向旧对象，这两个对方已有，所以不在发送范围里。
+
+---
+
+## 41 场景 41
+
+[visual: code_explain lang=c title="push 选对象：mark_edge_parents_uninteresting（Git 2.53.0 list-objects.c）"]
+    for (parents = commit->parents; parents; parents = parents->next) {
+        struct commit *parent = parents->item;
+        if (!(parent->object.flags & UNINTERESTING))
+            continue;
+        mark_tree_uninteresting(revs->repo,
+                    repo_get_commit_tree(the_repository, parent));
+        if (revs->edge_hint && !(parent->object.flags & SHOWN)) {
+            parent->object.flags |= SHOWN;
+            show_edge(parent);
+        }
+    }
+===HIGHLIGHT===
+lines=1-4
+遍历要发的提交的每个父提交
+没有「对方有」标记的，跳过
+
+[narration]
+这段代码是 push 选对象的关键，在打包程序里。它的输入是要发送的提交，和已经被标上对方有的旧提交。第 1 到 4 行遍历这个提交的每个父提交，没有对方有这个标记的就跳过。
+
+---
+
+## 42 场景 42
+
+[visual: code_explain lang=c title="push 选对象：mark_edge_parents_uninteresting（Git 2.53.0 list-objects.c）"]
+    for (parents = commit->parents; parents; parents = parents->next) {
+        struct commit *parent = parents->item;
+        if (!(parent->object.flags & UNINTERESTING))
+            continue;
+        mark_tree_uninteresting(revs->repo,
+                    repo_get_commit_tree(the_repository, parent));
+        if (revs->edge_hint && !(parent->object.flags & SHOWN)) {
+            parent->object.flags |= SHOWN;
+            show_edge(parent);
+        }
+    }
+===HIGHLIGHT===
+lines=5-6
+带标记的父提交：把它的整棵树标成不用发
+===HIGHLIGHT===
+lines=7-9
+边界提交记下来，打包时可以当差异的基础
+
+[narration]
+带标记的父提交，第 5、6 行把它的整棵树标成不用发。注意只标紧挨着的这一个父提交，没有往更早的提交去标。这是 C1，相邻版本大多相同：假设新提交和旧提交大部分相同，只做一次树减树。代价是偶尔多发几个对方已有的对象。
+
+---
+
+## 43 场景 43
+
+[visual: html_slide image="pics/05-shot-ex1-t8-before.png" title=实测：第二次 push 之前]
+
+[step: auto]
+scroll auto
+
+[narration]
+这张终端图是第二次 push 之前。上面是两组对象名：新提交的根目录对象、src 目录对象、工具文件，和更早的提交 B 里的完全相同。下面是列出的要发送清单，有 4 行。
+
+---
+
+## 44 场景 44
+
+[visual: html_slide image="pics/05-shot-ex1-t8-before.png" title=实测：第二次 push 之前]
+
+[step: auto]
+scroll auto
+
+[narration]
+为什么相同的对象还在清单里？因为对方报出的旧提交，是第一次 push 的那个，它的树里没有这三个名字。代码只标紧挨着的父提交的树，没有往更早的 B 去标。
+
+---
+
+## 45 场景 45
+
+[visual: html_slide image="pics/05-shot-ex1-t8-pack2.png" title=实测：第二次 push 发出的包]
+
+[step: auto]
+scroll auto
+
+[narration]
+这张图是第二次 push 实际发出的包：4 个对象，其中 3 个，最后一栏写着对方已有。接收端对已有的对象只更新修改时间，不重写。结果是对的，代价是多传了几十到一百多字节。
+
+---
+
+## 46 场景 46
+
+[visual: text title=push 到底发什么]
+发的是：新提交本身
+加上新提交的树里有、对方那个旧提交的树里没有的对象
+不是严格的「只发对方没有的」
+多数时候两者一样；改掉再改回原样时不一样
+
+[sidebar]
+C1·相邻版本大多相同
+接收端每个对象先查有没有
+
+[narration]
+准确的说法是：push 发的是新提交本身，加上新提交的树里有、对方那个旧提交的树里没有的对象。多数时候这和只发对方没有的结果一样，把文件改掉再改回原样时就不同。接收端不假设发来的都是新的，每个对象先查有没有，这是 C1，相邻版本大多相同，的另一面。
+
+---
+
+## 47 场景 47
+
+[visual: code_explain lang=c title="接收端：对象先入库，再改引用（Git 2.53.0 builtin/receive-pack.c）"]
+  /*
+   * Now we'll start writing out refs, which means the objects need
+   * to be in their final positions so that other processes can see them.
+   */
+  if (tmp_objdir_migrate(tmp_objdir) < 0) {
+    for (cmd = commands; cmd; cmd = cmd->next) {
+      if (!cmd->error_string)
+        cmd->error_string = "unable to migrate objects to permanent storage";
+    }
+    return;
+  }
+  tmp_objdir = NULL;
+===HIGHLIGHT===
+lines=1-4
+注释：开始写引用之前
+对象要先在最终位置，别的进程才看得见
+
+[narration]
+这是对方接收对象的一段。对方先把收到的对象拆进一个隔离目录，再做连通性检查，确认新提交能走到的对象都在。到这里，检查已经通过。第 1 到 4 行的注释说明了顺序的理由：开始写引用之前，对象要先在最终位置。
+
+---
+
+## 48 场景 48
+
+[visual: code_explain lang=c title="接收端：对象先入库，再改引用（Git 2.53.0 builtin/receive-pack.c）"]
+  /*
+   * Now we'll start writing out refs, which means the objects need
+   * to be in their final positions so that other processes can see them.
+   */
+  if (tmp_objdir_migrate(tmp_objdir) < 0) {
+    for (cmd = commands; cmd; cmd = cmd->next) {
+      if (!cmd->error_string)
+        cmd->error_string = "unable to migrate objects to permanent storage";
+    }
+    return;
+  }
+  tmp_objdir = NULL;
+===HIGHLIGHT===
+lines=5-11
+搬入失败：每条命令都标上错误
+后面改引用的代码走不到
+
+[narration]
+第 5 行把隔离目录里的对象搬进正式对象库。搬入失败，第 6 到 8 行给每条命令标上错误，后面改分支文件的代码走不到。这样别的进程不会看到指向缺失对象的分支。这回应 C7，拿到的数据不可信，和 C9，随时会被打断。
+
+---
+
+## 49 场景 49
+
+[visual: spotlight]
+例二
+建分支和切分支
+
+[narration]
+再看例二：建分支只动引用，切分支要三样结构配合。
+
+---
+
+## 50 场景 50
+
+[visual: text title=例二：小仓库]
+main 指向提交 B，feature 指向提交 C，C 在 B 之上
+一共 6 个路径：3 个两边相同
+src/main.c 内容不同
+docs/guide.md 只在 main，src/net/socket.c 只在 feature
+
+[sidebar]
+提交 B
+提交 C
+6 个路径
+
+[narration]
+先说例二的小仓库。main 指向提交 B，feature 指向提交 C，C 在 B 之上。两边一共 6 个文件路径：3 个相同，主程序文件内容不同，docs 目录下的指南文件只在 main 有，src 下 net 目录里的文件只在 feature 有。
+
+---
+
+## 51 场景 51
+
+[visual: text title=例二：要做的操作和预期]
+操作 1：git branch topic2
+预期：只多两个文件，不新增对象
+操作 2：git checkout feature
+预期：3 个保留、1 个删除、2 个写入，不新增对象
+
+[sidebar]
+C5·历史必然分叉
+C8·文件上万操作频繁
+
+[narration]
+要做两件事：git branch topic2，和 git checkout feature。预期是建分支只多两个文件，不新增对象。切分支 3 个路径保留、1 个删除、2 个写入，也不新增对象。这对应 C5，历史必然分叉，和 C8，文件上万操作频繁。
+
+---
+
+## 52 场景 52
+
+[visual: code_explain lang=c title="建分支：create_branch 里的事务（Git 2.53.0 branch.c）"]
+  if (forcing)
+    msg = xstrfmt("branch: Reset to %s", start_name);
+  else
+    msg = xstrfmt("branch: Created from %s", start_name);
+  transaction = ref_store_transaction_begin(get_main_ref_store(the_repository),
+              0, &err);
+  if (!transaction ||
+    ref_transaction_update(transaction, ref.buf,
+          &oid, forcing ? NULL : null_oid(the_hash_algo),
+          NULL, NULL, flags, msg, &err) ||
+    ref_transaction_commit(transaction, &err))
+    die("%s", err.buf);
+  ref_transaction_free(transaction);
+===HIGHLIGHT===
+lines=1-4
+先拼好日志里的说明文字
+===HIGHLIGHT===
+lines=5-6
+开一个引用事务
+
+[narration]
+先看建分支。这段在建分支的函数里，输入是新分支的名字和起点提交。第 1 到 4 行先拼好引用日志里的说明文字，比如从 main 创建。第 5、6 行开一个引用事务，后面的更新都记在这个事务里。
+
+---
+
+## 53 场景 53
+
+[visual: code_explain lang=c title="建分支：create_branch 里的事务（Git 2.53.0 branch.c）"]
+  if (forcing)
+    msg = xstrfmt("branch: Reset to %s", start_name);
+  else
+    msg = xstrfmt("branch: Created from %s", start_name);
+  transaction = ref_store_transaction_begin(get_main_ref_store(the_repository),
+              0, &err);
+  if (!transaction ||
+    ref_transaction_update(transaction, ref.buf,
+          &oid, forcing ? NULL : null_oid(the_hash_algo),
+          NULL, NULL, flags, msg, &err) ||
+    ref_transaction_commit(transaction, &err))
+    die("%s", err.buf);
+  ref_transaction_free(transaction);
+===HIGHLIGHT===
+lines=7-10
+把引用更新成起点的提交
+旧值传全零：这个分支必须原来不存在
+===HIGHLIGHT===
+lines=11-11
+一次完成上锁、写新值、追加日志、改名
+
+[narration]
+第 7 到 10 行把新分支更新成起点的提交，旧值传全零，意思是这个分支原来必须不存在，已存在就失败。第 11 行一次完成上锁、写 41 字节、追加日志、改名。整条路径不读 index，不写对象，代价和文件数无关。这回应 C5，历史必然分叉。
+
+---
+
+## 54 场景 54
+
+[visual: html_slide image="pics/05-shot-ex2-t1-strace.png" title=实测：git branch 的系统调用]
+
+[step: auto]
+scroll auto
+
+[narration]
+这是 git branch 的完整系统调用跟踪。我预测它只走引用，实测对了。看几行：先读了两次提交对象，然后创建分支的锁文件，写 40 字节再写 1 字节，一共 41 字节，再建日志文件写 151 字节，最后一次改名。
+
+---
+
+## 55 场景 55
+
+[visual: html_slide image="pics/05-shot-ex2-t1-strace.png" title=实测：git branch 的系统调用]
+
+[step: auto]
+scroll auto
+
+[narration]
+注意没有碰 index，对象库里也没有创建任何文件。.git 里只多了两个文件，对象数前后都是 17。这个结论只在 6 个文件的小仓库里测过，没有在大仓库上测。
+
+---
+
+## 56 场景 56
+
+[visual: html_slide image="pics/tall/05-ex2-flow.png" title=git checkout feature 的调用链]
+
+[step: 第一屏]
+scroll 0
+
+[step: 第二屏]
+scroll 598
+
+[narration]
+这张图是 git checkout feature 的调用链，从左到右是六个阶段。第一阶段用引用，把名字 feature 变成提交，再变成提交里的目录树。第二阶段用 index：给它上锁、读进来、逐个核对文件有没有改。
+
+---
+
+## 57 场景 57
+
+[visual: html_slide image="pics/tall/05-ex2-flow.png" title=git checkout feature 的调用链]
+
+[step: 第一屏]
+scroll 0
+
+[step: 第二屏]
+scroll 598
+
+[narration]
+第三阶段同时走两棵树，第四阶段对每个路径做判断，第五阶段改工作目录，第六阶段写 index，最后才改 HEAD。判断阶段工作目录里一个文件都没动，只创建了 index 的锁文件。判断有任何一个路径过不了，整次切换在改工作目录之前就结束。
+
+---
+
+## 58 场景 58
+
+[visual: html_slide image="pics/tall/05-ex2-paths.png" title=六个路径各落到哪个结果函数]
+
+[step: 第一屏]
+scroll 0
+
+[step: 第二屏]
+scroll 320
+
+[narration]
+这张图画的是 6 个路径各自的判断。每个路径只看三个对象名：index 里的、当前提交的、目标提交的。三个名字都相同的路径，走保持的函数 keep_entry，一共 3 个，不动磁盘。
+
+---
+
+## 59 场景 59
+
+[visual: html_slide image="pics/tall/05-ex2-paths.png" title=六个路径各落到哪个结果函数]
+
+[step: 第一屏]
+scroll 0
+
+[step: 第二屏]
+scroll 320
+
+[narration]
+目标里没有、index 等于当前提交的路径，走删除的函数，1 个，带删除标记。两边不同的路径走 merged_entry，带更新标记。index 里原来没有的那个新文件也走它，共 2 个写入。结果先记在内存里的新 index 上，磁盘还没动。
+
+---
+
+## 60 场景 60
+
+[visual: code_explain lang=c title="逐路径判断：twoway_merge（Git 2.53.0 unpack-trees.c）"]
+        } else if ((!oldtree && !newtree) || /* 4 and 5 */
+             (!oldtree && newtree &&
+              same(current, newtree)) || /* 6 and 7 */
+             (oldtree && newtree &&
+              same(oldtree, newtree)) || /* 14 and 15 */
+             (oldtree && newtree &&
+              !same(oldtree, newtree) && /* 18 and 19 */
+              same(current, newtree))) {
+            return keep_entry(current, o);
+        } else if (oldtree && !newtree && same(current, oldtree)) {
+            /* 10 or 11 */
+            return deleted_entry(oldtree, current, o);
+        } else if (oldtree && newtree &&
+             same(current, oldtree) && !same(current, newtree)) {
+            /* 20 or 21 */
+            return merged_entry(newtree, current, o);
+===HIGHLIGHT===
+lines=1-9
+两个提交里相同，或 index 已等于目标：保持 index 条目
+
+[narration]
+这是逐个路径判断的函数 twoway_merge，对每个路径调用一次。三个输入：index 里的条目、当前提交的条目、目标提交的条目。第 1 到 9 行是保持的各种情形：两个提交里相同，或者 index 已经等于目标，都保持 index 条目不动。
+
+---
+
+## 61 场景 61
+
+[visual: code_explain lang=c title="逐路径判断：twoway_merge（Git 2.53.0 unpack-trees.c）"]
+        } else if ((!oldtree && !newtree) || /* 4 and 5 */
+             (!oldtree && newtree &&
+              same(current, newtree)) || /* 6 and 7 */
+             (oldtree && newtree &&
+              same(oldtree, newtree)) || /* 14 and 15 */
+             (oldtree && newtree &&
+              !same(oldtree, newtree) && /* 18 and 19 */
+              same(current, newtree))) {
+            return keep_entry(current, o);
+        } else if (oldtree && !newtree && same(current, oldtree)) {
+            /* 10 or 11 */
+            return deleted_entry(oldtree, current, o);
+        } else if (oldtree && newtree &&
+             same(current, oldtree) && !same(current, newtree)) {
+            /* 20 or 21 */
+            return merged_entry(newtree, current, o);
+===HIGHLIGHT===
+lines=10-12
+目标里没有，index 等于当前提交：删除
+===HIGHLIGHT===
+lines=13-16
+index 等于当前提交，目标不同：用目标替换
+
+[narration]
+第 10 到 12 行：目标里没有，而 index 等于当前提交，就删除。第 13 到 16 行：index 等于当前提交、目标不同，就用目标替换。注释里的数是 git 手册里两棵树合并规则表的行号。只有不同的路径才被标成要删或要写，这回应 C8，文件上万操作频繁。
+
+---
+
+## 62 场景 62
+
+[visual: html_slide image="pics/tall/05-ex2-timeline.png" title=git checkout feature 的时间线]
+
+[step: 第一屏]
+scroll 0
+
+[step: 第二屏]
+scroll 400
+
+[narration]
+这张图是切分支的时间线，横向是时间。读法：看每一项发生的先后，不看长短，因为图里的毫秒数是在系统调用跟踪下测的，不开跟踪整条命令只要 0.708 毫秒。
+
+---
+
+## 63 场景 63
+
+[visual: html_slide image="pics/tall/05-ex2-timeline.png" title=git checkout feature 的时间线]
+
+[step: 第一屏]
+scroll 0
+
+[step: 第二屏]
+scroll 400
+
+[narration]
+先后是这样：index 的锁文件最先创建，一直锁到 index 改名。工作目录的改动集中在中间。index 改名之后才创建 HEAD 的锁文件，HEAD 最后改。如果在 index 和 HEAD 之间被打断，磁盘上是新工作目录、新 index，HEAD 还指着旧分支。这一点我没有真的打断验证。
+
+---
+
+## 64 场景 64
+
+[visual: text title=反方向：切回 main]
+同一条调用链，两棵树的位置对调
+docs/guide.md：只在目标里有，被重新创建
+src/net/socket.c：只在当前提交里有，被删掉
+删空目录：net 删掉了，src 里还有文件，删目录失败，停在这里
+
+[sidebar]
+两棵树对调
+删文件再删空目录
+删不掉就停
+
+[narration]
+再看反方向，切回 main。走的是同一条调用链，只是两棵树的位置对调。指南文件变成只在目标里有，被重新创建；net 目录里的文件变成只在当前提交里有，被删掉。删完文件，代码沿着上级目录往上试着删空目录：net 删掉了，src 里还有别的文件，删目录失败，代码预期这种失败，就停在那里。
+
+---
+
+## 65 场景 65
+
+[visual: text title=补一处更正：相同的子目录省掉了什么（一）]
+第三篇说：目录对象相同，就不用往下看
+更准确：省掉的是读这个目录对象、逐项遍历
+这个目录下的每个路径，仍各调一次判断函数
+结果都是保持
+
+[sidebar]
+更正第三篇的说法
+省的是读目录对象
+不省逐路径判断
+
+[narration]
+再补一处对第三篇的更正。第三篇说，两个提交里目录对象相同，就不用往下看。更准确地说，省掉的只是读这个目录对象、逐项遍历。这个目录下的每个路径，仍然各调一次判断函数，结果都是保持。
+
+---
+
+## 66 场景 66
+
+[visual: text title=补一处更正：相同的子目录省掉了什么（二）]
+捷径要同时满足：
+两个提交里这个目录的对象名相同
+index 的目录缓存里也是同一个名字
+基础例子里没有目录满足，要用补充的仓库
+lib 目录两边相同：没打开它的目录对象，里面 2 个路径各判断一次
+
+[sidebar]
+5 条预测里的第 3 处出入
+只省读目录对象
+
+[narration]
+这个捷径要同时满足两个条件：两个提交里这个目录的对象名相同，index 的目录缓存里也是同一个名字。基础例子里没有目录满足，要在补充的仓库里才看到：那里的 lib 目录两边相同，没有打开它的目录对象，但里面 2 个路径各判断了一次。我原先以为这些路径根本不判断，这是又一处出入。
+
+---
+
+## 67 场景 67
+
+[visual: text title=带着改动切分支：实验设计（一）]
+三个时刻那张表
+在 main 上同时改两个文件
+README.md：main 和 feature 上完全相同
+src/main.c：两边不同
+
+[sidebar]
+改 README.md
+改 src/main.c
+两边是否相同
+
+[narration]
+再看带着改动切分支，也就是三个时刻那张表。实验设计：在 main 上同时改两个文件。README 文件在 main 和 feature 上完全相同，主程序文件在两边不同。
+
+---
+
+## 68 场景 68
+
+[visual: text title=带着改动切分支：实验设计（二）]
+三个时刻各执行一次 git checkout feature
+时刻一：改完没 add
+时刻二：add 完没 commit
+时刻三：commit 完
+预期：能不能切只看 src/main.c
+
+[sidebar]
+时刻一
+时刻二
+时刻三
+
+[narration]
+在三个时刻各执行一次 git checkout feature：第一，改完没 add；第二，add 完没 commit；第三，commit 完。预期是能不能切只看主程序文件：前两个时刻被拦，commit 之后能切。README 文件两边相同，不会被拦。
+
+---
+
+## 69 场景 69
+
+[visual: ascii title=三个时刻：带着改动切分支]
+┌─────────────────┬───────────────────┬───────────────────┬──────────┐
+│ 时刻　           │ README.md         │ src/main.c        │ 结果　　  │
+├─────────────────┼───────────────────┼───────────────────┼──────────┤
+│ 改完没 add       │ keep_entry        │ merged_entry      │ 退出码 1　│
+│ 改动在工作目录    │ 不问改没改　        │ verify_uptodate_1 │ 原样　    │
+│                 │                   │ 发现改动，拦下　　　 │　　　     │
+├─────────────────┼───────────────────┼───────────────────┼──────────┤
+│ add 完没 commit　│ keep_entry        │ reject_merge      │ 退出码 1　│
+│ 改动在 index 里  │ 不问改没改　　　　   │ 三个名字两两不同　　 │ 原样　    │
+│                 │                   │ 直接拦下　　　　　　 │　　　     │
+├─────────────────┼───────────────────┼───────────────────┼──────────┤
+│ commit 完　　    │ merged_entry      │ merged_entry      │ 退出码 0　│
+│ 改动在提交里　    │ verify_uptodate_1 │ verify_uptodate_1 │ 已切过去　 │
+│                 │ 已核对，放行　　　　 │ 已核对，放行        │          │
+└─────────────────┴───────────────────┴───────────────────┴──────────┘
+
+[sidebar]
+README.md 两边相同
+src/main.c 两边不同
+前两个时刻被拦
+
+[narration]
+这张表把三个时刻排在一起。每一行是一个时刻，列是两个文件走到哪个函数，以及结果。先看 README 文件：前两个时刻都走 keep_entry，代码根本不问它改没改过。
+
+---
+
+## 70 场景 70
+
+[visual: ascii title=三个时刻：带着改动切分支]
+┌─────────────────┬───────────────────┬───────────────────┬──────────┐
+│ 时刻　           │ README.md         │ src/main.c        │ 结果　　  │
+├─────────────────┼───────────────────┼───────────────────┼──────────┤
+│ 改完没 add       │ keep_entry        │ merged_entry      │ 退出码 1　│
+│ 改动在工作目录    │ 不问改没改　        │ verify_uptodate_1 │ 原样　    │
+│                 │                   │ 发现改动，拦下　　　 │　　　     │
+├─────────────────┼───────────────────┼───────────────────┼──────────┤
+│ add 完没 commit　│ keep_entry        │ reject_merge      │ 退出码 1　│
+│ 改动在 index 里  │ 不问改没改　　　　   │ 三个名字两两不同　　 │ 原样　    │
+│                 │                   │ 直接拦下　　　　　　 │　　　     │
+├─────────────────┼───────────────────┼───────────────────┼──────────┤
+│ commit 完　　    │ merged_entry      │ merged_entry      │ 退出码 0　│
+│ 改动在提交里　    │ verify_uptodate_1 │ verify_uptodate_1 │ 已切过去　 │
+│                 │ 已核对，放行　　　　 │ 已核对，放行        │          │
+└─────────────────┴───────────────────┴───────────────────┴──────────┘
+
+[sidebar]
+README.md 两边相同
+src/main.c 两边不同
+前两个时刻被拦
+
+[narration]
+再看主程序文件：第一个时刻走 merged_entry，被检查文件有没有改的函数拦下；第二个时刻直接走 reject_merge，被拦下；第三个时刻走 merged_entry，放行。拦下的位置不同，下面三个时刻各讲一段。
+
+---
+
+## 71 场景 71
+
+[visual: html_slide image="pics/05-shot-ex2-t6a.png" title=实测：两个文件改完没 add]
+
+[step: auto]
+scroll auto
+
+[narration]
+第一个时刻，两个文件改完都没 add。这张图是调试器的记录。上面是 README 文件：三个对象名相同，下一行就是 keep_entry，中间没有检查文件有没有改的调用。
+
+---
+
+## 72 场景 72
+
+[visual: html_slide image="pics/05-shot-ex2-t6a.png" title=实测：两个文件改完没 add]
+
+[step: auto]
+scroll auto
+
+[narration]
+下面是主程序文件：两边不同，走 merged_entry，接着检查文件有没有改的函数发现文件和 index 不一致，记下拒绝。最后退出码 1，报错只列主程序文件，工作目录、index、HEAD 都没变。
+
+---
+
+## 73 场景 73
+
+[visual: code_explain lang=c title="改完没 add：verify_uptodate_1（Git 2.53.0 unpack-trees.c）"]
+    else if (o->reset || ce_uptodate(ce))
+        return 0;
+
+    if (!lstat(ce->name, &st)) {
+        int flags = CE_MATCH_IGNORE_VALID|CE_MATCH_IGNORE_SKIP_WORKTREE;
+        unsigned changed = ie_match_stat(o->src_index, ce, &st, flags);
+
+        if (submodule_from_ce(ce)) {
+            int r = check_submodule_move_head(ce,
+                "HEAD", oid_to_hex(&ce->oid), o);
+            if (r)
+                return add_rejected_path(o, error_type, ce->name);
+            return 0;
+        }
+
+        if (!changed)
+            return 0;
+===HIGHLIGHT===
+lines=1-2
+条目带「已核对」标记：直接放行
+
+[narration]
+这是检查文件有没有改的函数。它在要覆盖工作目录里的文件之前被调用，输入是 index 里的这一条记录。第 1、2 行：条目带已核对的标记，说明刚核对过，直接放行。
+
+---
+
+## 74 场景 74
+
+[visual: code_explain lang=c title="改完没 add：verify_uptodate_1（Git 2.53.0 unpack-trees.c）"]
+    else if (o->reset || ce_uptodate(ce))
+        return 0;
+
+    if (!lstat(ce->name, &st)) {
+        int flags = CE_MATCH_IGNORE_VALID|CE_MATCH_IGNORE_SKIP_WORKTREE;
+        unsigned changed = ie_match_stat(o->src_index, ce, &st, flags);
+
+        if (submodule_from_ce(ce)) {
+            int r = check_submodule_move_head(ce,
+                "HEAD", oid_to_hex(&ce->oid), o);
+            if (r)
+                return add_rejected_path(o, error_type, ce->name);
+            return 0;
+        }
+
+        if (!changed)
+            return 0;
+===HIGHLIGHT===
+lines=4-6
+否则读文件属性
+和 index 里的大小、时间比
+===HIGHLIGHT===
+lines=16-17
+没变：放行
+
+[narration]
+没有这个标记，第 4 到 6 行就读文件属性，和 index 里记下的大小、修改时间比。实测比较结果是十六进制 21，表示时间和内容都变了；工作目录文件 119 字节，index 里是 102 字节。没变才放行，变了就记下路径。如果不检查，没提交的改动就被覆盖，找不回来。
+
+---
+
+## 75 场景 75
+
+[visual: html_slide image="pics/05-shot-ex2-t6b.png" title=实测：两个文件 add 了没 commit]
+
+[step: auto]
+scroll auto
+
+[narration]
+第二个时刻，两个文件都 add 了，但没 commit。README 文件还是 keep_entry，因为它在两个提交里相同。主程序文件在 index 里已经是新内容，和两个提交里的版本都不同，三个对象名两两不同。
+
+---
+
+## 76 场景 76
+
+[visual: html_slide image="pics/05-shot-ex2-t6b.png" title=实测：两个文件 add 了没 commit]
+
+[step: auto]
+scroll auto
+
+[narration]
+所以它直接落到 reject_merge，这次没有调检查文件有没有改的函数。退出码 1，报错和上一个完全相同。
+
+---
+
+## 77 场景 77
+
+[visual: code_explain lang=c title="add 完没 commit：reject_merge 和 same（Git 2.53.0 unpack-trees.c）"]
+static int reject_merge(const struct cache_entry *ce,
+            struct unpack_trees_options *o)
+{
+    return add_rejected_path(o, ERROR_WOULD_OVERWRITE, ce->name);
+}
+
+static int same(const struct cache_entry *a, const struct cache_entry *b)
+{
+    if (!!a != !!b)
+        return 0;
+    if (!a && !b)
+        return 1;
+    if ((a->ce_flags | b->ce_flags) & CE_CONFLICTED)
+        return 0;
+    return a->ce_mode == b->ce_mode &&
+           oideq(&a->oid, &b->oid);
+}
+===HIGHLIGHT===
+lines=1-5
+只有一行：把路径记进拒绝名单
+不看工作目录
+
+[narration]
+这是 reject_merge，只有一行。输入是这个路径的 index 条目。它直接把路径记进拒绝名单，不看工作目录。因为这时要被覆盖的，是 index 里已经 add 的内容，光比三个对象名就能判定，不用读文件。
+
+---
+
+## 78 场景 78
+
+[visual: code_explain lang=c title="add 完没 commit：reject_merge 和 same（Git 2.53.0 unpack-trees.c）"]
+static int reject_merge(const struct cache_entry *ce,
+            struct unpack_trees_options *o)
+{
+    return add_rejected_path(o, ERROR_WOULD_OVERWRITE, ce->name);
+}
+
+static int same(const struct cache_entry *a, const struct cache_entry *b)
+{
+    if (!!a != !!b)
+        return 0;
+    if (!a && !b)
+        return 1;
+    if ((a->ce_flags | b->ce_flags) & CE_CONFLICTED)
+        return 0;
+    return a->ce_mode == b->ce_mode &&
+           oideq(&a->oid, &b->oid);
+}
+===HIGHLIGHT===
+lines=7-17
+same 比较：文件模式相同，对象名相同
+
+[narration]
+下面是比较两个条目是否相同的函数，比的是文件模式和对象名。还有一点：两种拒绝类型共用同一句报错，所以从报错里看不出，改动是只在工作目录，还是已经进了 index。不拒绝的话，index 里这份 add 过的版本就被换掉了。
+
+---
+
+## 79 场景 79
+
+[visual: html_slide image="pics/05-shot-ex2-t6c.png" title=实测：两个文件都 commit 了]
+
+[step: auto]
+scroll auto
+
+[narration]
+第三个时刻，两个文件都 commit 了。提交之后，当前提交里就是新内容，index 等于当前提交，工作目录等于 index。两个文件都走 merged_entry，检查文件有没有改的函数看到已核对的标记，直接放行。
+
+---
+
+## 80 场景 80
+
+[visual: html_slide image="pics/05-shot-ex2-t6c.png" title=实测：两个文件都 commit 了]
+
+[step: auto]
+scroll auto
+
+[narration]
+切换成功，退出码 0，两个文件都换成 feature 的版本。你的改动没有丢，它在 main 的新提交里，切回 main 就回来。
+
+---
+
+## 81 场景 81
+
+[visual: text title=三个时刻合起来]
+没 add：改动只在工作目录，要覆盖这个文件才拒绝
+add 了没 commit：改动在 index 和对象库里，要换掉这一条才拒绝
+commit 了：改动在提交里，随时能取回，可以覆盖
+
+[sidebar]
+不需要覆盖就不碰
+要覆盖才拒绝
+commit 后可取回
+
+[narration]
+合起来看。没 add 的改动，只在工作目录一个文件里，要覆盖这个文件才拒绝，不需要覆盖就不碰。add 过没 commit 的，在 index 和对象库里，要换掉这一条才拒绝，不需要就原样带过去。commit 了的，在提交里，有分支指着，可以放心覆盖。
+
+---
+
+## 82 场景 82
+
+[visual: spotlight]
+例三
+merge 和 rebase
+
+[narration]
+最后看例三：同一段分叉历史，merge 和 rebase 各做一遍。
+
+---
+
+## 83 场景 83
+
+[visual: text title=例三：小仓库]
+main：B、M1、M2；topic：B、T1、T2
+M1 改 README.md
+M2 改 src/main.c 的末尾
+T1 改 src/main.c 的开头
+T2 新增 src/extra.c
+
+[sidebar]
+main 三个提交
+topic 三个提交
+共同祖先 B
+
+[narration]
+先说例三的小仓库。历史分叉了：main 上是 B、M1、M2，topic 上是 B、T1、T2。M1 改 README 文件，M2 改主程序文件的末尾，T1 改同一个文件的开头，T2 新增一个文件。
+
+---
+
+## 84 场景 84
+
+[visual: text title=例三：要做的操作和预期]
+在 main 上：git merge topic
+在 topic 上：git rebase main
+预期：merge 进合并代码 1 次，rebase 进 2 次
+两处改动不重叠，没有冲突
+最后的根目录对象应该是同一个
+
+[sidebar]
+C5·历史必然分叉
+C2·版本要记来源
+
+[narration]
+要做的是同一段历史各做一遍：在 main 上 git merge topic，在 topic 上 git rebase main。预期 merge 进合并代码 1 次，rebase 进 2 次。改动位置不重叠，没有冲突，最后的根目录对象应相同。这对应 C5，历史必然分叉，和 C2，版本要记来源。
+
+---
+
+## 85 场景 85
+
+[visual: html_slide image="pics/tall/05-ex3-history.png" title=同一段分叉历史：合并前、merge 之后、rebase 之后]
+
+[step: 第一屏]
+scroll 0
+
+[step: 第二屏]
+scroll 672
+
+[narration]
+这张图画的是同一段分叉历史，从左到右分三种状态：合并前、merge 之后、rebase 之后。合并前 main 指向 M2，topic 指向 T2，两条线的共同祖先是 B。
+
+---
+
+## 86 场景 86
+
+[visual: html_slide image="pics/tall/05-ex3-history.png" title=同一段分叉历史：合并前、merge 之后、rebase 之后]
+
+[step: 第一屏]
+scroll 0
+
+[step: 第二屏]
+scroll 672
+
+[narration]
+merge 之后，main 指向一个新提交，它有两个父提交，topic 不动。rebase 之后，topic 一条线接在 M2 后面，main 不动，旧的 T1、T2 不再被任何分支包含。两种做法最后一个提交的目录对象相同。
+
+---
+
+## 87 场景 87
+
+[visual: text title=第三种情形：快进]
+main 停在 B，topic 在 T2
+main 正好是 topic 的祖先
+git merge topic 不需要合并
+不建新提交，只换工作目录和 index，再移动分支文件
+
+[sidebar]
+没有新提交
+没有新对象
+只移动分支文件
+
+[narration]
+还有第三种情形：快进。如果 main 停在 B，topic 在 T2 上，也就是 main 正好是 topic 的祖先，git merge 就不需要合并。它不建新提交，只把工作目录和 index 换成 T2 的，再把分支文件移到 T2。你写的合并说明会被丢掉。
+
+---
+
+## 88 场景 88
+
+[visual: html_slide image="pics/05-shot-ex3-ff.png" title=实测：快进前后]
+
+[step: auto]
+scroll auto
+
+[narration]
+这是快进前后的终端记录。命令输出说快进，没有创建提交。之后 main 和 topic 指向同一个提交，对象列表前后相同，也就是没有任何新对象。调试器里合并代码和写对象的函数，一次都没有被调用。
+
+---
+
+## 89 场景 89
+
+[visual: html_slide image="pics/tall/05-ex3-callchains.png" title=merge 和 rebase 的调用链]
+
+[step: 第一屏]
+scroll 0
+
+[step: 第二屏]
+scroll 704
+
+[narration]
+这张图把 merge 和 rebase 的调用链并排放在一起，从上到下是调用的先后。左边 merge 是一条直线：判断能不能快进，求共同祖先，进一次合并，建有两个父提交的提交，改分支文件。
+
+---
+
+## 90 场景 90
+
+[visual: html_slide image="pics/tall/05-ex3-callchains.png" title=merge 和 rebase 的调用链]
+
+[step: 第一屏]
+scroll 0
+
+[step: 第二屏]
+scroll 704
+
+[narration]
+右边 rebase 中间有一个循环：每个要搬的提交，各走一遍合并、建提交、挪 HEAD，这个例子走两遍。两条链在中间汇合，进的是同一个三方合并函数，往下的遍历回调和内容合并是同一份代码。
+
+---
+
+## 91 场景 91
+
+[visual: ascii title=rebase 做了什么]
+┌───┬──────────────────────────────────┐
+│ 1 │ 列出待办：T1、T2 两行　　　　　      │
+├───┼──────────────────────────────────┤
+│ 2 │ HEAD 分离着挪到 M2，写 ORIG_HEAD   │
+├───┼──────────────────────────────────┤
+│ 3 │ 搬 T1：一次三方合并，建新的 T1　     │
+├───┼──────────────────────────────────┤
+│ 4 │ 搬 T2：一次三方合并，建新的 T2　     │
+├───┼──────────────────────────────────┤
+│ 5 │ topic 指到最后一个新提交　　　　     │
+├───┼──────────────────────────────────┤
+│ 6 │ HEAD 挂回 topic　　　　　　　　　　　│
+└───┴──────────────────────────────────┘
+
+[sidebar]
+共 6 步
+从上往下是先后顺序
+
+[narration]
+把 rebase 的顺序按时间排开。先列出待办清单，每行是一个要搬的提交。再把 HEAD 分离着挪到 M2 上，记下动手之前的头的那个文件，这时就写好了。然后每个提交做一次三方合并，再建一个新提交。
+
+---
+
+## 92 场景 92
+
+[visual: ascii title=rebase 做了什么]
+┌───┬──────────────────────────────────┐
+│ 1 │ 列出待办：T1、T2 两行　　　　　      │
+├───┼──────────────────────────────────┤
+│ 2 │ HEAD 分离着挪到 M2，写 ORIG_HEAD   │
+├───┼──────────────────────────────────┤
+│ 3 │ 搬 T1：一次三方合并，建新的 T1　     │
+├───┼──────────────────────────────────┤
+│ 4 │ 搬 T2：一次三方合并，建新的 T2　     │
+├───┼──────────────────────────────────┤
+│ 5 │ topic 指到最后一个新提交　　　　     │
+├───┼──────────────────────────────────┤
+│ 6 │ HEAD 挂回 topic　　　　　　　　　　　│
+└───┴──────────────────────────────────┘
+
+[sidebar]
+共 6 步
+从上往下是先后顺序
+
+[narration]
+全部搬完，才把 topic 指到最后一个新提交，再把 HEAD 挂回 topic。中途停下，topic 仍指着旧的末端。这里我的预测有一处出入：记下动手之前的头的那个文件，我以为在结束时写，实测是在开头写。
+
+---
+
+## 93 场景 93
+
+[visual: code_explain lang=c title="三方合并的入口：merge_incore_nonrecursive（Git 2.53.0 merge-ort.c）"]
+void merge_incore_nonrecursive(struct merge_options *opt,
+                   struct tree *merge_base,
+                   struct tree *side1,
+                   struct tree *side2,
+                   struct merge_result *result)
+{
+    trace2_region_enter("merge", "incore_nonrecursive", opt->repo);
+
+    trace2_region_enter("merge", "merge_start", opt->repo);
+    assert(opt->ancestor != NULL);
+    merge_check_renames_reusable(opt, result, merge_base, side1, side2);
+    merge_start(opt, result);
+===HIGHLIGHT===
+lines=1-5
+参数是三棵树：共同祖先、我方、对方
+
+[narration]
+这是三方合并的入口函数。rebase 搬提交时，直接进的就是它；merge 经过几层包装之后，最后也到同一个核心函数。输入是三棵树：共同祖先的树、我方的树、对方的树，再加上存结果的结构。
+
+---
+
+## 94 场景 94
+
+[visual: code_explain lang=c title="三方合并的入口：merge_incore_nonrecursive（Git 2.53.0 merge-ort.c）"]
+void merge_incore_nonrecursive(struct merge_options *opt,
+                   struct tree *merge_base,
+                   struct tree *side1,
+                   struct tree *side2,
+                   struct merge_result *result)
+{
+    trace2_region_enter("merge", "incore_nonrecursive", opt->repo);
+
+    trace2_region_enter("merge", "merge_start", opt->repo);
+    assert(opt->ancestor != NULL);
+    merge_check_renames_reusable(opt, result, merge_base, side1, side2);
+    merge_start(opt, result);
+===HIGHLIGHT===
+lines=10-12
+断言祖先的标签已设好，然后开始合并
+
+[narration]
+第 10 行确认祖先的标签已经设好，然后开始合并。注意函数里没有求共同祖先这一步，祖先由调用方给。所以 merge 和 rebase 的区别不在合并的代码里，在调用它的那一层。我原先以为 merge 也直接进这个入口，实测它多绕了三层，这是第四处出入。
+
+---
+
+## 95 场景 95
+
+[visual: html_slide image="pics/tall/05-shot-ex3-merge-content.png" title=实测：src/main.c 的内容合并]
+
+[step: 第一屏]
+scroll 0
+
+[step: 第二屏]
+scroll 448
+
+[step: 第三屏]
+scroll 896
+
+[narration]
+这张图是合并代码处理主程序文件时的调试器记录。上面是三个输入的对象名，下面是它们的大小：祖先 102 字节，我方 120 字节，对方 122 字节。
+
+---
+
+## 96 场景 96
+
+[visual: html_slide image="pics/tall/05-shot-ex3-merge-content.png" title=实测：src/main.c 的内容合并]
+
+[step: 第一屏]
+scroll 0
+
+[step: 第二屏]
+scroll 448
+
+[step: 第三屏]
+scroll 896
+
+[narration]
+三个输入交给做内容合并的函数，合并出 140 字节，状态是没有冲突，当场写成一个文件对象。两处改动一个在开头、一个在末尾，不重叠。整个合并里只有这个文件读了内容，docs 目录三边相同，整个没往下走。这回应 C1，相邻版本大多相同。
+
+---
+
+## 97 场景 97
+
+[visual: html_slide image="pics/05-ex3-three-trees.png" title=每次合并的三棵树]
+
+[step: auto]
+scroll auto
+
+[narration]
+这张图画的是每次合并用的三棵树，以及结果怎么接到下一步。merge 只有一次：祖先是 B 的根目录对象，我方是 M2 的，对方是 T2 的，结果直接是新提交的树。
+
+---
+
+## 98 场景 98
+
+[visual: html_slide image="pics/05-ex3-three-trees.png" title=每次合并的三棵树]
+
+[step: auto]
+scroll auto
+
+[narration]
+rebase 有两次。第一次是 B、M2、T1，结果是新 T1 的树。第二次是旧 T1、新 T1、T2，其中我方就是上一次的结果。每搬一个提交，祖先都取这个提交的父提交，所以第二次的祖先是旧 T1，不是 B。
+
+---
+
+## 99 场景 99
+
+[visual: code_explain lang=c title="rebase 搬一个提交：do_recursive_merge（Git 2.53.0 sequencer.c）"]
+    o.ancestor = base ? base_label : "(empty tree)";
+    o.branch1 = "HEAD";
+    o.branch2 = next ? next_label : "(empty tree)";
+    if (is_rebase_i(opts))
+        o.buffer_output = 2;
+    o.show_rename_progress = 1;
+
+    head_tree = repo_parse_tree_indirect(the_repository, head);
+    if (!head_tree)
+        return error(_("unable to read tree (%s)"), oid_to_hex(head));
+    next_tree = next ? repo_get_commit_tree(r, next) : empty_tree(r);
+    base_tree = base ? repo_get_commit_tree(r, base) : empty_tree(r);
+
+    for (i = 0; i < opts->xopts.nr; i++)
+        parse_merge_opt(&o, opts->xopts.v[i]);
+
+    memset(&result, 0, sizeof(result));
+    merge_incore_nonrecursive(&o, base_tree, head_tree, next_tree, &result);
+===HIGHLIGHT===
+lines=1-3
+祖先的标签是「被搬提交的父提交」
+我方是 HEAD，对方是被搬的提交
+
+[narration]
+这是 rebase 搬一个提交时调用的合并函数。输入是被搬的提交、它的父提交，和当前 HEAD。第 1 到 3 行设好标签：祖先的标签就叫被搬提交的父提交，我方是 HEAD，对方是被搬的提交。
+
+---
+
+## 100 场景 100
+
+[visual: code_explain lang=c title="rebase 搬一个提交：do_recursive_merge（Git 2.53.0 sequencer.c）"]
+    o.ancestor = base ? base_label : "(empty tree)";
+    o.branch1 = "HEAD";
+    o.branch2 = next ? next_label : "(empty tree)";
+    if (is_rebase_i(opts))
+        o.buffer_output = 2;
+    o.show_rename_progress = 1;
+
+    head_tree = repo_parse_tree_indirect(the_repository, head);
+    if (!head_tree)
+        return error(_("unable to read tree (%s)"), oid_to_hex(head));
+    next_tree = next ? repo_get_commit_tree(r, next) : empty_tree(r);
+    base_tree = base ? repo_get_commit_tree(r, base) : empty_tree(r);
+
+    for (i = 0; i < opts->xopts.nr; i++)
+        parse_merge_opt(&o, opts->xopts.v[i]);
+
+    memset(&result, 0, sizeof(result));
+    merge_incore_nonrecursive(&o, base_tree, head_tree, next_tree, &result);
+===HIGHLIGHT===
+lines=8-12
+取出三棵树：HEAD、被搬提交、它的父提交
+===HIGHLIGHT===
+lines=18-18
+调用共用的合并入口
+
+[narration]
+第 8 到 12 行取出三棵树：HEAD 的、被搬提交的、它父提交的。第 18 行调用共用的合并入口。祖先取父提交，是因为这样祖先到对方的差别，正好只是这一个提交自己的改动。前面搬过的提交，和人手解决过的冲突，都不会再被翻出来。
+
+---
+
+## 101 场景 101
+
+[visual: ascii title=搬 T2 时，祖先换成 B 会怎样]
+对方都是旧 T2
+X：在新 T1 上把 include 那一行手改成别的写法
+┌──────┬────────────┬────────┬──────────────┬──────────────────┐
+│ 情形　│ 我方　　    │ 祖先　  │ src/main.c   │ 结果　            │
+├──────┼────────────┼────────┼──────────────┼──────────────────┤
+│ 1a   │ T1'        │ 旧 T1  │ 当场取我方　   │ 干净　　　　       │
+│ 1b   │ T1'        │ B      │ 读内容合并　　 │ 干净，结果同       │
+│ 2a   │ X 手改过    │ 旧 T1  │ 当场取我方　   │ 干净　            │
+│ 2b   │ X 手改过    │ B      │ 读内容合并　　 │ 冲突，退出码 1     │
+└──────┴────────────┴────────┴──────────────┴──────────────────┘
+
+[sidebar]
+C2·版本要记来源
+实际做法是 1a
+2b：T1 的改动被算了两遍
+
+[narration]
+看一个具体例子，搬 T2 的时候，对方都是旧 T2。我方有两种：新 T1，或者在它上面手改过一行的 X。祖先也有两种：旧 T1，或者 B。四种组合各是什么结果？
+
+---
+
+## 102 场景 102
+
+[visual: ascii title=搬 T2 时，祖先换成 B 会怎样]
+对方都是旧 T2
+X：在新 T1 上把 include 那一行手改成别的写法
+┌──────┬────────────┬────────┬──────────────┬──────────────────┐
+│ 情形　│ 我方　　    │ 祖先　  │ src/main.c   │ 结果　            │
+├──────┼────────────┼────────┼──────────────┼──────────────────┤
+│ 1a   │ T1'        │ 旧 T1  │ 当场取我方　   │ 干净　　　　       │
+│ 1b   │ T1'        │ B      │ 读内容合并　　 │ 干净，结果同       │
+│ 2a   │ X 手改过    │ 旧 T1  │ 当场取我方　   │ 干净　            │
+│ 2b   │ X 手改过    │ B      │ 读内容合并　　 │ 冲突，退出码 1     │
+└──────┴────────────┴────────┴──────────────┴──────────────────┘
+
+[sidebar]
+C2·版本要记来源
+实际做法是 1a
+2b：T1 的改动被算了两遍
+
+[narration]
+实际做的是 1a：T2 没改主程序文件，祖先和对方里这个文件相同，当场取我方，不读内容。换成 B，T1 的改动就被算了第二遍，要读内容合并；我方是手改过的 X，两边在同一处改得不同，就冲突。这靠的是 C2，提交里记有父提交。
+
+---
+
+## 103 场景 103
+
+[visual: html_slide image="pics/05-shot-ex3-t7-1b.png" title=实测：1b 祖先换成 B]
+
+[step: auto]
+scroll auto
+
+[narration]
+这是 1b 的调试器记录，祖先换成 B。主程序文件三边对象名都不同，所以没法当场定案，进了内容合并，三个输入 102、140、122 字节。这次结果仍然干净，因为我方和对方加的是同一行。1a 里同一个文件，祖先和对方相同，当场取我方，没有进内容合并。
+
+---
+
+## 104 场景 104
+
+[visual: html_slide image="pics/tall/05-shot-ex3-t7-2b.png" title=实测：2b 我方手改过，祖先用 B]
+
+[step: 第一屏]
+scroll 0
+
+[step: 第二屏]
+scroll 459
+
+[narration]
+这是 2b，我方是手改过的 X，祖先用 B。内容合并的输入是 102、159、122 字节，返回有冲突，写出带冲突标记的文件对象，命令报冲突，退出码 1。这个冲突和 T2 做的事没有关系，是 T1 的改动被重复算进来造成的。所以 rebase 每次都取被搬提交的父提交当祖先。
+
+---
+
+## 105 场景 105
+
+[visual: ascii title=有冲突时各自停在什么状态]
+┌────────────┬────────────────────────┬────────────────────────────┐
+│ 项　　      │ merge 冲突后　　　　　　　│ rebase 冲突后　　　　　　　   │
+├────────────┼────────────────────────┼────────────────────────────┤
+│ 退出码      │ 1　　　　　　　　　　     │ 1　　　　　　　　　　　　　    │
+│ 停在哪      │ 合并还没提交　　　　      │ 第 3 个要搬的提交　　　　　　  │
+│ HEAD       │ 仍指向 main　　　　　　　 │ 分离在已搬好的提交　　　　　　　│
+│ 分支　      │ main 没动　　　　　　　　 │ topic 仍指着旧末端　　　　    │
+│ index      │ README 有 1、2、3 三项　 │ 同样三项　　　               │
+│ 记下进度　　 │ MERGE_HEAD 文件　　　　　│ rebase-merge 目录　         │
+└────────────┴────────────────────────┴────────────────────────────┘
+
+[sidebar]
+C9·随时会被打断
+index 里 1、2、3 三项
+没有用调试器跟
+
+[narration]
+再看有冲突的情形。实验：main 和 topic 各加一个提交，都改 README 的第 1 行，然后分别做 merge 和 rebase。这一节没有用调试器跟，只看到结果。两种做法都在 README 上冲突，index 里都留下编号 1、2、3 三项：祖先、我方、对方。
+
+---
+
+## 106 场景 106
+
+[visual: ascii title=有冲突时各自停在什么状态]
+┌────────────┬────────────────────────┬────────────────────────────┐
+│ 项　　      │ merge 冲突后　　　　　　　│ rebase 冲突后　　　　　　　   │
+├────────────┼────────────────────────┼────────────────────────────┤
+│ 退出码      │ 1　　　　　　　　　　     │ 1　　　　　　　　　　　　　    │
+│ 停在哪      │ 合并还没提交　　　　      │ 第 3 个要搬的提交　　　　　　  │
+│ HEAD       │ 仍指向 main　　　　　　　 │ 分离在已搬好的提交　　　　　　　│
+│ 分支　      │ main 没动　　　　　　　　 │ topic 仍指着旧末端　　　　    │
+│ index      │ README 有 1、2、3 三项　 │ 同样三项　　　               │
+│ 记下进度　　 │ MERGE_HEAD 文件　　　　　│ rebase-merge 目录　         │
+└────────────┴────────────────────────┴────────────────────────────┘
+
+[sidebar]
+C9·随时会被打断
+index 里 1、2、3 三项
+没有用调试器跟
+
+[narration]
+不同的是停在哪里。merge 停在合并还没提交，HEAD 和 main 都没动，靠一个专门的文件记下正在合并。rebase 先搬好了两个提交，停在第三个，HEAD 分离在已搬好的提交上，topic 仍指着旧末端，靠一个目录记下做到第几个。这两种停法对应 C9，随时会被打断，这是我的解读。
+
+---
+
+## 107 场景 107
+
+[visual: ascii title=merge 和 rebase 在源码上的区别]
+┌────────────┬────────────────────────┬──────────────────────────────┐
+│ 项　　      │ merge　　　　　　　　　　 │ rebase　　　　　　　　　　　　　 │
+├────────────┼────────────────────────┼──────────────────────────────┤
+│ 共同祖先　　 │ 求出 B　　　　　         │ 被搬提交的父提交　　　　　       │
+│ 进合并代码　 │ 1 次　　　　　　         │ 每个提交 1 次，共 2 次　　　　　 │
+│ 新提交      │ 2 个父提交　　　　　　    │ 各 1 个父提交　　　　　　　　    │
+│            │　　　　　　　　　　　　　  │ 作者行照抄原提交　　　　　       │
+│ 动哪个引用　 │ 当前分支 main　　　      │ 先动分离的 HEAD　　　　　　　　  │
+│            │　　　　　　　　　　　　　  │ 最后才动 topic　　　　　　　　　 │
+└────────────┴────────────────────────┴──────────────────────────────┘
+
+相同：都落到 merge_ort_nonrecursive_internal
+没有冲突时，最后的根目录对象是同一个
+
+[sidebar]
+merge：祖先求出来
+rebase：祖先取父提交
+最里面是同一个函数
+
+[narration]
+把 merge 和 rebase 的区别并排。共同祖先：merge 求出 B，rebase 取被搬提交的父提交。进合并代码的次数：merge 一次，rebase 每个提交一次，这里共两次。
+
+---
+
+## 108 场景 108
+
+[visual: ascii title=merge 和 rebase 在源码上的区别]
+┌────────────┬────────────────────────┬──────────────────────────────┐
+│ 项　　      │ merge　　　　　　　　　　 │ rebase　　　　　　　　　　　　　 │
+├────────────┼────────────────────────┼──────────────────────────────┤
+│ 共同祖先　　 │ 求出 B　　　　　         │ 被搬提交的父提交　　　　　       │
+│ 进合并代码　 │ 1 次　　　　　　         │ 每个提交 1 次，共 2 次　　　　　 │
+│ 新提交      │ 2 个父提交　　　　　　    │ 各 1 个父提交　　　　　　　　    │
+│            │　　　　　　　　　　　　　  │ 作者行照抄原提交　　　　　       │
+│ 动哪个引用　 │ 当前分支 main　　　      │ 先动分离的 HEAD　　　　　　　　  │
+│            │　　　　　　　　　　　　　  │ 最后才动 topic　　　　　　　　　 │
+└────────────┴────────────────────────┴──────────────────────────────┘
+
+相同：都落到 merge_ort_nonrecursive_internal
+没有冲突时，最后的根目录对象是同一个
+
+[sidebar]
+merge：祖先求出来
+rebase：祖先取父提交
+最里面是同一个函数
+
+[narration]
+新提交：merge 有两个父提交，rebase 每个只有一个，作者行照抄原提交。动的引用：merge 动当前分支，rebase 先动分离的 HEAD，最后才动 topic。最里面是同一个函数，没有冲突时，最后的根目录对象也是同一个。
+
+---
+
+## 109 场景 109
+
+[visual: text title=手写的小程序：115 行做 merge 和 rebase]
+只用 git 的底层命令，不动分支、index、工作目录
+把逐路径三方合并写成一个函数
+两个循环：一个做 merge，一个做 rebase
+rebase 里祖先取被搬提交的父提交
+
+[sidebar]
+115 行
+只用底层命令
+祖先取父提交
+
+[narration]
+这个系列给每个例子都手写了一个小程序。例三的这个 115 行，只用 git 的底层命令，不动分支、index 和工作目录。它把逐路径三方合并写成一个函数，再用两个循环分别做 merge 和 rebase。rebase 那个循环里，祖先就是被搬提交的父提交。
+
+---
+
+## 110 场景 110
+
+[visual: text title=手写程序的结果和 Git 完全相同]
+merge 的目录对象和提交：与 Git 的完全相同
+新 T1、新 T2 的目录对象和提交：完全相同
+提交文本逐字节相同
+提交只有五样内容：目录对象名、父提交、作者行、提交者行、说明
+
+[sidebar]
+C6·版本名没人发号
+名字由内容算出
+
+[narration]
+运行结果：它算出的目录对象和提交名，和 Git 自己的完全相同。merge 的提交、新 T1、新 T2 都一致，提交文本逐字节相同。能相同，是因为提交的内容只有五样：目录对象名、父提交、作者行、提交者行、说明，名字又是内容算出来的。这回应 C6，版本名没人发号。
+
+---
+
+## 111 场景 111
+
+[visual: layers title=三个例子里反复出现的几段代码]
+写对象只有一条路：write_loose_object
+写 index、分支文件、HEAD：先写锁文件，再改名
+改引用：同一个事务，引用总是最后才改
+两棵树加 index 逐路径判断：unpack_trees 加 twoway_merge
+merge 和 rebase：最里面是同一个函数
+
+[sidebar]
+C9·随时会被打断
+C8·文件上万操作频繁
+
+[narration]
+三个例子里反复出现的代码只有几段。写对象只有一条路，最后都落到写松散对象的函数。写 index、分支文件、HEAD 都是先写锁文件再改名，引用总是最后才改，这回应 C9，随时会被打断。
+
+---
+
+## 112 场景 112
+
+[visual: layers title=三个例子里反复出现的几段代码]
+写对象只有一条路：write_loose_object
+写 index、分支文件、HEAD：先写锁文件，再改名
+改引用：同一个事务，引用总是最后才改
+两棵树加 index 逐路径判断：unpack_trees 加 twoway_merge
+merge 和 rebase：最里面是同一个函数
+
+[sidebar]
+C9·随时会被打断
+C8·文件上万操作频繁
+
+[narration]
+例二里两棵树加 index 逐路径判断那一套，在例三里又被调用：merge 把结果换进工作目录时，rebase 开头挪 HEAD 时、每搬完一个提交之后，还有快进时。merge 和 rebase 最里面是同一个函数。
+
+---
+
+## 113 场景 113
+
+[visual: ascii title=这些做法对回哪条硬条件]
+┌────────────────────────────────┬────────────────────────────────┐
+│ 源码里的做法　　　　　　　         │ 硬条件　　　　　　　　　　         │
+├────────────────────────────────┼────────────────────────────────┤
+│ 名字由头加内容算出　　　　         │ C6·版本名没人发号　　　　　　      │
+│ 目录缓存有效就不重写　　　         │ C1·相邻版本大多相同　　　　　      │
+│ 提交里写父提交　　　　　　         │ C2·版本要记来源　　　　　　　      │
+│ add 先攒清单再生成目录　　　　     │ C3·一次改动跨多个文件　　　　      │
+│ 对方只是一个普通目录　　　         │ C4·没有人人可写的服务器　　　      │
+│ 建分支只写一个文件　　　　         │ C5·历史必然分叉　　　　　　　      │
+│ 隔离目录加连通性检查　　　         │ C7·拿到的数据不可信　　　　　      │
+│ 只标不同的路径　　　　　　         │ C8·文件上万操作频繁　　　　　      │
+│ 锁文件加改名，引用最后改　         │ C9·随时会被打断　　　　　　　      │
+└────────────────────────────────┴────────────────────────────────┘
+
+[sidebar]
+对应关系是我的解读
+九条各有落点
+
+[narration]
+最后把这些做法对回硬条件。名字由头加内容算出，是 C6，版本名没人发号。目录缓存有效就不重写，是 C1，相邻版本大多相同。提交里写父提交，是 C2，版本要记来源。add 先攒清单、commit 再生成目录对象，是 C3，一次改动跨多个文件。
+
+---
+
+## 114 场景 114
+
+[visual: ascii title=这些做法对回哪条硬条件]
+┌────────────────────────────────┬────────────────────────────────┐
+│ 源码里的做法　　　　　　　         │ 硬条件　　　　　　　　　　         │
+├────────────────────────────────┼────────────────────────────────┤
+│ 名字由头加内容算出　　　　         │ C6·版本名没人发号　　　　　　      │
+│ 目录缓存有效就不重写　　　         │ C1·相邻版本大多相同　　　　　      │
+│ 提交里写父提交　　　　　　         │ C2·版本要记来源　　　　　　　      │
+│ add 先攒清单再生成目录　　　　     │ C3·一次改动跨多个文件　　　　      │
+│ 对方只是一个普通目录　　　         │ C4·没有人人可写的服务器　　　      │
+│ 建分支只写一个文件　　　　         │ C5·历史必然分叉　　　　　　　      │
+│ 隔离目录加连通性检查　　　         │ C7·拿到的数据不可信　　　　　      │
+│ 只标不同的路径　　　　　　         │ C8·文件上万操作频繁　　　　　      │
+│ 锁文件加改名，引用最后改　         │ C9·随时会被打断　　　　　　　      │
+└────────────────────────────────┴────────────────────────────────┘
+
+[sidebar]
+对应关系是我的解读
+九条各有落点
+
+[narration]
+对方只是一个普通目录，是 C4，没有人人可写的服务器。建分支只写一个文件，是 C5，历史必然分叉。收到的对象先放隔离目录，是 C7，拿到的数据不可信。只标不同的路径，是 C8，文件上万操作频繁。先写锁文件再改名，引用最后改，是 C9，随时会被打断。
+
+---
+
+## 115 场景 115
+
+[visual: html_slide image="pics/ep5-summary-card.png" title=本集总结]
+
+[step: auto]
+scroll auto
+
+[narration]
+这一集收成六句话。第一，写对象只有一条路，名字由内容算出。第二，写文件先写锁文件再改名，引用最后改。第三，建分支只写 41 字节的文件和一行日志。
+
+---
+
+## 116 场景 116
+
+[visual: html_slide image="pics/ep5-summary-card.png" title=本集总结]
+
+[step: auto]
+scroll auto
+
+[narration]
+第四，切分支逐路径判断，只有不同的才动，HEAD 最后改。第五，push 发新提交的树里有、旧提交的树里没有的对象。第六，merge 和 rebase 里面是同一个函数，区别在祖先从哪来。
+
+---
+
+## 117 场景 117
+
+[visual: spotlight]
+下集预告
+同样的操作，Subversion 怎么做
+
+[narration]
+本集就到这里，下集见。下一集是第 6 集 Comparison：同样的操作在 Subversion 上各做一遍，看有一台服务器时，做法有什么不同。
+
+---

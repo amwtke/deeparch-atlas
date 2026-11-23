@@ -1,0 +1,148 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" width="1200" height="600" font-family="JetBrains Mono, Consolas, monospace">
+  <rect width="1200" height="600" fill="#0a0c10"/>
+  <defs>
+    <marker id="ag" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 z" fill="#b0b8c4"/>
+    </marker>
+  </defs>
+
+  <!-- title -->
+  <circle cx="30" cy="30" r="11" fill="#0a0c10" stroke="#e0e6f0" stroke-width="1.5"/>
+  <text x="30" y="35" text-anchor="middle" fill="#e0e6f0" font-size="14" font-weight="bold">④</text>
+  <text x="52" y="37" fill="#e0e6f0" font-size="20">Git 的三个区域：工作目录、暂存区 index、版本库（对象库 + 引用）</text>
+
+  <!-- workspace -->
+  <rect x="40" y="64" width="600" height="84" rx="8" fill="#1e3a5f" stroke="#4080c0" stroke-width="2"/>
+  <text x="58" y="92" fill="#88c0ff" font-size="16">工作目录</text>
+  <text x="58" y="116" fill="#88c0ff" font-size="14">你能看到、能编辑的文件</text>
+  <rect x="360" y="84" width="110" height="30" rx="4" fill="#0f2238" stroke="#4080c0"/>
+  <text x="415" y="104" text-anchor="middle" fill="#88c0ff" font-size="14">README.md</text>
+  <rect x="486" y="84" width="130" height="30" rx="4" fill="#0f2238" stroke="#4080c0"/>
+  <text x="551" y="104" text-anchor="middle" fill="#88c0ff" font-size="14">src/main.c</text>
+
+  <!-- index -->
+  <rect x="40" y="196" width="600" height="84" rx="8" fill="#5f3a1e" stroke="#c08040" stroke-width="2"/>
+  <text x="58" y="224" fill="#ffaa55" font-size="16">暂存区 index</text>
+  <text x="58" y="246" fill="#ffaa55" font-size="14">下一次提交的文件清单</text>
+  <text x="58" y="267" fill="#d9a066" font-size="14">是一个文件，位置在 .git/index</text>
+
+  <!-- repo frame -->
+  <rect x="40" y="328" width="600" height="256" rx="8" fill="none" stroke="#556070" stroke-width="2"/>
+  <text x="58" y="353" fill="#a0aab8" font-size="16">版本库 .git</text>
+
+  <!-- refs -->
+  <rect x="56" y="368" width="168" height="200" rx="6" fill="#1e5f3a" stroke="#40c060" stroke-width="2"/>
+  <text x="70" y="392" fill="#88ff88" font-size="16">引用</text>
+  <text x="70" y="416" fill="#88ff88" font-size="14">分支：指向某个提交</text>
+  <text x="70" y="434" fill="#88ff88" font-size="14">的名字</text>
+  <text x="70" y="456" fill="#6fd98a" font-size="14">.git/refs/heads/</text>
+  <text x="70" y="486" fill="#88ff88" font-size="14">HEAD：记着当前</text>
+  <text x="70" y="504" fill="#88ff88" font-size="14">在哪个分支</text>
+  <text x="70" y="526" fill="#6fd98a" font-size="14">.git/HEAD</text>
+
+  <!-- objects -->
+  <rect x="316" y="368" width="308" height="200" rx="6" fill="#3a1e5f" stroke="#8040c0" stroke-width="2"/>
+  <text x="332" y="392" fill="#c088ff" font-size="16">对象库</text>
+  <text x="332" y="414" fill="#c088ff" font-size="14">所有版本的内容，只增不改</text>
+  <text x="332" y="434" fill="#a070d8" font-size="14">.git/objects/</text>
+  <g font-size="14">
+    <rect x="332" y="446" width="276" height="32" rx="4" fill="#26113f" stroke="#8040c0"/>
+    <text x="344" y="467" fill="#c088ff">blob</text>
+    <text x="414" y="467" fill="#c088ff">文件内容</text>
+    <rect x="332" y="484" width="276" height="32" rx="4" fill="#26113f" stroke="#8040c0"/>
+    <text x="344" y="505" fill="#c088ff">tree</text>
+    <text x="414" y="505" fill="#c088ff">一个目录里有哪些名字</text>
+    <rect x="332" y="522" width="276" height="32" rx="4" fill="#26113f" stroke="#8040c0"/>
+    <text x="344" y="543" fill="#c088ff">commit</text>
+    <text x="414" y="543" fill="#c088ff">一次提交</text>
+  </g>
+
+  <!-- arrows: add, commit -->
+  <g stroke="#b0b8c4" stroke-width="1.8" marker-end="url(#ag)">
+    <line x1="465" y1="148" x2="465" y2="195"/>
+    <line x1="465" y1="280" x2="465" y2="367"/>
+  </g>
+  <text x="479" y="177" fill="#e0e6f0" font-size="14">git add</text>
+  <text x="479" y="312" fill="#e0e6f0" font-size="14">git commit</text>
+  <g fill="#a0aab8" font-size="14" text-anchor="end">
+    <text x="453" y="299">按 index 生成 tree 和 commit 存进对象库，</text>
+    <text x="453" y="317">再把当前分支指向新提交</text>
+    <text x="453" y="168">把文件内容存成 blob 放进对象库，</text>
+    <text x="453" y="186">在 index 里记下它的哈希</text>
+  </g>
+
+  <!-- dashed pointer refs -> objects -->
+  <line x1="224" y1="424" x2="315" y2="424" stroke="#b0b8c4" stroke-width="1.8" stroke-dasharray="6,4" marker-end="url(#ag)"/>
+  <text x="270" y="396" text-anchor="middle" fill="#e0e6f0" font-size="14">指向某个</text>
+  <text x="270" y="414" text-anchor="middle" fill="#e0e6f0" font-size="14">提交</text>
+
+  <!-- switch path -->
+  <g stroke="#b0b8c4" stroke-width="1.8" fill="none">
+    <line x1="224" y1="520" x2="315" y2="520" marker-end="url(#ag)"/>
+    <polyline points="624,520 700,520 700,106 641,106" marker-end="url(#ag)"/>
+    <line x1="700" y1="238" x2="641" y2="238" marker-end="url(#ag)"/>
+  </g>
+  <text x="270" y="542" text-anchor="middle" fill="#e0e6f0" font-size="14">查到目标</text>
+  <text x="270" y="560" text-anchor="middle" fill="#e0e6f0" font-size="14">提交</text>
+  <text x="714" y="332" fill="#e0e6f0" font-size="14">git switch /</text>
+  <text x="714" y="352" fill="#e0e6f0" font-size="14">git checkout</text>
+  <text x="714" y="378" fill="#a0aab8" font-size="14">按目标分支指向的</text>
+  <text x="714" y="398" fill="#a0aab8" font-size="14">提交，更新 index</text>
+  <text x="714" y="418" fill="#a0aab8" font-size="14">和工作目录</text>
+
+  <!-- badges on diagram -->
+  <g fill="#0a0c10" stroke="#e0e6f0" stroke-width="1.5">
+    <circle cx="604" cy="390" r="11"/>
+    <circle cx="206" cy="390" r="11"/>
+    <circle cx="700" cy="300" r="11"/>
+  </g>
+  <g fill="#e0e6f0" font-size="14" font-weight="bold" text-anchor="middle">
+    <text x="604" y="395">①</text>
+    <text x="206" y="395">②</text>
+    <text x="700" y="305">③</text>
+  </g>
+
+  <!-- right panel -->
+  <rect x="876" y="64" width="304" height="290" rx="8" fill="none" stroke="#556070"/>
+  <text x="894" y="92" fill="#e0e6f0" font-size="16">四件事落在图上哪里</text>
+  <g fill="#0a0c10" stroke="#e0e6f0" stroke-width="1.5">
+    <circle cx="900" cy="119" r="11"/>
+    <circle cx="900" cy="171" r="11"/>
+    <circle cx="900" cy="223" r="11"/>
+    <circle cx="900" cy="299" r="11"/>
+  </g>
+  <g fill="#e0e6f0" font-size="14" font-weight="bold" text-anchor="middle">
+    <text x="900" y="124">①</text>
+    <text x="900" y="176">②</text>
+    <text x="900" y="228">③</text>
+    <text x="900" y="304">④</text>
+  </g>
+  <g font-size="14" fill="#e0e6f0">
+    <text x="922" y="124">版本怎么存</text>
+    <text x="922" y="146" fill="#c088ff">→ 对象库</text>
+    <text x="922" y="176">分支怎么建、怎么切</text>
+    <text x="922" y="198" fill="#88ff88">→ 引用</text>
+    <text x="922" y="228">切分支时文件怎么换</text>
+    <text x="922" y="250"><tspan fill="#88ff88">→ 引用</tspan><tspan fill="#e0e6f0"> </tspan><tspan fill="#c088ff">→ 对象库</tspan></text>
+    <text x="922" y="272"><tspan fill="#ffaa55">→ index</tspan><tspan fill="#e0e6f0"> </tspan><tspan fill="#88c0ff">→ 工作目录</tspan></text>
+    <text x="922" y="304">三个区域各管什么</text>
+    <text x="922" y="326" fill="#a0aab8">→ 整张图</text>
+  </g>
+
+  <!-- legend -->
+  <text x="876" y="404" fill="#a0aab8" font-size="14">图例</text>
+  <g font-size="14">
+    <rect x="876" y="418" width="16" height="16" fill="#1e3a5f" stroke="#4080c0"/>
+    <text x="902" y="431" fill="#88c0ff">工作目录</text>
+    <rect x="876" y="446" width="16" height="16" fill="#5f3a1e" stroke="#c08040"/>
+    <text x="902" y="459" fill="#ffaa55">暂存区 index</text>
+    <rect x="876" y="474" width="16" height="16" fill="#3a1e5f" stroke="#8040c0"/>
+    <text x="902" y="487" fill="#c088ff">对象库</text>
+    <rect x="876" y="502" width="16" height="16" fill="#1e5f3a" stroke="#40c060"/>
+    <text x="902" y="515" fill="#88ff88">引用（分支和 HEAD）</text>
+    <line x1="876" y1="539" x2="916" y2="539" stroke="#b0b8c4" stroke-width="1.8" marker-end="url(#ag)"/>
+    <text x="926" y="544" fill="#e0e6f0">命令把内容从一处写到另一处</text>
+    <line x1="876" y1="567" x2="916" y2="567" stroke="#b0b8c4" stroke-width="1.8" stroke-dasharray="6,4" marker-end="url(#ag)"/>
+    <text x="926" y="572" fill="#e0e6f0">指向</text>
+  </g>
+</svg>

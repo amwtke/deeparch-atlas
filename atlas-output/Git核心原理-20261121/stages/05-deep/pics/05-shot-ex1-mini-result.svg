@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 740" font-family="JetBrains Mono, Consolas, monospace" font-size="14">
+  <rect width="1200" height="740" fill="#0a0c10"/>
+  <rect x="8" y="8" width="1184" height="724" rx="10" fill="#0d1117" stroke="#30363d"/>
+  <path d="M8,42 L1192,42" stroke="#30363d"/>
+  <circle cx="30" cy="25" r="6" fill="#ff5f56"/><circle cx="50" cy="25" r="6" fill="#ffbd2e"/><circle cx="70" cy="25" r="6" fill="#27c93f"/>
+  <text x="600.0" y="30" text-anchor="middle" fill="#8892a0" font-size="13">Linux 虚拟机 git-lab · 实跑日志摘录</text>
+  <text x="28" y="64" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">python3 /home/lima.guest/lab/deep/ex1/mini.py /home/lima.guest/lab/deep/ex1/runs/mini/work</tspan></text>
+  <text x="28" y="85" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">1) blob</text>
+  <text x="28" y="106" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">  写入 blob b87e30dfd04be7970a7434deab6536d91f0eb16a (52 字节未压缩头+内容)</text>
+  <text x="28" y="127" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">2) index (版本 2, 5 条, 无扩展)</text>
+  <text x="28" y="148" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">  index 424 字节, 5 条</text>
+  <text x="28" y="169" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">3) tree (自底向上)</text>
+  <text x="28" y="190" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">  根目录的 tree:</text>
+  <text x="28" y="211" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">  目录 src/ 的 tree:</text>
+  <text x="28" y="232" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">  已有 tree 9e24f9d850f7e25351a4eb75b4e19a60bf7469df</text>
+  <text x="28" y="253" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">  目录 docs/ 的 tree:</text>
+  <text x="28" y="274" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">  写入 tree dcd15e936bdb78e3e29f6240cc9971d208b077b1 (44 字节未压缩头+内容)</text>
+  <text x="28" y="295" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">  写入 tree f6490b8d72546f4f2792cab39876870c4a4ae936 (106 字节未压缩头+内容)</text>
+  <text x="28" y="316" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">4) commit</text>
+  <text x="28" y="337" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">  写入 commit b94532096b793414a890410382c536b0e2365421 (222 字节未压缩头+内容)</text>
+  <text x="28" y="358" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">5) refs/heads/main</text>
+  <text x="28" y="379" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">  main -&gt; b94532096b793414a890410382c536b0e2365421  (没写 reflog)</text>
+  <text x="28" y="400" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># exit=0</text>
+  <text x="28" y="421" xml:space="preserve" style="white-space:pre" fill="#a8b3c2"></text>
+  <text x="28" y="442" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># ===== 让 git 来判断 =====</text>
+  <text x="28" y="463" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">git status --short; echo &#x27;(上一行之后没有输出 = status 为空)&#x27;</tspan></text>
+  <text x="28" y="484" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">(上一行之后没有输出 = status 为空)</text>
+  <text x="28" y="505" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># exit=0</text>
+  <text x="28" y="526" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">git fsck --strict; echo fsck-exit=$?</tspan></text>
+  <text x="28" y="547" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">fsck-exit=0</text>
+  <text x="28" y="568" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># exit=0</text>
+  <text x="28" y="589" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">git rev-parse HEAD</tspan></text>
+  <text x="28" y="610" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">b94532096b793414a890410382c536b0e2365421</text>
+  <text x="28" y="631" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># exit=0</text>
+  <text x="28" y="652" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">test $(git rev-parse --short HEAD) = b945320 &amp;&amp; echo &#x27;HEAD == b945320, 与 git 自己提交的名字相同&#x27; || echo &#x27;不一致!&#x27;</tspan></text>
+  <text x="28" y="673" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">HEAD == b945320, 与 git 自己提交的名字相同</text>
+  <text x="600.0" y="718" text-anchor="middle" fill="#5c6675" font-size="11">D1-e-mini.log 第 11–40 行 · 图中每一行都逐字取自日志</text>
+</svg>

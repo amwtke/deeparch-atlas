@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 887" font-family="JetBrains Mono, Consolas, monospace" font-size="14">
+  <rect width="1200" height="887" fill="#0a0c10"/>
+  <rect x="8" y="8" width="1184" height="871" rx="10" fill="#0d1117" stroke="#30363d"/>
+  <path d="M8,42 L1192,42" stroke="#30363d"/>
+  <circle cx="30" cy="25" r="6" fill="#ff5f56"/><circle cx="50" cy="25" r="6" fill="#ffbd2e"/><circle cx="70" cy="25" r="6" fill="#27c93f"/>
+  <text x="600.0" y="30" text-anchor="middle" fill="#8892a0" font-size="13">Linux 实验虚拟机 · 实跑日志摘录</text>
+  <text x="28" y="64" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">sudo btrfs subvolume delete &lt;MNT&gt;/proj</tspan></text>
+  <text x="28" y="85" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">Delete subvolume 256 (no-commit): &#x27;&lt;MNT&gt;/proj&#x27;</text>
+  <text x="28" y="106" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">TIMED exit=0 wall_ms=5.5</text>
+  <text x="28" y="127" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># -- 命令刚返回(还没 sync)时 --</text>
+  <text x="28" y="148" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ls -la &lt;MNT&gt;</tspan></text>
+  <text x="28" y="169" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">total 20</text>
+  <text x="28" y="190" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">drwxr-xr-x  1 lima lima   20 Nov 23 09:30 .</text>
+  <text x="28" y="211" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">drwxrwxr-x 10 lima lima 4096 Nov 23 09:30 ..</text>
+  <text x="28" y="232" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">drwxrwxr-x  1 lima lima  190 Nov 23 09:30 snap1</text>
+  <text x="28" y="253" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">drwxrwxr-x  1 lima lima  190 Nov 23 09:30 snap2</text>
+  <text x="28" y="274" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">sudo btrfs subvolume list -pguq &lt;MNT&gt;</tspan></text>
+  <text x="28" y="295" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">ID 257 gen 12 parent 5 top level 5 parent_uuid 4f8dde9d-5219-9041-af70-ef728b6e74b1 uuid d9d90d43-bfce-7f44-b6f0-b5eee7ca6dde path snap</text>
+  <text x="28" y="316" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">1</text>
+  <text x="28" y="337" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">ID 258 gen 12 parent 5 top level 5 parent_uuid 4f8dde9d-5219-9041-af70-ef728b6e74b1 uuid 5fb6e148-b201-0e49-86b4-5568bcb1d66a path snap</text>
+  <text x="28" y="358" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">2</text>
+  <text x="28" y="379" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">sudo btrfs subvolume list -d &lt;MNT&gt;</tspan></text>
+  <text x="28" y="400" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">ID 256 gen 12 top level 0 path DELETED</text>
+  <text x="28" y="421" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">sudo btrfs filesystem usage -b &lt;MNT&gt; | grep -E &#x27;^ *Used:|^Data,|^Metadata,&#x27;</tspan></text>
+  <text x="28" y="442" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">    Used:                                 25366528</text>
+  <text x="28" y="463" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">Data,single: Size:226492416, Used:21172224 (9.35%)</text>
+  <text x="28" y="484" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">Metadata,DUP: Size:107347968, Used:2080768 (1.94%)</text>
+  <text x="28" y="505" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># snap1 / snap2 现在读得到吗, 内容和删之前一致吗(此时仍未 sync)</text>
+  <text x="28" y="526" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">  snap1: files=1002 tree_sha1=afc98f0889ff00c71628e30f419c819180df2f37</text>
+  <text x="28" y="547" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">  snap2: files=1002 tree_sha1=21680a9aab1a63a94e4ba1448077e9ad77b5635a</text>
+  <text x="28" y="568" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">  对照删之前: snap1 files=1002 tree_sha1=afc98f0889ff00c71628e30f419c819180df2f37 | snap2 files=1002 tree_sha1=21680a9aab1a63a94e4ba144</text>
+  <text x="28" y="589" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">8077e9ad77b5635a</text>
+  <text x="28" y="610" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">RESULT snap1 与删之前相同</text>
+  <text x="28" y="631" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">RESULT snap2 与删之前相同</text>
+  <text x="28" y="652" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">cd &lt;MNT&gt; &amp;&amp; sha1sum snap1/blob.bin snap2/blob.bin</tspan></text>
+  <text x="28" y="673" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">27d92a886f4e84e73bee215e9feaa11a5a30be8a  snap1/blob.bin</text>
+  <text x="28" y="694" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">27d92a886f4e84e73bee215e9feaa11a5a30be8a  snap2/blob.bin</text>
+  <text x="28" y="715" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># -- btrfs subvolume sync 之后 --</text>
+  <text x="28" y="736" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">sudo btrfs subvolume sync &lt;MNT&gt;</tspan></text>
+  <text x="28" y="757" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">Waiting for 1 subvolume</text>
+  <text x="28" y="778" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">Subvolume id 256 is gone (1/1)</text>
+  <text x="28" y="799" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">TIMED exit=0 wall_ms=29214.9</text>
+  <text x="28" y="820" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">DEVICE-WRITE 自 step 之前: sectors=400 bytes=204800 sb_generation=12-&gt;13</text>
+  <text x="600.0" y="865" text-anchor="middle" fill="#5c6675" font-size="11">SB-S4-delete-run1.log 第 90–123 行 · 图中每一行都逐字取自日志</text>
+</svg>

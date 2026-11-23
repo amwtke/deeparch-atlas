@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 770" width="1200" height="770" font-family="JetBrains Mono, Consolas, monospace">
+<rect width="1200" height="770" fill="#0a0c10"/>
+<defs><marker id="ah" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#b0b8c4"/></marker></defs>
+<text x="30" y="34" text-anchor="start" fill="#e2e8f0" font-size="19">Btrfs 快照：建快照之前、之后，以及改动文件中间一小段之后（big.txt，200000 字节）</text>
+<rect x="30" y="52" width="370" height="640" rx="8" fill="#151a24" fill-opacity="0.5" stroke="#405070" stroke-width="1"/>
+<rect x="30" y="52" width="370" height="54" rx="6" fill="#151a24" fill-opacity="1.0" stroke="#405070" stroke-width="2"/>
+<text x="215.0" y="84.25" text-anchor="middle" fill="#c8d0e0" font-size="15">建快照之前</text>
+<text x="215" y="282" text-anchor="middle" fill="#8090a8" font-size="13">（中间的节点略）</text>
+<rect x="135" y="130" width="160" height="46" rx="6" fill="#1e5f3a" fill-opacity="1.0" stroke="#40c060" stroke-width="2"/>
+<text x="215.0" y="148.9" text-anchor="middle" fill="#88ff88" font-size="14">proj</text>
+<text x="215.0" y="166.9" text-anchor="middle" fill="#88ff88" font-size="14">ID 256</text>
+<polyline points="215,176 215,200" fill="none" stroke="#8090a8" stroke-width="2"/>
+<rect x="135" y="200" width="160" height="46" rx="6" fill="#5f3a1e" fill-opacity="1.0" stroke="#c08040" stroke-width="2"/>
+<text x="215.0" y="227.55" text-anchor="middle" fill="#ffaa55" font-size="13">这个子卷自己的树根</text>
+<polyline points="215,246 215,300 215,408" fill="none" stroke="#8090a8" stroke-width="2" marker-end="url(#ah)"/>
+<text x="66" y="502" text-anchor="start" fill="#8090a8" font-size="13">big.txt 的数据块</text>
+<rect x="65" y="410" width="328" height="70" rx="6" fill="#3a1e5f" fill-opacity="1.0" stroke="#8040c0" stroke-width="2"/>
+<text x="229.0" y="439.9" text-anchor="middle" fill="#c088ff" font-size="14">物理 3328..3376</text>
+<text x="229.0" y="459.9" text-anchor="middle" fill="#c088ff" font-size="14">49 块，只有 proj 用</text>
+<text x="215" y="535" text-anchor="middle" fill="#8090a8" font-size="13">数据块没有 shared 标志</text>
+<rect x="415" y="52" width="370" height="640" rx="8" fill="#151a24" fill-opacity="0.5" stroke="#405070" stroke-width="1"/>
+<rect x="415" y="52" width="370" height="54" rx="6" fill="#151a24" fill-opacity="1.0" stroke="#405070" stroke-width="2"/>
+<text x="600.0" y="84.25" text-anchor="middle" fill="#c8d0e0" font-size="15">刚建完快照</text>
+<text x="600" y="282" text-anchor="middle" fill="#8090a8" font-size="13">（中间的节点略）</text>
+<rect x="427" y="130" width="160" height="46" rx="6" fill="#1e5f3a" fill-opacity="1.0" stroke="#40c060" stroke-width="2"/>
+<text x="507.0" y="148.9" text-anchor="middle" fill="#88ff88" font-size="14">proj</text>
+<text x="507.0" y="166.9" text-anchor="middle" fill="#88ff88" font-size="14">ID 256</text>
+<rect x="613" y="130" width="160" height="46" rx="6" fill="#1e5f3a" fill-opacity="1.0" stroke="#40c060" stroke-width="2"/>
+<text x="693.0" y="148.9" text-anchor="middle" fill="#88ff88" font-size="14">snap1</text>
+<text x="693.0" y="166.9" text-anchor="middle" fill="#88ff88" font-size="14">ID 257</text>
+<polyline points="507,176 507,200" fill="none" stroke="#8090a8" stroke-width="2"/>
+<rect x="427" y="200" width="160" height="46" rx="6" fill="#5f3a1e" fill-opacity="1.0" stroke="#c08040" stroke-width="2"/>
+<text x="507.0" y="227.55" text-anchor="middle" fill="#ffaa55" font-size="13">这个子卷自己的树根</text>
+<polyline points="693,176 693,200" fill="none" stroke="#8090a8" stroke-width="2"/>
+<rect x="613" y="200" width="160" height="46" rx="6" fill="#5f3a1e" fill-opacity="1.0" stroke="#c08040" stroke-width="2"/>
+<text x="693.0" y="227.55" text-anchor="middle" fill="#ffaa55" font-size="13">这个子卷自己的树根</text>
+<text x="451" y="502" text-anchor="start" fill="#8090a8" font-size="13">big.txt 的数据块</text>
+<polyline points="507,246 507,300 510,408" fill="none" stroke="#8090a8" stroke-width="2" marker-end="url(#ah)"/>
+<polyline points="693,246 693,300 720,408" fill="none" stroke="#8090a8" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="450" y="410" width="328" height="70" rx="6" fill="#3a1e5f" fill-opacity="1.0" stroke="#8040c0" stroke-width="2"/>
+<text x="614.0" y="439.9" text-anchor="middle" fill="#c088ff" font-size="14">物理 3328..3376 · 49 块</text>
+<text x="614.0" y="459.9" text-anchor="middle" fill="#c088ff" font-size="14">共享</text>
+<text x="600" y="530" text-anchor="middle" fill="#c8d0e0" font-size="13">两个树根指向同一批数据块</text>
+<text x="600" y="555" text-anchor="middle" fill="#ffaa55" font-size="14">snap1 独占字节 0.00B</text>
+<text x="600" y="580" text-anchor="middle" fill="#c088ff" font-size="14">与 proj 共享 196.00 KiB</text>
+<rect x="800" y="52" width="370" height="640" rx="8" fill="#151a24" fill-opacity="0.5" stroke="#405070" stroke-width="1"/>
+<rect x="800" y="52" width="370" height="54" rx="6" fill="#151a24" fill-opacity="1.0" stroke="#405070" stroke-width="2"/>
+<text x="985.0" y="74.25" text-anchor="middle" fill="#c8d0e0" font-size="15">在原来的子卷里改了文件</text>
+<text x="985.0" y="94.25" text-anchor="middle" fill="#c8d0e0" font-size="15">中间的一小段之后</text>
+<text x="985" y="282" text-anchor="middle" fill="#8090a8" font-size="13">（中间的节点略）</text>
+<rect x="812" y="130" width="160" height="46" rx="6" fill="#1e5f3a" fill-opacity="1.0" stroke="#40c060" stroke-width="2"/>
+<text x="892.0" y="148.9" text-anchor="middle" fill="#88ff88" font-size="14">proj</text>
+<text x="892.0" y="166.9" text-anchor="middle" fill="#88ff88" font-size="14">ID 256</text>
+<rect x="998" y="130" width="160" height="46" rx="6" fill="#1e5f3a" fill-opacity="1.0" stroke="#40c060" stroke-width="2"/>
+<text x="1078.0" y="148.9" text-anchor="middle" fill="#88ff88" font-size="14">snap1</text>
+<text x="1078.0" y="166.9" text-anchor="middle" fill="#88ff88" font-size="14">ID 257</text>
+<polyline points="892,176 892,200" fill="none" stroke="#8090a8" stroke-width="2"/>
+<rect x="812" y="200" width="160" height="46" rx="6" fill="#5f3a1e" fill-opacity="1.0" stroke="#c08040" stroke-width="2"/>
+<text x="892.0" y="227.55" text-anchor="middle" fill="#ffaa55" font-size="13">这个子卷自己的树根</text>
+<polyline points="1078,176 1078,200" fill="none" stroke="#8090a8" stroke-width="2"/>
+<rect x="998" y="200" width="160" height="46" rx="6" fill="#5f3a1e" fill-opacity="1.0" stroke="#c08040" stroke-width="2"/>
+<text x="1078.0" y="227.55" text-anchor="middle" fill="#ffaa55" font-size="13">这个子卷自己的树根</text>
+<text x="836" y="545" text-anchor="start" fill="#8090a8" font-size="13">big.txt</text>
+<rect x="829" y="402" width="334" height="86" rx="8" fill="none" stroke="#c88000" stroke-width="2" stroke-dasharray="6 4"/>
+<rect x="835" y="410" width="130" height="70" rx="6" fill="#3a1e5f" fill-opacity="1.0" stroke="#8040c0" stroke-width="2"/>
+<text x="900.0" y="440.55" text-anchor="middle" fill="#c088ff" font-size="13">3328..3351</text>
+<text x="900.0" y="458.55" text-anchor="middle" fill="#c088ff" font-size="13">24 块</text>
+<rect x="969" y="410" width="60" height="70" rx="6" fill="#3a1e5f" fill-opacity="1.0" stroke="#8040c0" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="999.0" y="440.55" text-anchor="middle" fill="#c088ff" font-size="13">旧块</text>
+<text x="999.0" y="458.55" text-anchor="middle" fill="#c088ff" font-size="13">1 块</text>
+<rect x="1033" y="410" width="125" height="70" rx="6" fill="#3a1e5f" fill-opacity="1.0" stroke="#8040c0" stroke-width="2"/>
+<text x="1095.5" y="440.55" text-anchor="middle" fill="#c088ff" font-size="13">3353..3376</text>
+<text x="1095.5" y="458.55" text-anchor="middle" fill="#c088ff" font-size="13">24 块</text>
+<rect x="960" y="545" width="100" height="52" rx="6" fill="#3a1e5f" fill-opacity="1.0" stroke="#8040c0" stroke-width="3"/>
+<text x="1010.0" y="566.55" text-anchor="middle" fill="#c088ff" font-size="13">33632</text>
+<text x="1010.0" y="584.55" text-anchor="middle" fill="#c088ff" font-size="13">新写 1 块</text>
+<polyline points="872,246 872,300 900,408" fill="none" stroke="#ffaa55" stroke-width="2" marker-end="url(#ah)"/>
+<polyline points="922,246 922,300 1090,408" fill="none" stroke="#ffaa55" stroke-width="2" marker-end="url(#ah)"/>
+<polyline points="820,246 820,571 958,571" fill="none" stroke="#ffaa55" stroke-width="2" marker-end="url(#ah)"/>
+<polyline points="1078,246 1078,300 1140,400" fill="none" stroke="#88c0ff" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#ah)"/>
+<text x="985" y="512" text-anchor="middle" fill="#88c0ff" font-size="13">snap1 指向整段 3328..3376（仍是 1 个）</text>
+<text x="812" y="628" text-anchor="start" fill="#c8d0e0" font-size="13">proj 现在是 3 个：</text>
+<text x="812" y="650" text-anchor="start" fill="#c8d0e0" font-size="13">前后两段与 snap1 共享，中间 4 KiB 独占</text>
+<text x="812" y="672" text-anchor="start" fill="#ffaa55" font-size="13">proj 独占 4.00 KiB，共享 192.00 KiB</text>
+<text x="985" y="590" text-anchor="start" fill="#c8d0e0" font-size="13"></text>
+<text x="812" y="718" text-anchor="start" fill="#ff8888" font-size="13">把内容改回原样之后，这一块没有重新变成共享</text>
+<text x="30" y="718" text-anchor="start" fill="#8090a8" font-size="13">数据来自实验 S3（n = 1000 的项目里的 big.txt），子卷 ID 来自实验 S1</text>
+<text x="30" y="742" text-anchor="start" fill="#8090a8" font-size="13">Btrfs 内核 7.0.0-38，btrfs-progs v6.17.1</text>
+<rect x="830" y="731" width="14" height="14" rx="3" fill="#1e5f3a" stroke="#40c060" stroke-width="2"/>
+<text x="852" y="743" text-anchor="start" fill="#8090a8" font-size="13">子卷名和 ID</text>
+<rect x="949.4" y="731" width="14" height="14" rx="3" fill="#5f3a1e" stroke="#c08040" stroke-width="2"/>
+<text x="971.4" y="743" text-anchor="start" fill="#8090a8" font-size="13">树根</text>
+<rect x="1019.4" y="731" width="14" height="14" rx="3" fill="#3a1e5f" stroke="#8040c0" stroke-width="2"/>
+<text x="1041.4" y="743" text-anchor="start" fill="#8090a8" font-size="13">数据块</text>
+</svg>
