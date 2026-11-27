@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 798" width="1200" height="798" font-family="JetBrains Mono, Consolas, 'Noto Sans SC', 'PingFang SC', monospace">
+<rect width="1200" height="798" fill="#0a0c10"/>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8b949e"/></marker></defs>
+<text x="600" y="38" text-anchor="middle" font-size="22" fill="#e6edf3">Linux 内核大电影系列 第一期：15 部，4 层递进</text>
+<text x="600" y="62" text-anchor="middle" font-size="13" fill="#8b949e">同一层里从左到右，每一部回答上一部留下的问题；层与层之间的问题写在两层中间</text>
+<text x="20" y="108" font-size="16" fill="#c088ff">基础</text>
+<text x="20" y="128" font-size="11.5" fill="#b1bac4">已经做完的</text>
+<rect x="170" y="86" width="230" height="58" rx="5" fill="#1e5f3a" stroke="#40c060"/>
+<text x="285.0" y="110" text-anchor="middle" font-size="14" fill="#88ff88">glibc 的 malloc</text>
+<text x="285.0" y="130" text-anchor="middle" font-size="11.5" fill="#b1bac4">用户态怎么管理内存</text>
+<rect x="430" y="86" width="230" height="58" rx="5" fill="#1e5f3a" stroke="#40c060"/>
+<text x="545.0" y="110" text-anchor="middle" font-size="14" fill="#88ff88">Linux 进程全链路</text>
+<text x="545.0" y="130" text-anchor="middle" font-size="11.5" fill="#b1bac4">进程从出生到退出</text>
+<rect x="690" y="86" width="230" height="58" rx="5" fill="#1e5f3a" stroke="#40c060"/>
+<text x="805.0" y="110" text-anchor="middle" font-size="14" fill="#88ff88">Linux 文件 IO 全链路</text>
+<text x="805.0" y="130" text-anchor="middle" font-size="11.5" fill="#b1bac4">一次读写经过的五层</text>
+<rect x="950" y="86" width="230" height="58" rx="5" fill="#1e5f3a" stroke="#40c060"/>
+<text x="1065.0" y="110" text-anchor="middle" font-size="14" fill="#88ff88">docker</text>
+<text x="1065.0" y="130" text-anchor="middle" font-size="11.5" fill="#b1bac4">namespace 与镜像</text>
+<line x1="675.0" y1="148" x2="675.0" y2="160" stroke="#8b949e" marker-end="url(#a)"/>
+<text x="675.0" y="178" text-anchor="middle" font-size="12.5" fill="#ffaa55">下面四层都建立在这几部之上</text>
+<line x1="675.0" y1="186" x2="675.0" y2="198" stroke="#8b949e" marker-end="url(#a)"/>
+<text x="20" y="226" font-size="16" fill="#c088ff">第 1 层</text>
+<text x="20" y="246" font-size="11.5" fill="#b1bac4">应用直接调用的接口</text>
+<rect x="170" y="204" width="230" height="58" rx="5" fill="#5f3a1e" stroke="#c08040"/>
+<text x="285.0" y="228" text-anchor="middle" font-size="14" fill="#ffaa55">F01·TCP 连接的一生</text>
+<text x="285.0" y="248" text-anchor="middle" font-size="11.5" fill="#b1bac4">建连、缓冲区、关闭</text>
+<line x1="403" y1="233.0" x2="427" y2="233.0" stroke="#8b949e" marker-end="url(#a)"/>
+<rect x="430" y="204" width="230" height="58" rx="5" fill="#1e3a5f" stroke="#4080c0"/>
+<text x="545.0" y="228" text-anchor="middle" font-size="14" fill="#88c0ff">F02·epoll</text>
+<text x="545.0" y="248" text-anchor="middle" font-size="11.5" fill="#b1bac4">一个线程等一万个连接</text>
+<line x1="663" y1="233.0" x2="687" y2="233.0" stroke="#8b949e" marker-end="url(#a)"/>
+<rect x="690" y="204" width="230" height="58" rx="5" fill="#1e3a5f" stroke="#4080c0"/>
+<text x="805.0" y="228" text-anchor="middle" font-size="14" fill="#88c0ff">F03·信号与 ptrace</text>
+<text x="805.0" y="248" text-anchor="middle" font-size="11.5" fill="#b1bac4">进程之间怎么干预</text>
+<line x1="923" y1="233.0" x2="947" y2="233.0" stroke="#8b949e" marker-end="url(#a)"/>
+<rect x="950" y="204" width="230" height="58" rx="5" fill="#1e3a5f" stroke="#4080c0"/>
+<text x="1065.0" y="228" text-anchor="middle" font-size="14" fill="#88c0ff">F04·虚拟内存</text>
+<text x="1065.0" y="248" text-anchor="middle" font-size="11.5" fill="#b1bac4">缺页、写时复制、大页</text>
+<line x1="675.0" y1="266" x2="675.0" y2="278" stroke="#8b949e" marker-end="url(#a)"/>
+<text x="675.0" y="296" text-anchor="middle" font-size="12.5" fill="#ffaa55">缺页、epoll 回调、握手都不是进程调用的，这些内核代码是谁触发的？</text>
+<line x1="675.0" y1="304" x2="675.0" y2="316" stroke="#8b949e" marker-end="url(#a)"/>
+<text x="20" y="344" font-size="16" fill="#c088ff">第 2 层</text>
+<text x="20" y="364" font-size="11.5" fill="#b1bac4">内核内部的驱动机制</text>
+<rect x="170" y="322" width="230" height="58" rx="5" fill="#1e3a5f" stroke="#4080c0"/>
+<text x="285.0" y="346" text-anchor="middle" font-size="14" fill="#88c0ff">F05·中断与时间</text>
+<text x="285.0" y="366" text-anchor="middle" font-size="11.5" fill="#b1bac4">内核代码被谁触发</text>
+<line x1="403" y1="351.0" x2="427" y2="351.0" stroke="#8b949e" marker-end="url(#a)"/>
+<rect x="430" y="322" width="230" height="58" rx="5" fill="#1e3a5f" stroke="#4080c0"/>
+<text x="545.0" y="346" text-anchor="middle" font-size="14" fill="#88c0ff">F06·网络包的收发路径</text>
+<text x="545.0" y="366" text-anchor="middle" font-size="11.5" fill="#b1bac4">从网卡到 socket</text>
+<line x1="663" y1="351.0" x2="687" y2="351.0" stroke="#8b949e" marker-end="url(#a)"/>
+<rect x="690" y="322" width="230" height="58" rx="5" fill="#1e3a5f" stroke="#4080c0"/>
+<text x="805.0" y="346" text-anchor="middle" font-size="14" fill="#88c0ff">F07·netfilter 与 conntrack</text>
+<text x="805.0" y="366" text-anchor="middle" font-size="11.5" fill="#b1bac4">路径上的过滤和地址转换</text>
+<line x1="923" y1="351.0" x2="947" y2="351.0" stroke="#8b949e" marker-end="url(#a)"/>
+<rect x="950" y="322" width="230" height="58" rx="5" fill="#1e3a5f" stroke="#4080c0"/>
+<text x="1065.0" y="346" text-anchor="middle" font-size="14" fill="#88c0ff">F08·锁：从关中断到 RCU</text>
+<text x="1065.0" y="366" text-anchor="middle" font-size="11.5" fill="#b1bac4">多核下保护共享数据</text>
+<line x1="675.0" y1="384" x2="675.0" y2="396" stroke="#8b949e" marker-end="url(#a)"/>
+<text x="675.0" y="414" text-anchor="middle" font-size="12.5" fill="#ffaa55">前两层都默认要内存时就有内存，资源用光了内核怎么办？</text>
+<line x1="675.0" y1="422" x2="675.0" y2="434" stroke="#8b949e" marker-end="url(#a)"/>
+<text x="20" y="462" font-size="16" fill="#c088ff">第 3 层</text>
+<text x="20" y="482" font-size="11.5" fill="#b1bac4">资源不够时的取舍</text>
+<rect x="170" y="440" width="230" height="58" rx="5" fill="#1e5f3a" stroke="#40c060"/>
+<text x="285.0" y="464" text-anchor="middle" font-size="14" fill="#88ff88">进程调度器</text>
+<text x="285.0" y="484" text-anchor="middle" font-size="11.5" fill="#b1bac4">CPU 不够时让谁先运行</text>
+<line x1="403" y1="469.0" x2="427" y2="469.0" stroke="#8b949e" marker-end="url(#a)"/>
+<rect x="430" y="440" width="230" height="58" rx="5" fill="#1e5f3a" stroke="#40c060"/>
+<text x="545.0" y="464" text-anchor="middle" font-size="14" fill="#88ff88">cgroup 核心原理</text>
+<text x="545.0" y="484" text-anchor="middle" font-size="11.5" fill="#b1bac4">给每组进程划定上限</text>
+<line x1="663" y1="469.0" x2="687" y2="469.0" stroke="#8b949e" marker-end="url(#a)"/>
+<rect x="690" y="440" width="230" height="58" rx="5" fill="#1e3a5f" stroke="#4080c0"/>
+<text x="805.0" y="464" text-anchor="middle" font-size="14" fill="#88c0ff">F09·内存回收与 OOM</text>
+<text x="805.0" y="484" text-anchor="middle" font-size="11.5" fill="#b1bac4">内存不够时先收回什么</text>
+<line x1="923" y1="469.0" x2="947" y2="469.0" stroke="#8b949e" marker-end="url(#a)"/>
+<rect x="950" y="440" width="230" height="58" rx="5" fill="#1e3a5f" stroke="#4080c0"/>
+<text x="1065.0" y="464" text-anchor="middle" font-size="14" fill="#88c0ff">F10·脏页回写与 fsync</text>
+<text x="1065.0" y="484" text-anchor="middle" font-size="11.5" fill="#b1bac4">数据什么时候真正到盘上</text>
+<line x1="675.0" y1="502" x2="675.0" y2="514" stroke="#8b949e" marker-end="url(#a)"/>
+<text x="675.0" y="532" text-anchor="middle" font-size="12.5" fill="#ffaa55">这些现象在线上怎么确认？写死在内核里的策略不合适时怎么换？</text>
+<line x1="675.0" y1="540" x2="675.0" y2="552" stroke="#8b949e" marker-end="url(#a)"/>
+<text x="20" y="580" font-size="16" fill="#c088ff">第 4 层</text>
+<text x="20" y="600" font-size="11.5" fill="#b1bac4">观测与可编程</text>
+<rect x="170" y="558" width="230" height="58" rx="5" fill="#1e3a5f" stroke="#4080c0"/>
+<text x="285.0" y="582" text-anchor="middle" font-size="14" fill="#88c0ff">F11·内核的观测手段</text>
+<text x="285.0" y="602" text-anchor="middle" font-size="11.5" fill="#b1bac4">从 /proc 到 kprobe</text>
+<line x1="403" y1="587.0" x2="427" y2="587.0" stroke="#8b949e" marker-end="url(#a)"/>
+<rect x="430" y="558" width="230" height="58" rx="5" fill="#1e3a5f" stroke="#4080c0"/>
+<text x="545.0" y="582" text-anchor="middle" font-size="14" fill="#88c0ff">F12·eBPF</text>
+<text x="545.0" y="602" text-anchor="middle" font-size="11.5" fill="#b1bac4">把用户的程序放进内核</text>
+<line x1="663" y1="587.0" x2="687" y2="587.0" stroke="#8b949e" marker-end="url(#a)"/>
+<rect x="690" y="558" width="230" height="58" rx="5" fill="#1e3a5f" stroke="#4080c0"/>
+<text x="805.0" y="582" text-anchor="middle" font-size="14" fill="#88c0ff">F13·sched_ext</text>
+<text x="805.0" y="602" text-anchor="middle" font-size="11.5" fill="#b1bac4">用 eBPF 写调度策略</text>
+<line x1="923" y1="587.0" x2="947" y2="587.0" stroke="#8b949e" marker-end="url(#a)"/>
+<rect x="950" y="558" width="230" height="58" rx="5" fill="#1e3a5f" stroke="#4080c0"/>
+<text x="1065.0" y="582" text-anchor="middle" font-size="14" fill="#88c0ff">F14·io_uring</text>
+<text x="1065.0" y="602" text-anchor="middle" font-size="11.5" fill="#b1bac4">用共享队列代替系统调用</text>
+<line x1="675.0" y1="620" x2="675.0" y2="632" stroke="#8b949e" marker-end="url(#a)"/>
+<text x="675.0" y="650" text-anchor="middle" font-size="12.5" fill="#ffaa55">各个子系统都认识了，它们是按什么顺序启动起来的？</text>
+<line x1="675.0" y1="658" x2="675.0" y2="670" stroke="#8b949e" marker-end="url(#a)"/>
+<text x="20" y="698" font-size="16" fill="#c088ff">收尾</text>
+<text x="20" y="718" font-size="11.5" fill="#b1bac4">把前面串起来</text>
+<rect x="170" y="676" width="1010" height="58" rx="5" fill="#1e3a5f" stroke="#4080c0"/>
+<text x="675.0" y="700" text-anchor="middle" font-size="14" fill="#88c0ff">F15·开机过程</text>
+<text x="675.0" y="720" text-anchor="middle" font-size="11.5" fill="#b1bac4">从上电到服务开始监听端口，按启动顺序把前面各部讲过的子系统过一遍</text>
+<rect x="170" y="758" width="18" height="18" rx="3" fill="#1e5f3a" stroke="#40c060"/>
+<text x="196" y="772" font-size="12" fill="#88ff88">已做完</text>
+<rect x="272" y="758" width="18" height="18" rx="3" fill="#1e3a5f" stroke="#4080c0"/>
+<text x="298" y="772" font-size="12" fill="#88c0ff">待做</text>
+<rect x="360" y="758" width="18" height="18" rx="3" fill="#5f3a1e" stroke="#c08040"/>
+<text x="386" y="772" font-size="12" fill="#ffaa55">下一部要做</text>
+</svg>
