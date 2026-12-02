@@ -1,6 +1,6 @@
 ---
 name: atlas-final-export
-description: atlas 套件的最终导出子 skill。在 Synthesis 完成后询问导出格式，融合各 stage 文档为综合 Markdown，可选补充视频脚本提示或生成暗色科技风 HTML，最后按宿主能力呈现文件。仅由 atlas 入口 SKILL.md 调度时使用,不应被独立调用。
+description: atlas 套件的最终导出子 skill。在 Synthesis 完成后询问导出格式，融合各 stage 文档为综合 Markdown，默认同时生成单文件网页版，可选补充视频脚本提示，最后按宿主能力呈现文件。仅由 atlas 入口 SKILL.md 调度时使用,不应被独立调用。
 ---
 
 # atlas / final-export
@@ -20,12 +20,16 @@ description: atlas 套件的最终导出子 skill。在 Synthesis 完成后询�
 ```
 所有阶段已完成。你想怎么导出最终产物?
 
-[仅综合 MD]
-[综合 MD + 视频脚本提示(后续可调用 deeparch-video-script skill,若已安装)]
-[综合 MD + 暗色科技风 HTML]
+[综合 MD + 网页版](默认,推荐)
+[综合 MD + 网页版 + 视频脚本提示(后续可调用 deeparch-video-script skill,若已安装)]
+[只要综合 MD,不要网页版]
 ```
 
-记录用户选择到 PROGRESS.md(调用 progress-tracker)。
+网页版是默认就有的:各话题的草稿从第一稿起就带网页版(见入口 SKILL.md「网页版默认生成」),综合文档也一样。只有用户明确说不要时才不生成。
+
+问格式时顺带把两种网页样式说出来让用户定:暖白底亮橙色(默认)/ 暗色科技风。这次运行里用户已经选过样式的,直接沿用,不再问。
+
+记录用户选择(格式 + 网页样式)到 PROGRESS.md(调用 progress-tracker)。
 
 ### 第二步:融合各 stage 文档 → 综合 MD
 
@@ -190,11 +194,25 @@ skip_constraint { next }
 
 ### 第三步:根据用户选择,生成附加产物
 
-#### 选择"仅综合 MD"
+#### 网页版(默认生成,除非用户明确说不要)
 
-跳过附加产物,直接进入第四步。
+对融合好的综合 MD 跑套件自带的转换脚本,生成 `<短名>-atlas.html` 并打开:
 
-#### 选择"综合 MD + 视频脚本提示"
+```bash
+python3 <atlas 套件根目录>/scripts/md2html.py atlas-output/<短名>-<yyyymmdd>/<短名>-atlas.md --open
+# 用户选了暗色科技风时加 --theme dark
+```
+
+- 单文件,图全部内嵌;综合 MD 里有多个一级标题(每篇一个)时,左侧目录按篇列出,篇内展开到二级标题
+- 脚本结尾打印自检结果;出现「要看一眼」的行,先处理(多半是路径重写漏了某张图)再给用户
+- 自己检查版面用无头浏览器截图,不要去操作用户正在用的浏览器窗口
+- 需要公用脚本给不了的定制版面(每篇开头的篇卡片、过渡段单独的样式等)时,可以在运行目录下另写一个生成脚本(参考 `atlas-output/Git核心原理-20261121/export/build_atlas.py`),但先用公用脚本出一版给用户看
+
+#### 用户明确选择"只要综合 MD,不要网页版"
+
+不生成 `<短名>-atlas.html`,直接进入第四步。各话题目录里已有的网页版保留,不删除。
+
+#### 选择带"视频脚本提示"
 
 不生成视频脚本本身(那是 deeparch-video-script skill 的职责),但在最终输出时**明确提示双平台调用方式**:
 
@@ -206,20 +224,14 @@ skip_constraint { next }
 它会基于本文生成 .vmd 格式的视频脚本,可直接输入 deeparch-video pipeline 生成 MP4。
 ```
 
-#### 选择"综合 MD + 暗色科技风 HTML"
+#### 两种网页样式
 
-生成 `<短名>-atlas.html`,样式参考用户偏好:
+| 样式 | 参数 | 长什么样 |
+|---|---|---|
+| 暖白底亮橙色(默认) | `--theme warm` | 底色 `#FAF9F5`,点缀色 `#E8632B`,衬线标题,左侧目录;深色的图作为深色图卡嵌入 |
+| 暗色科技风 | `--theme dark` | 底色 `#0a0c10`,JetBrains Mono(代码) + Noto Sans SC(中文),左侧目录 |
 
-- 背景 `#0a0c10`
-- 字体:JetBrains Mono(代码) + Noto Sans SC(中文)
-- 布局:左侧时间线导航 + 右侧色标卡片
-- 风格参考用户之前的 `process-address-space.html`
-
-具体实现:
-- HTML 结构包含整个综合 MD 内容(用 marked.js 等运行时渲染,或预先转换好)
-- 左侧时间线显示阶段(What / Why / How / Origin / Deep / Comparison / Synthesis)
-- 点击时间线跳到对应阶段
-- 每个阶段开始处用色标卡片(每个阶段一种颜色)
+页面上不放任何标志和品牌名。
 
 ### 第四步:调用 progress-tracker 标记完成
 
@@ -238,7 +250,7 @@ skip_constraint { next }
 
 ```text
 1. <WORKDIR>/<短名>-atlas.md            # 主输出
-2. <WORKDIR>/<短名>-atlas.html          # 若选了 HTML
+2. <WORKDIR>/<短名>-atlas.html          # 默认有;用户明确不要网页版时没有
 3. <WORKDIR>/stages/01-what/01-what.md
 4. <WORKDIR>/stages/02-why/02-why.md
 5. ... 其他实际存在的 stages
@@ -262,7 +274,7 @@ cd <repo root>
 git add atlas-output/<短名>-<yyyymmdd>/    # 把综合 MD / HTML / 最终 PROGRESS.md 封存
 git commit -m "atlas(<短名>): pipeline complete — final export
 
-格式:<MD only / MD+视频 / MD+HTML>
+格式:<MD+HTML / MD+HTML+视频 / MD only>
 覆盖阶段:<列出走过的阶段>
 灵魂问题:已闭环回答 / 未完整回答(说明)"
 
@@ -282,7 +294,7 @@ git push
 灵魂问题:"<...>"——[已 / 未] 完整回答
 
 附加产物:
-- (若选 HTML)<短名>-atlas.html
+- <短名>-atlas.html(网页版,默认生成,已在浏览器里打开;用户明确不要时没有)
 - stages/*/*.md(可单独读)
 - PROGRESS.md(审计痕迹)
 
@@ -290,8 +302,7 @@ git push
 
 下一步建议:
 [根据用户的导出选择给出建议]
-- (若选 MD+视频)Codex 用 `$deeparch-video-script <主题>`,Claude Code 用 `/deeparch-video-script <主题>`
-- (若选 MD+HTML)HTML 已生成,可直接打开
+- (若选了视频脚本提示)Codex 用 `$deeparch-video-script <主题>`,Claude Code 用 `/deeparch-video-script <主题>`
 - 通用建议:Codex 用 `$atlas <相邻主题>`,Claude Code 用 `/atlas <相邻主题>` 继续探索
 ```
 
@@ -301,6 +312,7 @@ git push
 
 - **融合不是拼接**——必须加导读地图、过渡段、延伸阅读
 - **过渡段是 atlas 的核心特色**——风格切换作为阅读节奏,不要省略
+- **网页版默认生成**——不是可选项;用公用脚本 `scripts/md2html.py`,不要每次重写转换器
 - **HTML 生成失败时**——优雅降级,告知用户"HTML 生成失败,但 MD 已完成",不影响主输出
 - **文件呈现主输出在前**——用户最先看到综合 MD,而不是 stages 文件
 
@@ -315,4 +327,4 @@ git push
 5. **文件呈现顺序错乱或硬编码宿主工具** —— 用户应先看到主输出,并使用当前宿主实际具备的能力
 6. **融合后不重写各 stage 内部相对路径** —— 各 stage 内部的 `pics/...` / `src/...` 是相对各 stage 目录的;融合到顶层 atlas.md 后这些相对路径全部失效,图渲染不出来,代码引用断。**融合时必须自动重写为 `stages/0X-stage-name/pics/...` / `stages/0X-stage-name/src/...`**(修订记录里的历史描述保留原样,那是过去事件不影响阅读)。详见上文「2.0 路径重写」
 7. **融合时简单 cat 各 stage 而不删 section** —— 各 stage 顶部的「约束清单速查」(各 stage 文档自包含纪律所要求)+ 末尾的「修订记录」(stage 内部审计)在综合长文里**变成 5 次约束重复 + 7 次修订记录冗余**,严重伤害阅读体验。**融合时必须用 awk 删除两类 section**;atlas.md 顶部统一列一次约束速查;修订记录在各 stage 子目录的 .md 里保留。详见上文「2.-1 各 stage 内部 section 删除」
-8. **HTML 生成时把图片(`<figure>`)内嵌在 `<p>` 里** —— `<figure>` 是 block element,**HTML 标准禁止嵌套在 `<p>` 内**;浏览器看到 `<p><figure>...</figure></p>` 会**自动闭合 `<p>`**,但 SVG 内容跨多行 + 自动闭合的边界让 SVG 解析在某些标签处提前终止,后续 SVG `<text>` 内容被当成 HTML body 文本节点输出(用户视觉上是图只渲染半张,后面 SVG 文字"漏"成段落)。**修复**:markdown→HTML 转换器需要把"整行只是 `![alt](src)`"识别为 block-level 元素,直接生成 `<figure>...</figure>`(不包 `<p>`);同时 `is_block_start` 函数要把 image-only 行加入 block start 判断让段落不会跨过它。这是最容易踩的 markdown→HTML 转换坑之一
+8. **HTML 生成时把图片(`<figure>`)内嵌在 `<p>` 里** —— `<figure>` 是 block element,**HTML 标准禁止嵌套在 `<p>` 内**;浏览器看到 `<p><figure>...</figure></p>` 会**自动闭合 `<p>`**,但 SVG 内容跨多行 + 自动闭合的边界让 SVG 解析在某些标签处提前终止,后续 SVG `<text>` 内容被当成 HTML body 文本节点输出(用户视觉上是图只渲染半张,后面 SVG 文字"漏"成段落)。**修复**:markdown→HTML 转换器需要把"整行只是 `![alt](src)`"识别为 block-level 元素,直接生成 `<figure>...</figure>`(不包 `<p>`);同时 `is_block_start` 函数要把 image-only 行加入 block start 判断让段落不会跨过它。这是最容易踩的 markdown→HTML 转换坑之一。公用脚本 `scripts/md2html.py` 已经这样处理,并在结尾自检这一项;另写生成脚本时要照做

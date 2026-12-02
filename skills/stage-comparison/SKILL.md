@@ -168,6 +168,8 @@ Comparison 阶段的「候选选择」(下面第四步)本身也是 alignment,�
 > 是 C 语言 ABI 的历史约束让它无法选 0。"
 ```
 
+对照篇写完后**生成网页版并在浏览器里打开**(默认必做,不用等用户要;命令与样式见入口 SKILL.md「网页版默认生成」)。
+
 ### 第七步:在对话中自然地讲清楚 + 抛反问
 
 不说"Comparison 阶段已写入..."。改说:
@@ -183,7 +185,7 @@ Comparison 阶段的「候选选择」(下面第四步)本身也是 alignment,�
 
 按 `skills/three-options/SKILL.md`:
 
-- 追问 / 新视角 / 不懂 → 答 + **patch stages/06-comparison/06-comparison.md** + 抛新反问
+- 追问 / 新视角 / 不懂 → 答 + **patch stages/06-comparison/06-comparison.md** + **重新生成网页版**(见入口 SKILL.md「网页版默认生成」) + 抛新反问
 - 用户说"换个对比对象 / 加一个 / 这个对比维度不准"→ 回到第三步重选 / 局部重写
 - 明确推进信号 → 加载 `skills/stage-synthesis/SKILL.md`,自然过渡
 

@@ -139,6 +139,7 @@ description: atlas 的 user-pacing gatekeeper —— 每段教学讲完后协调
 - 每次 patch 在文件末尾的「修订记录」小节追加一行:`yyyy-mm-dd HH:MM | 修订摘要 | 触发原因(用户追问/新视角/不懂反馈)`
 - 「修订记录」小节如果不存在则创建
 - patch 前先用当前宿主的文件读取能力读取当前文件,避免冲突
+- **每次 patch 之后重新生成这份文稿的网页版**(`scripts/md2html.py`,不带 `--open`),并在对话里提一句"网页版也更新了,刷新就能看到"。只改 Markdown,不手改 HTML。详见入口 SKILL.md「网页版默认生成」
 
 ---
 
@@ -146,7 +147,7 @@ description: atlas 的 user-pacing gatekeeper —— 每段教学讲完后协调
 
 stage skill 用本协议时,要在自己的执行流程里明确:
 
-1. **当前 stage 文件路径**(如 `atlas-output/<短名>-<yyyymmdd>/stages/01-what/01-what.md`) —— 用于 patch
+1. **当前 stage 文件路径**(如 `atlas-output/<短名>-<yyyymmdd>/stages/01-what/01-what.md`) —— 用于 patch,以及 patch 后重新生成同名 `.html`
 2. **下一阶段子 skill 路径**(如 `skills/stage-why/SKILL.md`) —— 用户明确推进时加载
 3. **本阶段反问素材**(可选) —— 反问应贴当前内容的边缘,由 stage skill 临场生成最贴
 
@@ -163,3 +164,4 @@ stage skill 用本协议时,要在自己的执行流程里明确:
 5. **在对话中说"我现在给你三个选项 / 调用 three-options"** —— 暴露 skill 内部术语,违反对话语言纪律
 6. **抛反问后用户附和 1 次就主动推进** —— 至少给 2~3 个对话回合;真要确认时把球抛回给用户
 7. **过渡到下一阶段时说"现在进入 X 阶段"** —— 用自然语言连贯过渡,见入口 SKILL.md 的「对话语言纪律」
+8. **patch 了文稿却不重新生成网页版** —— 用户开着的网页就和文稿对不上了。每次 patch 后都重新生成

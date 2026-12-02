@@ -26,6 +26,7 @@ deeparch-atlas/
 ├── AGENTS.md                        # Codex 维护说明
 ├── CLAUDE.md                        # Claude Code 维护说明
 ├── scripts/validate_skills.py       # 双平台结构校验
+├── scripts/md2html.py               # 文稿转单文件网页（各话题草稿与综合文档共用）
 └── atlas-output/                    # 技术探索运行产物
 ```
 
@@ -43,7 +44,7 @@ deeparch-atlas/
 | `stage-deep` | 做操作层、函数逻辑层、底层原理层剖析，并加入可运行 demo 和反事实小试 | `05-deep.md` + `src/` |
 | `stage-comparison` | 让用户选择对比对象，把主题放回完整设计空间 | 可选 `06-comparison.md` |
 | `stage-synthesis` | 把约束、决策、代价、反事实和现实对照收束成可迁移方法论 | `07-synthesis.md` |
-| `final-export` | 融合各阶段，修正资源路径，生成综合 MD，可选 HTML / 视频脚本提示 | `<短名>-atlas.md` / `.html` |
+| `final-export` | 融合各阶段，修正资源路径，生成综合 MD 和网页版，可选视频脚本提示 | `<短名>-atlas.md` / `.html` |
 
 这些子 skill 是 Atlas 内部资源，不作为 11 个独立顶层技能安装。入口只在需要时读取“当前阶段 + `progress-tracker` + `three-options`”，避免一次把全部说明塞进上下文。
 
@@ -111,6 +112,7 @@ atlas-output/<短名>-<yyyymmdd>/
 ├── stages/
 │   ├── 01-what/
 │   │   ├── 01-what.md
+│   │   ├── 01-what.html            # 网页版，默认生成
 │   │   └── pics/
 │   ├── 02-why/02-why.md
 │   ├── 03-how/
@@ -123,10 +125,16 @@ atlas-output/<短名>-<yyyymmdd>/
 │   ├── 06-comparison/06-comparison.md
 │   └── 07-synthesis/07-synthesis.md
 ├── <短名>-atlas.md
-└── <短名>-atlas.html               # 可选
+└── <短名>-atlas.html               # 综合文档的网页版，默认生成
 ```
 
 每个阶段目录自包含 Markdown、图片和代码；综合文档导出时会重写这些相对路径。
+
+每份文稿默认同时有一份单文件网页版：某个话题的第一稿写完就生成并在浏览器里打开，之后每次修订重新生成；综合文档也一样。转换用 `scripts/md2html.py`（只依赖 Python 标准库），默认暖白底亮橙色，`--theme dark` 换成暗色科技风。Markdown 是唯一的源文件，不要手改 HTML。
+
+```bash
+python3 scripts/md2html.py atlas-output/<短名>-<yyyymmdd>/stages/01-what/01-what.md --label 草稿 --open
+```
 
 ## 关键设计约束
 

@@ -130,7 +130,7 @@ description: atlas 套件的 Origin 阶段教学子 skill。讲解一个技术"�
    **严禁一次列 5 个**;**严禁助手觉得清楚了就直接写**。收敛信号:用户的视角 / 时间起点 / 平行支线 / 资料严格度都已明确,**且用户明确说"没有追加,可以写"**。
 
 3. **使用 web search** 查找一手资料(必做,不可跳过)
-4. **生成 stages/04-origin/04-origin.md** 第一稿,引用必须带 URL(根据用户答的对齐口径决定深度/广度)
+4. **生成 stages/04-origin/04-origin.md** 第一稿,引用必须带 URL(根据用户答的对齐口径决定深度/广度);写完后**生成网页版并在浏览器里打开**(默认必做,不用等用户要;命令与样式见入口 SKILL.md「网页版默认生成」)
 5. **在对话中自然地讲故事 + 列资料来源**(不说"Origin 阶段已写入..."):
    ```
    我去查了一手资料,把它的来路(顿悟时刻 + 死胡同 + 遗憾)整理在了
@@ -140,7 +140,7 @@ description: atlas 套件的 Origin 阶段教学子 skill。讲解一个技术"�
 
    先问你一个:<反问>
    ```
-6. **进入 user-pacing 协议**(skills/three-options/SKILL.md)处理常规追问/新视角,**patch stages/04-origin/04-origin.md**
+6. **进入 user-pacing 协议**(skills/three-options/SKILL.md)处理常规追问/新视角,**patch stages/04-origin/04-origin.md** + **重新生成网页版**(见入口 SKILL.md「网页版默认生成」)
 7. **🌉 分水岭节点**(本阶段独有):当用户**对 Origin 内容本身没有更多想问**时,**显式问一次** —— 这不是普通的"推进信号",而是一个**深度选择**:
 
    ```

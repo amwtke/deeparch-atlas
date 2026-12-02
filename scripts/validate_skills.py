@@ -99,8 +99,12 @@ def main() -> int:
 
     validate_link(ROOT / ".claude/skills/atlas/SKILL.md", ROOT / "SKILL.md", errors)
     validate_link(ROOT / ".claude/skills/atlas/skills", ROOT / "skills", errors)
+    validate_link(ROOT / ".claude/skills/atlas/scripts", ROOT / "scripts", errors)
     validate_codex_adapter(root_fields, errors)
     validate_link(ROOT / ".agents/skills/atlas/agents", ROOT / "agents", errors)
+
+    if not (ROOT / "scripts/md2html.py").is_file():
+        fail(errors, "scripts/md2html.py: missing the shared markdown-to-HTML converter")
 
     openai_yaml = ROOT / "agents/openai.yaml"
     if not openai_yaml.is_file():

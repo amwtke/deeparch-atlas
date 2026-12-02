@@ -163,7 +163,7 @@ description: atlas 套件的 Synthesis 阶段教学子 skill,这是七阶段教�
 
    **严禁一次列 5 个**;**严禁助手觉得清楚了就直接写**。收敛信号:用户的目标读者 / 必保洞察 / 泛化对象 / 长度都已明确,**且用户明确说"没有追加,可以写"**。
 
-6. **生成 stages/07-synthesis/07-synthesis.md** 按对应模式结构(根据用户答的对齐口径决定核心保哪些 / 长度)
+6. **生成 stages/07-synthesis/07-synthesis.md** 按对应模式结构(根据用户答的对齐口径决定核心保哪些 / 长度);写完后**生成网页版并在浏览器里打开**(默认必做,不用等用户要;命令与样式见入口 SKILL.md「网页版默认生成」)
 7. **在对话中自然地讲清楚收束的产物 + 抛反问**(不说"Synthesis 阶段已写入..."):
    ```
    到这里,我把整个讨论收束成了一份方法论沉淀,放在 atlas-output/.../stages/07-synthesis/07-synthesis.md。
@@ -172,7 +172,7 @@ description: atlas 套件的 Synthesis 阶段教学子 skill,这是七阶段教�
    先拷问你一个收束级的反问:<例如"如果让你拿这个方法论去看另一个看似无关的系统,你会拿它去看哪个?">
    ```
 8. **进入 user-pacing 协议**(skills/three-options/SKILL.md):
-   - 追问 / 新视角 → 答 + **patch stages/07-synthesis/07-synthesis.md** + 抛新反问
+   - 追问 / 新视角 → 答 + **patch stages/07-synthesis/07-synthesis.md** + **重新生成网页版**(见入口 SKILL.md「网页版默认生成」) + 抛新反问
    - 明确推进信号(继续 / 收尾 / 导出) → 加载 `skills/final-export/SKILL.md`,自然过渡到导出格式询问
 
    注意:Synthesis 之前老版"不调用 three-options 直接 export"已废弃 —— 收束之后用户也应该有机会拷问、补充、修正方法论沉淀。

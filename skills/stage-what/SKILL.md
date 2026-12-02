@@ -102,6 +102,7 @@ description: atlas 套件的 What 阶段教学子 skill。讲解一个技术“�
 - 不讲历史(那是 Origin 的事)
 - 不讲对比(那是 Comparison 的事)
 - 内容必须呼应灵魂问题(在最后一段说明)
+- 写完后**生成网页版并在浏览器里打开**(默认必做,不用等用户要;命令与样式见入口 SKILL.md「网页版默认生成」)
 - **克制原则硬要求**:除非 <主题> 本身就是某个内部组件(如"arena"),否则**绝不在 What 里展开内部组件**。例如讲 malloc,不要在 What 里展开 arena/bin/top_chunk —— 那会把"骨架认知"逼成"机制图谱",违反 What 阶段的本分
 
 ### 第四步:在对话中**自然地**讲清楚要点 + 抛反问
@@ -132,7 +133,7 @@ description: atlas 套件的 What 阶段教学子 skill。讲解一个技术“�
 
 按 `skills/three-options/SKILL.md` 协议处理用户回应:
 
-- **追问 / 新视角 / 不懂反馈** → 答清楚 + **patch `atlas-output/<短名>-<yyyymmdd>/stages/01-what/01-what.md`** + 抛新反问
+- **追问 / 新视角 / 不懂反馈** → 答清楚 + **patch `atlas-output/<短名>-<yyyymmdd>/stages/01-what/01-what.md`** + **重新生成网页版**(见入口 SKILL.md「网页版默认生成」) + 抛新反问
 - **附和(嗯/好/明白)** → **不要推进**,再抛反问或留白
 - **明确推进信号**(继续 / 走吧 / 下一个 / 这块够了 / 我懂了接着讲) → 加载 `skills/stage-why/SKILL.md`,**用自然过渡语**接到 Why,例如:
   - "那顺着这个,我想跟你回到一个很基础的问题 —— 没有这个东西的世界会怎样?"

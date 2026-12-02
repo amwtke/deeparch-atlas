@@ -26,6 +26,7 @@ This repository is a dual-host Atlas skill suite for Codex and Claude Code. It i
 - Preserve progressive loading: root entry + current stage + `progress-tracker` + `three-options`.
 - Preserve `PROGRESS.md` as the single source of truth for resume state and stable constraint IDs.
 - Preserve stage-local artifacts: `stages/0X-name/0X-name.md`, with `pics/` and `src/` inside the same stage directory.
+- Every stage draft and the fused document get a single-file HTML version by default, generated with `scripts/md2html.py` (stdlib only) right after the first draft and again after every patch. Markdown stays the source of truth; never hand-edit the HTML. See the root `SKILL.md` section 「网页版默认生成」.
 - Use host-neutral capability wording. Prefer a structured choice UI when one exists; otherwise ask the same concise question in plain text and wait.
 - Present output through the host’s native file UI when available; otherwise return clickable Markdown paths.
 - Origin research must use current primary sources and include source links.
