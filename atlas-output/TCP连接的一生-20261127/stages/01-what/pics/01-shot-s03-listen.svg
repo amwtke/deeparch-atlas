@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 509" font-family="JetBrains Mono, Consolas, monospace" font-size="14">
+  <rect width="1200" height="509" fill="#0a0c10"/>
+  <rect x="8" y="8" width="1184" height="493" rx="10" fill="#0d1117" stroke="#30363d"/>
+  <path d="M8,42 L1192,42" stroke="#30363d"/>
+  <circle cx="30" cy="25" r="6" fill="#ff5f56"/><circle cx="50" cy="25" r="6" fill="#ffbd2e"/><circle cx="70" cy="25" r="6" fill="#27c93f"/>
+  <text x="600.0" y="30" text-anchor="middle" fill="#8892a0" font-size="13">Lima 虚拟机 tcp-lab · Ubuntu 26.04 · Linux 7.0.0-38 · root</text>
+  <text x="28" y="64" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 在 server 这台机器上启动服务端，用 strace 记下它做的系统调用</text>
+  <text x="28" y="85" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec server strace -tt -T -e trace=socket,bind,listen,accept,connect,read,write,close -o out/server.strace ./echo_server &amp;</tspan></text>
+  <text x="28" y="106" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 服务端到目前为止做了哪些系统调用(最后一行没有返回值：它停在 accept 里等)</text>
+  <text x="28" y="127" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">tail -n +1 out/server.strace</tspan></text>
+  <text x="28" y="148" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">00:29:48.029161 socket(AF_INET, SOCK_STREAM, IPPROTO_IP) = 3 &lt;0.000051&gt;</text>
+  <text x="28" y="169" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">00:29:48.029343 bind(3, {sa_family=AF_INET, sin_port=htons(9000), sin_addr=inet_addr(&quot;0.0.0.0&quot;)}, 16) = 0 &lt;0.000071&gt;</text>
+  <text x="28" y="190" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">00:29:48.030103 listen(3, 16)           = 0 &lt;0.000041&gt;</text>
+  <text x="28" y="211" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">00:29:48.030214 accept(3, NULL, NULL</text>
+  <text x="28" y="232" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># server 这台机器上处于监听状态的 TCP socket</text>
+  <text x="28" y="253" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec server ss -ltnp</tspan></text>
+  <text x="28" y="274" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">State  Recv-Q Send-Q Local Address:Port Peer Address:PortProcess                                </text>
+  <text x="28" y="295" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">LISTEN 0      16           0.0.0.0:9000      0.0.0.0:*    users:((&quot;echo_server&quot;,pid=12825,fd=3))</text>
+  <text x="28" y="316" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 服务端进程打开的文件描述符(进程号 12825)</text>
+  <text x="28" y="337" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ls -l /proc/12825/fd</tspan></text>
+  <text x="28" y="358" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">total 0</text>
+  <text x="28" y="379" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">lr-x------  1 root root 64 Dec  2 00:29 0 -&gt; /dev/null</text>
+  <text x="28" y="400" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">l-wx------  1 root root 64 Dec  2 00:29 1 -&gt; pipe:[54118]</text>
+  <text x="28" y="421" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">l-wx------  1 root root 64 Dec  2 00:29 2 -&gt; pipe:[54118]</text>
+  <text x="28" y="442" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">lrwx------+ 1 root root 64 Dec  2 00:29 3 -&gt; socket:[55464]</text>
+  <text x="600.0" y="487" text-anchor="middle" fill="#5c6675" font-size="11">实跑留档 2026-12-02 · 日志原文 src/logs/S03-listen.log · 图中每一行都逐字取自日志</text>
+</svg>

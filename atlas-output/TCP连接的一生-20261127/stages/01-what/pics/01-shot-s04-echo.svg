@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1034" font-family="JetBrains Mono, Consolas, monospace" font-size="14">
+  <rect width="1200" height="1034" fill="#0a0c10"/>
+  <rect x="8" y="8" width="1184" height="1018" rx="10" fill="#0d1117" stroke="#30363d"/>
+  <path d="M8,42 L1192,42" stroke="#30363d"/>
+  <circle cx="30" cy="25" r="6" fill="#ff5f56"/><circle cx="50" cy="25" r="6" fill="#ffbd2e"/><circle cx="70" cy="25" r="6" fill="#27c93f"/>
+  <text x="600.0" y="30" text-anchor="middle" fill="#8892a0" font-size="13">Lima 虚拟机 tcp-lab · Ubuntu 26.04 · Linux 7.0.0-38 · root</text>
+  <text x="28" y="64" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 三处抓包：client 的网卡、router 朝 client 的网卡、server 的网卡</text>
+  <text x="28" y="85" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec client tcpdump -i eth0 -n -l --immediate-mode tcp port 9000 &gt; out/cap-client.txt 2&gt;/dev/null &amp;</tspan></text>
+  <text x="28" y="106" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec router tcpdump -i eth-c -n -l --immediate-mode tcp port 9000 &gt; out/cap-router.txt 2&gt;/dev/null &amp;</tspan></text>
+  <text x="28" y="127" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec server tcpdump -i eth0 -n -l --immediate-mode tcp port 9000 &gt; out/cap-server.txt 2&gt;/dev/null &amp;</tspan></text>
+  <text x="28" y="148" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 客户端的标准输入接到一个管道上，这样脚本可以在想要的时刻往里送一行字</text>
+  <text x="28" y="169" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">mkfifo out/in.fifo</tspan></text>
+  <text x="28" y="190" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec client strace -tt -T -e trace=socket,bind,listen,accept,connect,read,write,close -o out/client.strace ./echo_client 10.</tspan></text>
+  <text x="28" y="211" xml:space="preserve" style="white-space:pre" fill="#e0e6f0">0.2.2 &lt; out/in.fifo &gt; out/client.out &amp;</text>
+  <text x="28" y="232" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 送进去一行 hello(连同换行一共 6 个字节)</text>
+  <text x="28" y="253" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">echo hello &gt; out/in.fifo</tspan></text>
+  <text x="28" y="274" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 客户端打印了什么</text>
+  <text x="28" y="295" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">cat out/client.out</tspan></text>
+  <text x="28" y="316" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">echo: hello</text>
+  <text x="28" y="337" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 视角一：客户端程序做的系统调用</text>
+  <text x="28" y="358" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">tail -n +1 out/client.strace</tspan></text>
+  <text x="28" y="379" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">00:29:51.077304 socket(AF_INET, SOCK_STREAM, IPPROTO_IP) = 3 &lt;0.000052&gt;</text>
+  <text x="28" y="400" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">00:29:51.077538 connect(3, {sa_family=AF_INET, sin_port=htons(9000), sin_addr=inet_addr(&quot;10.0.2.2&quot;)}, 16) = 0 &lt;0.000318&gt;</text>
+  <text x="28" y="421" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">00:29:51.078062 read(0, &quot;hello\n&quot;, 4096) = 6 &lt;1.001863&gt;</text>
+  <text x="28" y="442" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">00:29:52.080116 write(3, &quot;hello\n&quot;, 6)  = 6 &lt;0.000429&gt;</text>
+  <text x="28" y="463" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">00:29:52.080701 read(3, &quot;hello\n&quot;, 1024) = 6 &lt;0.000223&gt;</text>
+  <text x="28" y="484" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">00:29:52.081161 write(1, &quot;echo: hello\n&quot;, 12) = 12 &lt;0.000094&gt;</text>
+  <text x="28" y="505" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">00:29:52.081343 read(0</text>
+  <text x="28" y="526" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 视角一：服务端程序新增的系统调用</text>
+  <text x="28" y="547" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">tail -n +4 out/server.strace</tspan></text>
+  <text x="28" y="568" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">00:29:48.030214 accept(3, NULL, NULL)   = 4 &lt;3.047622&gt;</text>
+  <text x="28" y="589" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">00:29:51.077889 read(4, &quot;hello\n&quot;, 1024) = 6 &lt;1.002640&gt;</text>
+  <text x="28" y="610" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">00:29:52.080664 write(4, &quot;hello\n&quot;, 6)  = 6 &lt;0.000196&gt;</text>
+  <text x="28" y="631" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">00:29:52.081017 read(4</text>
+  <text x="28" y="652" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 视角二：router 上看到的包(它在两台机器中间)</text>
+  <text x="28" y="673" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">tail -n +1 out/cap-router.txt</tspan></text>
+  <text x="28" y="694" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">00:29:51.077686 IP 10.0.1.2.41728 &gt; 10.0.2.2.9000: Flags [S], seq 3528754874, win 64240, options [mss 1460,sackOK,TS val 15109989 ecr 0</text>
+  <text x="28" y="715" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">,nop,wscale 9], length 0</text>
+  <text x="28" y="736" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">00:29:51.077750 IP 10.0.2.2.9000 &gt; 10.0.1.2.41728: Flags [S.], seq 2105014217, ack 3528754875, win 65160, options [mss 1460,sackOK,TS v</text>
+  <text x="28" y="757" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">al 2064839662 ecr 15109989,nop,wscale 9], length 0</text>
+  <text x="28" y="778" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">00:29:51.077781 IP 10.0.1.2.41728 &gt; 10.0.2.2.9000: Flags [.], ack 1, win 126, options [nop,nop,TS val 15109989 ecr 2064839662], length </text>
+  <text x="28" y="799" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">0</text>
+  <text x="28" y="820" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">00:29:52.080333 IP 10.0.1.2.41728 &gt; 10.0.2.2.9000: Flags [P.], seq 1:7, ack 1, win 126, options [nop,nop,TS val 15110992 ecr 2064839662</text>
+  <text x="28" y="841" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">], length 6</text>
+  <text x="28" y="862" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">00:29:52.080434 IP 10.0.2.2.9000 &gt; 10.0.1.2.41728: Flags [.], ack 7, win 128, options [nop,nop,TS val 2064840665 ecr 15110992], length </text>
+  <text x="28" y="883" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">0</text>
+  <text x="28" y="904" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">00:29:52.080793 IP 10.0.2.2.9000 &gt; 10.0.1.2.41728: Flags [P.], seq 1:7, ack 7, win 128, options [nop,nop,TS val 2064840665 ecr 15110992</text>
+  <text x="28" y="925" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">], length 6</text>
+  <text x="28" y="946" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">00:29:52.080838 IP 10.0.1.2.41728 &gt; 10.0.2.2.9000: Flags [.], ack 7, win 126, options [nop,nop,TS val 15110992 ecr 2064840665], length </text>
+  <text x="28" y="967" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">0</text>
+  <text x="600.0" y="1012" text-anchor="middle" fill="#5c6675" font-size="11">实跑留档 2026-12-02 · 日志原文 src/logs/S04-echo.log · 图中每一行都逐字取自日志</text>
+</svg>

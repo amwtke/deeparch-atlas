@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 740" font-family="JetBrains Mono, Consolas, monospace" font-size="14">
+  <rect width="1200" height="740" fill="#0a0c10"/>
+  <rect x="8" y="8" width="1184" height="724" rx="10" fill="#0d1117" stroke="#30363d"/>
+  <path d="M8,42 L1192,42" stroke="#30363d"/>
+  <circle cx="30" cy="25" r="6" fill="#ff5f56"/><circle cx="50" cy="25" r="6" fill="#ffbd2e"/><circle cx="70" cy="25" r="6" fill="#27c93f"/>
+  <text x="600.0" y="30" text-anchor="middle" fill="#8892a0" font-size="13">Lima 虚拟机 tcp-lab · Ubuntu 26.04 · Linux 7.0.0-38 · root</text>
+  <text x="28" y="64" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 用三个网络命名空间当三台机器：client、router、server。每个都有自己的网卡、IP 和路由表</text>
+  <text x="28" y="85" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns add client</tspan></text>
+  <text x="28" y="106" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns add router</tspan></text>
+  <text x="28" y="127" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns add server</tspan></text>
+  <text x="28" y="148" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 两根虚拟网线：client 的 eth0 接 router 的 eth-c；server 的 eth0 接 router 的 eth-s</text>
+  <text x="28" y="169" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip link add eth0 netns client type veth peer name eth-c netns router</tspan></text>
+  <text x="28" y="190" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip link add eth0 netns server type veth peer name eth-s netns router</tspan></text>
+  <text x="28" y="211" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 配 IP：client 在 10.0.1.0/24 网段，server 在 10.0.2.0/24 网段，router 两边各占一个地址</text>
+  <text x="28" y="232" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip -n client addr add 10.0.1.2/24 dev eth0</tspan></text>
+  <text x="28" y="253" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip -n router addr add 10.0.1.1/24 dev eth-c</tspan></text>
+  <text x="28" y="274" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip -n router addr add 10.0.2.1/24 dev eth-s</tspan></text>
+  <text x="28" y="295" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip -n server addr add 10.0.2.2/24 dev eth0</tspan></text>
+  <text x="28" y="316" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># (七块网卡已用 ip link set ... up 启用，命令从略)</text>
+  <text x="28" y="337" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># client 和 server 各加一条默认路由：不在本网段的包，都交给 router</text>
+  <text x="28" y="358" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip -n client route add default via 10.0.1.1</tspan></text>
+  <text x="28" y="379" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip -n server route add default via 10.0.2.1</tspan></text>
+  <text x="28" y="400" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 让 router 肯转发不是发给自己的包</text>
+  <text x="28" y="421" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec router sysctl -w net.ipv4.ip_forward=1</tspan></text>
+  <text x="28" y="442" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">net.ipv4.ip_forward = 1</text>
+  <text x="28" y="463" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 三台机器各自的网卡和地址</text>
+  <text x="28" y="484" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip -n client -br addr</tspan></text>
+  <text x="28" y="505" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">lo               UNKNOWN        127.0.0.1/8 ::1/128 </text>
+  <text x="28" y="526" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">eth0@if2         UP             10.0.1.2/24 fe80::20ba:1fff:fe62:52da/64 </text>
+  <text x="28" y="547" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip -n router -br addr</tspan></text>
+  <text x="28" y="568" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">lo               UNKNOWN        127.0.0.1/8 ::1/128 </text>
+  <text x="28" y="589" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">eth-c@if2        UP             10.0.1.1/24 fe80::3c5f:d5ff:fe40:4bcc/64 </text>
+  <text x="28" y="610" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">eth-s@if2        UP             10.0.2.1/24 fe80::546f:c8ff:fe29:7d26/64 </text>
+  <text x="28" y="631" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip -n server -br addr</tspan></text>
+  <text x="28" y="652" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">lo               UNKNOWN        127.0.0.1/8 ::1/128 </text>
+  <text x="28" y="673" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">eth0@if3         UP             10.0.2.2/24 fe80::380a:eeff:feea:dfc2/64 </text>
+  <text x="600.0" y="718" text-anchor="middle" fill="#5c6675" font-size="11">实跑留档 2026-12-02 · 日志原文 src/logs/S01-topology.log · 图中每一行都逐字取自日志</text>
+</svg>

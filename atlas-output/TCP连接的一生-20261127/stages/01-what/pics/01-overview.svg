@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 690" font-family="JetBrains Mono, Consolas, monospace" font-size="14">
+  <defs>
+    <marker id="aw" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 z" fill="#e0e6f0"/></marker>
+    <marker id="ao" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 z" fill="#c08040"/></marker>
+    <marker id="ag" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 z" fill="#40c060"/></marker>
+    <marker id="ar" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 z" fill="#c04040"/></marker>
+  </defs>
+  <rect width="1200" height="690" fill="#0a0c10"/>
+  <text x="600" y="36" fill="#e0e6f0" font-size="20" text-anchor="middle" xml:space="preserve">三台机器、五层：一个包怎么走，连接记在哪</text>
+  <text x="600" y="60" fill="#a8b3c2" font-size="13" text-anchor="middle" xml:space="preserve">实验里的三台机器：client 发 hello，经过 router，到 server</text>
+  <rect x="40" y="80" width="380" height="500" rx="10" fill="#0d1117" stroke="#30363d" stroke-width="1.5"/>
+  <text x="230.0" y="104" fill="#e0e6f0" font-size="15" text-anchor="middle" xml:space="preserve">client  10.0.1.2</text>
+  <rect x="460" y="80" width="280" height="500" rx="10" fill="#0d1117" stroke="#30363d" stroke-width="1.5"/>
+  <text x="600.0" y="104" fill="#e0e6f0" font-size="15" text-anchor="middle" xml:space="preserve">router  10.0.1.1 | 10.0.2.1</text>
+  <rect x="780" y="80" width="380" height="500" rx="10" fill="#0d1117" stroke="#30363d" stroke-width="1.5"/>
+  <text x="970.0" y="104" fill="#e0e6f0" font-size="15" text-anchor="middle" xml:space="preserve">server  10.0.2.2</text>
+  <rect x="56" y="120" width="348" height="62" rx="6" fill="#1e3a5f" stroke="#4080c0" stroke-width="1.5"/>
+  <text x="68" y="142" fill="#88c0ff" font-size="14" text-anchor="start" xml:space="preserve">程序</text>
+  <text x="148" y="142" fill="#e0e6f0" font-size="13" text-anchor="start" xml:space="preserve">echo_client</text>
+  <text x="148" y="162" fill="#a8b3c2" font-size="13" text-anchor="start" xml:space="preserve">write(3, &quot;hello\n&quot;, 6)</text>
+  <rect x="56" y="194" width="348" height="62" rx="6" fill="#3a1e5f" stroke="#8040c0" stroke-width="1.5"/>
+  <text x="68" y="216" fill="#c088ff" font-size="14" text-anchor="start" xml:space="preserve">socket 层</text>
+  <text x="148" y="216" fill="#e0e6f0" font-size="13" text-anchor="start" xml:space="preserve">给程序一个 fd</text>
+  <text x="148" y="236" fill="#a8b3c2" font-size="13" text-anchor="start" xml:space="preserve">fd 3 → socket</text>
+  <rect x="56" y="268" width="348" height="100" rx="6" fill="#5f3a1e" stroke="#c08040" stroke-width="1.5"/>
+  <text x="68" y="290" fill="#ffaa55" font-size="14" text-anchor="start" xml:space="preserve">TCP 层</text>
+  <text x="148" y="290" fill="#e0e6f0" font-size="13" text-anchor="start" xml:space="preserve">连接记录(这一端)</text>
+  <text x="148" y="310" fill="#a8b3c2" font-size="13" text-anchor="start" xml:space="preserve">状态 ESTAB</text>
+  <text x="148" y="330" fill="#a8b3c2" font-size="13" text-anchor="start" xml:space="preserve">发到 / 被确认到 / 收到第几个字节</text>
+  <text x="148" y="350" fill="#a8b3c2" font-size="13" text-anchor="start" xml:space="preserve">发送缓冲区 + 接收缓冲区</text>
+  <rect x="56" y="380" width="348" height="76" rx="6" fill="#1e5f3a" stroke="#40c060" stroke-width="1.5"/>
+  <text x="68" y="402" fill="#88ff88" font-size="14" text-anchor="start" xml:space="preserve">IP 层</text>
+  <text x="148" y="402" fill="#e0e6f0" font-size="13" text-anchor="start" xml:space="preserve">查路由表</text>
+  <text x="148" y="422" fill="#a8b3c2" font-size="13" text-anchor="start" xml:space="preserve">去 10.0.2.2：下一跳 10.0.1.1</text>
+  <rect x="56" y="468" width="348" height="62" rx="6" fill="#1e3a5f" stroke="#4080c0" stroke-width="1.5"/>
+  <text x="68" y="490" fill="#88c0ff" font-size="14" text-anchor="start" xml:space="preserve">网卡</text>
+  <text x="148" y="490" fill="#e0e6f0" font-size="13" text-anchor="start" xml:space="preserve">eth0</text>
+  <rect x="796" y="120" width="348" height="62" rx="6" fill="#1e3a5f" stroke="#4080c0" stroke-width="1.5"/>
+  <text x="808" y="142" fill="#88c0ff" font-size="14" text-anchor="start" xml:space="preserve">程序</text>
+  <text x="888" y="142" fill="#e0e6f0" font-size="13" text-anchor="start" xml:space="preserve">echo_server</text>
+  <text x="888" y="162" fill="#a8b3c2" font-size="13" text-anchor="start" xml:space="preserve">read(4, …) = 6</text>
+  <rect x="796" y="194" width="348" height="62" rx="6" fill="#3a1e5f" stroke="#8040c0" stroke-width="1.5"/>
+  <text x="808" y="216" fill="#c088ff" font-size="14" text-anchor="start" xml:space="preserve">socket 层</text>
+  <text x="888" y="216" fill="#e0e6f0" font-size="13" text-anchor="start" xml:space="preserve">给程序一个 fd</text>
+  <text x="888" y="236" fill="#a8b3c2" font-size="13" text-anchor="start" xml:space="preserve">fd 4 → socket</text>
+  <rect x="796" y="268" width="348" height="100" rx="6" fill="#5f3a1e" stroke="#c08040" stroke-width="1.5"/>
+  <text x="808" y="290" fill="#ffaa55" font-size="14" text-anchor="start" xml:space="preserve">TCP 层</text>
+  <text x="888" y="290" fill="#e0e6f0" font-size="13" text-anchor="start" xml:space="preserve">连接记录(这一端)</text>
+  <text x="888" y="310" fill="#a8b3c2" font-size="13" text-anchor="start" xml:space="preserve">状态 ESTAB</text>
+  <text x="888" y="330" fill="#a8b3c2" font-size="13" text-anchor="start" xml:space="preserve">发到 / 被确认到 / 收到第几个字节</text>
+  <text x="888" y="350" fill="#a8b3c2" font-size="13" text-anchor="start" xml:space="preserve">发送缓冲区 + 接收缓冲区</text>
+  <rect x="796" y="380" width="348" height="76" rx="6" fill="#1e5f3a" stroke="#40c060" stroke-width="1.5"/>
+  <text x="808" y="402" fill="#88ff88" font-size="14" text-anchor="start" xml:space="preserve">IP 层</text>
+  <text x="888" y="402" fill="#e0e6f0" font-size="13" text-anchor="start" xml:space="preserve">查路由表</text>
+  <text x="888" y="422" fill="#a8b3c2" font-size="13" text-anchor="start" xml:space="preserve">目的地址是本机：往上交</text>
+  <rect x="796" y="468" width="348" height="62" rx="6" fill="#1e3a5f" stroke="#4080c0" stroke-width="1.5"/>
+  <text x="808" y="490" fill="#88c0ff" font-size="14" text-anchor="start" xml:space="preserve">网卡</text>
+  <text x="888" y="490" fill="#e0e6f0" font-size="13" text-anchor="start" xml:space="preserve">eth0</text>
+  <rect x="476" y="120" width="248" height="248" rx="6" fill="none" stroke="#30363d" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <text x="600.0" y="196" fill="#a8b3c2" font-size="14" text-anchor="middle" xml:space="preserve">这台机器上没有</text>
+  <text x="600.0" y="220" fill="#a8b3c2" font-size="14" text-anchor="middle" xml:space="preserve">这条连接的任何记录</text>
+  <text x="600.0" y="248" fill="#5c6675" font-size="12" text-anchor="middle" xml:space="preserve">ss -tan 查出来是空的</text>
+  <text x="600.0" y="272" fill="#5c6675" font-size="12" text-anchor="middle" xml:space="preserve">它只看每个包头里的目的地址</text>
+  <rect x="476" y="380" width="248" height="76" rx="6" fill="#1e5f3a" stroke="#40c060" stroke-width="1.5"/>
+  <text x="488" y="402" fill="#88ff88" font-size="14" text-anchor="start" xml:space="preserve">IP 层</text>
+  <text x="556" y="402" fill="#e0e6f0" font-size="13" text-anchor="start" xml:space="preserve">查路由表</text>
+  <text x="488" y="424" fill="#a8b3c2" font-size="13" text-anchor="start" xml:space="preserve">去 10.0.2.2：直接从 eth-s 发出</text>
+  <rect x="476" y="468" width="248" height="62" rx="6" fill="#1e3a5f" stroke="#4080c0" stroke-width="1.5"/>
+  <text x="488" y="490" fill="#88c0ff" font-size="14" text-anchor="start" xml:space="preserve">网卡</text>
+  <text x="560" y="506" fill="#e0e6f0" font-size="13" text-anchor="start" xml:space="preserve">eth-c</text>
+  <text x="680" y="506" fill="#e0e6f0" font-size="13" text-anchor="end" xml:space="preserve">eth-s</text>
+  <line x1="404" y1="318" x2="796" y2="318" stroke="#c08040" stroke-width="2" stroke-dasharray="8,5"/>
+  <text x="600" y="222" fill="#a8b3c2" font-size="14" text-anchor="start" xml:space="preserve"></text>
+  <rect x="478" y="303" width="244" height="30" rx="15" fill="#0a0c10" stroke="#c08040" stroke-width="1.2"/>
+  <text x="600" y="323" fill="#ffaa55" font-size="13" text-anchor="middle" xml:space="preserve">连接 = 两端各一份记录</text>
+  <path d="M386,150 L386,556 L550,556 L550,446 L690,446 L690,556 L1126,556 L1126,156" fill="none" stroke="#e0e6f0" stroke-width="2.2" marker-end="url(#aw)"/>
+  <text x="468.0" y="548" fill="#5c6675" font-size="12" text-anchor="middle" xml:space="preserve">虚拟网线</text>
+  <text x="908.0" y="548" fill="#5c6675" font-size="12" text-anchor="middle" xml:space="preserve">虚拟网线</text>
+  <line x1="60" y1="612" x2="110" y2="612" stroke="#e0e6f0" stroke-width="2.2" marker-end="url(#aw)"/>
+  <text x="120" y="617" fill="#a8b3c2" font-size="13" text-anchor="start" xml:space="preserve">一个包走的路：两头走完五层，中间的 router 只到 IP 层</text>
+  <line x1="60" y1="640" x2="110" y2="640" stroke="#c08040" stroke-width="2" stroke-dasharray="8,5"/>
+  <text x="120" y="645" fill="#a8b3c2" font-size="13" text-anchor="start" xml:space="preserve">连接：不是一条线，是两端 TCP 层各存的一份记录，互相对得上</text>
+  <rect x="760" y="632" width="14" height="14" rx="3" fill="#1e3a5f" stroke="#4080c0" stroke-width="1.5"/>
+  <text x="780" y="644" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">程序 / 网卡</text>
+  <rect x="868" y="632" width="14" height="14" rx="3" fill="#3a1e5f" stroke="#8040c0" stroke-width="1.5"/>
+  <text x="888" y="644" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">socket 层</text>
+  <rect x="976" y="632" width="14" height="14" rx="3" fill="#5f3a1e" stroke="#c08040" stroke-width="1.5"/>
+  <text x="996" y="644" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">TCP 层</text>
+  <rect x="1084" y="632" width="14" height="14" rx="3" fill="#1e5f3a" stroke="#40c060" stroke-width="1.5"/>
+  <text x="1104" y="644" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">IP 层</text>
+  <text x="600" y="674" fill="#5c6675" font-size="11" text-anchor="middle" xml:space="preserve">数字和地址取自实跑日志 S02、S04、S05</text>
+</svg>

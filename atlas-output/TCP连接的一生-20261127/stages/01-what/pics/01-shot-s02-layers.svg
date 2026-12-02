@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 761" font-family="JetBrains Mono, Consolas, monospace" font-size="14">
+  <rect width="1200" height="761" fill="#0a0c10"/>
+  <rect x="8" y="8" width="1184" height="745" rx="10" fill="#0d1117" stroke="#30363d"/>
+  <path d="M8,42 L1192,42" stroke="#30363d"/>
+  <circle cx="30" cy="25" r="6" fill="#ff5f56"/><circle cx="50" cy="25" r="6" fill="#ffbd2e"/><circle cx="70" cy="25" r="6" fill="#27c93f"/>
+  <text x="600.0" y="30" text-anchor="middle" fill="#8892a0" font-size="13">Lima 虚拟机 tcp-lab · Ubuntu 26.04 · Linux 7.0.0-38 · root</text>
+  <text x="28" y="64" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 1. IP 层：查路由表，决定下一步交给谁</text>
+  <text x="28" y="85" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip -n client route</tspan></text>
+  <text x="28" y="106" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">default via 10.0.1.1 dev eth0 </text>
+  <text x="28" y="127" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">10.0.1.0/24 dev eth0 proto kernel scope link src 10.0.1.2 </text>
+  <text x="28" y="148" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip -n client route get 10.0.2.2</tspan></text>
+  <text x="28" y="169" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">10.0.2.2 via 10.0.1.1 dev eth0 src 10.0.1.2 uid 0 </text>
+  <text x="28" y="190" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">    cache </text>
+  <text x="28" y="211" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip -n router route</tspan></text>
+  <text x="28" y="232" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">10.0.1.0/24 dev eth-c proto kernel scope link src 10.0.1.1 </text>
+  <text x="28" y="253" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">10.0.2.0/24 dev eth-s proto kernel scope link src 10.0.2.1 </text>
+  <text x="28" y="274" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip -n router route get 10.0.2.2</tspan></text>
+  <text x="28" y="295" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">10.0.2.2 dev eth-s src 10.0.2.1 uid 0 </text>
+  <text x="28" y="316" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">    cache </text>
+  <text x="28" y="337" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 从 client ping server。留意 ttl：发出时是 64，每经过一台路由器减 1</text>
+  <text x="28" y="358" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec client ping -c 2 10.0.2.2</tspan></text>
+  <text x="28" y="379" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">PING 10.0.2.2 (10.0.2.2) 56(84) bytes of data.</text>
+  <text x="28" y="400" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">64 bytes from 10.0.2.2: icmp_seq=1 ttl=63 time=0.078 ms</text>
+  <text x="28" y="421" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">64 bytes from 10.0.2.2: icmp_seq=2 ttl=63 time=0.134 ms</text>
+  <text x="28" y="442" xml:space="preserve" style="white-space:pre" fill="#a8b3c2"></text>
+  <text x="28" y="463" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">--- 10.0.2.2 ping statistics ---</text>
+  <text x="28" y="484" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">2 packets transmitted, 2 received, 0% packet loss, time 1012ms</text>
+  <text x="28" y="505" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">rtt min/avg/max/mdev = 0.078/0.106/0.134/0.028 ms</text>
+  <text x="28" y="526" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 2. 端口：客户端的端口由内核从这个范围里临时挑一个</text>
+  <text x="28" y="547" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">sysctl net.ipv4.ip_local_port_range</tspan></text>
+  <text x="28" y="568" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">net.ipv4.ip_local_port_range = 32768    60999</text>
+  <text x="28" y="589" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 3. 给程序和管理员留的可调参数</text>
+  <text x="28" y="610" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">sysctl net.ipv4.tcp_rmem net.ipv4.tcp_wmem</tspan></text>
+  <text x="28" y="631" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">net.ipv4.tcp_rmem = 4096        131072  30545152</text>
+  <text x="28" y="652" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">net.ipv4.tcp_wmem = 4096        16384   4194304</text>
+  <text x="28" y="673" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">sysctl -a 2&gt;/dev/null | grep -c &#x27;^net\.ipv4\.tcp_&#x27;</tspan></text>
+  <text x="28" y="694" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">92</text>
+  <text x="600.0" y="739" text-anchor="middle" fill="#5c6675" font-size="11">实跑留档 2026-12-02 · 日志原文 src/logs/S02-layers.log · 图中每一行都逐字取自日志</text>
+</svg>

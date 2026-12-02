@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 719" font-family="JetBrains Mono, Consolas, monospace" font-size="14">
+  <rect width="1200" height="719" fill="#0a0c10"/>
+  <rect x="8" y="8" width="1184" height="703" rx="10" fill="#0d1117" stroke="#30363d"/>
+  <path d="M8,42 L1192,42" stroke="#30363d"/>
+  <circle cx="30" cy="25" r="6" fill="#ff5f56"/><circle cx="50" cy="25" r="6" fill="#ffbd2e"/><circle cx="70" cy="25" r="6" fill="#27c93f"/>
+  <text x="600.0" y="30" text-anchor="middle" fill="#8892a0" font-size="13">Lima 虚拟机 tcp-lab · Ubuntu 26.04 · Linux 7.0.0-38 · root</text>
+  <text x="28" y="64" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 让客户端的标准输入结束(相当于在键盘上按 Ctrl-D)，客户端会调用 close</text>
+  <text x="28" y="85" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">date +%H:%M:%S.%N</tspan></text>
+  <text x="28" y="106" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">00:30:30.719586593</text>
+  <text x="28" y="127" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">exec 9&gt;&amp;-</tspan></text>
+  <text x="28" y="148" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 客户端新增的系统调用</text>
+  <text x="28" y="169" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">tail -n +11 out/client.strace</tspan></text>
+  <text x="28" y="190" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">00:30:29.661148 read(0, &quot;&quot;, 4096)       = 0 &lt;1.059387&gt;</text>
+  <text x="28" y="211" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">00:30:30.720628 close(3)                = 0 &lt;0.000170&gt;</text>
+  <text x="28" y="232" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">00:30:30.721022 +++ exited with 0 +++</text>
+  <text x="28" y="253" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 服务端新增的系统调用</text>
+  <text x="28" y="274" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">tail -n +9 out/server.strace</tspan></text>
+  <text x="28" y="295" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">00:30:29.661078 read(4, &quot;&quot;, 1024)       = 0 &lt;1.059807&gt;</text>
+  <text x="28" y="316" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">00:30:30.720945 close(4)                = 0 &lt;0.000126&gt;</text>
+  <text x="28" y="337" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">00:30:30.721121 accept(3, NULL, NULL</text>
+  <text x="28" y="358" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># router 上看到的包</text>
+  <text x="28" y="379" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">tail -n +19 out/cap-router.txt</tspan></text>
+  <text x="28" y="400" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">00:30:30.720736 IP 10.0.1.2.41728 &gt; 10.0.2.2.9000: Flags [F.], seq 21, ack 21, win 126, options [nop,nop,TS val 15149632 ecr 2064878246</text>
+  <text x="28" y="421" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">], length 0</text>
+  <text x="28" y="442" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">00:30:30.721006 IP 10.0.2.2.9000 &gt; 10.0.1.2.41728: Flags [F.], seq 21, ack 22, win 128, options [nop,nop,TS val 2064879306 ecr 15149632</text>
+  <text x="28" y="463" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">], length 0</text>
+  <text x="28" y="484" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">00:30:30.721040 IP 10.0.1.2.41728 &gt; 10.0.2.2.9000: Flags [.], ack 22, win 126, options [nop,nop,TS val 15149633 ecr 2064879306], length</text>
+  <text x="28" y="505" xml:space="preserve" style="white-space:pre" fill="#a8b3c2"> 0</text>
+  <text x="28" y="526" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 关闭之后，两台机器上还有没有这条连接的记录</text>
+  <text x="28" y="547" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec client ss -tan</tspan></text>
+  <text x="28" y="568" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">State     Recv-Q Send-Q Local Address:Port  Peer Address:Port</text>
+  <text x="28" y="589" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">TIME-WAIT 0      0           10.0.1.2:41728     10.0.2.2:9000</text>
+  <text x="28" y="610" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec server ss -tan</tspan></text>
+  <text x="28" y="631" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">State  Recv-Q Send-Q Local Address:Port Peer Address:Port</text>
+  <text x="28" y="652" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">LISTEN 0      16           0.0.0.0:9000      0.0.0.0:*   </text>
+  <text x="600.0" y="697" text-anchor="middle" fill="#5c6675" font-size="11">实跑留档 2026-12-02 · 日志原文 src/logs/S07-close.log · 图中每一行都逐字取自日志</text>
+</svg>

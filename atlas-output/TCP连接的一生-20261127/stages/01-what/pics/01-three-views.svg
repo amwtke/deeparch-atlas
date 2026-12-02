@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" font-family="JetBrains Mono, Consolas, monospace" font-size="14">
+  <defs>
+    <marker id="aw" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 z" fill="#e0e6f0"/></marker>
+    <marker id="ao" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 z" fill="#c08040"/></marker>
+    <marker id="ag" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 z" fill="#40c060"/></marker>
+    <marker id="ar" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 z" fill="#c04040"/></marker>
+  </defs>
+  <rect width="1200" height="800" fill="#0a0c10"/>
+  <text x="600" y="36" fill="#e0e6f0" font-size="20" text-anchor="middle" xml:space="preserve">一次收发，三处同时看：程序、网线、程序</text>
+  <text x="600" y="60" fill="#a8b3c2" font-size="13" text-anchor="middle" xml:space="preserve">时间从上往下。数字取自实跑日志 S03、S04(时刻是 00:29 分的秒数)</text>
+  <rect x="20" y="80" width="350" height="690" rx="10" fill="#0d1117" stroke="#30363d" stroke-width="1.5"/>
+  <rect x="830" y="80" width="350" height="690" rx="10" fill="#0d1117" stroke="#30363d" stroke-width="1.5"/>
+  <text x="195" y="104" fill="#88c0ff" font-size="14" text-anchor="middle" xml:space="preserve">client 程序做的系统调用</text>
+  <text x="1005" y="104" fill="#88c0ff" font-size="14" text-anchor="middle" xml:space="preserve">server 程序做的系统调用</text>
+  <text x="600" y="104" fill="#ffaa55" font-size="14" text-anchor="middle" xml:space="preserve">router 上抓到的包</text>
+  <line x1="395" y1="116" x2="395" y2="760" stroke="#30363d" stroke-width="2"/>
+  <line x1="805" y1="116" x2="805" y2="760" stroke="#30363d" stroke-width="2"/>
+  <text x="395" y="778" fill="#5c6675" font-size="12" text-anchor="middle" xml:space="preserve">client 内核</text>
+  <text x="805" y="778" fill="#5c6675" font-size="12" text-anchor="middle" xml:space="preserve">server 内核</text>
+  <rect x="844" y="122" width="322" height="28" rx="5" fill="#1e3a5f" stroke="#4080c0" stroke-width="1.5"/>
+  <text x="854" y="140" fill="#e0e6f0" font-size="12.5" text-anchor="start" xml:space="preserve">48.029  socket() = 3</text>
+  <rect x="844" y="156" width="322" height="28" rx="5" fill="#1e3a5f" stroke="#4080c0" stroke-width="1.5"/>
+  <text x="854" y="174" fill="#e0e6f0" font-size="12.5" text-anchor="start" xml:space="preserve">48.029  bind(3, 0.0.0.0:9000) = 0</text>
+  <rect x="844" y="190" width="322" height="28" rx="5" fill="#1e3a5f" stroke="#4080c0" stroke-width="1.5"/>
+  <text x="854" y="208" fill="#e0e6f0" font-size="12.5" text-anchor="start" xml:space="preserve">48.030  listen(3, 16) = 0</text>
+  <rect x="844" y="224" width="322" height="46" rx="5" fill="#3a1e5f" stroke="#8040c0" stroke-width="1.5"/>
+  <text x="854" y="242" fill="#e0e6f0" font-size="12.5" text-anchor="start" xml:space="preserve">48.030  accept(3, …)  开始等</text>
+  <text x="854" y="261" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">等了 3.047622 秒才返回 4</text>
+  <text x="600" y="262" fill="#e0e6f0" font-size="13" text-anchor="middle" xml:space="preserve">① 建立连接：3 个包，共 95 微秒</text>
+  <rect x="34" y="272" width="322" height="28" rx="5" fill="#1e3a5f" stroke="#4080c0" stroke-width="1.5"/>
+  <text x="44" y="290" fill="#e0e6f0" font-size="12.5" text-anchor="start" xml:space="preserve">51.077  socket() = 3</text>
+  <rect x="34" y="306" width="322" height="46" rx="5" fill="#3a1e5f" stroke="#8040c0" stroke-width="1.5"/>
+  <text x="44" y="324" fill="#e0e6f0" font-size="12.5" text-anchor="start" xml:space="preserve">51.077  connect(3, 10.0.2.2:9000)</text>
+  <text x="44" y="343" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">0.000318 秒后返回 0</text>
+  <line x1="399" y1="300" x2="799" y2="300" stroke="#c08040" stroke-width="1.8" marker-end="url(#ao)"/>
+  <text x="600" y="293" fill="#ffaa55" font-size="12.5" text-anchor="middle" xml:space="preserve">[S]  seq 3528754874</text>
+  <text x="600" y="315" fill="#5c6675" font-size="11" text-anchor="middle" xml:space="preserve">51.077686</text>
+  <line x1="801" y1="338" x2="401" y2="338" stroke="#c08040" stroke-width="1.8" marker-end="url(#ao)"/>
+  <text x="600" y="331" fill="#ffaa55" font-size="12.5" text-anchor="middle" xml:space="preserve">[S.]  seq 2105014217, ack 3528754875</text>
+  <text x="600" y="353" fill="#5c6675" font-size="11" text-anchor="middle" xml:space="preserve">51.077750</text>
+  <line x1="399" y1="376" x2="799" y2="376" stroke="#c08040" stroke-width="1.8" marker-end="url(#ao)"/>
+  <text x="600" y="369" fill="#ffaa55" font-size="12.5" text-anchor="middle" xml:space="preserve">[.]  ack 1</text>
+  <text x="600" y="391" fill="#5c6675" font-size="11" text-anchor="middle" xml:space="preserve">51.077781</text>
+  <rect x="844" y="292" width="322" height="46" rx="5" fill="#3a1e5f" stroke="#8040c0" stroke-width="1.5"/>
+  <text x="854" y="310" fill="#e0e6f0" font-size="12.5" text-anchor="start" xml:space="preserve">51.077  accept 返回 4</text>
+  <text x="854" y="329" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">4 = 这条连接的 fd</text>
+  <rect x="844" y="354" width="322" height="28" rx="5" fill="#1e3a5f" stroke="#4080c0" stroke-width="1.5"/>
+  <text x="854" y="372" fill="#e0e6f0" font-size="12.5" text-anchor="start" xml:space="preserve">51.077  read(4, …)  开始等</text>
+  <text x="600" y="428" fill="#e0e6f0" font-size="13" text-anchor="middle" xml:space="preserve">② client 发 6 个字节：2 个包</text>
+  <rect x="34" y="444" width="322" height="46" rx="5" fill="#1e5f3a" stroke="#40c060" stroke-width="1.5"/>
+  <text x="44" y="462" fill="#e0e6f0" font-size="12.5" text-anchor="start" xml:space="preserve">52.080  write(3, &quot;hello\n&quot;, 6) = 6</text>
+  <text x="44" y="481" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">0.000429 秒后返回</text>
+  <line x1="399" y1="466" x2="799" y2="466" stroke="#40c060" stroke-width="1.8" marker-end="url(#ag)"/>
+  <text x="600" y="459" fill="#88ff88" font-size="12.5" text-anchor="middle" xml:space="preserve">[P.]  seq 1:7, ack 1, length 6</text>
+  <text x="600" y="481" fill="#5c6675" font-size="11" text-anchor="middle" xml:space="preserve">52.080333</text>
+  <line x1="801" y1="504" x2="401" y2="504" stroke="#c08040" stroke-width="1.8" marker-end="url(#ao)"/>
+  <text x="600" y="497" fill="#ffaa55" font-size="12.5" text-anchor="middle" xml:space="preserve">[.]  ack 7</text>
+  <text x="600" y="519" fill="#5c6675" font-size="11" text-anchor="middle" xml:space="preserve">52.080434</text>
+  <rect x="844" y="444" width="322" height="46" rx="5" fill="#1e5f3a" stroke="#40c060" stroke-width="1.5"/>
+  <text x="854" y="462" fill="#e0e6f0" font-size="12.5" text-anchor="start" xml:space="preserve">52.080  read(4, &quot;hello\n&quot;, 1024) = 6</text>
+  <text x="854" y="481" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">一共等了 1.002640 秒</text>
+  <text x="600" y="556" fill="#e0e6f0" font-size="13" text-anchor="middle" xml:space="preserve">③ server 回 6 个字节：2 个包</text>
+  <rect x="844" y="572" width="322" height="28" rx="5" fill="#1e5f3a" stroke="#40c060" stroke-width="1.5"/>
+  <text x="854" y="590" fill="#e0e6f0" font-size="12.5" text-anchor="start" xml:space="preserve">52.080  write(4, &quot;hello\n&quot;, 6) = 6</text>
+  <line x1="801" y1="594" x2="401" y2="594" stroke="#40c060" stroke-width="1.8" marker-end="url(#ag)"/>
+  <text x="600" y="587" fill="#88ff88" font-size="12.5" text-anchor="middle" xml:space="preserve">[P.]  seq 1:7, ack 7, length 6</text>
+  <text x="600" y="609" fill="#5c6675" font-size="11" text-anchor="middle" xml:space="preserve">52.080793</text>
+  <line x1="399" y1="632" x2="799" y2="632" stroke="#c08040" stroke-width="1.8" marker-end="url(#ao)"/>
+  <text x="600" y="625" fill="#ffaa55" font-size="12.5" text-anchor="middle" xml:space="preserve">[.]  ack 7</text>
+  <text x="600" y="647" fill="#5c6675" font-size="11" text-anchor="middle" xml:space="preserve">52.080838</text>
+  <rect x="34" y="572" width="322" height="46" rx="5" fill="#1e5f3a" stroke="#40c060" stroke-width="1.5"/>
+  <text x="44" y="590" fill="#e0e6f0" font-size="12.5" text-anchor="start" xml:space="preserve">52.080  read(3, &quot;hello\n&quot;, 1024) = 6</text>
+  <text x="44" y="609" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">0.000223 秒后返回</text>
+  <rect x="34" y="634" width="322" height="46" rx="5" fill="#1e3a5f" stroke="#4080c0" stroke-width="1.5"/>
+  <text x="44" y="652" fill="#e0e6f0" font-size="12.5" text-anchor="start" xml:space="preserve">52.081  write(1, &quot;echo: hello\n&quot;, 12)</text>
+  <text x="44" y="671" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">打印到屏幕</text>
+  <rect x="420" y="664" width="360" height="92" rx="8" fill="#0d1117" stroke="#30363d" stroke-width="1.5"/>
+  <text x="434" y="686" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">seq 1:7  = 这个包带的是第 1 到第 6 个字节</text>
+  <text x="434" y="706" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">ack 7    = 7 之前的都收到了，下一个要第 7 个</text>
+  <text x="434" y="726" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">[S] 开始  [P] 带数据  [.] 确认  [F] 结束</text>
+  <text x="434" y="746" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">两个方向各编各的号，都从 1 数起</text>
+</svg>
