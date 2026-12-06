@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 572" font-family="JetBrains Mono, Consolas, monospace" font-size="14">
+  <rect width="1200" height="572" fill="#0a0c10"/>
+  <rect x="8" y="8" width="1184" height="556" rx="10" fill="#0d1117" stroke="#30363d"/>
+  <path d="M8,42 L1192,42" stroke="#30363d"/>
+  <circle cx="30" cy="25" r="6" fill="#ff5f56"/><circle cx="50" cy="25" r="6" fill="#ffbd2e"/><circle cx="70" cy="25" r="6" fill="#27c93f"/>
+  <text x="600.0" y="30" text-anchor="middle" fill="#8892a0" font-size="13">Lima 虚拟机 tcp-lab · Ubuntu 26.04 · Linux 7.0.0-38 · root · W3-tcp-slow-reader(2/2)</text>
+  <text x="28" y="64" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">python3 winsum.py /lab/why/logs/W3-tcp-slow-reader.csv</tspan></text>
+  <text x="28" y="85" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">抽样 94 次。对方报的(snd_wnd)：0 ~ 51696 字节；自己试的(cwnd × mss)：34752 ~ 124528 字节</text>
+  <text x="28" y="106" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">  对方报的更小：86 次(其中报 0 的 56 次)；自己试的更小：8 次；定时器是 persist 的 66 次</text>
+  <text x="28" y="127" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 握手时双方各报的倍数(wscale)</text>
+  <text x="28" y="148" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">grep -o &#x27;Flags \[S.*&#x27; out/tcp.txt | sed -E &#x27;s/TS val [0-9]+ ecr [0-9]+,//&#x27;</tspan></text>
+  <text x="28" y="169" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">Flags [S], seq 877578714, win 64240, options [mss 1460,sackOK,nop,wscale 9], length 0</text>
+  <text x="28" y="190" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">Flags [S.], seq 2826536163, ack 877578715, win 65160, options [mss 1460,sackOK,nop,wscale 1], length 0</text>
+  <text x="28" y="211" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># win 0 一共出现了几次</text>
+  <text x="28" y="232" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">grep -c &#x27;win 0,&#x27; out/tcp.txt</tspan></text>
+  <text x="28" y="253" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">26</text>
+  <text x="28" y="274" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 对方报 0 之后发生了什么：抓包里第 74 到 80 行(去掉 options 那一段)</text>
+  <text x="28" y="295" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">sed -n &#x27;74,80p&#x27; out/tcp.txt | sed -E &#x27;s/, options \[[^]]*\]//&#x27;</tspan></text>
+  <text x="28" y="316" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">23:59:06.374603 IP 10.0.1.2.56518 &gt; 10.0.2.2.9000: Flags [P.], seq 171399:172293, ack 1, win 126, length 894</text>
+  <text x="28" y="337" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">23:59:06.398065 IP 10.0.2.2.9000 &gt; 10.0.1.2.56518: Flags [.], ack 172293, win 0, length 0</text>
+  <text x="28" y="358" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">23:59:06.638454 IP 10.0.1.2.56518 &gt; 10.0.2.2.9000: Flags [.], ack 1, win 126, length 0</text>
+  <text x="28" y="379" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">23:59:06.661285 IP 10.0.2.2.9000 &gt; 10.0.1.2.56518: Flags [.], ack 172293, win 0, length 0</text>
+  <text x="28" y="400" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">23:59:06.750458 IP 10.0.2.2.9000 &gt; 10.0.1.2.56518: Flags [.], ack 172293, win 25451, length 0</text>
+  <text x="28" y="421" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">23:59:06.750508 IP 10.0.1.2.56518 &gt; 10.0.2.2.9000: Flags [P.], seq 172293:176637, ack 1, win 126, length 4344</text>
+  <text x="28" y="442" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">23:59:06.750524 IP 10.0.1.2.56518 &gt; 10.0.2.2.9000: Flags [P.], seq 176637:180981, ack 1, win 126, length 4344</text>
+  <text x="28" y="463" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 发送方那个不带数据的包(对方报 0 之后，从 client 发出、length 0)一共有几个</text>
+  <text x="28" y="484" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">awk &#x27;/win 0,/{z=NR} z==NR-1 &amp;&amp; /&gt; 10.0.2.2.9000: Flags \[\.\]/ &amp;&amp; /length 0$/&#x27; out/tcp.txt | wc -l</tspan></text>
+  <text x="28" y="505" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">16</text>
+  <text x="600.0" y="550" text-anchor="middle" fill="#5c6675" font-size="11">实跑留档 2026-12-04 · 日志原文 src/logs/W3-tcp-slow-reader.log(第 2/2 张) · 图中每一行都逐字取自日志</text>
+</svg>

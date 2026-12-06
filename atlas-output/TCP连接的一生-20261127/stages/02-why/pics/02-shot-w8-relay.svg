@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 593" font-family="JetBrains Mono, Consolas, monospace" font-size="14">
+  <rect width="1200" height="593" fill="#0a0c10"/>
+  <rect x="8" y="8" width="1184" height="577" rx="10" fill="#0d1117" stroke="#30363d"/>
+  <path d="M8,42 L1192,42" stroke="#30363d"/>
+  <circle cx="30" cy="25" r="6" fill="#ff5f56"/><circle cx="50" cy="25" r="6" fill="#ffbd2e"/><circle cx="70" cy="25" r="6" fill="#27c93f"/>
+  <text x="600.0" y="30" text-anchor="middle" fill="#8892a0" font-size="13">Lima 虚拟机 tcp-lab · Ubuntu 26.04 · Linux 7.0.0-38 · root</text>
+  <text x="28" y="64" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 在上游和下游之间加一个中间环节，照着第二篇的窄路做：每秒只转 119 个，最多存 20 个。下游不限速。一共 1000 个</text>
+  <text x="28" y="85" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 一、中间环节也用 request 向上游报余量：先要 20 个，每转走 1 个再要 1 个</text>
+  <text x="28" y="106" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">java RsDemo.java relay 1000</tspan></text>
+  <text x="28" y="127" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">  0.004 秒 [上游] 收到 request(20)，额度 0 → 20</text>
+  <text x="28" y="148" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">  0.007 秒 [上游] 已发出 20 个，额度用完，停下等</text>
+  <text x="28" y="169" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">  0.010 秒 [上游] 收到 request(1)，额度 0 → 1</text>
+  <text x="28" y="190" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">  0.010 秒 [上游] 已发出 21 个，额度用完，停下等</text>
+  <text x="28" y="211" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">  0.020 秒 [上游] 收到 request(1)，额度 0 → 1</text>
+  <text x="28" y="232" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">  1.008 秒 [每秒] 第 1 秒：上游发出 138 个；中间现在存着 20 个，累计丢掉 0 个；下游收到 118 个</text>
+  <text x="28" y="253" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">  2.000 秒 [每秒] 第 2 秒：上游发出 119 个；中间现在存着 20 个，累计丢掉 0 个；下游收到 119 个</text>
+  <text x="28" y="274" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">  3.001 秒 [每秒] 第 3 秒：上游发出 119 个；中间现在存着 20 个，累计丢掉 0 个；下游收到 119 个</text>
+  <text x="28" y="295" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">  4.000 秒 [每秒] 第 4 秒：上游发出 119 个；中间现在存着 20 个，累计丢掉 0 个；下游收到 119 个</text>
+  <text x="28" y="316" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">  4.999 秒 [每秒] 第 5 秒：上游发出 119 个；中间现在存着 20 个，累计丢掉 0 个；下游收到 119 个</text>
+  <text x="28" y="337" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">  6.000 秒 [每秒] 第 6 秒：上游发出 119 个；中间现在存着 20 个，累计丢掉 0 个；下游收到 119 个</text>
+  <text x="28" y="358" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">  7.000 秒 [每秒] 第 7 秒：上游发出 119 个；中间现在存着 20 个，累计丢掉 0 个；下游收到 119 个</text>
+  <text x="28" y="379" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">  8.001 秒 [每秒] 第 8 秒：上游发出 119 个；中间现在存着 20 个，累计丢掉 0 个；下游收到 119 个</text>
+  <text x="28" y="400" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">  8.413 秒 [结果] 上游发出 1000 个，最后一个在第 8.238 秒发出；因为额度用完停了 980 次，合计 8.22 秒</text>
+  <text x="28" y="421" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">  8.416 秒 [结果] 中间环节转走 1000 个，丢掉 0 个，最多同时存着 20 个；下游收到 1000 个，用了 8.41 秒</text>
+  <text x="28" y="442" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 二、中间环节不报余量(一上来就要 Long.MAX_VALUE)，存不下就丢</text>
+  <text x="28" y="463" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">java RsDemo.java relay-drop 1000</tspan></text>
+  <text x="28" y="484" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">  0.003 秒 [上游] 收到 request(Long.MAX_VALUE)，额度 0 → 不设上限</text>
+  <text x="28" y="505" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">  0.174 秒 [结果] 上游发出 1000 个，最后一个在第 0.007 秒发出；因为额度用完停了 0 次，合计 0.00 秒</text>
+  <text x="28" y="526" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">  0.176 秒 [结果] 中间环节转走 20 个，丢掉 980 个，最多同时存着 20 个；下游收到 20 个，用了 0.17 秒</text>
+  <text x="600.0" y="571" text-anchor="middle" fill="#5c6675" font-size="11">实跑留档 2026-12-06 · 日志原文 src/logs/W8-relay.log · 图中每一行都逐字取自日志</text>
+</svg>

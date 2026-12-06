@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 593" font-family="JetBrains Mono, Consolas, monospace" font-size="14">
+  <rect width="1200" height="593" fill="#0a0c10"/>
+  <rect x="8" y="8" width="1184" height="577" rx="10" fill="#0d1117" stroke="#30363d"/>
+  <path d="M8,42 L1192,42" stroke="#30363d"/>
+  <circle cx="30" cy="25" r="6" fill="#ff5f56"/><circle cx="50" cy="25" r="6" fill="#ffbd2e"/><circle cx="70" cy="25" r="6" fill="#27c93f"/>
+  <text x="600.0" y="30" text-anchor="middle" fill="#8892a0" font-size="13">Lima 虚拟机 tcp-lab · Ubuntu 26.04 · Linux 7.0.0-38 · root</text>
+  <text x="28" y="64" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># (链路恢复原样：不丢包，不加延迟，不限速)</text>
+  <text x="28" y="85" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 一、本篇的程序(第 1 版)传一遍文件。在 client 的网卡上抓接收方回来的第一个包，-x 把整个 IP 包的字节打出来</text>
+  <text x="28" y="106" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec server python3 recv.py --level 1 out.txt &amp;</tspan></text>
+  <text x="28" y="127" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec client python3 send.py --level 1 data.txt 10.0.2.2</tspan></text>
+  <text x="28" y="148" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[发送方] 发完：1000 块，发出 1001 个包(其中重发 0 个)，用时 0.04 秒</text>
+  <text x="28" y="169" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[接收方] 收到 1001 个包，写下 1000 块，用时 0.04 秒。收到结束包</text>
+  <text x="28" y="190" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec client tcpdump -n -x -c 1 -i eth0 udp src port 9000</tspan></text>
+  <text x="28" y="211" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">21:18:49.282282 IP 10.0.2.2.9000 &gt; 10.0.1.2.5000: UDP, length 9</text>
+  <text x="28" y="232" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">        0x0000:  4500 0025 1592 4000 3f11 0f33 0a00 0202</text>
+  <text x="28" y="253" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">        0x0010:  0a00 0102 2328 1388 0011 1726 4100 0000</text>
+  <text x="28" y="274" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">        0x0020:  0100 0000 00</text>
+  <text x="28" y="295" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 二、换成内核的 TCP 传 6 个字节。抓 server 回来的、只带 ACK 标志的第一个包</text>
+  <text x="28" y="316" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec server python3 tcpone.py listen &amp;</tspan></text>
+  <text x="28" y="337" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec client python3 tcpone.py send 10.0.2.2</tspan></text>
+  <text x="28" y="358" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[发送方] 用 TCP 发出 6 个字节</text>
+  <text x="28" y="379" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[接收方] 读到 b&#x27;hello\n&#x27;</text>
+  <text x="28" y="400" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec client tcpdump -n -x -c 1 -i eth0 &#x27;tcp src port 9000 and tcp[tcpflags] == tcp-ack&#x27;</tspan></text>
+  <text x="28" y="421" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">21:18:51.288528 IP 10.0.2.2.9000 &gt; 10.0.1.2.35902: Flags [.], ack 731095207, win 128, options [nop,nop,TS val 1726696582 ecr 1403509134</text>
+  <text x="28" y="442" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">], length 0</text>
+  <text x="28" y="463" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">        0x0000:  4500 0034 55ef 4000 3f06 ced1 0a00 0202</text>
+  <text x="28" y="484" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">        0x0010:  0a00 0102 2328 8c3e 889a 5d49 2b93 a0a7</text>
+  <text x="28" y="505" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">        0x0020:  8010 0080 172a 0000 0101 080a 66eb 4c86</text>
+  <text x="28" y="526" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">        0x0030:  53a7 d98e</text>
+  <text x="600.0" y="571" text-anchor="middle" fill="#5c6675" font-size="11">实跑留档 2026-12-04 · 日志原文 src/logs/E10-ack-bytes.log · 图中每一行都逐字取自日志</text>
+</svg>

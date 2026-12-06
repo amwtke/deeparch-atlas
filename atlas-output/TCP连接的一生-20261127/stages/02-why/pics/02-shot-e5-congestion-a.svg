@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 908" font-family="JetBrains Mono, Consolas, monospace" font-size="14">
+  <rect width="1200" height="908" fill="#0a0c10"/>
+  <rect x="8" y="8" width="1184" height="892" rx="10" fill="#0d1117" stroke="#30363d"/>
+  <path d="M8,42 L1192,42" stroke="#30363d"/>
+  <circle cx="30" cy="25" r="6" fill="#ff5f56"/><circle cx="50" cy="25" r="6" fill="#ffbd2e"/><circle cx="70" cy="25" r="6" fill="#27c93f"/>
+  <text x="600.0" y="30" text-anchor="middle" fill="#8892a0" font-size="13">Lima 虚拟机 tcp-lab · Ubuntu 26.04 · Linux 7.0.0-38 · root · E5-congestion(1/2)</text>
+  <text x="28" y="64" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># router 通往 server 的那段变成一条窄路：每秒 1 兆比特(大约 119 个包)，最多排 20 个包，排不下就丢</text>
+  <text x="28" y="85" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec router tc qdisc add dev eth-s root netem delay 10ms rate 1mbit limit 20</tspan></text>
+  <text x="28" y="106" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec router tc qdisc add dev eth-c root netem delay 10ms</tspan></text>
+  <text x="28" y="127" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 第 4 版，一个程序自己传</text>
+  <text x="28" y="148" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec server python3 recv.py --level 4 out.txt &amp;</tspan></text>
+  <text x="28" y="169" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec client python3 send.py --level 4 data.txt 10.0.2.2</tspan></text>
+  <text x="28" y="190" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[发送方] 发完：1000 块，发出 1353 个包(其中重发 352 个)，用时 130.33 秒，最后的等待时间 0.324 秒</text>
+  <text x="28" y="211" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[接收方] 收到 1001 个包，写下 1000 块，丢掉重复的 0 个，存不下丢掉 0 个，用时 130.32 秒。收到结束包</text>
+  <text x="28" y="232" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># router 这块网卡上的统计：dropped 是排不下丢掉的包数</text>
+  <text x="28" y="253" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec router tc -s qdisc show dev eth-s | sed -n 2p</tspan></text>
+  <text x="28" y="274" xml:space="preserve" style="white-space:pre" fill="#a8b3c2"> Sent 1051373 bytes 1008 pkt (dropped 352, overlimits 0 requeues 0) </text>
+  <text x="28" y="295" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 第 4 版，两个程序同时传(甲用端口 9000，乙用 9001)</text>
+  <text x="28" y="316" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec router tc qdisc add dev eth-s root netem delay 10ms rate 1mbit limit 20</tspan></text>
+  <text x="28" y="337" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec router tc qdisc add dev eth-c root netem delay 10ms</tspan></text>
+  <text x="28" y="358" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec server python3 recv.py --level 4 --port 9000 --name 甲的接收方 out-a.txt &amp;</tspan></text>
+  <text x="28" y="379" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec server python3 recv.py --level 4 --port 9001 --name 乙的接收方 out-b.txt &amp;</tspan></text>
+  <text x="28" y="400" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec client python3 send.py --level 4 --sport 5000 --port 9000 --name 甲 data.txt 10.0.2.2 &amp;</tspan></text>
+  <text x="28" y="421" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec client python3 send.py --level 4 --sport 5001 --port 9001 --name 乙 data.txt 10.0.2.2 &amp;</tspan></text>
+  <text x="28" y="442" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[甲] 发完：1000 块，发出 1373 个包(其中重发 372 个)，用时 125.37 秒，最后的等待时间 0.323 秒</text>
+  <text x="28" y="463" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[乙] 发完：1000 块，发出 1353 个包(其中重发 352 个)，用时 130.99 秒，最后的等待时间 0.323 秒</text>
+  <text x="28" y="484" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[甲的接收方] 收到 1001 个包，写下 1000 块，丢掉重复的 0 个，存不下丢掉 0 个，用时 125.36 秒。收到结束包</text>
+  <text x="28" y="505" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[乙的接收方] 收到 1001 个包，写下 1000 块，丢掉重复的 0 个，存不下丢掉 0 个，用时 130.97 秒。收到结束包</text>
+  <text x="28" y="526" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">cmp data.txt out-a.txt &amp;&amp; cmp data.txt out-b.txt &amp;&amp; echo 两份都和原文件一样</tspan></text>
+  <text x="28" y="547" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">两份都和原文件一样</text>
+  <text x="28" y="568" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec router tc -s qdisc show dev eth-s | sed -n 2p</tspan></text>
+  <text x="28" y="589" xml:space="preserve" style="white-space:pre" fill="#a8b3c2"> Sent 2102438 bytes 2010 pkt (dropped 724, overlimits 0 requeues 0) </text>
+  <text x="28" y="610" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 第 5 版：发送方自己再加一个上限，没丢包慢慢加，丢了包就降下来。先一个程序自己传</text>
+  <text x="28" y="631" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec router tc qdisc add dev eth-s root netem delay 10ms rate 1mbit limit 20</tspan></text>
+  <text x="28" y="652" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec router tc qdisc add dev eth-c root netem delay 10ms</tspan></text>
+  <text x="28" y="673" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec server python3 recv.py --level 4 out.txt &amp;</tspan></text>
+  <text x="28" y="694" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec client python3 send.py --level 5 data.txt 10.0.2.2</tspan></text>
+  <text x="28" y="715" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[发送方] 发完：1000 块，发出 1027 个包(其中重发 26 个)，用时 15.31 秒，最后的等待时间 0.117 秒</text>
+  <text x="28" y="736" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[接收方] 收到 1001 个包，写下 1000 块，丢掉重复的 0 个，存不下丢掉 0 个，用时 15.30 秒。收到结束包</text>
+  <text x="28" y="757" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec router tc -s qdisc show dev eth-s | sed -n 2p</tspan></text>
+  <text x="28" y="778" xml:space="preserve" style="white-space:pre" fill="#a8b3c2"> Sent 1051093 bytes 1002 pkt (dropped 26, overlimits 0 requeues 0) </text>
+  <text x="28" y="799" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 第 5 版，两个程序同时传</text>
+  <text x="28" y="820" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec router tc qdisc add dev eth-s root netem delay 10ms rate 1mbit limit 20</tspan></text>
+  <text x="28" y="841" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec router tc qdisc add dev eth-c root netem delay 10ms</tspan></text>
+  <text x="600.0" y="886" text-anchor="middle" fill="#5c6675" font-size="11">实跑留档 2026-12-03 · 日志原文 src/logs/E5-congestion.log(第 1/2 张) · 图中每一行都逐字取自日志</text>
+</svg>

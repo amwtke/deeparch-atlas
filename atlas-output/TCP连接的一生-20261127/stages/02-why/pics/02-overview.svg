@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" font-family="JetBrains Mono, Consolas, monospace" font-size="14">
+  <defs>
+    <marker id="aw" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 z" fill="#e0e6f0"/></marker>
+    <marker id="ao" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 z" fill="#c08040"/></marker>
+    <marker id="ag" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 z" fill="#40c060"/></marker>
+    <marker id="ar" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 z" fill="#c04040"/></marker>
+  </defs>
+  <rect width="1200" height="720" fill="#0a0c10"/>
+  <text x="600" y="36" fill="#e0e6f0" font-size="20" text-anchor="middle" xml:space="preserve">八步：一个只会发包的程序，坏一次补一次</text>
+  <text x="600" y="60" fill="#a8b3c2" font-size="13" text-anchor="middle" xml:space="preserve">每一行：这一步实测坏成什么样 → 补了什么办法 → 记下哪条绕不过去的硬条件</text>
+  <text x="72" y="106" fill="#e0e6f0" font-size="14" text-anchor="start" xml:space="preserve">步</text>
+  <text x="230" y="106" fill="#ff8888" font-size="14" text-anchor="start" xml:space="preserve">坏在哪(实测)</text>
+  <text x="638" y="106" fill="#88ff88" font-size="14" text-anchor="start" xml:space="preserve">补的办法</text>
+  <text x="966" y="106" fill="#c088ff" font-size="14" text-anchor="start" xml:space="preserve">硬条件</text>
+  <rect x="64" y="118" width="150" height="58" rx="6" fill="#0d1117" stroke="#30363d" stroke-width="1.5"/>
+  <text x="74" y="142" fill="#a8b3c2" font-size="13" text-anchor="start" xml:space="preserve">第 1 步</text>
+  <text x="74" y="162" fill="#e0e6f0" font-size="14" text-anchor="start" xml:space="preserve">丢包</text>
+  <rect x="222" y="118" width="400" height="58" rx="6" fill="#5f1e1e" stroke="#c04040" stroke-width="1.5"/>
+  <rect x="630" y="118" width="320" height="58" rx="6" fill="#1e5f3a" stroke="#40c060" stroke-width="1.5"/>
+  <rect x="958" y="118" width="218" height="58" rx="6" fill="#3a1e5f" stroke="#8040c0" stroke-width="1.5"/>
+  <text x="232" y="142" fill="#ff8888" font-size="12.5" text-anchor="start" xml:space="preserve">链路丢 5% 的包：1000 块只收到 950 块，</text>
+  <text x="232" y="162" fill="#ff8888" font-size="12.5" text-anchor="start" xml:space="preserve">发送方和接收方都以为传完了</text>
+  <text x="640" y="142" fill="#88ff88" font-size="12.5" text-anchor="start" xml:space="preserve">包带编号；对方回确认；</text>
+  <text x="640" y="162" fill="#88ff88" font-size="12.5" text-anchor="start" xml:space="preserve">等不到确认就重发</text>
+  <text x="968" y="152" fill="#c088ff" font-size="12.5" text-anchor="start" xml:space="preserve">C1·发包带上指纹</text>
+  <rect x="64" y="184" width="150" height="58" rx="6" fill="#0d1117" stroke="#30363d" stroke-width="1.5"/>
+  <text x="74" y="208" fill="#a8b3c2" font-size="13" text-anchor="start" xml:space="preserve">第 2 步</text>
+  <text x="74" y="228" fill="#e0e6f0" font-size="14" text-anchor="start" xml:space="preserve">重复和乱序</text>
+  <rect x="222" y="184" width="400" height="58" rx="6" fill="#5f1e1e" stroke="#c04040" stroke-width="1.5"/>
+  <rect x="630" y="184" width="320" height="58" rx="6" fill="#1e5f3a" stroke="#40c060" stroke-width="1.5"/>
+  <rect x="958" y="184" width="218" height="58" rx="6" fill="#3a1e5f" stroke="#8040c0" stroke-width="1.5"/>
+  <text x="232" y="208" fill="#ff8888" font-size="12.5" text-anchor="start" xml:space="preserve">确认丢了引起重发：文件多出 52 行；</text>
+  <text x="232" y="228" fill="#ff8888" font-size="12.5" text-anchor="start" xml:space="preserve">后发的包先到：文件里的行号乱了</text>
+  <text x="640" y="208" fill="#88ff88" font-size="12.5" text-anchor="start" xml:space="preserve">接收方只按编号顺序往下写：</text>
+  <text x="640" y="228" fill="#88ff88" font-size="12.5" text-anchor="start" xml:space="preserve">重复的丢掉，提前到的先存着</text>
+  <text x="968" y="218" fill="#c088ff" font-size="12.5" text-anchor="start" xml:space="preserve">C2·到的次序不保证</text>
+  <rect x="64" y="250" width="150" height="58" rx="6" fill="#0d1117" stroke="#30363d" stroke-width="1.5"/>
+  <text x="74" y="274" fill="#a8b3c2" font-size="13" text-anchor="start" xml:space="preserve">第 3 步</text>
+  <text x="74" y="294" fill="#e0e6f0" font-size="14" text-anchor="start" xml:space="preserve">等多久重发</text>
+  <rect x="222" y="250" width="400" height="58" rx="6" fill="#5f1e1e" stroke="#c04040" stroke-width="1.5"/>
+  <rect x="630" y="250" width="320" height="58" rx="6" fill="#1e5f3a" stroke="#40c060" stroke-width="1.5"/>
+  <rect x="958" y="250" width="218" height="58" rx="6" fill="#3a1e5f" stroke="#8040c0" stroke-width="1.5"/>
+  <text x="232" y="274" fill="#ff8888" font-size="12.5" text-anchor="start" xml:space="preserve">固定等 0.2 秒：近的链路上传了 10.74 秒；</text>
+  <text x="232" y="294" fill="#ff8888" font-size="12.5" text-anchor="start" xml:space="preserve">远的链路上每个包都发了两遍</text>
+  <text x="640" y="274" fill="#88ff88" font-size="12.5" text-anchor="start" xml:space="preserve">边传边量往返时间(近的链路 0.64 秒)；</text>
+  <text x="640" y="294" fill="#88ff88" font-size="12.5" text-anchor="start" xml:space="preserve">超时一次，等待时间加倍</text>
+  <text x="968" y="284" fill="#c088ff" font-size="12.5" text-anchor="start" xml:space="preserve">C3·延迟不可预知</text>
+  <rect x="64" y="316" width="150" height="58" rx="6" fill="#0d1117" stroke="#30363d" stroke-width="1.5"/>
+  <text x="74" y="340" fill="#a8b3c2" font-size="13" text-anchor="start" xml:space="preserve">第 4 步</text>
+  <text x="74" y="360" fill="#e0e6f0" font-size="14" text-anchor="start" xml:space="preserve">对方来不及收</text>
+  <rect x="222" y="316" width="400" height="58" rx="6" fill="#5f1e1e" stroke="#c04040" stroke-width="1.5"/>
+  <rect x="630" y="316" width="320" height="58" rx="6" fill="#1e5f3a" stroke="#40c060" stroke-width="1.5"/>
+  <rect x="958" y="316" width="218" height="58" rx="6" fill="#3a1e5f" stroke="#8040c0" stroke-width="1.5"/>
+  <text x="232" y="340" fill="#ff8888" font-size="12.5" text-anchor="start" xml:space="preserve">全速发：链路没丢包，接收方内核丢了 305 个；</text>
+  <text x="232" y="360" fill="#ff8888" font-size="12.5" text-anchor="start" xml:space="preserve">接收方写盘慢：60 秒只确认了 134 块</text>
+  <text x="640" y="340" fill="#88ff88" font-size="12.5" text-anchor="start" xml:space="preserve">接收方在确认里报“还能收多少”，</text>
+  <text x="640" y="360" fill="#88ff88" font-size="12.5" text-anchor="start" xml:space="preserve">发送方不超过它(10.76 秒传完，一个不丢)</text>
+  <text x="968" y="350" fill="#c088ff" font-size="12.5" text-anchor="start" xml:space="preserve">C4·对方能收多少只有对方知道</text>
+  <rect x="64" y="382" width="150" height="58" rx="6" fill="#0d1117" stroke="#30363d" stroke-width="1.5"/>
+  <text x="74" y="406" fill="#a8b3c2" font-size="13" text-anchor="start" xml:space="preserve">第 5 步</text>
+  <text x="74" y="426" fill="#e0e6f0" font-size="14" text-anchor="start" xml:space="preserve">路上挤</text>
+  <rect x="222" y="382" width="400" height="58" rx="6" fill="#5f1e1e" stroke="#c04040" stroke-width="1.5"/>
+  <rect x="630" y="382" width="320" height="58" rx="6" fill="#1e5f3a" stroke="#40c060" stroke-width="1.5"/>
+  <rect x="958" y="382" width="218" height="58" rx="6" fill="#3a1e5f" stroke="#8040c0" stroke-width="1.5"/>
+  <text x="232" y="406" fill="#ff8888" font-size="12.5" text-anchor="start" xml:space="preserve">窄路每秒只过 119 个包：1 MB 传了 130.33 秒，</text>
+  <text x="232" y="426" fill="#ff8888" font-size="12.5" text-anchor="start" xml:space="preserve">路由器丢了 352 个</text>
+  <text x="640" y="406" fill="#88ff88" font-size="12.5" text-anchor="start" xml:space="preserve">发送方自己试探：没丢包慢慢加，</text>
+  <text x="640" y="426" fill="#88ff88" font-size="12.5" text-anchor="start" xml:space="preserve">丢了包就降下来(15.31 秒，丢 26 个)</text>
+  <text x="968" y="416" fill="#c088ff" font-size="12.5" text-anchor="start" xml:space="preserve">C5·路上容量没人报</text>
+  <rect x="64" y="448" width="150" height="58" rx="6" fill="#0d1117" stroke="#30363d" stroke-width="1.5"/>
+  <text x="74" y="472" fill="#a8b3c2" font-size="13" text-anchor="start" xml:space="preserve">第 6 步</text>
+  <text x="74" y="492" fill="#e0e6f0" font-size="14" text-anchor="start" xml:space="preserve">开头和结尾</text>
+  <rect x="222" y="448" width="400" height="58" rx="6" fill="#5f1e1e" stroke="#c04040" stroke-width="1.5"/>
+  <rect x="630" y="448" width="320" height="58" rx="6" fill="#1e5f3a" stroke="#40c060" stroke-width="1.5"/>
+  <rect x="958" y="448" width="218" height="58" rx="6" fill="#3a1e5f" stroke="#8040c0" stroke-width="1.5"/>
+  <text x="232" y="472" fill="#ff8888" font-size="12.5" text-anchor="start" xml:space="preserve">一个迟到的旧包被写进了文件第 31 行；</text>
+  <text x="232" y="492" fill="#ff8888" font-size="12.5" text-anchor="start" xml:space="preserve">结束包丢了：分不清“传完了”和“对方死了”</text>
+  <text x="640" y="472" fill="#88ff88" font-size="12.5" text-anchor="start" xml:space="preserve">握手：互报一个随机的起始编号；</text>
+  <text x="640" y="492" fill="#88ff88" font-size="12.5" text-anchor="start" xml:space="preserve">结束包也编号、也要等确认</text>
+  <text x="968" y="482" fill="#c088ff" font-size="12.5" text-anchor="start" xml:space="preserve">C6·两端只能靠包对齐状态</text>
+  <rect x="64" y="514" width="150" height="58" rx="6" fill="#0d1117" stroke="#30363d" stroke-width="1.5"/>
+  <text x="74" y="538" fill="#a8b3c2" font-size="13" text-anchor="start" xml:space="preserve">第 7 步</text>
+  <text x="74" y="558" fill="#e0e6f0" font-size="14" text-anchor="start" xml:space="preserve">程序不在场</text>
+  <rect x="222" y="514" width="400" height="58" rx="6" fill="#5f1e1e" stroke="#c04040" stroke-width="1.5"/>
+  <rect x="630" y="514" width="320" height="58" rx="6" fill="#1e5f3a" stroke="#40c060" stroke-width="1.5"/>
+  <rect x="958" y="514" width="218" height="58" rx="6" fill="#3a1e5f" stroke="#8040c0" stroke-width="1.5"/>
+  <text x="232" y="538" fill="#ff8888" font-size="12.5" text-anchor="start" xml:space="preserve">发送方被杀：从那一刻起一个包都不再发；</text>
+  <text x="232" y="558" fill="#ff8888" font-size="12.5" text-anchor="start" xml:space="preserve">接收方暂停 2 秒：对方白白重发 2 次</text>
+  <text x="640" y="538" fill="#88ff88" font-size="12.5" text-anchor="start" xml:space="preserve">连接的记录和定时器不放在进程里，</text>
+  <text x="640" y="558" fill="#88ff88" font-size="12.5" text-anchor="start" xml:space="preserve">放进内核</text>
+  <text x="968" y="548" fill="#c088ff" font-size="12.5" text-anchor="start" xml:space="preserve">C7·进程不一定在场</text>
+  <rect x="64" y="580" width="150" height="58" rx="6" fill="#0d1117" stroke="#30363d" stroke-width="1.5"/>
+  <text x="74" y="604" fill="#a8b3c2" font-size="13" text-anchor="start" xml:space="preserve">第 8 步</text>
+  <text x="74" y="624" fill="#e0e6f0" font-size="14" text-anchor="start" xml:space="preserve">一台机器上很多程序</text>
+  <rect x="222" y="580" width="400" height="58" rx="6" fill="#5f1e1e" stroke="#c04040" stroke-width="1.5"/>
+  <rect x="630" y="580" width="320" height="58" rx="6" fill="#1e5f3a" stroke="#40c060" stroke-width="1.5"/>
+  <rect x="958" y="580" width="218" height="58" rx="6" fill="#3a1e5f" stroke="#8040c0" stroke-width="1.5"/>
+  <text x="232" y="604" fill="#ff8888" font-size="12.5" text-anchor="start" xml:space="preserve">发给 A 的包，B 也收到了一份；两个程序</text>
+  <text x="232" y="624" fill="#ff8888" font-size="12.5" text-anchor="start" xml:space="preserve">都不降速：各传 25 秒，路由器丢 18729 个</text>
+  <text x="640" y="604" fill="#88ff88" font-size="12.5" text-anchor="start" xml:space="preserve">包给谁、发多快，由所有程序都经过的</text>
+  <text x="640" y="624" fill="#88ff88" font-size="12.5" text-anchor="start" xml:space="preserve">那一层来定</text>
+  <text x="968" y="614" fill="#c088ff" font-size="12.5" text-anchor="start" xml:space="preserve">C8·一台机器上很多程序</text>
+  <path d="M52,118 L44,118 L44,506 L52,506" fill="none" stroke="#c08040" stroke-width="2"/>
+  <path d="M52,514 L44,514 L44,638 L52,638" fill="none" stroke="#4080c0" stroke-width="2"/>
+  <text transform="translate(30,312.0) rotate(-90)" fill="#ffaa55" font-size="13" text-anchor="middle">为什么要有这些办法</text>
+  <text transform="translate(30,576.0) rotate(-90)" fill="#88c0ff" font-size="13" text-anchor="middle">为什么放进内核</text>
+  <text x="64" y="664" fill="#ffaa55" font-size="13" text-anchor="start" xml:space="preserve">前六步补出来的六个办法，合起来就是 TCP 的形状；后两步说明这六个办法为什么不留在程序里。</text>
+  <text x="64" y="686" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">数字取自 src/logs/ 的 E1 ~ E8。实验程序的重发办法很简单，绝对时间比真正的 TCP 差得多，看的是每一步前后的变化。</text>
+</svg>

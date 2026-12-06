@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1013" font-family="JetBrains Mono, Consolas, monospace" font-size="14">
+  <rect width="1200" height="1013" fill="#0a0c10"/>
+  <rect x="8" y="8" width="1184" height="997" rx="10" fill="#0d1117" stroke="#30363d"/>
+  <path d="M8,42 L1192,42" stroke="#30363d"/>
+  <circle cx="30" cy="25" r="6" fill="#ff5f56"/><circle cx="50" cy="25" r="6" fill="#ffbd2e"/><circle cx="70" cy="25" r="6" fill="#27c93f"/>
+  <text x="600.0" y="30" text-anchor="middle" fill="#8892a0" font-size="13">Lima 虚拟机 tcp-lab · Ubuntu 26.04 · Linux 7.0.0-38 · root · E6-start-end(1/2)</text>
+  <text x="28" y="64" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># (链路恢复原样：不丢包，不加延迟，不限速)</text>
+  <text x="28" y="85" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 一、迟到的旧包。接收方先起来等着；这时到了一个旧包(用 stale.py 模拟)；然后才开始真正的传输</text>
+  <text x="28" y="106" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec server python3 recv.py --level 4 out.txt &amp;</tspan></text>
+  <text x="28" y="127" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec client python3 stale.py 10.0.2.2</tspan></text>
+  <text x="28" y="148" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[旧包] 发出 1 个编号 30 的数据包，内容是上一次传输的第 30 块</text>
+  <text x="28" y="169" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec client python3 send.py --level 5 data.txt 10.0.2.2</tspan></text>
+  <text x="28" y="190" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[发送方] 发完：1000 块，发出 1001 个包(其中重发 0 个)，用时 0.01 秒，最后的等待时间 0.010 秒</text>
+  <text x="28" y="211" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[接收方] 收到 1002 个包，写下 1000 块，丢掉重复的 1 个，存不下丢掉 0 个，用时 0.37 秒。收到结束包</text>
+  <text x="28" y="232" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">cmp data.txt out.txt &amp;&amp; echo 两个文件一样</tspan></text>
+  <text x="28" y="253" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">data.txt out.txt differ: char 30006, line 31</text>
+  <text x="28" y="274" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 原文件和收到的文件的第 31 行(行号 0030)各是什么</text>
+  <text x="28" y="295" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">sed -n 31p data.txt | cut -c1-40</tspan></text>
+  <text x="28" y="316" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">0030 eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee</text>
+  <text x="28" y="337" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">sed -n 31p out.txt | cut -c1-40</tspan></text>
+  <text x="28" y="358" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">0030 OLD-OLD-OLD-OLD-OLD-OLD-OLD-OLD-OLD</text>
+  <text x="28" y="379" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 第 6 版：开始前先握手，起始编号随机。旧包来两次：握手之前一次，传到一半再一次</text>
+  <text x="28" y="400" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec server python3 recv.py --level 6 --rate 400 out.txt &amp;</tspan></text>
+  <text x="28" y="421" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec client python3 stale.py 10.0.2.2</tspan></text>
+  <text x="28" y="442" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[旧包] 发出 1 个编号 30 的数据包，内容是上一次传输的第 30 块</text>
+  <text x="28" y="463" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec client python3 send.py --level 6 data.txt 10.0.2.2 &amp;</tspan></text>
+  <text x="28" y="484" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec client python3 stale.py 10.0.2.2</tspan></text>
+  <text x="28" y="505" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[旧包] 发出 1 个编号 30 的数据包，内容是上一次传输的第 30 块</text>
+  <text x="28" y="526" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[发送方] 发完：1000 块，发出 1001 个包(其中重发 0 个)，用时 2.84 秒，最后的等待时间 0.010 秒</text>
+  <text x="28" y="547" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[接收方] 收到 1057 个包，写下 1000 块，丢掉重复或不属于这次传输的 2 个，存不下丢掉 0 个，用时 4.35 秒。收到结束包，编号对得上，文件完整</text>
+  <text x="28" y="568" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">cmp data.txt out.txt &amp;&amp; echo 两个文件一样</tspan></text>
+  <text x="28" y="589" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">两个文件一样</text>
+  <text x="28" y="610" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 二、结尾。让 router 把类型是 F(结束)的包全部丢掉，别的包照常转发</text>
+  <text x="28" y="631" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec router nft add rule ip lab drops udp dport 9000 @th,64,8 0x46 drop</tspan></text>
+  <text x="28" y="652" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 第 5 版：结束包只发一次</text>
+  <text x="28" y="673" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec server python3 recv.py --level 4 out.txt &amp;</tspan></text>
+  <text x="28" y="694" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec client python3 send.py --level 5 data.txt 10.0.2.2</tspan></text>
+  <text x="28" y="715" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[发送方] 发完：1000 块，发出 1001 个包(其中重发 0 个)，用时 0.01 秒，最后的等待时间 0.010 秒</text>
+  <text x="28" y="736" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[接收方] 收到 1000 个包，写下 1000 块，丢掉重复的 0 个，存不下丢掉 0 个，用时 0.01 秒。等了 3 秒没有新包，不等了</text>
+  <text x="28" y="757" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">cmp data.txt out.txt &amp;&amp; echo 两个文件一样</tspan></text>
+  <text x="28" y="778" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">两个文件一样</text>
+  <text x="28" y="799" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 对照：不丢结束包，但传到一半把发送方杀掉(接收方每秒写 200 块，2 秒后杀)</text>
+  <text x="28" y="820" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec router nft flush chain ip lab drops</tspan></text>
+  <text x="28" y="841" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec server python3 recv.py --level 4 --rate 200 out.txt &amp;</tspan></text>
+  <text x="28" y="862" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec client python3 send.py --level 5 data.txt 10.0.2.2 &amp;</tspan></text>
+  <text x="28" y="883" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">pkill -9 -f send.py</tspan></text>
+  <text x="28" y="904" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[接收方] 收到 429 个包，写下 393 块，丢掉重复的 0 个，存不下丢掉 0 个，用时 2.31 秒。等了 3 秒没有新包，不等了</text>
+  <text x="28" y="925" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 第 6 版：结束包也编号、也要等确认。先把结束包丢 1.5 秒，再放行</text>
+  <text x="28" y="946" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec router nft add rule ip lab drops udp dport 9000 @th,64,8 0x46 drop</tspan></text>
+  <text x="600.0" y="991" text-anchor="middle" fill="#5c6675" font-size="11">实跑留档 2026-12-03 · 日志原文 src/logs/E6-start-end.log(第 1/2 张) · 图中每一行都逐字取自日志</text>
+</svg>

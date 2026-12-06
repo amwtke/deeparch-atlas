@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 614" font-family="JetBrains Mono, Consolas, monospace" font-size="14">
+  <rect width="1200" height="614" fill="#0a0c10"/>
+  <rect x="8" y="8" width="1184" height="598" rx="10" fill="#0d1117" stroke="#30363d"/>
+  <path d="M8,42 L1192,42" stroke="#30363d"/>
+  <circle cx="30" cy="25" r="6" fill="#ff5f56"/><circle cx="50" cy="25" r="6" fill="#ffbd2e"/><circle cx="70" cy="25" r="6" fill="#27c93f"/>
+  <text x="600.0" y="30" text-anchor="middle" fill="#8892a0" font-size="13">Lima 虚拟机 tcp-lab · Ubuntu 26.04 · Linux 7.0.0-38 · root</text>
+  <text x="28" y="64" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">uname -sr</tspan></text>
+  <text x="28" y="85" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">Linux 7.0.0-38-generic</text>
+  <text x="28" y="106" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">python3 --version</tspan></text>
+  <text x="28" y="127" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">Python 3.14.4</text>
+  <text x="28" y="148" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 三台机器和第一篇相同：client 10.0.1.2 —— router —— server 10.0.2.2</text>
+  <text x="28" y="169" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec client ping -c 2 -q 10.0.2.2 | tail -1</tspan></text>
+  <text x="28" y="190" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">rtt min/avg/max/mdev = 0.088/0.105/0.122/0.017 ms</text>
+  <text x="28" y="211" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 要传的文件：1000 行，每行正好 1000 字节，行首 4 位是行号</text>
+  <text x="28" y="232" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">python3 mkdata.py data.txt</tspan></text>
+  <text x="28" y="253" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">wc -lc data.txt</tspan></text>
+  <text x="28" y="274" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">   1000 1000000 data.txt</text>
+  <text x="28" y="295" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">cut -c1-24 data.txt | head -3</tspan></text>
+  <text x="28" y="316" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">0000 aaaaaaaaaaaaaaaaaaa</text>
+  <text x="28" y="337" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">0001 bbbbbbbbbbbbbbbbbbb</text>
+  <text x="28" y="358" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">0002 ccccccccccccccccccc</text>
+  <text x="28" y="379" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 第 0 版：文件切成 1000 字节一块，一块一个 UDP 包，直接发</text>
+  <text x="28" y="400" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec server python3 recv.py --level 0 out.txt &amp;</tspan></text>
+  <text x="28" y="421" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec client python3 send.py --level 0 data.txt 10.0.2.2</tspan></text>
+  <text x="28" y="442" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[发送方] 发完：1000 块，发出 1001 个包，用时 1.21 秒</text>
+  <text x="28" y="463" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[接收方] 收到 1001 个包，写下 1000 块，用时 1.21 秒。收到结束包</text>
+  <text x="28" y="484" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">wc -lc out.txt</tspan></text>
+  <text x="28" y="505" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">   1000 1000000 out.txt</text>
+  <text x="28" y="526" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">cmp data.txt out.txt &amp;&amp; echo 两个文件一样</tspan></text>
+  <text x="28" y="547" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">两个文件一样</text>
+  <text x="600.0" y="592" text-anchor="middle" fill="#5c6675" font-size="11">实跑留档 2026-12-03 · 日志原文 src/logs/E0-base.log · 图中每一行都逐字取自日志</text>
+</svg>

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 551" font-family="JetBrains Mono, Consolas, monospace" font-size="14">
+  <rect width="1200" height="551" fill="#0a0c10"/>
+  <rect x="8" y="8" width="1184" height="535" rx="10" fill="#0d1117" stroke="#30363d"/>
+  <path d="M8,42 L1192,42" stroke="#30363d"/>
+  <circle cx="30" cy="25" r="6" fill="#ff5f56"/><circle cx="50" cy="25" r="6" fill="#ffbd2e"/><circle cx="70" cy="25" r="6" fill="#27c93f"/>
+  <text x="600.0" y="30" text-anchor="middle" fill="#8892a0" font-size="13">Lima 虚拟机 tcp-lab · Ubuntu 26.04 · Linux 7.0.0-38 · root · E6-start-end(2/2)</text>
+  <text x="28" y="64" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec server python3 recv.py --level 6 out.txt &amp;</tspan></text>
+  <text x="28" y="85" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec client python3 send.py --level 6 --trace data.txt 10.0.2.2 &amp;</tspan></text>
+  <text x="28" y="106" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec router nft flush chain ip lab drops</tspan></text>
+  <text x="28" y="127" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[发送方]   +  0.023 秒 重发第 1000 块(第 1 次)，这次等了 0.010 秒</text>
+  <text x="28" y="148" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[发送方]   +  0.048 秒 重发第 1000 块(第 2 次)，这次等了 0.020 秒</text>
+  <text x="28" y="169" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[发送方]   +  0.090 秒 重发第 1000 块(第 3 次)，这次等了 0.040 秒</text>
+  <text x="28" y="190" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[发送方]   +  0.175 秒 重发第 1000 块(第 4 次)，这次等了 0.080 秒</text>
+  <text x="28" y="211" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[发送方]   +  0.340 秒 重发第 1000 块(第 5 次)，这次等了 0.160 秒</text>
+  <text x="28" y="232" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[发送方]   +  0.663 秒 重发第 1000 块(第 6 次)，这次等了 0.320 秒</text>
+  <text x="28" y="253" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[发送方]   +  1.304 秒 重发第 1000 块(第 7 次)，这次等了 0.640 秒</text>
+  <text x="28" y="274" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[发送方]   +  2.585 秒 重发第 1000 块(第 8 次)，这次等了 1.280 秒</text>
+  <text x="28" y="295" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[发送方] 发完：1000 块，发出 1009 个包(其中重发 8 个)，用时 2.59 秒，最后的等待时间 0.010 秒</text>
+  <text x="28" y="316" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[接收方] 收到 1002 个包，写下 1000 块，丢掉重复或不属于这次传输的 0 个，存不下丢掉 0 个，用时 2.59 秒。收到结束包，编号对得上，文件完整</text>
+  <text x="28" y="337" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">cmp data.txt out.txt &amp;&amp; echo 两个文件一样</tspan></text>
+  <text x="28" y="358" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">两个文件一样</text>
+  <text x="28" y="379" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 第 6 版，同样传到一半把发送方杀掉</text>
+  <text x="28" y="400" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec server python3 recv.py --level 6 --rate 200 out.txt &amp;</tspan></text>
+  <text x="28" y="421" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec client python3 send.py --level 6 data.txt 10.0.2.2 &amp;</tspan></text>
+  <text x="28" y="442" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">pkill -9 -f send.py</tspan></text>
+  <text x="28" y="463" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[接收方] 收到 432 个包，写下 395 块，丢掉重复或不属于这次传输的 0 个，存不下丢掉 0 个，用时 2.31 秒。等了 3 秒没有新包，不等了；对方没</text>
+  <text x="28" y="484" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">有说发完，文件不完整</text>
+  <text x="600.0" y="529" text-anchor="middle" fill="#5c6675" font-size="11">实跑留档 2026-12-03 · 日志原文 src/logs/E6-start-end.log(第 2/2 张) · 图中每一行都逐字取自日志</text>
+</svg>

@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 929" font-family="JetBrains Mono, Consolas, monospace" font-size="14">
+  <rect width="1200" height="929" fill="#0a0c10"/>
+  <rect x="8" y="8" width="1184" height="913" rx="10" fill="#0d1117" stroke="#30363d"/>
+  <path d="M8,42 L1192,42" stroke="#30363d"/>
+  <circle cx="30" cy="25" r="6" fill="#ff5f56"/><circle cx="50" cy="25" r="6" fill="#ffbd2e"/><circle cx="70" cy="25" r="6" fill="#27c93f"/>
+  <text x="600.0" y="30" text-anchor="middle" fill="#8892a0" font-size="13">Lima 虚拟机 tcp-lab · Ubuntu 26.04 · Linux 7.0.0-38 · root · E4-flow(1/2)</text>
+  <text x="28" y="64" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 链路不丢包、不加延迟。把第 0 版里每发一个包停 1 毫秒去掉，全速发</text>
+  <text x="28" y="85" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># (链路恢复原样：不丢包，不加延迟，不限速)</text>
+  <text x="28" y="106" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec server python3 recv.py --level 0 out.txt &amp;</tspan></text>
+  <text x="28" y="127" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec client python3 send.py --level 0 --pace 0 data.txt 10.0.2.2</tspan></text>
+  <text x="28" y="148" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[发送方] 发完：1000 块，发出 1001 个包，用时 0.00 秒</text>
+  <text x="28" y="169" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[接收方] 收到 696 个包，写下 695 块，用时 0.00 秒。收到结束包</text>
+  <text x="28" y="190" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">wc -lc out.txt</tspan></text>
+  <text x="28" y="211" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">   695 695000 out.txt</text>
+  <text x="28" y="232" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># server 这台机器的内核，从这次传输开始到现在的 UDP 计数：收下多少个包，因为缓冲区满丢了多少个</text>
+  <text x="28" y="253" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec server nstat -z UdpInDatagrams UdpRcvbufErrors</tspan></text>
+  <text x="28" y="274" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">#kernel</text>
+  <text x="28" y="295" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">UdpInDatagrams                  696                0.0</text>
+  <text x="28" y="316" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">UdpRcvbufErrors                 305                0.0</text>
+  <text x="28" y="337" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 下面用第 3 版的发送方。接收方加 --rate 100：每秒只能往盘上写 100 块</text>
+  <text x="28" y="358" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 同时在路上最多 32 个包</text>
+  <text x="28" y="379" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec server python3 recv.py --level 2 --rate 100 out.txt &amp;</tspan></text>
+  <text x="28" y="400" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec client python3 send.py --level 3 --window 32 data.txt 10.0.2.2</tspan></text>
+  <text x="28" y="421" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[发送方] 发完：1000 块，发出 1001 个包(其中重发 0 个)，用时 11.90 秒，最后的等待时间 0.386 秒</text>
+  <text x="28" y="442" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[接收方] 收到 1001 个包，写下 1000 块，丢掉重复的 0 个，用时 11.90 秒。收到结束包</text>
+  <text x="28" y="463" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec server nstat -z UdpInDatagrams UdpRcvbufErrors</tspan></text>
+  <text x="28" y="484" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">#kernel</text>
+  <text x="28" y="505" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">UdpInDatagrams                  1001               0.0</text>
+  <text x="28" y="526" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">UdpRcvbufErrors                 0                  0.0</text>
+  <text x="28" y="547" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 同时在路上最多 256 个包(限时 60 秒)</text>
+  <text x="28" y="568" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">timeout 60 ip netns exec server python3 recv.py --level 2 --rate 100 out.txt &amp;</tspan></text>
+  <text x="28" y="589" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">timeout 60 ip netns exec client python3 send.py --level 3 --window 256 data.txt 10.0.2.2</tspan></text>
+  <text x="28" y="610" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[发送方] 被中止：1000 块里只确认了 134 块，已发出 431 个包(其中重发 41 个)，用时 59.96 秒</text>
+  <text x="28" y="631" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[接收方] 收到 245 个包，写下 134 块，丢掉重复的 0 个，用时 59.08 秒。被中止</text>
+  <text x="28" y="652" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec server nstat -z UdpInDatagrams UdpRcvbufErrors</tspan></text>
+  <text x="28" y="673" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">#kernel</text>
+  <text x="28" y="694" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">UdpInDatagrams                  245                0.0</text>
+  <text x="28" y="715" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">UdpRcvbufErrors                 186                0.0</text>
+  <text x="28" y="736" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 那就一直用 32？换成远的链路(来回 0.3 秒)，接收方不限速</text>
+  <text x="28" y="757" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec router tc qdisc add dev eth-s root netem delay 150ms</tspan></text>
+  <text x="28" y="778" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec router tc qdisc add dev eth-c root netem delay 150ms</tspan></text>
+  <text x="28" y="799" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec server python3 recv.py --level 2 out.txt &amp;</tspan></text>
+  <text x="28" y="820" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec client python3 send.py --level 3 --window 32 data.txt 10.0.2.2</tspan></text>
+  <text x="28" y="841" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[发送方] 发完：1000 块，发出 1006 个包(其中重发 5 个)，用时 9.81 秒，最后的等待时间 0.308 秒</text>
+  <text x="28" y="862" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[接收方] 收到 1006 个包，写下 1000 块，丢掉重复的 5 个，用时 9.81 秒。收到结束包</text>
+  <text x="600.0" y="907" text-anchor="middle" fill="#5c6675" font-size="11">实跑留档 2026-12-03 · 日志原文 src/logs/E4-flow.log(第 1/2 张) · 图中每一行都逐字取自日志</text>
+</svg>

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 719" font-family="JetBrains Mono, Consolas, monospace" font-size="14">
+  <rect width="1200" height="719" fill="#0a0c10"/>
+  <rect x="8" y="8" width="1184" height="703" rx="10" fill="#0d1117" stroke="#30363d"/>
+  <path d="M8,42 L1192,42" stroke="#30363d"/>
+  <circle cx="30" cy="25" r="6" fill="#ff5f56"/><circle cx="50" cy="25" r="6" fill="#ffbd2e"/><circle cx="70" cy="25" r="6" fill="#27c93f"/>
+  <text x="600.0" y="30" text-anchor="middle" fill="#8892a0" font-size="13">Lima 虚拟机 tcp-lab · Ubuntu 26.04 · Linux 7.0.0-38 · root</text>
+  <text x="28" y="64" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 这一步不传新的数据。W4(内核的 TCP，窄路)的抓包全文在 logs/W4-tcpdump.txt，从里面挑接收方回的包来看</text>
+  <text x="28" y="85" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 先去掉每行里的时间戳选项，短一点好读；行号不变</text>
+  <text x="28" y="106" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">sed -E &#x27;s/TS val [0-9]+ ecr [0-9]+,?//; s/nop,nop,?//g; s/, options \[\]//&#x27; logs/W4-tcpdump.txt &gt; out/w4.txt; wc -l &lt; out/w4.txt</tspan></text>
+  <text x="28" y="127" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">720</text>
+  <text x="28" y="148" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 一、包按顺序到的时候：发送方的头两个数据包(第 4、5 行)，接收方回的头两个包(第 9、12 行)</text>
+  <text x="28" y="169" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">sed -n &#x27;4,5p;9p;12p&#x27; out/w4.txt</tspan></text>
+  <text x="28" y="190" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">23:59:18.079956 IP 10.0.1.2.53696 &gt; 10.0.2.2.9000: Flags [P.], seq 1:2897, ack 1, win 126, length 2896</text>
+  <text x="28" y="211" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">23:59:18.079963 IP 10.0.1.2.53696 &gt; 10.0.2.2.9000: Flags [P.], seq 2897:5793, ack 1, win 126, length 2896</text>
+  <text x="28" y="232" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">23:59:18.130947 IP 10.0.2.2.9000 &gt; 10.0.1.2.53696: Flags [.], ack 2897, win 139, length 0</text>
+  <text x="28" y="253" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">23:59:18.149716 IP 10.0.2.2.9000 &gt; 10.0.1.2.53696: Flags [.], ack 5793, win 150, length 0</text>
+  <text x="28" y="274" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 二、中间少了一段的时候：第 170 到 174 行</text>
+  <text x="28" y="295" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">sed -n &#x27;170,174p&#x27; out/w4.txt</tspan></text>
+  <text x="28" y="316" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">23:59:19.863415 IP 10.0.2.2.9000 &gt; 10.0.1.2.53696: Flags [.], ack 209961, win 472, length 0</text>
+  <text x="28" y="337" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">23:59:19.863446 IP 10.0.1.2.53696 &gt; 10.0.2.2.9000: Flags [P.], seq 266433:269329, ack 1, win 126, length 2896</text>
+  <text x="28" y="358" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">23:59:19.887452 IP 10.0.2.2.9000 &gt; 10.0.1.2.53696: Flags [.], ack 209961, win 472, options [sack 1 {211409:214305}], length 0</text>
+  <text x="28" y="379" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">23:59:19.887493 IP 10.0.1.2.53696 &gt; 10.0.2.2.9000: Flags [.], seq 209961:211409, ack 1, win 126, length 1448</text>
+  <text x="28" y="400" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">23:59:19.887509 IP 10.0.1.2.53696 &gt; 10.0.2.2.9000: Flags [.], seq 269329:270777, ack 1, win 126, length 1448</text>
+  <text x="28" y="421" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 三、缺的那一段补到了：接收方的确认号第一次往前走(第 211 行)，连同它前面那一个确认</text>
+  <text x="28" y="442" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">awk -v m=211 &#x27;NR &lt; m &amp;&amp; /10.0.2.2.9000 &gt;/ {last = $0} NR == m {print last; print}&#x27; out/w4.txt</tspan></text>
+  <text x="28" y="463" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">23:59:20.333338 IP 10.0.2.2.9000 &gt; 10.0.1.2.53696: Flags [.], ack 209961, win 472, options [sack 2 {243265:269329}{211409:241817}], len</text>
+  <text x="28" y="484" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">gth 0</text>
+  <text x="28" y="505" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">23:59:20.343491 IP 10.0.2.2.9000 &gt; 10.0.1.2.53696: Flags [.], ack 241817, win 410, options [sack 1 {243265:269329}], length 0</text>
+  <text x="28" y="526" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 接收方一共回了多少个不带数据的确认，其中多少个带着 sack</text>
+  <text x="28" y="547" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">grep -c &#x27;10.0.2.2.9000 &gt;.*Flags \[\.\].*length 0&#x27; out/w4.txt; grep -c &#x27;sack [0-9]&#x27; out/w4.txt</tspan></text>
+  <text x="28" y="568" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">325</text>
+  <text x="28" y="589" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">39</text>
+  <text x="28" y="610" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 发送方一共发了多少个带数据的包(抓包里的行数)</text>
+  <text x="28" y="631" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">grep &#x27;&gt; 10.0.2.2.9000&#x27; out/w4.txt | grep -vc &#x27;length 0&#x27;</tspan></text>
+  <text x="28" y="652" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">389</text>
+  <text x="600.0" y="697" text-anchor="middle" fill="#5c6675" font-size="11">实跑留档 2026-12-05 · 日志原文 src/logs/W5-ack-content.log · 图中每一行都逐字取自日志</text>
+</svg>

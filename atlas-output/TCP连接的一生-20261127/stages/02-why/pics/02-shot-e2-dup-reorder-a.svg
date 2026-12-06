@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 992" font-family="JetBrains Mono, Consolas, monospace" font-size="14">
+  <rect width="1200" height="992" fill="#0a0c10"/>
+  <rect x="8" y="8" width="1184" height="976" rx="10" fill="#0d1117" stroke="#30363d"/>
+  <path d="M8,42 L1192,42" stroke="#30363d"/>
+  <circle cx="30" cy="25" r="6" fill="#ff5f56"/><circle cx="50" cy="25" r="6" fill="#ffbd2e"/><circle cx="70" cy="25" r="6" fill="#27c93f"/>
+  <text x="600.0" y="30" text-anchor="middle" fill="#8892a0" font-size="13">Lima 虚拟机 tcp-lab · Ubuntu 26.04 · Linux 7.0.0-38 · root · E2-dup-reorder(1/2)</text>
+  <text x="28" y="64" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 两个方向都丢 5%：这回确认包也会丢</text>
+  <text x="28" y="85" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec router tc qdisc add dev eth-s root netem loss 5% seed 7</tspan></text>
+  <text x="28" y="106" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec router tc qdisc add dev eth-c root netem loss 5% seed 8</tspan></text>
+  <text x="28" y="127" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 还是第 1 版(发送方、接收方都是)</text>
+  <text x="28" y="148" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec server python3 recv.py --level 1 out.txt &amp;</tspan></text>
+  <text x="28" y="169" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec client python3 send.py --level 1 data.txt 10.0.2.2</tspan></text>
+  <text x="28" y="190" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[发送方] 发完：1000 块，发出 1108 个包(其中重发 107 个)，用时 21.85 秒</text>
+  <text x="28" y="211" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[接收方] 收到 1053 个包，写下 1052 块，用时 21.85 秒。收到结束包</text>
+  <text x="28" y="232" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">wc -lc out.txt</tspan></text>
+  <text x="28" y="253" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">   1052 1052000 out.txt</text>
+  <text x="28" y="274" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 文件里连着出现两次的行号有多少个，前 8 个是哪些</text>
+  <text x="28" y="295" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">cut -c1-4 out.txt | uniq -d | wc -l</tspan></text>
+  <text x="28" y="316" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">46</text>
+  <text x="28" y="337" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">cut -c1-4 out.txt | uniq -d | head -8 | tr &#x27;\n&#x27; &#x27; &#x27;; echo</tspan></text>
+  <text x="28" y="358" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">0001 0002 0004 0064 0081 0104 0112 0155 </text>
+  <text x="28" y="379" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 接收方换成第 2 版：只按编号顺序写，重复的丢掉。发送方不变</text>
+  <text x="28" y="400" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec server python3 recv.py --level 2 out.txt &amp;</tspan></text>
+  <text x="28" y="421" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec client python3 send.py --level 1 data.txt 10.0.2.2</tspan></text>
+  <text x="28" y="442" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[发送方] 发完：1000 块，发出 1109 个包(其中重发 108 个)，用时 22.07 秒</text>
+  <text x="28" y="463" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[接收方] 收到 1052 个包，写下 1000 块，丢掉重复的 51 个，用时 22.07 秒。收到结束包</text>
+  <text x="28" y="484" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">cmp data.txt out.txt &amp;&amp; echo 两个文件一样</tspan></text>
+  <text x="28" y="505" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">两个文件一样</text>
+  <text x="28" y="526" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 换一种链路：不丢包，但每个方向加 10 毫秒延迟(来回 20 毫秒)</text>
+  <text x="28" y="547" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec router tc qdisc add dev eth-s root netem delay 10ms</tspan></text>
+  <text x="28" y="568" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec router tc qdisc add dev eth-c root netem delay 10ms</tspan></text>
+  <text x="28" y="589" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec client ping -c 2 -q 10.0.2.2 | tail -1</tspan></text>
+  <text x="28" y="610" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">rtt min/avg/max/mdev = 22.016/22.272/22.528/0.256 ms</text>
+  <text x="28" y="631" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 发送方还是第 1 版：一次只发一个</text>
+  <text x="28" y="652" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec server python3 recv.py --level 2 out.txt &amp;</tspan></text>
+  <text x="28" y="673" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec client python3 send.py --level 1 data.txt 10.0.2.2</tspan></text>
+  <text x="28" y="694" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[发送方] 发完：1000 块，发出 1001 个包(其中重发 0 个)，用时 23.49 秒</text>
+  <text x="28" y="715" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[接收方] 收到 1001 个包，写下 1000 块，丢掉重复的 0 个，用时 23.49 秒。收到结束包</text>
+  <text x="28" y="736" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 发送方换成第 2 版：允许 32 个包同时在路上</text>
+  <text x="28" y="757" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec server python3 recv.py --level 2 out.txt &amp;</tspan></text>
+  <text x="28" y="778" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec client python3 send.py --level 2 data.txt 10.0.2.2</tspan></text>
+  <text x="28" y="799" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[发送方] 发完：1000 块，发出 1001 个包(其中重发 0 个)，用时 0.75 秒</text>
+  <text x="28" y="820" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[接收方] 收到 1001 个包，写下 1000 块，丢掉重复的 0 个，用时 0.75 秒。收到结束包</text>
+  <text x="28" y="841" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">cmp data.txt out.txt &amp;&amp; echo 两个文件一样</tspan></text>
+  <text x="28" y="862" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">两个文件一样</text>
+  <text x="28" y="883" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 再换一种链路：去 server 方向每个包的延迟在 2 到 18 毫秒之间随机，后发的可能先到</text>
+  <text x="28" y="904" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec router tc qdisc add dev eth-s root netem delay 10ms 8ms seed 3</tspan></text>
+  <text x="28" y="925" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec router tc qdisc add dev eth-c root netem delay 10ms</tspan></text>
+  <text x="600.0" y="970" text-anchor="middle" fill="#5c6675" font-size="11">实跑留档 2026-12-03 · 日志原文 src/logs/E2-dup-reorder.log(第 1/2 张) · 图中每一行都逐字取自日志</text>
+</svg>

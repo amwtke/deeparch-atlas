@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 656" font-family="JetBrains Mono, Consolas, monospace" font-size="14">
+  <rect width="1200" height="656" fill="#0a0c10"/>
+  <rect x="8" y="8" width="1184" height="640" rx="10" fill="#0d1117" stroke="#30363d"/>
+  <path d="M8,42 L1192,42" stroke="#30363d"/>
+  <circle cx="30" cy="25" r="6" fill="#ff5f56"/><circle cx="50" cy="25" r="6" fill="#ffbd2e"/><circle cx="70" cy="25" r="6" fill="#27c93f"/>
+  <text x="600.0" y="30" text-anchor="middle" fill="#8892a0" font-size="13">Lima 虚拟机 tcp-lab · Ubuntu 26.04 · Linux 7.0.0-38 · root</text>
+  <text x="28" y="64" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 路是窄的(每秒约 119 个包，最多排 20 个)，接收方写盘不限速</text>
+  <text x="28" y="85" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec router tc qdisc add dev eth-s root netem delay 10ms rate 1mbit limit 20</tspan></text>
+  <text x="28" y="106" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec router tc qdisc add dev eth-c root netem delay 10ms</tspan></text>
+  <text x="28" y="127" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec server python3 recv.py --level 6 out.txt &amp;</tspan></text>
+  <text x="28" y="148" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec client python3 send.py --level 6 --tracefile /lab/why/logs/W2-ours-narrow-path.csv data.txt 10.0.2.2</tspan></text>
+  <text x="28" y="169" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[发送方] 发完：1000 块，发出 1027 个包(其中重发 26 个)，用时 15.36 秒，最后的等待时间 0.122 秒</text>
+  <text x="28" y="190" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[接收方] 收到 1002 个包，写下 1000 块，丢掉重复或不属于这次传输的 0 个，存不下丢掉 0 个，用时 15.34 秒。收到结束包，编号对得上，文件完</text>
+  <text x="28" y="211" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">整</text>
+  <text x="28" y="232" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec router tc -s qdisc show dev eth-s | sed -n 2p</tspan></text>
+  <text x="28" y="253" xml:space="preserve" style="white-space:pre" fill="#a8b3c2"> Sent 1051172 bytes 1003 pkt (dropped 26, overlimits 0 requeues 0) </text>
+  <text x="28" y="274" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 发送方记下来的每一刻的数，每隔一段取一行(栏目见第一行)</text>
+  <text x="28" y="295" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">awk &#x27;NR == 1 || NR % 100 == 0&#x27; /lab/why/logs/W2-ours-narrow-path.csv | head -12</tspan></text>
+  <text x="28" y="316" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">秒,已确认到,在路上,对方报的,自己试的,实际上限</text>
+  <text x="28" y="337" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">6.1212,76,9,64,1.00,1</text>
+  <text x="28" y="358" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">8.2261,176,13,64,13.71,13</text>
+  <text x="28" y="379" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">9.0674,276,19,64,19.71,19</text>
+  <text x="28" y="400" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">9.9531,375,13,64,13.50,13</text>
+  <text x="28" y="421" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">10.7934,475,19,64,19.56,19</text>
+  <text x="28" y="442" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">11.6777,574,13,64,13.27,13</text>
+  <text x="28" y="463" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">12.5182,674,19,64,19.40,19</text>
+  <text x="28" y="484" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">13.4007,773,13,64,13.04,13</text>
+  <text x="28" y="505" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">14.2417,873,19,64,19.25,19</text>
+  <text x="28" y="526" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">15.0810,951,22,64,1.00,1</text>
+  <text x="28" y="547" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">python3 winsum.py /lab/why/logs/W2-ours-narrow-path.csv</tspan></text>
+  <text x="28" y="568" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">记录 1027 行。对方报的：64 ~ 64；自己试的：1 ~ 43；实际上限：1 ~ 43</text>
+  <text x="28" y="589" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">  对方报的更小：0 行；自己试的更小：1027 行；两个一样：0 行</text>
+  <text x="600.0" y="634" text-anchor="middle" fill="#5c6675" font-size="11">实跑留档 2026-12-04 · 日志原文 src/logs/W2-ours-narrow-path.log · 图中每一行都逐字取自日志</text>
+</svg>

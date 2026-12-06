@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 740" font-family="JetBrains Mono, Consolas, monospace" font-size="14">
+  <rect width="1200" height="740" fill="#0a0c10"/>
+  <rect x="8" y="8" width="1184" height="724" rx="10" fill="#0d1117" stroke="#30363d"/>
+  <path d="M8,42 L1192,42" stroke="#30363d"/>
+  <circle cx="30" cy="25" r="6" fill="#ff5f56"/><circle cx="50" cy="25" r="6" fill="#ffbd2e"/><circle cx="70" cy="25" r="6" fill="#27c93f"/>
+  <text x="600.0" y="30" text-anchor="middle" fill="#8892a0" font-size="13">Lima 虚拟机 tcp-lab · Ubuntu 26.04 · Linux 7.0.0-38 · root</text>
+  <text x="28" y="64" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 内核的 TCP，路窄(和 W2 同一条路)，接收方不限速</text>
+  <text x="28" y="85" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec router tc qdisc add dev eth-s root netem delay 10ms rate 1mbit limit 20</tspan></text>
+  <text x="28" y="106" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec router tc qdisc add dev eth-c root netem delay 10ms</tspan></text>
+  <text x="28" y="127" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec server python3 tcpxfer.py listen  out.txt &amp;</tspan></text>
+  <text x="28" y="148" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec client python3 sswatch.py /lab/why/logs/W4-tcp-narrow-path.csv 0.1 &amp;     (每 0.1 秒用 ss 看一次这个连接)</tspan></text>
+  <text x="28" y="169" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec client python3 tcpxfer.py send data.txt 10.0.2.2</tspan></text>
+  <text x="28" y="190" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[TCP 发送方] 1000000 字节：程序把数据全部交给内核用了 6.26 秒，对方全部读完用了 8.39 秒</text>
+  <text x="28" y="211" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[TCP 接收方] 读到 1000000 字节，用时 8.36 秒</text>
+  <text x="28" y="232" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">cmp data.txt out.txt &amp;&amp; echo 两个文件一样</tspan></text>
+  <text x="28" y="253" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">两个文件一样</text>
+  <text x="28" y="274" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec router tc -s qdisc show dev eth-s | sed -n 2p</tspan></text>
+  <text x="28" y="295" xml:space="preserve" style="white-space:pre" fill="#a8b3c2"> Sent 1045812 bytes 694 pkt (dropped 3, overlimits 0 requeues 0) </text>
+  <text x="28" y="316" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># ss 的记录，每隔一段取一行(snd_wnd 的单位是字节，cwnd 和 unacked 的单位是包)</text>
+  <text x="28" y="337" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">awk &#x27;NR == 1 || NR % 8 == 0&#x27; /lab/why/logs/W4-tcp-narrow-path.csv | head -12</tspan></text>
+  <text x="28" y="358" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">秒,cwnd,ssthresh,snd_wnd,unacked,mss,定时器</text>
+  <text x="28" y="379" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">0.65,37,36,95744,36,1448,on</text>
+  <text x="28" y="400" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">1.53,41,36,241664,41,1448,on</text>
+  <text x="28" y="421" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">2.40,27,19,226304,43,1448,on</text>
+  <text x="28" y="442" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">3.27,21,19,243712,21,1448,on</text>
+  <text x="28" y="463" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">4.13,23,19,243712,23,1448,on</text>
+  <text x="28" y="484" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">4.99,23,19,243712,23,1448,on</text>
+  <text x="28" y="505" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">5.87,25,19,243712,25,1448,on</text>
+  <text x="28" y="526" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">6.73,26,19,243712,26,1448,on</text>
+  <text x="28" y="547" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">7.60,30,19,243712,30,1448,on</text>
+  <text x="28" y="568" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">python3 winsum.py /lab/why/logs/W4-tcp-narrow-path.csv</tspan></text>
+  <text x="28" y="589" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">抽样 77 次。对方报的(snd_wnd)：76800 ~ 243712 字节；自己试的(cwnd × mss)：20272 ~ 59368 字节</text>
+  <text x="28" y="610" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">  对方报的更小：0 次(其中报 0 的 0 次)；自己试的更小：77 次；定时器是 persist 的 0 次</text>
+  <text x="28" y="631" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 发送方内核的重发计数</text>
+  <text x="28" y="652" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec client nstat -az TcpRetransSegs | tail -1</tspan></text>
+  <text x="28" y="673" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">TcpRetransSegs                  4                  0.0</text>
+  <text x="600.0" y="718" text-anchor="middle" fill="#5c6675" font-size="11">实跑留档 2026-12-04 · 日志原文 src/logs/W4-tcp-narrow-path.log · 图中每一行都逐字取自日志</text>
+</svg>

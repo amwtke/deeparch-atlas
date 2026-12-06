@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1055" font-family="JetBrains Mono, Consolas, monospace" font-size="14">
+  <rect width="1200" height="1055" fill="#0a0c10"/>
+  <rect x="8" y="8" width="1184" height="1039" rx="10" fill="#0d1117" stroke="#30363d"/>
+  <path d="M8,42 L1192,42" stroke="#30363d"/>
+  <circle cx="30" cy="25" r="6" fill="#ff5f56"/><circle cx="50" cy="25" r="6" fill="#ffbd2e"/><circle cx="70" cy="25" r="6" fill="#27c93f"/>
+  <text x="600.0" y="30" text-anchor="middle" fill="#8892a0" font-size="13">Lima 虚拟机 tcp-lab · Ubuntu 26.04 · Linux 7.0.0-38 · root · E8-many(1/2)</text>
+  <text x="28" y="64" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># (链路恢复原样：不丢包，不加延迟，不限速)</text>
+  <text x="28" y="85" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 一、包给谁。两个程序都想在 server 上收 9000 端口的 UDP 包</text>
+  <text x="28" y="106" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec server python3 -c &quot;import socket,time; s=socket.socket(socket.AF_INET, socket.SOCK_DGRAM); s.bind((&#x27;&#x27;, 9000)); print(&#x27;</tspan></text>
+  <text x="28" y="127" xml:space="preserve" style="white-space:pre" fill="#e0e6f0">占到了 9000 端口&#x27;, flush=True); time.sleep(2)&quot; &amp;</text>
+  <text x="28" y="148" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">占到了 9000 端口</text>
+  <text x="28" y="169" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec server python3 -c &quot;import socket,time; s=socket.socket(socket.AF_INET, socket.SOCK_DGRAM); s.bind((&#x27;&#x27;, 9000)); print(&#x27;</tspan></text>
+  <text x="28" y="190" xml:space="preserve" style="white-space:pre" fill="#e0e6f0">占到了 9000 端口&#x27;, flush=True); time.sleep(2)&quot; 2&gt;&amp;1 | tail -1</text>
+  <text x="28" y="211" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">OSError: [Errno 98] Address already in use</text>
+  <text x="28" y="232" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 换成不经过端口的做法：两个程序都直接向内核要这台机器收到的所有 UDP 包(rawpeek.py)</text>
+  <text x="28" y="253" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec server python3 rawpeek.py 程序A &amp;</tspan></text>
+  <text x="28" y="274" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec server python3 rawpeek.py 程序B &amp;</tspan></text>
+  <text x="28" y="295" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># client 往 server 的 7777 端口发一个包，内容是 for-A-only</text>
+  <text x="28" y="316" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec client python3 -c &quot;import socket; socket.socket(socket.AF_INET, socket.SOCK_DGRAM).sendto(b&#x27;for-A-only&#x27;, (&#x27;10.0.2.2&#x27;, 7</tspan></text>
+  <text x="28" y="337" xml:space="preserve" style="white-space:pre" fill="#e0e6f0">777))&quot;</text>
+  <text x="28" y="358" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[程序A] 收到 10.0.1.2:36037 发往端口 7777 的包，内容 b&#x27;for-A-only&#x27;</text>
+  <text x="28" y="379" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[程序B] 收到 10.0.1.2:36037 发往端口 7777 的包，内容 b&#x27;for-A-only&#x27;</text>
+  <text x="28" y="400" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 二、各写各的规则。还是第 5 步那条窄路(每秒约 119 个包，最多排 20 个)</text>
+  <text x="28" y="421" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 甲、乙都是完整的第 6 版</text>
+  <text x="28" y="442" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec router tc qdisc add dev eth-s root netem delay 10ms rate 1mbit limit 20</tspan></text>
+  <text x="28" y="463" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec router tc qdisc add dev eth-c root netem delay 10ms</tspan></text>
+  <text x="28" y="484" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec server python3 recv.py --level 6 --port 9000 --name 甲的接收方 out-a.txt &amp;</tspan></text>
+  <text x="28" y="505" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec server python3 recv.py --level 6 --port 9001 --name 乙的接收方 out-b.txt &amp;</tspan></text>
+  <text x="28" y="526" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec client python3 send.py --level 6 --sport 5000 --port 9000 --name 甲 data.txt 10.0.2.2 &amp;</tspan></text>
+  <text x="28" y="547" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec client python3 send.py --level 6 --sport 5001 --port 9001 --name 乙 data.txt 10.0.2.2 &amp;</tspan></text>
+  <text x="28" y="568" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[甲] 发完：1000 块，发出 1018 个包(其中重发 17 个)，用时 14.78 秒，最后的等待时间 0.379 秒</text>
+  <text x="28" y="589" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[乙] 发完：1000 块，发出 1026 个包(其中重发 25 个)，用时 19.89 秒，最后的等待时间 0.172 秒</text>
+  <text x="28" y="610" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[甲的接收方] 收到 1002 个包，写下 1000 块，丢掉重复或不属于这次传输的 0 个，存不下丢掉 0 个，用时 14.76 秒。收到结束包，编号对得上，文</text>
+  <text x="28" y="631" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">件完整</text>
+  <text x="28" y="652" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[乙的接收方] 收到 1002 个包，写下 1000 块，丢掉重复或不属于这次传输的 0 个，存不下丢掉 0 个，用时 19.87 秒。收到结束包，编号对得上，文</text>
+  <text x="28" y="673" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">件完整</text>
+  <text x="28" y="694" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">cmp data.txt out-a.txt &amp;&amp; cmp data.txt out-b.txt &amp;&amp; echo 两份都和原文件一样</tspan></text>
+  <text x="28" y="715" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">两份都和原文件一样</text>
+  <text x="28" y="736" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec router tc -s qdisc show dev eth-s | sed -n 2p</tspan></text>
+  <text x="28" y="757" xml:space="preserve" style="white-space:pre" fill="#a8b3c2"> Sent 2102246 bytes 2005 pkt (dropped 43, overlimits 0 requeues 0) </text>
+  <text x="28" y="778" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 乙换成另一个人写的发送方(--greedy)：不量往返时间，也不降速；固定等 0.1 秒，超时就把在路上的包全部重发</text>
+  <text x="28" y="799" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 先看乙自己传</text>
+  <text x="28" y="820" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec router tc qdisc add dev eth-s root netem delay 10ms rate 1mbit limit 20</tspan></text>
+  <text x="28" y="841" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec router tc qdisc add dev eth-c root netem delay 10ms</tspan></text>
+  <text x="28" y="862" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec server python3 recv.py --level 6 out.txt &amp;</tspan></text>
+  <text x="28" y="883" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec client python3 send.py --level 6 --greedy --rto 0.1 data.txt 10.0.2.2</tspan></text>
+  <text x="28" y="904" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[发送方] 发完：1000 块，发出 2639 个包(其中重发 1638 个)，用时 8.94 秒</text>
+  <text x="28" y="925" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[接收方] 收到 1027 个包，写下 1000 块，丢掉重复或不属于这次传输的 25 个，存不下丢掉 0 个，用时 8.99 秒。收到结束包，编号对得上，文件完</text>
+  <text x="28" y="946" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">整</text>
+  <text x="28" y="967" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec router tc -s qdisc show dev eth-s | sed -n 2p</tspan></text>
+  <text x="28" y="988" xml:space="preserve" style="white-space:pre" fill="#a8b3c2"> Sent 1076893 bytes 1034 pkt (dropped 1613, overlimits 0 requeues 0) </text>
+  <text x="600.0" y="1033" text-anchor="middle" fill="#5c6675" font-size="11">实跑留档 2026-12-03 · 日志原文 src/logs/E8-many.log(第 1/2 张) · 图中每一行都逐字取自日志</text>
+</svg>

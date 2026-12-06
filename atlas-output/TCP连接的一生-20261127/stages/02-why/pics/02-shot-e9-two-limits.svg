@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 635" font-family="JetBrains Mono, Consolas, monospace" font-size="14">
+  <rect width="1200" height="635" fill="#0a0c10"/>
+  <rect x="8" y="8" width="1184" height="619" rx="10" fill="#0d1117" stroke="#30363d"/>
+  <path d="M8,42 L1192,42" stroke="#30363d"/>
+  <circle cx="30" cy="25" r="6" fill="#ff5f56"/><circle cx="50" cy="25" r="6" fill="#ffbd2e"/><circle cx="70" cy="25" r="6" fill="#27c93f"/>
+  <text x="600.0" y="30" text-anchor="middle" fill="#8892a0" font-size="13">Lima 虚拟机 tcp-lab · Ubuntu 26.04 · Linux 7.0.0-38 · root</text>
+  <text x="28" y="64" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 情况一：路是宽的(不限速，只加 10 毫秒延迟)，接收方写盘慢(每秒 100 块)</text>
+  <text x="28" y="85" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec router tc qdisc add dev eth-s root netem delay 10ms</tspan></text>
+  <text x="28" y="106" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec router tc qdisc add dev eth-c root netem delay 10ms</tspan></text>
+  <text x="28" y="127" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># client 的网卡上抓确认包：ip netns exec client tcpdump -i eth0 -w acks.pcap udp src port 9000</text>
+  <text x="28" y="148" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec server python3 recv.py --level 4 --rate 100 out.txt &amp;</tspan></text>
+  <text x="28" y="169" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec client python3 send.py --level 4 data.txt 10.0.2.2</tspan></text>
+  <text x="28" y="190" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[发送方] 发完：1000 块，发出 1001 个包(其中重发 0 个)，用时 10.95 秒，最后的等待时间 0.025 秒</text>
+  <text x="28" y="211" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[接收方] 收到 1001 个包，写下 1000 块，丢掉重复的 0 个，存不下丢掉 0 个，用时 11.61 秒。收到结束包</text>
+  <text x="28" y="232" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">python3 winstat.py out/acks.pcap</tspan></text>
+  <text x="28" y="253" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">确认包 1000 个。里面报的&quot;还能收多少&quot;：最小 1，最大 64</text>
+  <text x="28" y="274" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">  报 0 的 0 个，报 1 ~ 32 的 967 个，报 33 ~ 63 的 31 个，报 64 的 2 个</text>
+  <text x="28" y="295" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec router tc -s qdisc show dev eth-s | sed -n 2p</tspan></text>
+  <text x="28" y="316" xml:space="preserve" style="white-space:pre" fill="#a8b3c2"> Sent 1051275 bytes 1005 pkt (dropped 0, overlimits 0 requeues 0) </text>
+  <text x="28" y="337" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 情况二：路是窄的(每秒约 119 个包，最多排 20 个)，接收方写盘不限速</text>
+  <text x="28" y="358" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec router tc qdisc add dev eth-s root netem delay 10ms rate 1mbit limit 20</tspan></text>
+  <text x="28" y="379" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec router tc qdisc add dev eth-c root netem delay 10ms</tspan></text>
+  <text x="28" y="400" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec server python3 recv.py --level 4 out.txt &amp;</tspan></text>
+  <text x="28" y="421" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec client python3 send.py --level 4 data.txt 10.0.2.2</tspan></text>
+  <text x="28" y="442" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[发送方] 发完：1000 块，发出 1353 个包(其中重发 352 个)，用时 130.73 秒，最后的等待时间 0.324 秒</text>
+  <text x="28" y="463" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[接收方] 收到 1001 个包，写下 1000 块，丢掉重复的 0 个，存不下丢掉 0 个，用时 130.72 秒。收到结束包</text>
+  <text x="28" y="484" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">python3 winstat.py out/acks.pcap</tspan></text>
+  <text x="28" y="505" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">确认包 1000 个。里面报的&quot;还能收多少&quot;：最小 64，最大 64</text>
+  <text x="28" y="526" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">  报 0 的 0 个，报 1 ~ 32 的 0 个，报 33 ~ 63 的 0 个，报 64 的 1000 个</text>
+  <text x="28" y="547" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec router tc -s qdisc show dev eth-s | sed -n 2p</tspan></text>
+  <text x="28" y="568" xml:space="preserve" style="white-space:pre" fill="#a8b3c2"> Sent 1051471 bytes 1009 pkt (dropped 352, overlimits 0 requeues 0) </text>
+  <text x="600.0" y="613" text-anchor="middle" fill="#5c6675" font-size="11">实跑留档 2026-12-04 · 日志原文 src/logs/E9-two-limits.log · 图中每一行都逐字取自日志</text>
+</svg>
