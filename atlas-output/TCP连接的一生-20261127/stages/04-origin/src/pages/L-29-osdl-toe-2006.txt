@@ -1,0 +1,185 @@
+http://web.archive.org/web/20060612010556/http://linux-net.osdl.org/index.php/TOE
+原始网址：http://linux-net.osdl.org/index.php/TOE
+抓取日期：2026-12-07
+----
+TOE - LinuxNet
+
+TOE
+
+From LinuxNet
+
+TCP Offload Engine (TOE) is the name for allowing the network driver to do part or all of the TCP/IP protocol processing. Vendors have made modifications to Linux to support TOE, and these changes have been submitted changes for kernel inclusion but were rejected. This page describes why the reasons why Linux engineers currently feel that full network stack offload (TCP Offload Engine, TOE) has little merit.
+
+Contents
+
+1 Security updates
+
+2 Point-in-time solution
+
+3 Different network behavior
+
+4 Performance
+
+5 Hardware-specific limits
+
+6 Resource-based denial-of-service attacks
+
+7 RFC compliance
+
+8 Linux features
+
+9 Requires vendor-specific tools
+
+10 Poor user support
+
+11 Short term kernel maintenance
+
+12 Long term user support
+
+13 Long term kernel maintenance
+
+14 Eliminates global system view
+
+[edit]
+
+ Security updates
+
+A TOE net stack is closed source firmware. Linux engineers have no way to fix security issues that arise. As a result, only non-TOE users will receive security updates, leaving random windows of vulnerability for each TOE NIC's users.
+
+[edit]
+
+ Point-in-time solution
+
+Each TOE NIC has a limited lifetime of usefulness, because system hardware rapidly catches up to TOE performance levels, and eventually exceeds TOE performance levels. We saw this with 10mbit TOE, 100mbit TOE, gigabit TOE, and soon with 10gig TOE.
+
+[edit]
+
+ Different network behavior
+
+System administrators are quite familiar with how the Linux network stack interoperates with the world at large. TOE is a black box, each NIC requires re-examination of network behavior. Network scanners and analysis tools must be updated, or they will provide faulty analysis.
+
+[edit]
+
+ Performance
+
+Experience has shown that TOE implementations require additional work (programming the hardware, hardware-specific socket manipulation) to set up and tear down connections. For connection intensive protocols such as HTTP, TOE often underperforms.
+
+[edit]
+
+ Hardware-specific limits
+
+TOE NICs are more resource limited than your overall computer system. This is most readily apparent under load, when trying to support thousands of simultaneous connections. TOE NICs simply do not have the memory resources to buffer thousands of connections, much less have the CPU power to handle such loads. Further, each TOE NIC has different resource limitations (often unpublished, only to be discovered at the worst moments).
+
+Once resources are exhausted, TOE will either fall back to 100% software net stack, defeating the purpose of TOE, or will deny service to additional clients.
+
+[edit]
+
+ Resource-based denial-of-service attacks
+
+If an attacker can discover the TOE NIC model in use, they can use this information to enable resource-based algorithmic attacks. For example, a SYN flood could potentially use up all TOE resources in a matter of seconds. The TOE NIC will either stop accepting connections (complete DoS), or will constantly bounce back to the software net stack.
+
+[edit]
+
+ RFC compliance
+
+Linux is the most RFC-compliant network stack available. TOE can only diminish this. Further, as a black box, each TOE NIC will have a different level of RFC compliance, and different TCP/IP features they do/don't support.
+
+[edit]
+
+ Linux features
+
+TOE is by definition poorly integrated into Linux. TOE NICs will not provide netfilter, packet scheduling, QoS, and many other features that Linux users depend on. Or if they do provide this, they implement the features in a vendor-specific manner. The featureset becomes vendor-specific.
+
+[edit]
+
+ Requires vendor-specific tools
+
+In order to configure a TOE NIC, hardware-specific tools are usually required. This dramatically increases support costs.
+
+[edit]
+
+ Poor user support
+
+Linux engineers cannot provide an adequate level of support for TOE users, and must instead refer users to the vendor -- who in all likelihood cares more about non-Linux operating systems.
+
+[edit]
+
+ Short term kernel maintenance
+
+Supporting TOE requires massive, heavily invasive hooks into the network stack. This increases the kernel maintenance burden on Linux engineers, to support a solution Linux engineers have no control over.
+
+[edit]
+
+ Long term user support
+
+Linux has been in existence for over a decade, and some pieces of decade-old hardware continue to be used and supported. In contrast, most hardware vendors end-of-life (stop supporting) their hardware after just a few years. For most hardware vendors, the sales of old hardware simply do not justify dedicating engineers to Linux support for many years.
+
+[edit]
+
+ Long term kernel maintenance
+
+Similarly, kernel engineers must support TOE for as long as users continue to use the hardware. Hardware vendors disappear, get bought, or simply disappear (go out of business) during our maintenance timeframe. Once a hardware vendor loses interest in Linux, TOE NICs will cease to receive security updates, and hardware issues become incredibly difficult to debug. Each new generation of system hardware often requires re-examination of hardware drivers, a task made far more difficult without a hardware vendor to receive questions.
+
+[edit]
+
+ Eliminates global system view
+
+With TOE, the system no longer has a complete picture of all resources used by network connections. Some connections are software-based, and thus limited by existing policy controls (such as per-socket memory limits). Other connections are managed by TOE, and these details are hidden. As such, the VM cannot adequately manage overall socket buffer memory usage, TOE-enabled connections cannot be rate-limited by the same controls as software-based connections, per-user socket security limits may be ignored, etc.
+
+Linux has several TCP Congestion Control algorithms available. For TOE connections, this would no longer be true, all the congestion control would be done by proprietary vendor specific algorithms on the card.
+
+ Retrieved from "http://linux-net.osdl.org/index.php/TOE"
+
+Views
+
+Article
+
+Discussion
+
+Edit
+
+History
+
+Personal tools
+
+Create an account or log in
+
+Navigation
+
+Main Page
+
+Community portal
+
+Current events
+
+Recent changes
+
+Random page
+
+Help
+
+Donations
+
+Search
+
+Toolbox
+
+What links here
+
+Related changes
+
+Upload file
+
+Special pages
+
+Printable version
+
+ This page was last modified 22:04, 20 April 2006.
+
+This page has been accessed 1,576 times.
+
+Content is available under Attribution-ShareAlike 2.5.
+
+About LinuxNet
+
+Disclaimers

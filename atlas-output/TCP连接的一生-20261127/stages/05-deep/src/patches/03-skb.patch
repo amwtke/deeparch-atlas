@@ -1,0 +1,12 @@
+--- a/net/ipv4/tcp_output.c
++++ b/net/ipv4/tcp_output.c
+@@ -1535,6 +1535,9 @@
+ 		tcp_skb_tsorted_save(oskb) {
+ 			if (unlikely(skb_cloned(oskb)))
+ 				skb = pskb_copy(oskb, gfp_mask);
++			/* tcp-lab 03: 在非初始网络命名空间里，每次发送都把数据整份拷贝一遍，不和留着重发的底稿共用 */
++			else if (!net_eq(sock_net(sk), &init_net))
++				skb = skb_copy(oskb, gfp_mask);
+ 			else
+ 				skb = skb_clone(oskb, gfp_mask);
+ 		} tcp_skb_tsorted_restore(oskb);

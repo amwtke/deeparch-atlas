@@ -1,0 +1,189 @@
+https://cdn.kernel.org/pub/linux/kernel/v2.0/linux-2.0.tar.gz#include/linux/net.h+include/net/sock.h+net/socket.c
+
+抓取日期：2026-12-07
+----
+struct socket {
+  short			type;		/* SOCK_STREAM, ...		*/
+  socket_state		state;
+  long			flags;
+  struct proto_ops	*ops;		/* protocols do most everything	*/
+  void			*data;		/* protocol data		*/
+  struct socket		*conn;		/* server socket connected to	*/
+  struct socket		*iconn;		/* incomplete client conn.s	*/
+  struct socket		*next;
+  struct wait_queue	**wait;		/* ptr to place to wait on	*/
+  struct inode		*inode;
+  struct fasync_struct  *fasync_list;	/* Asynchronous wake up list	*/
+  struct file		*file;		/* File back pointer for gc	*/
+};
+-- excerpt break --
+/*
+ * This structure really needs to be cleaned up.
+ * Most of it is for TCP, and not used by any of
+ * the other protocols.
+ */
+struct sock 
+{
+	struct options		*opt;
+	atomic_t		wmem_alloc;
+	atomic_t		rmem_alloc;
+	unsigned long		allocation;		/* Allocation mode */
+	__u32			write_seq;
+	__u32			sent_seq;
+	__u32			acked_seq;
+-- excerpt break --
+	struct proto		*prot;
+	struct wait_queue	**sleep;
+	__u32			daddr;
+-- excerpt break --
+	struct socket		*socket;
+  
+  /*
+-- excerpt break --
+static int get_fd(struct inode *inode)
+{
+	int fd;
+	struct file *file;
+
+	/*
+	 *	Find a file descriptor suitable for return to the user. 
+	 */
+
+	file = get_empty_filp();
+	if (!file) 
+		return(-1);
+
+	for (fd = 0; fd < NR_OPEN; ++fd)
+		if (!current->files->fd[fd]) 
+			break;
+	if (fd == NR_OPEN) 
+	{
+		file->f_count = 0;
+		return(-1);
+	}
+
+	FD_CLR(fd, &current->files->close_on_exec);
+		current->files->fd[fd] = file;
+	file->f_op = &socket_file_ops;
+	file->f_mode = 3;
+	file->f_flags = O_RDWR;
+	file->f_count = 1;
+	file->f_inode = inode;
+	if (inode) 
+		inode->i_count++;
+	file->f_pos = 0;
+	return(fd);
+}
+
+
+/*
+ *	Go from an inode to its socket slot.
+ *
+ * The original socket implementation wasn't very clever, which is
+ * why this exists at all..
+-- excerpt break --
+struct socket *sock_alloc(void)
+{
+	struct inode * inode;
+	struct socket * sock;
+
+	inode = get_empty_inode();
+	if (!inode)
+		return NULL;
+
+	inode->i_mode = S_IFSOCK;
+	inode->i_sock = 1;
+	inode->i_uid = current->uid;
+	inode->i_gid = current->gid;
+
+	sock = &inode->u.socket_i;
+	sock->state = SS_UNCONNECTED;
+	sock->flags = 0;
+	sock->ops = NULL;
+	sock->data = NULL;
+	sock->conn = NULL;
+	sock->iconn = NULL;
+	sock->next = NULL;
+	sock->file = NULL;
+	sock->wait = &inode->i_wait;
+	sock->inode = inode;		/* "backlink": we could use pointer arithmetic instead */
+	sock->fasync_list = NULL;
+	sockets_in_use++;
+	return sock;
+}
+
+/*
+ *	Release a socket.
+ */
+-- excerpt break --
+asmlinkage int sys_socket(int family, int type, int protocol)
+{
+	int i, fd;
+	struct socket *sock;
+	struct proto_ops *ops;
+
+	/* Locate the correct protocol family. */
+	i = find_protocol_family(family);
+
+#ifdef CONFIG_KERNELD
+	/* Attempt to load a protocol module if the find failed. */
+	if (i < 0)
+	{
+		char module_name[30];
+		sprintf(module_name,"net-pf-%d",family);
+		request_module(module_name);
+		i = find_protocol_family(family);
+	}
+#endif
+
+	if (i < 0)
+	{
+  		return -EINVAL;
+	}
+
+	ops = pops[i];
+
+/*
+ *	Check that this is a type that we know how to manipulate and
+ *	the protocol makes sense here. The family can still reject the
+ *	protocol later.
+ */
+  
+	if ((type != SOCK_STREAM && type != SOCK_DGRAM &&
+		type != SOCK_SEQPACKET && type != SOCK_RAW &&
+		type != SOCK_PACKET) || protocol < 0)
+			return(-EINVAL);
+
+/*
+ *	Allocate the socket and allow the family to set things up. if
+ *	the protocol is 0, the family is instructed to select an appropriate
+ *	default.
+ */
+
+	if (!(sock = sock_alloc())) 
+	{
+		printk(KERN_WARNING "socket: no more sockets\n");
+		return(-ENOSR);	/* Was: EAGAIN, but we are out of
+				   system resources! */
+	}
+
+	sock->type = type;
+	sock->ops = ops;
+	if ((i = sock->ops->create(sock, protocol)) < 0) 
+	{
+		sock_release(sock);
+		return(i);
+	}
+
+	if ((fd = get_fd(SOCK_INODE(sock))) < 0) 
+	{
+-- excerpt break --
+asmlinkage int sys_socketcall(int call, unsigned long *args)
+{
+	int er;
+	unsigned char nargs[18]={0,3,3,3,2,3,3,3,
+				 4,4,4,6,6,2,5,5,3,3};
+
+	unsigned long a0,a1;
+				 
+	if(call<1||call>SYS_RECVMSG)

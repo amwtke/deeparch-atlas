@@ -1,0 +1,33 @@
+https://marc.info/?l=linux-netdev&m=123677828925849&w=2
+
+抓取日期：2026-12-07
+----
+'Re: TCP rx window autotuning harmful at LAN context' - MARC
+
+[prev in list] [next in list] [prev in thread] [next in thread]
+
+List:       linux-netdev
+Subject:    Re: TCP rx window autotuning harmful at LAN context
+From:       David Miller <davem () davemloft ! net>
+Date:       2009-03-11 13:30:58
+Message-ID: 20090311.063058.236235660.davem () davemloft ! net
+[Download RAW message or body]
+
+From: Andi Kleen <andi@firstfloor.org>
+Date: Wed, 11 Mar 2009 11:03:35 +0100
+
+> Perhaps this points to the default buffer sizing heuristics to
+> be too aggressive for >= 1GB?
+
+It's necessary Andi, you can't fill a connection on a trans-
+continental connection without at least a 4MB receive buffer.
+
+Did you read the commit message of the change that increased
+the limit?
+--
+To unsubscribe from this list: send the line "unsubscribe netdev" in
+the body of a message to majordomo@vger.kernel.org
+More majordomo info at  http://vger.kernel.org/majordomo-info.html
+[prev in list] [next in list] [prev in thread] [next in thread]
+
+ Configure | About | News | Add a list | Sponsored by KoreLogic

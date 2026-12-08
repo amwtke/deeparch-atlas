@@ -1,0 +1,101 @@
+https://github.com/torvalds/linux/commit/7cd23e5300c1
+
+抓取日期：2026-12-07
+----
+/* ==== commit 7cd23e5300c1 (v4.11-rc1) ==== */
+commit 7cd23e5300c1b95903859a8bdc084e79be66ce16
+Author:     Jason A. Donenfeld <Jason@zx2c4.com>
+AuthorDate: Sun Jan 8 13:54:02 2017 +0100
+Commit:     David S. Miller <davem@davemloft.net>
+CommitDate: Mon Jan 9 13:58:57 2017 -0500
+
+    secure_seq: use SipHash in place of MD5
+    
+    This gives a clear speed and security improvement. Siphash is both
+    faster and is more solid crypto than the aging MD5.
+    
+    Rather than manually filling MD5 buffers, for IPv6, we simply create
+    a layout by a simple anonymous struct, for which gcc generates
+    rather efficient code. For IPv4, we pass the values directly to the
+    short input convenience functions.
+    
+    64-bit x86_64:
+    [    1.683628] secure_tcpv6_sequence_number_md5# cycles: 99563527
+    [    1.717350] secure_tcp_sequence_number_md5# cycles: 92890502
+    [    1.741968] secure_tcpv6_sequence_number_siphash# cycles: 67825362
+    [    1.762048] secure_tcp_sequence_number_siphash# cycles: 67485526
+    
+    32-bit x86:
+    [    1.600012] secure_tcpv6_sequence_number_md5# cycles: 103227892
+    [    1.634219] secure_tcp_sequence_number_md5# cycles: 94732544
+    [    1.669102] secure_tcpv6_sequence_number_siphash# cycles: 96299384
+    [    1.700165] secure_tcp_sequence_number_siphash# cycles: 86015473
+    
+    Signed-off-by: Jason A. Donenfeld <Jason@zx2c4.com>
+    Cc: Andi Kleen <ak@linux.intel.com>
+    Cc: David Miller <davem@davemloft.net>
+    Cc: David Laight <David.Laight@aculab.com>
+    Cc: Tom Herbert <tom@herbertland.com>
+    Cc: Hannes Frederic Sowa <hannes@stressinduktion.org>
+    Cc: Eric Dumazet <eric.dumazet@gmail.com>
+    Signed-off-by: David S. Miller <davem@davemloft.net>
+
+ net/core/secure_seq.c | 145 ++++++++++++++++++++++++++++++----------------------------------------
+ 1 file changed, 63 insertions(+), 82 deletions(-)
+
+/* ==== commit fe62d05b295b (v4.11-rc1) ==== */
+commit fe62d05b295bde037fa324767674540907c89362
+Author:     Jason A. Donenfeld <Jason@zx2c4.com>
+AuthorDate: Sun Jan 8 13:54:03 2017 +0100
+Commit:     David S. Miller <davem@davemloft.net>
+CommitDate: Mon Jan 9 13:58:57 2017 -0500
+
+    syncookies: use SipHash in place of SHA1
+    
+    SHA1 is slower and less secure than SipHash, and so replacing syncookie
+    generation with SipHash makes natural sense. Some BSDs have been doing
+    this for several years in fact.
+    
+    The speedup should be similar -- and even more impressive -- to the
+    speedup from the sequence number fix in this series.
+    
+    Signed-off-by: Jason A. Donenfeld <Jason@zx2c4.com>
+    Cc: Eric Dumazet <eric.dumazet@gmail.com>
+    Cc: David Miller <davem@davemloft.net>
+    Signed-off-by: David S. Miller <davem@davemloft.net>
+
+ net/ipv4/syncookies.c | 21 +++++----------------
+ net/ipv6/syncookies.c | 41 +++++++++++++++++++----------------------
+ 2 files changed, 24 insertions(+), 38 deletions(-)
+
+/* ==== commit 0b4419162aa6 (v2.6.27-rc1) ==== */
+commit 0b4419162aa6c4204843f3a13b48d9ab821d3167
+Author:     Pavel Emelyanov <xemul@openvz.org>
+AuthorDate: Mon Jun 16 17:14:11 2008 -0700
+Commit:     David S. Miller <davem@davemloft.net>
+CommitDate: Mon Jun 16 17:14:11 2008 -0700
+
+    netns: introduce the net_hash_mix "salt" for hashes
+    
+    There are many possible ways to add this "salt", thus I made this
+    patch to be the last in the series to change it if required.
+    
+    Currently I propose to use the struct net pointer itself as this
+    salt, but since this pointer is most often cache-line aligned, shift
+    this right to eliminate the bits, that are most often zeroed.
+    
+    After this, simply add this mix to prepared hashfn-s.
+    
+    For CONFIG_NET_NS=n case this salt is 0 and no changes in hashfn
+    appear.
+    
+    Signed-off-by: Pavel Emelyanov <xemul@openvz.org>
+    Signed-off-by: David S. Miller <davem@davemloft.net>
+
+ include/linux/udp.h            |  3 ++-
+ include/net/inet6_hashtables.h |  3 ++-
+ include/net/inet_hashtables.h  |  5 +++--
+ include/net/inet_sock.h        |  3 ++-
+ include/net/netns/hash.h       | 21 +++++++++++++++++++++
+ 5 files changed, 30 insertions(+), 5 deletions(-)
+

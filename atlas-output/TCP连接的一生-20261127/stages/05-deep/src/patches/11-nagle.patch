@@ -1,0 +1,13 @@
+--- a/net/ipv4/tcp_output.c
++++ b/net/ipv4/tcp_output.c
+@@ -2213,6 +2213,10 @@
+ static bool tcp_nagle_check(bool partial, const struct tcp_sock *tp,
+ 			    int nonagle)
+ {
++	/* tcp-lab 11: 在非初始网络命名空间里不做小包合并判断，有数据就发 */
++	if (!net_eq(sock_net(&tp->inet_conn.icsk_inet.sk), &init_net))
++		return false;
++
+ 	return partial &&
+ 		((nonagle & TCP_NAGLE_CORK) ||
+ 		 (!nonagle && tp->packets_out && tcp_minshall_check(tp)));

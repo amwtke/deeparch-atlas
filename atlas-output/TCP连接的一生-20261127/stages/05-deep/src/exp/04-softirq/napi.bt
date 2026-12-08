@@ -1,0 +1,32 @@
+// 量 CPU 2 上每次 net_rx_action 的时长、里面 process_backlog 处理的包数、进来时 CPU 上正在跑的程序名。
+// 这个文件是实验机上现写的：调研时没有交这个文件，run.sh 却在用它。
+kprobe:net_rx_action /cpu == 2/
+{
+	@t[tid] = nsecs;
+	@pk[tid] = 0;
+	@comm[comm] = count();
+}
+kprobe:process_backlog /cpu == 2/
+{
+	@pb_calls = count();
+}
+kretprobe:process_backlog /cpu == 2/
+{
+	@pb_work = hist(retval);
+	@pb_work_sum = sum(retval);
+	if (@pk[tid] != 0 || @t[tid] != 0) { @pk[tid] = @pk[tid] + retval; }
+}
+kretprobe:net_rx_action /@t[tid] != 0/
+{
+	$us = (nsecs - @t[tid]) / 1000;
+	@runs = count();
+	@total_us = sum($us);
+	@max_us = max($us);
+	@dur_us = hist($us);
+	@pkts_per_run = hist(@pk[tid]);
+	@max_pkts = max(@pk[tid]);
+	@total_pkts = sum(@pk[tid]);
+	delete(@t[tid]);
+	delete(@pk[tid]);
+}
+END { clear(@t); clear(@pk); }

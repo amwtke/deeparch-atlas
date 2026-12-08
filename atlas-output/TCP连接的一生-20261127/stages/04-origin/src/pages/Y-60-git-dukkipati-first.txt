@@ -1,0 +1,23 @@
+https://github.com/torvalds/linux/commit/b1afde60f2b9ee8444fba4e012dc99a3b28d224d
+
+抓取日期：2026-12-07
+----
+commit b1afde60f2b9ee8444fba4e012dc99a3b28d224d
+Author:     Nandita Dukkipati <nanditad@google.com>
+AuthorDate: Fri Dec 3 13:33:44 2010 +0000
+Commit:     David S. Miller <davem@davemloft.net>
+CommitDate: Wed Dec 8 09:38:37 2010 -0800
+
+    tcp: Bug fix in initialization of receive window.
+    
+    The bug has to do with boundary checks on the initial receive window.
+    If the initial receive window falls between init_cwnd and the
+    receive window specified by the user, the initial window is incorrectly
+    brought down to init_cwnd. The correct behavior is to allow it to
+    remain unchanged.
+    
+    Signed-off-by: Nandita Dukkipati <nanditad@google.com>
+    Signed-off-by: David S. Miller <davem@davemloft.net>
+
+ net/ipv4/tcp_output.c | 9 ++++-----
+ 1 file changed, 4 insertions(+), 5 deletions(-)

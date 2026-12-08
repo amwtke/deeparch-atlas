@@ -1,0 +1,1411 @@
+https://cs.princeton.edu/courses/archive/fall06/cos561/papers/vegas.pdf
+
+抓取日期：2026-12-07
+----
+TCP Vegas: End to End Congestion Avoidance on a Global Internet
+                                       Lawrence S. Brakmo and Larry L. Peterson
+
+
+                           Abstract                                         an alternative implementation that interoperates with any
+                                                                            other valid implementation of TCP. In fact, all the changes
+      Vegas is an implementation of TCP that achieves
+      between 37 and 71% better throughput on the                           are confined to the sending side.
+      Internet, with one-fifth to one-half the losses,                         The main result reported in this paper is that Vegas is
+      as compared to the implementation of TCP in                           able to achieve between 37 and 71% better throughput
+      the Reno distribution of BSD Unix. This pa-                           than Reno. Moreover, this improvement in throughput is
+      per motivates and describes the three key tech-                       not achieved by an aggressive retransmission strategy that
+      niques employed by Vegas, and presents the re-
+                                                                            effectively steals bandwidth away from TCP connections
+      sults of a comprehensive experimental perfor-
+                                                                            that use the current algorithms. Rather, it is achieved
+      mance study—using both simulations and mea-
+      surements on the Internet—of the Vegas and                            by a more efficient use of the available bandwidth. Our
+      Reno implementations of TCP.                                          experiments show that Vegas retransmits between one-
+                                                                            fifth and one-half as much data as does Reno.
+
+                          Keywords                                             This paper is organized as follows. Section 2 outlines
+                                                                            the tools we used to measure and analyze TCP. Section
+      TCP, Reno, Vegas, protocols, congestion avoid-                        3 then describes the techniques employed by TCP Vegas,
+      ance.
+                                                                            coupled with the insights that led us to the techniques.
+                                                                            Section 4 then presents a comprehensive evaluation of
+                                                                            Vegas’ performance, including both simulation results and
+1 Introduction
+                                                                            measurements of TCP running over the Internet. Finally,
+Few would argue that one of TCP’s strengths lies in its                     Section 5 discusses several relevant issues and Section 6
+adaptive retransmission and congestion control mecha-                       makes some concluding remarks.
+nism, with Jacobson’s paper [7] providing the cornerstone
+of that mechanism. This paper attempts to go beyond this
+earlier work; to provide some new insights into congestion
+control, and to propose modifications to the implementa-                    2 Tools
+tion of TCP that exploit these insights.
+   The tangible result of this effort is an implementation of
+                                                                            This section briefly describes the tools used to implement
+TCP, based on modifications to the Reno implementation
+                                                                            and analyze the different versions of TCP. All of the pro-
+of TCP, that we refer to as TCP Vegas. This name is a take-
+                                                                            tocols were developed and tested under the University of
+off of earlier implementations of TCP that were distributed
+                                                                            Arizona’s -kernel framework [6]. Our implementation
+in releases of 4.3 BSD Unix known as Tahoe and Reno; we
+                                                                            of Reno was derived by retrofitting the BSD implementa-
+use Tahoe and Reno to refer to the TCP implementation
+                                                                            tion into the -kernel. Our implementation of Vegas was
+instead of the Unix release. Note that Vegas does not
+                                                                            derived by modifying Reno.
+involve any changes to the TCP specification; it is merely
+     This work supported in part by National Science Foundation Grant
+IRI-9015407 and ARPA Contract DABT63-91-C-0030.                                  We limit our discussion to Reno, which is both newer and better
+     The authors are with the Department of Computer Science, Univer-       performing than Tahoe. Section 5.4 discusses our results relative to
+sity of Arizona, Tucson, AZ 85721. (email: brakmo@cs.arizona.edu            newer versions of TCP—Berkeley Network Release 2 (BNR2) and BSD
+llp@cs.arizona.edu                                                          4.4.
+
+
+                                                                        1
+                               60   120                           180         240              300     360    420   480     540                                 600
+                 70
+                 60
+                 50
+                 40
+ KB              30
+                 20
+                 10
+                  0
+
+                         0.5        1.0   1.5   2.0   2.5   3.0         3.5         4.0   4.5     5.0   5.5   6.0   6.5   7.0     7.5   8.0   8.5   9.0   9.5         10.0
+                                                                                           Time in seconds
+
+                               60   120                           180         240              300     360    420   480     540                                 600
+                400
+                360
+                320
+
+
+
+
+ Sending KB/S
+                280
+                240
+                200
+                160
+                120
+                 80
+                 40
+
+                         0.5        1.0   1.5   2.0   2.5   3.0         3.5         4.0   4.5     5.0   5.5   6.0   6.5   7.0     7.5   8.0   8.5   9.0   9.5         10.0
+                                                                                           Time in seconds
+
+
+
+                                                              Figure 1: TCP Reno trace examples.
+
+
+2.1                   Simulator                            FTP, NNTP, or SMTP, each of which expects a set of
+                                                           parameters. For example, FTP expects the following pa-
+Many of the results reported in this paper were obtained rameters: number of items to transmit, control segment
+from a network simulator. Even though several good sim- size, and the item sizes. All of these parameters are based
+ulators are available—e.g., REAL [12] and Netsim [5]— on probability distributions obtained from traffic traces.
+we decided to build our own simulator based on the - Finally, each of these conversations runs on top of its own
+kernel. In this environment, actual -kernel protocol im- TCP connection.
+plementations run on a simulated network. Specifically,
+the simulator supports multiple hosts, each running a full
+protocol stack (TEST/TCP/IP/ETH), and several abstract 2.2 Trace Facility
+link behaviors (point-to-point connections and ethernets).
+                                                           Early in this effort it became clear that we needed good
+Routers can be modeled either as a network node running
+                                                           facilities to analyze the behavior of TCP. We therefore
+the actual IP protocol code, or as an abstract entity that added code to the -kernel to trace the relevant changes
+supports a particular queuing discipline (e.g., FIFO).     in the connection state. We paid particular attention to
+   The -kernel-based simulator provides a realistic set-keeping the overhead of this tracing facility as low as
+ting for evaluating protocols—each protocol is modeled  possible, so as to minimize the effects on the behavior of
+by the actual C code that implements it rather than somethe protocol. Specifically, the facility writes trace data to
+more abstract specification. It is also trivial to move pro-
+                                                        memory, dumps it to a file only when the test is over, and
+tocols between the simulator and the real world, therebykeeps the amount of data associated with each trace entry
+providing a comprehensive protocol design, implementa-  small (8 bytes).
+tion, and testing environment.                             We then developed various tools to analyze and display
+   One of the most important protocols available in the the tracing information. The rest of this section describes
+simulator is called TRAFFIC—it implements TCP Inter- one such tool that graphically represents relevant features
+net traffic based on tcplib [3]. TRAFFIC starts conver- of the state of the TCP connection as a function of time.
+sations with interarrival times given by an exponential This tool outputs multiple graphs, each focusing on a spe-
+distribution. Each conversation can be of type TELNET, cific set of characteristics of the connection state. Fig. 1
+
+                                                                                               2
+gives an example. Since we use graphs like this through-
+                                                                                  1
+out the paper, we now explain how to read the graph in                                      60 120                     180
+                                                                            70
+some detail.                                                                                          2
+                                                                            60
+                                                                            50
+                                           5
+                    4                                                       40
+                          60 120   3                180                                               3      4
+        70
+                                                                       KB   30
+        60
+                2                                                           20
+        50
+                                                                            10
+        40
+                                                                             0
+   KB   30
+                                       6
+        20                                                                            0.5      1.0 1.5 2.0 2.5      3.0      3.5
+                                                                                                 Time in seconds
+        10
+                1
+          0
+                                                                                 Figure 3: TCP windows graph.
+                    0.5      1.0 1.5 2.0 2.5      3.0     3.5
+                               Time in seconds
+                                                                    ferent windows TCP uses for flow and congestion control.
+    Figure 2: Common elements in TCP trace graphs.                  Fig. 3 shows these in more detail, again keyed by the
+                                                                    following explanations:
+    First, all TCP trace graphs have certain features in com-            1. The dashed line gives the threshold window. It is used
+mon, as illustrated in Fig. 2. The circled numbers in this                  during slow-start, and marks the point at which the
+figure are keyed to the following explanations:                             congestion window growth changes from exponential
+   1. Hash marks on the -axis indicate when an ACK was                      to linear.
+      received.                                                          2. The dark gray line gives the send window. It is the
+   2. Hash marks at the top of the graph indicate when a                    minimum of the sender’s buffer size and receiver’s
+      segment was sent.                                                     advertized window, and defines an upper limit to the
+                                                                            number of bytes sent but not yet acknowledged.
+   3. The numbers on the top of the graph indicate when
+      the       kilobyte (KB) was sent.                                  3. The light gray line gives the congestion window. It is
+                                                                            used for congestion control, and is also an upper limit
+   4. Diamonds on top of the graph indicate when the peri-
+                                                                            to the number of bytes sent but not yet acknowledged.
+      odic coarse-grained timer fires. This does not imply
+      a TCP timeout, just that TCP checked to see if any                 4. The thin line gives the actual number of bytes in
+      timeouts should happen.                                               transit at any given time, where by in transit we mean
+                                                                            sent but not yet acknowledged.
+   5. Circles on top of the graph indicate that a coarse-
+      grained timeout occurred, causing a segment to be Since the window graph presents a lot of information,
+      retransmitted.                                                  it is easy to get lost in the detail. To assist the reader
+   6. Solid vertical lines running the whole height of the in developing a better understanding of this graph, the
+      graph indicate when a segment that is eventually re- Appendix presents a detailed description of the behavior
+      transmitted was originally sent, presumably because depicted in Fig. 3.
+      it was lost. Notice that several consecutive segments              The graphs just described are obtained from tracing
+      are retransmitted in the example.
+                                                                      information saved by the protocol, and are, thus, available
+    In addition to this common information, each graph whether the protocol is running in the simulator or over
+depicts more specific information. The bottom graph in a real network. The simulator itself also reports certain
+Fig. 1 is the simplest—it shows the average sending rate, information, such as the rate, in KB/s, at which data is
+calculated from the last 12 segments. The top graph in entering or leaving a host or a router. For a router, the
+Fig. 1 is more complicated—it gives the size of the dif- traces also save the size of the queues as a function of
+     For simplicity, we sometimes say a segment was lost, even though time, and the time and size of segments that are dropped
+all we know for sure is that the sender retransmitted it.             due to insufficient queue space.
+
+                                                                3
+3 Techniques                                                        the receiver had gotten segment 6) it retransmits segment
+                                                                    3.
+This section motivates and describes three techniques that             The Fast Retransmit and Fast Recovery mechanisms
+Vegas employs to increase throughputand decrease losses.            are very successful—they prevent more than half of the
+The first technique results in a more timely decision to re-        coarse-grain timeouts that occur on TCP implementa-
+transmit a dropped segment. The second technique gives              tions without these mechanisms. However, some of our
+TCP the ability to anticipate congestion, and adjust its            early analysis indicated that eliminating the dependency
+transmission rate accordingly. The final technique mod-             on coarse-grain timeouts would result in at least a 19%
+ifies TCP’s slow-start mechanism so as to avoid packet              increase in throughput.
+losses while trying to find the available bandwidth dur-
+ing the initial use of slow-start. The relationship between
+our techniques and those proposed elsewhere are also dis-                               Rcvd ACK for packet 10 (packets 11 and 12 are in transit)
+cussed in this section in the appropriate subsections.                                  Send packet 13 (which is lost)
+
+
+                                                                                        Rcvd ACK for packet 11
+
+
+                                                                       one RTT
+3.1    New Retransmission Mechanism                                                     Send packet 14
+
+                                                                                        Rcvd ACK for packet 12
+
+
+                                                                                 Time
+Reno uses two mechanisms to detect and then retransmit                                  Send packet 15 (which is also lost)
+lost segments. The original mechanism, which is part of                                 Should have gotten ACK for packet 13
+the TCP specification, is the retransmit timeout. It is based
+                                                                                        Rcvd dup ACK for packet 12 (due to packet 14)
+on round trip time (RTT) and variance estimates computed                                Vegas checks timestamp of packet 13 and decides to retransmit it
+by sampling the time between when a segment is sent and                                 (Reno would need to wait for the 3rd duplicate ACK)
+
+an ACK arrives. In BSD-based implementations, the clock                one RTT
+                                                                                        Rcvd ACK for packets 13 and 14
+used to time the round-trip “ticks” every 500ms. Checks                                 Since it is 1st or 2nd ACK after retransmission,
+for timeouts also occur only when this coarse-grain clock                               Vegas checks timestamp of packet 15 and decides to retransmit it
+                                                                                        (Reno would need to wait for 3 new duplicate ACKS)
+ticks. The coarseness inherent in this mechanism implies
+that the time interval between sending a segment that is
+lost until there is a timeout and the segment is resent
+is generally much longer than necessary. For example,                            Figure 4: Example of retransmit mechanism.
+during a series of tests on the Internet, we found that for
+losses that resulted in a timeout it took Reno an average              Vegas, therefore, extends Reno’s retransmission mech-
+of 1100ms from the time it sent a segment that was lost             anisms as follows. First, Vegas reads and records the
+until it timed out and resent the segment, whereas less than        system clock each time a segment is sent. When an ACK
+300ms would have been the correct timeout interval had a            arrives, Vegas reads the clock again and does the RTT
+more accurate clock been used.                                      calculation using this time and the timestamp recorded for
+   This unnecessarily large delay did not go unnoticed,             the relevant segment. Vegas then uses this more accurate
+and the Fast Retransmit and Fast Recovery mechanisms                RTT estimate to decide to retransmit in the following two
+where incorporated into the Reno implementation of TCP              situations (a simple example is given in Fig. 4):
+(for a more detailed description see [15]). Reno not only
+retransmits when a coarse-grain timeout occurs, but also                    When a duplicate ACK is received, Vegas checks to
+when it receives duplicate ACKs ( is usually 3). Reno                       see if the difference between the current time and
+sends a duplicate ACK whenever it receives a new segment                    the timestamp recorded for the relevant segment is
+                                                                            greater than the timeout value. If it is, then Vegas
+that it cannot acknowledge because it has not yet received
+                                                                            retransmits the segment without having to wait for
+all the previous segments. For example, if Reno receives                    (3) duplicate ACKs. In many cases, losses are either
+segment 2 but segment 3 is dropped, it will send a duplicate                so great or the window so small that the sender will
+ACK for segment 2 when segment 4 arrives, again when                        never receive three duplicate ACKs, and therefore,
+segment 5 arrives, and so on. When the sender sees the                      Reno would have to rely on the coarse-grain timeout
+third duplicate ACK for segment 2 (the one sent because                     mentioned above.
+
+                                                                4
+                                         110                                  220         330    440     550     660         770         880         990
+                              70
+                              60
+                              50
+                              40
+     KB                       30
+                              20
+                              10
+                               0
+
+                                   0.5    1.0   1.5   2.0   2.5   3.0   3.5         4.0    4.5     5.0   5.5   6.0     6.5         7.0         7.5         8.0   8.5   9.0   9.5   10.0
+                                                                                            Time in seconds
+
+                                         110                                  220         330    440     550     660         770         880         990
+                            1100
+                            1000
+                             900
+                             800
+
+
+
+     Sending KB/S
+                             700
+                             600
+                             500
+                             400
+                             300
+                             200
+                             100
+
+                                   0.5    1.0   1.5   2.0   2.5   3.0   3.5         4.0    4.5     5.0   5.5   6.0     6.5         7.0         7.5         8.0   8.5   9.0   9.5   10.0
+                                                                                            Time in seconds
+
+
+                              10
+
+
+
+
+     Queue size in router
+                               5
+
+
+
+
+                                   0.5    1.0   1.5   2.0   2.5   3.0   3.5         4.0    4.5     5.0   5.5   6.0     6.5         7.0         7.5         8.0   8.5   9.0   9.5   10.0
+                                                                                            Time in seconds
+
+
+
+
+                                                 Figure 5: TCP Reno with no other traffic (throughput: 123 KB/s).
+
+
+     When a non-duplicate ACK is received, if it is the                                             there may be no second or third duplicate ACK. The new
+     first or second one after a retransmission, Vegas again                                        mechanism is very successful at achieving this goal, as
+     checks to see if the time interval since the segment                                           it further reduces the number of coarse-grained timeouts
+     was sent is larger than the timeout value. If it is, then                                      in Reno by more than half. Vegas still contains Reno’s
+     Vegas retransmits the segment. This will catch any                                             coarse-grain timeout code in case the new mechanisms fail
+     other segment that may have been lost previous to the
+                                                                                                    to recognize a lost segment.
+     retransmission without having to wait for a duplicate
+     ACK.                                                                                              Related to making timeouts more timely, notice that
+                                                                                                    the congestion window should only be reduced due to
+In other words, Vegas treats the receipt of certain ACKs                                            losses that happened at the current sending rate, and not
+as a hint to check if a timeout should occur. Since it                                              due to losses that happened at an earlier, higher rate. In
+only checks for timeouts in rare occasions, the overhead                                            Reno, it is possible to decrease the congestion window
+is small. Notice that even though one could reduce the                                              more than once for losses that occurred during one RTT
+number of duplicate ACKs used to trigger the Fast Re-                                               interval. In contrast, Vegas only decreases the congestion
+transmit from 3 duplicate ACKs to either 2 or 1, it is not                                          window if the retransmitted segment was previously sent
+recommended as it could result in many unnecessary re-                                              after the last decrease. Any losses that happened before
+transmissions and because it makes assumptions about the                                            the last window decrease do not imply that the network
+likelihood that packets will be delivered out of order.
+   The goal of the new retransmission mechanism is not                                                   This was tested on an implementation of Vegas which did not have
+                                                                                                    the congestion avoidance and slow-start modification described later in
+just to reduce the time to detect lost packets from the third
+                                                                                                    this section.
+duplicate ACK to the first or second duplicate ACK—                                                      This problem in the BSD versions of Reno has also been pointed out
+a small savings—but to detect lost packets even though                                              by Sally Floyd[4].
+
+
+                                                                                                5
+                                                                       Ethernets
+                        Host 1a                                                                                  Host 1b
+
+
+
+                        Host 2a                                    200 KBytes/sec                                Host 2b
+                                                    Router                                    Router
+                                                      1               50ms delay                2
+
+                        Host 3a                                                                                  Host 1c
+
+
+
+                                              Figure 6: Network configuration for simulations.
+
+
+is congested for the current congestion window size, and them, as seen with the losses around 7 and 9 seconds, but
+therefore, do not imply that it should be decreased again. by unnecessarily using up buffers at the bottleneck router it
+This change is needed because Vegas detects losses much is creating losses for other connections sharing this router.
+sooner than Reno.                                                 As an aside, it is possible to set up the experiment in
+                                                               such a way that there are little or no losses. This is done
+3.2 Congestion Avoidance Mechanism                             by limiting the maximum window size such that it never
+                                                               exceeds the delay-bandwidth product of the connection
+TCP Reno’s congestion detection and control mechanism
+                                                               plus the number of buffers at the bottleneck. This was
+uses the loss of segments as a signal that there is congestion
+                                                               done, for example, in [7]. However, this only works when
+in the network. It has no mechanism to detect the incipient
+                                                               one knows both the available bandwidth and the number of
+stages of congestion—before losses occur—so they can be
+                                                               available buffers at the bottleneck. Given that one doesn’t
+prevented. Reno is reactive, rather than proactive, in this
+                                                               have this information under real conditions, we consider
+respect. As a result, Reno needs to create losses to find
+                                                               such experiments to be somewhat unrealistic.
+the available bandwidth of the connection. This can be
+seen in Fig. 5, which shows the trace of a Reno connection        There are several previously proposed approaches for
+sending 1MB of data over the network configuration seen        proactive congestion detection based on a common under-
+in Fig. 6, with no other traffic sources; i.e., only Host1a    standing of the network changes as it approaches conges-
+sending to Host1b. In this case, the router queue size is      tion (an excellent  development is given in [10]). These
+ten—each packet is 1.4KB— and the queuing discipline changes can be seen in Fig. 5 in the time interval from
+is FIFO.                                                       4.5 to 7.5 seconds. One change is the increased queue
+   As seen in Fig. 5, Reno’s mechanism to detect the avail- size in the intermediate nodes of the connection, resulting
+able bandwidth is to continually increase its window size, in an increase of the RTT for each successive segment.
+using up buffers along the connection’s path, until it con- Wang and Crowcroft’s DUAL algorithm [17] is based on
+gests the network and segments are lost. It then detects reacting to this increase of the round-trip delay. The con-
+these losses and decreases its window size. Consequently, gestion window normally increases as in Reno, but every
+Reno is continually congesting the network and creating two round-trip delays the algorithm checks to see if the
+its own losses. These losses may not be expensive if current RTT is greater than the average of the minimum
+the Fast Retransmit and Fast Recovery mechanisms catch and maximum RTTs seen so far. If it is, then the algorithm
+                                                               decreases the congestion window by one-eighth.
+     It is possible to set the experiment in such a way that there are little
+or no losses. This is done by limiting the maximum window size such                   Jain’s CARD (Congestion Avoidance using Round-trip
+that it never exceeds the delay-bandwidth product of the connection plus            Delay) approach [10] is based on an analytic derivation
+the number of buffers at the bottleneck. However, this only works when              of a socially optimum window size for a deterministic
+one knows both the available bandwidth and the number of available
+                                                                                    network. The decision as to whether or not to change
+buffers at the bottleneck. Given that one doesn’t have this information
+under real conditions, we consider such experiments to be somewhat                  the current window size is based on changes to both
+unrealistic.                                                                        the RTT and the window size. The window is adjusted
+
+                                                                                6
+once every two round-trip delays based on the product         the algorithm is not in effect during slow-start. Vegas’
+(WindowSize              - WindowSize )        (RTT         - behavior during slow-start is described in Section 3.3.
+RTT ) as follows: if the result is positive, decrease the        First, define a given connection’s BaseRTT to be the
+window size by one-eighth; if the result is negative or zero, RTT of a segment when the connection is not congested. In
+increase the window size by one maximum segment size.         practice, Vegas sets BaseRTT to the minimum of all mea-
+Note that the window changes during every adjustment,         sured round trip times; it is commonly the RTT of the first
+that is, it oscillates around its optimal point.              segment sent by the connection, before the router queues
+   Another change seen as the network approaches con- increase due to traffic generated by this connection. If we
+gestion is the flattening of the sending rate. Wang and assume that we are not overflowing the connection, then
+Crowcroft’s Tri-S scheme [16] takes advantage of this fact. the expected throughput is given by:
+Every RTT, they increase the window size by one segment
+and compare the throughput achieved to the throughput                        Expected = WindowSize / BaseRTT
+when the window was one segment smaller. If the differ-
+                                                              where WindowSize is the size of the current congestion
+ence is less than one-half the throughput achieved when
+                                                              window, which we assume for the purpose of this discus-
+only one segment was in transit—as was the case at the
+                                                              sion, to be equal to the number of bytes in transit.
+beginning of the connection—they decrease the window
+                                                                 Second, Vegas calculates the current Actual sending
+by one segment. Tri-S calculates the throughput by divid-
+                                                              rate. This is done by recording the sending time for
+ing the number of bytes outstanding in the network by the
+                                                              a distinguished segment, recording how many bytes are
+RTT.
+                                                              transmitted between the time that segment is sent and its
+   Vegas’ approach is most similar to Tri-S in that it looks acknowledgement is received, computing the RTT for the
+at changes in the throughput rate, or more specifically, distinguished segment when its acknowledgement arrives,
+changes in the sending rate. However, it differs from Tri-S and dividing the number of bytes transmitted by the sample
+in that it calculates throughputs differently, and instead of RTT. This calculation is done once per round-trip time.
+looking for a change in the throughput slope, it compares        Third, Vegas compares Actual to Expected, and adjusts
+the measured throughput rate with an expected throughput the window accordingly. Let Diff = Expected - Actual.
+rate. The basis for this idea can be seen in Fig. 5 in the Note that Diff is positive or zero by definition, since Actual
+region between 4 and 10 seconds. As the window size              Expected implies that we need to change BaseRTT to the
+increases we expect the throughput (or sending rate) to latest sampled RTT. Also define two thresholds,                               ,
+also increase. But the throughput cannot increase beyond roughly corresponding to having too little and too much
+the available bandwidth; beyond this point, any increase extra data in the network, respectively. When Diff                           ,
+in the window size only results in the segments taking up Vegas increases the congestion window linearly during
+buffer space at the bottleneck router.                        the next RTT, and when Diff                 , Vegas decreases the
+   Vegas uses this idea to measure and control the amount congestion window linearly during the next RTT. Vegas
+of extra data this connection has in transit, where by extra leaves the congestion window unchanged when                          Diff
+data we mean data that would not have been sent if the < .
+bandwidth used by the connection exactly matched the             Intuitively, the farther away the actual throughput gets
+available bandwidth of the network. The goal of Vegas from the expected throughput, the more congestion there is
+is to maintain the “right” amount of extra data in the net- in the network, which implies that the sending rate should
+work. Obviously, if a connection is sending too much be reduced. The threshold triggers this decrease. On the
+extra data, it will cause congestion. Less obviously, if other hand, when the actual throughput rate gets too close
+a connection is sending too little extra data, it cannot re-
+                                                                   Although we don’t know the exact value for the BaseRTT, our expe-
+spond rapidly enough to transient increases in the available rience suggests our algorithm is not sensitive to errors in the BaseRTT.
+network bandwidth. Vegas’ congestion avoidance actions             We have made every attempt to keep the overhead of Vegas’ con-
+are based on changes in the estimated amount of extra data gestion avoidance mechanism as small as possible. To help quantify this
+                                                              effect, we ran both Reno and Vegas between SparcStations connected by
+in the network, and not only on dropped segments.
+                                                                      an Ethernet, and measured the penalty to be less than 5%. This overhead
+  We now describe the algorithm in detail. Note that                  can be expected to drop as processors become faster.
+
+
+                                                                  7
+                                          110         220         330         440    550   660     770        880    990
+                             70
+                             60
+                             50
+                             40
+    KB                       30
+                             20
+                             10
+                              0
+
+                                  0.5   1.0     1.5         2.0         2.5    3.0   3.5   4.0   4.5     5.0   5.5         6.0   6.5   7.0   7.5   8.0   8.5   9.0   9.5   10.0
+                                                                                                  Time in seconds
+
+                                          110         220         330         440    550   660     770        880    990
+                           1100
+                           1000
+                            900
+                            800
+
+
+
+    Sending KB/S
+                            700
+                            600
+                            500
+                            400
+                            300
+                            200
+                            100
+
+                                  0.5   1.0     1.5         2.0         2.5    3.0   3.5   4.0   4.5     5.0   5.5         6.0   6.5   7.0   7.5   8.0   8.5   9.0   9.5   10.0
+                                                                                                  Time in seconds
+
+                                          110         220         330         440    550   660     770        880    990
+                            240
+
+                            200
+
+                            160
+
+
+    CAM KB/S
+                            120
+
+                             80
+
+                             40
+
+
+                                  0.5   1.0     1.5         2.0         2.5    3.0   3.5   4.0   4.5     5.0   5.5         6.0   6.5   7.0   7.5   8.0   8.5   9.0   9.5   10.0
+                                                                                                  Time in seconds
+
+
+                             10
+
+
+
+
+    Queue size in router
+                              5
+
+
+
+
+                                  0.5   1.0     1.5         2.0         2.5    3.0   3.5   4.0   4.5     5.0   5.5         6.0   6.5   7.0   7.5   8.0   8.5   9.0   9.5   10.0
+                                                                                                  Time in seconds
+
+
+
+
+                                                 Figure 7: TCP Vegas with no other traffic (throughput: 169 KB/s).
+
+
+to the expected throughput, the connection is in danger                                                         saying it should occupy no more than six extra buffers
+of not utilizing the available bandwidth. The threshold                                                      in the network.
+triggers this increase. The overall goal is to keep between                                                     In practice, we express and in terms of buffers
+   and extra bytes in the network.                                                                           rather than extra bytes in transit. During linear in-
+   Because the algorithm, as just presented, compares the                                                    crease/decrease mode—as opposed to the slow-start mode
+difference between the actual and expected throughput                                                        described below—we set to one and to three. This
+rates to the and thresholds, these two thresholds are                                                        can be interpreted as an attempt to use at least one, but
+defined in terms of KB/s. However, it is perhaps more                                                        no more than three extra buffers in the connection. We
+accurate to think in terms of how many extra buffers the                                                     settled on these values for and as they are the small-
+connection is occupying in the network. For example, on                                                      est feasible values. We want to be greater than zero
+a connection with a BaseRTT of 100ms and a segment                                                           so the connection is using at least one buffer at the bot-
+size of 1KB, if           KB/s and            KB/s, then we                                                  tleneck router. Then, when the aggregate traffic from the
+can think of as saying that the connection needs to be                                                       other connections decreases (as is bound to happen every
+occupying at least three extra buffers in the network, and                                                   so often), our connection can take advantage of the extra
+
+                                                                                                         8
+available bandwidth immediately without having to wait                         calculate it from the number of bytes we sent in the
+for the one RTT delay necessary for the linear increase                        last RTT.
+to occur. We want to be two buffers greater than so                         4. The dashed lines are the thresholds used to control
+small sporadic changes in the available bandwidth will not                     the size of the congestion window. The top line
+create oscillations in the window size. In other words, the                    corresponds to the threshold and the bottom line
+use of the        region provides a damping effect.                            corresponds to the threshold.
+   Even though the goal of this mechanism is to avoid
+congestion by limiting the number of buffers used at the
+bottleneck, it may not be able to achieve this when there are                Fig. 9 shows a trace of a Vegas connection transfer-
+a large number of “bulk data” connections going through                   ring one MByte of data, while sharing the bottleneck
+a bottleneck with a small buffer size. However, Vegas will                router with tcplib traffic. The third graph shows the out-
+successfully limit the the window growth of connections                   put produced by the TRAFFIC protocol simulating the
+with smaller round-trip times. The mechanisms in Vegas                    TCP traffic—the thin line is the sending rate in KB/s as
+are not meant to be the ultimate solution, but they represent             seen in 100ms intervals and the thick line is a running
+a considerable enhancement to those in Reno.                              average (size 3). The bottom graph shows the output of
+                                                                          the bottleneck link which has a maximum bandwidth of
+                                                                          200KB/s. The figure clearly shows Vegas’ congestion
+                                      110       220                       avoidance mechanisms at work and how its throughput
+              240
+                              2                                           adapts to the changing conditions on the network. For ex-
+              200                                                         ample, as the background traffic increases at 3.7 seconds
+              160
+                          4                                               (third graph), the Vegas connection detects it and decreases
+
+   CAM KB/S
+                                                                          its window size (top graph) which results in a reduction
+              120
+                                                                          in its sending rate (second graph). When the background
+               80                                                         traffic slows down at 5, 6 and 7.5 seconds, the Vegas con-
+                                            1               3
+               40
+                                                                          nection increases its window size, and correspondingly its
+                                                                          sending rate. The bottom graph shows that most of the
+                    0.5             1.0      1.5      2.0       2.5
+                                                                          time there is a 100% utilization of the bottleneck link.
+                                  Time in seconds
+                                                                             In contrast, Fig. 10 shows the behavior of Reno under
+Figure 8: Congestion detection and avoidance in Vegas.                    similar conditions. It shows that there is very little correla-
+                                                                          tion between the window size and the level of background
+   Fig. 7 shows the behavior of TCP Vegas when there                      traffic. For example, as the background traffic increases
+is no other traffic present; this is the same condition that              at 3.7 seconds, the Reno connection keeps increasing its
+Reno ran under in Fig. 5. There is one new type of graph                  window size until there is congestion. This results in
+in this figure, the third one, which depicts the congestion               losses, both to itself and to connections which are part of
+avoidance mechanism (CAM) used by Vegas. Once again,                      the background traffic. The graph only shows the first 10
+we use a detailed graph (Fig. 8) keyed to the following                   seconds of the one MByte transfer; it took 14.2 seconds to
+explanation:                                                              complete the transfer. The bottom graph shows that there
+ 1. The small vertical line—once per RTT—shows the                        is under-utilization of the bottleneck link.
+    times when Vegas makes a congestion control deci-
+    sion; i.e., computes Actual and adjusts the window  The important thing to take away from this information
+    accordingly.                                     is that Vegas’ increased throughput is not a result of its
+ 2. The gray line shows the Expected throughput. Thistaking bandwidth away from Reno connections, but due
+                                                     to a more efficient utilization of the bottleneck link. In fact,
+    is the throughput we should get if all the bytes in
+    transit are able to get through the connection in one
+                                                     Reno connections do slightly better when the background
+    BaseRTT.                                         traffic is running in top of Vegas as compared to when the
+ 3. The solid line shows the Actual sending rate. We traffic is running on top of Reno (see Section 4).
+
+                                                                      9
+                                                 110          220     330         440         550           660          770           880               990
+                                70
+                                60
+                                50
+                                40
+      KB                        30
+                                20
+                                10
+                                 0
+
+                                     0.5   1.0         1.5     2.0   2.5    3.0         3.5   4.0   4.5     5.0   5.5   6.0    6.5   7.0     7.5   8.0    8.5   9.0   9.5   10.0
+                                                                                                     Time in seconds
+                                                 110          220     330         440         550           660          770           880               990
+                               240
+                               210
+                               180
+
+
+
+      CAM KB/S
+                               150
+                               120
+                                90
+                                60
+                                30
+
+                                     0.5   1.0         1.5     2.0   2.5    3.0         3.5   4.0   4.5     5.0   5.5   6.0    6.5   7.0     7.5   8.0    8.5   9.0   9.5   10.0
+                                                                                                     Time in seconds
+
+                               240
+                               210
+                               180
+
+
+
+      TRAFFIC KB/S
+                               150
+                               120
+                                90
+                                60
+                                30
+
+                                     0.5   1.0         1.5     2.0   2.5    3.0         3.5   4.0   4.5     5.0   5.5   6.0    6.5   7.0     7.5   8.0    8.5   9.0   9.5   10.0
+                                                                                                     Time in seconds
+
+                               240
+
+
+
+
+      Bottleneck output KB/S
+                               210
+                               180
+                               150
+                               120
+                                90
+                                60
+                                30
+
+                                     0.5   1.0         1.5     2.0   2.5    3.0         3.5   4.0   4.5     5.0   5.5   6.0    6.5   7.0     7.5   8.0    8.5   9.0   9.5   10.0
+                                                                                                     Time in seconds
+
+
+
+
+                                                             Figure 9: TCP Vegas with tcplib-generated background traffic.
+
+
+3.3                            Modified Slow-Start Mechanism                                                 segment it receives, the sending host will send 1 segment
+                                                                                                             during the first RTT, 2 during the second RTT, 4 during
+TCP is a ‘self-clocking’ protocol, that is, it uses ACKs                                                     the third, and so on. It is easy to see that the increase is
+as a ‘clock’ to strobe new packets into the network [7].                                                     exponential, doubling its sending rate on each RTT.
+When there are no segments in transit, such as at the
+beginning of a connection or after a retransmit timeout,                                                        The behavior of the slow-start mechanism can be seen in
+there will be no ACKs to serve as a strobe. Slow-start                                                       Fig. 3 and Fig. 10. It occurs twice, once during the interval
+is a mechanism used to gradually increase the amount of                                                      between 0 and 1 seconds, and again in the interval between
+data in-transit; it attempts to keep the segments uniformly                                                  2 and 2.5 seconds; the latter after a coarse-grain timeout.
+spaced. The basic idea is to send only one segment when                                                      The behavior of the initial slow-start is different from the
+starting or restarting after a loss, then as the ACKs are                                                    ones that occur later in one important respect. During the
+received, to send and extra segment in addition to the                                                       initial slow-start, there is no a priori knowledge of the
+amount of data acknowledged in the ACK. For example,                                                         available bandwidth that can be used to stop the expo-
+if the receiving host sends an acknowledgment for each                                                       nential growth of the window, whereas when slow-starts
+
+                                                                                                        10
+                                     60                        120         180     240     300                             360         420         480         540         600         660         720
+                              70
+                              60
+                              50
+                              40
+    KB                        30
+                              20
+                              10
+                               0
+
+                                   0.5    1.0   1.5     2.0   2.5    3.0     3.5         4.0     4.5     5.0   5.5   6.0         6.5   7.0   7.5         8.0         8.5         9.0         9.5     10.0
+                                                                                                  Time in seconds
+                                     60                        120         180     240     300                             360         420         480         540         600         660         720
+                             240
+                             210
+                             180
+
+
+
+    Sending KB/S
+                             150
+                             120
+                              90
+                              60
+                              30
+
+                                   0.5    1.0   1.5     2.0   2.5    3.0     3.5         4.0     4.5     5.0   5.5   6.0         6.5   7.0   7.5         8.0         8.5         9.0         9.5     10.0
+                                                                                                  Time in seconds
+
+                             240
+                             210
+                             180
+
+
+
+    TRAFFIC KB/S
+                             150
+                             120
+                              90
+                              60
+                              30
+
+                                   0.5    1.0   1.5     2.0   2.5    3.0     3.5         4.0     4.5     5.0   5.5   6.0         6.5   7.0   7.5         8.0         8.5         9.0         9.5     10.0
+                                                                                                  Time in seconds
+
+                             240
+
+
+
+
+    Bottleneck output KB/S
+                             210
+                             180
+                             150
+                             120
+                              90
+                              60
+                              30
+
+                                   0.5    1.0   1.5     2.0   2.5    3.0     3.5         4.0     4.5     5.0   5.5   6.0         6.5   7.0   7.5         8.0         8.5         9.0         9.5     10.0
+                                                                                                  Time in seconds
+
+
+
+
+                                                      Figure 10: TCP Reno with tcplib-generated background traffic.
+
+
+occurs in the middle of a connection, there is the knowl- window value is too small, the exponential increase will
+edge of the window size used when the losses occurred stop too early, and it will take a long time—by using the
+—Reno considers half of that value to be safe.                linear increase—to arrive at the optimal congestion win-
+                                                              dow size. As a result, throughput suffers. On the other
+   Whenever a retransmit timeout occurs, Reno sets the
+                                                              hand, if the threshold window is set too large, the con-
+threshold window to one half of the congestion window.
+                                                              gestion window will grow until the available bandwidth is
+The slow-start period ends when the exponentially increas-
+                                                              exceeded, resulting in losses on the order of the number
+ing congestion window reaches the threshold window, and
+                                                              of available buffers at the bottleneck router; these losses
+from then on, the increase is linear, or approximately one
+                                                              can be expected to grow as network bandwidth increases.
+segment per RTT. Since the congestion window stops its
+exponential growth at half the previous value, it is unlikely
+                                                                 What is needed is a way to find a connection’s available
+that losses will occur during the slow-start period.
+                                                              bandwidth which does not incur these kind of losses. To-
+   However, there is no such knowledge of a safe window wards this end, we incorporated our congestion detection
+size when the connection starts. If the initial threshold mechanism into slow-start with only minor modifications.
+
+                                                                                                     11
+                                        40    80 120   160   200     240 280                                                    40   80   120   160   200   240   280
+                             70                                                                                      70
+                             60                                                                                      60
+                             50                                                                                      50
+                             40                                                                                      40
+     KB                      30                                                              KB                      30
+                             20                                                                                      20
+                             10                                                                                      10
+                              0                                                                                       0
+
+                                  0.5           1.0                1.5         2.0                                        0.5          1.0                  1.5         2.0
+                                         Time in seconds                                                                        Time in seconds
+
+                                        40    80 120   160   200     240 280                                                    40   80   120   160   200   240   280
+                            600                                                                                     600
+
+                            500                                                                                     500
+
+
+
+
+     Sending KB/S                                                                            Sending KB/S
+                            400                                                                                     400
+
+                            300                                                                                     300
+
+                            200                                                                                     200
+
+                            100                                                                                     100
+
+
+                                  0.5           1.0                1.5         2.0                                        0.5          1.0                  1.5         2.0
+                                         Time in seconds                                                                        Time in seconds
+
+
+                             16                                                                                      16
+
+
+
+
+     Queue size in router                                                                    Queue size in router
+                             12                                                                                      12
+
+
+                              8                                                                                       8
+
+
+                              4                                                                                       4
+
+
+
+                                  0.5           1.0                1.5         2.0                                        0.5          1.0                  1.5         2.0
+                                         Time in seconds                                                                        Time in seconds
+
+
+
+
+                                             Figure 11: TCP Vegas on the left, experimental on the right.
+
+
+To be able to detect and avoid congestion during slow-                                    or every two segments). This results on the bottleneck
+start, Vegas allows exponential growth only every other                                   router having to buffer up to half of the data sent on each
+RTT. In between, the congestion window stays fixed so                                     RTT, thereby increasing the likelihood of losses during
+a valid comparison of the expected and actual rates can                                   the slow-start period. Moreover, as network speeds in-
+be made. When the actual rate falls below the expected                                    crease, so does the amount of buffering needed. Second,
+rate by the equivalent of one router buffer, Vegas changes                                while Vegas’ congestion avoidance mechanism during the
+from slow-start mode to linear increase/decrease mode.                                    initial slow-start period is quite effective, it can still over-
+   The behavior of the modified slow-start can be seen in                                 shoot the available bandwidth, and depends on enough
+Fig. 7 and Fig. 9. The reason that we need to measure                                     buffering at the bottleneck router to prevent losses until
+the actual rate with a fixed congestion window is that we                                 realizing it needs to slow down. Specifically, if the con-
+want the actual rate to represent the bandwidth allowed                                   nection can handle a particular window size, then Vegas
+by the connection. Thus, we can only send as much data                                    will double that window size—and as a consequence, dou-
+as is acknowledged in the ACK (during slow-start, Reno                                    ble the sending rate—on the next RTT. At some point the
+sends an extra segment for each ACK received). This                                       available bandwidth will be exceeded.
+mechanism is highly successful at preventing the losses                                      We have experimented with a solution to both prob-
+incurred during the initial slow-start period, as quantified                              lems. To simplify the following discussion, we refer to
+in the next section.                                                                      the alternative version of Vegas with an experimental slow-
+   Two problems remain during any slow-start period.                                      start mechanism as Vegas*. Vegas* is based on using the
+First, segments are sent at a rate higher than the avail-                                 spacing of the acknowledgments to gauge the available
+able bandwidth—up to twice the available bandwidth, de-                                   bandwidth. The idea is similar to Keshav’s Packet-Pair
+pending on the ACKing frequency (e.g., every segment                                      probing mechanism [13], except that it uses the spacing
+
+                                                                                     12
+of four segments sent during the slow-start period rather       gestion would result if more than one connection did this
+than two. (Using four segments results in a more robust         at the same time. Even though it is possible to congest the
+algorithm than using two segments.) This available band-        network if more than one connection does slow-start at the
+width estimate is used to set the threshold window with         same time, there is an upper bound on the number of bytes
+an appropriate value, which makes Vegas* less likely to         sent during the RTT when congestion occurs regardless
+overshoot the available bandwidth.                              of the number of connections simultaneously doing slow-
+   Specifically, as each ACK is received, Vegas* sched-         start—about twice the number of bytes that can be handled
+ules an event at a certain point in the future, based on        by the connection. There is no such limit if more than one
+its available bandwidth estimate, to increase the conges-       connection jumps to use the available bandwidth at once.
+tion window by one maximum segment size. This is in             Hence, we strongly recommend against doing this unless
+contrast to increasing the window immediately upon re-          it is known a priori that there are no other connections
+ceiving the ACK. For example, assume the RTT is 100ms,          sharing the path, or if there are, that they won’t increase
+the maximum segment size is 1 KByte, and the available          their sending rate at the same time.
+bandwidth estimate is currently 200 KB/s. During the               Although these traces illustrate how Vegas*’s experi-
+slow-start period, time is divided into intervals of length     mental slow-start mechanism does in fact address the two
+equal to one RTT. If during the current RTT interval we are     problems with Vegas outlined above, simulation data indi-
+expecting 4 ACKs to arrive, then Vegas* uses the band-          cates that the new mechanism does not have a measurable
+width estimate (200KB/s) to guess the spacing between           impact on throughput, and only marginally improves the
+the incoming ACKs (1KB / 200KB/s = 5ms) and as each             loss rate. While additional simulations might expose situ-
+ACK is received, it schedules an event to increase the con-     ations where Vegas* is more beneficial, we have decided
+gestion window (and to send a segment) at 20ms (           )    to not include these modifications in Vegas. Also, the
+in the future.                                                  results presented in Section 4 are for Vegas, not Vegas*.
+   The graphs in Fig. 11 show the behavior of Vegas (left)
+and Vegas* (right) during the initial slow-start. For this
+set of experiments, the available bandwidth was 300KB/s
+                                                                4 Performance Evaluation
+and there were 16 buffers at the router. Looking at the   This section reports and analyzes the results from both
+graphs on the left, we see that a packet is lost at aroundthe Internet and the simulator experiments. The results
+1 second (indicated by the thin vertical bar) as a result of
+                                                          from the Internet experiments are evidence that Vegas’
+sending at 400KB/s. This is because Vegas detected no     enhancements to Reno produce significant improvements
+problems at 200KB/s, so it doubled its sending rate, but  on both the throughput (37% higher) and the number of
+in this particular case, there were not enough buffers to losses (less than half) under real conditions. The sim-
+protect it from the losses. The bottom graph demonstrates ulator experiments, allow us to also study related issues
+the need to buffer half of the data sent on each RTT as a such as how do Vegas connections affect Reno connec-
+result of sending at a rate twice the available bandwidth.tions, and what happens when all connections are running
+   The graphs on the right illustrate the behavior of Ve- over Vegas. Note that because it is simple to move a pro-
+gas*. It sets the threshold window (dashed line) based tocol between the simulator and the “real world”, the all
+on the available bandwidth estimate. This results in the numbers reported in this section are for exactly the same
+congestion window halting its exponential growth at the code
+right time—when the sending rate equals the available
+bandwidth and preventing the losses. The middle graph
+shows that the sending rate never exceeds the available
+                                                          4.1 Internet Results
+bandwidth (300KB/s) by much. Finally, the bottom graph We first present measurements of TCP over the Internet.
+shows that Vegas* does not need as many buffers as Vegas. Specifically, we measured TCP transfers between the Uni-
+  Notice that while the available bandwidth estimate            versity of Arizona (UA) and the National Institutes of
+could be used to jump immediately to the available band-        Health (NIH). The connection consists of 17 hops, and
+width by using rate control during one RTT interval, con-       passes through Denver, St. Louis, Chicago, Cleveland,
+
+                                                           13
+                                     Table 1: 1MByte transfer over the Internet.
+                                                      Reno Vegas-1,3 Vegas-2,4
+                               Throughput (KB/s)      53.00        72.50         75.30
+                               Throughput Ratio        1.00          1.37         1.42
+                               Retransmissions (KB) 47.80          24.50         29.30
+                               Retransmit Ratio        1.00          0.51         0.61
+                               Coarse Timeouts         3.30          0.80         0.90
+
+
+                                  Table 2: Effects of transfer size over the Internet.
+                                                 1024KB               512KB            128KB
+                                              Reno Vegas Reno Vegas Reno Vegas
+                      Throughput (KB/s)       53.00 72.50 52.00 72.00 31.10 53.10
+                      Throughput Ratio         1.00      1.37      1.00     1.38     1.00   1.71
+                      Retransmissions (KB) 47.80 24.50 27.90 10.50 22.90                    4.00
+                      Retransmit Ratio         1.00      0.51      1.00     0.38     1.00   0.17
+                      Coarse Timeouts          3.30      0.80      1.70     0.20     1.10   0.20
+
+
+New York and Washington DC. The results are derived             provement depended on large transfer sizes, we also varied
+from a set of runs over a seven day period from January         the size of the transfer. Table 2 shows the effect of transfer
+23-29, 1994. Each run consists of a set of seven transfers      size on both throughput and retransmissions for Reno and
+from UA to NIH—Reno sends 1MB, 512KB, and 128KB,                Vegas-1,3. First, observe that Vegas does better relative to
+a version of Vegas with          and        (denoted Vegas-     Reno as the transfer size decreases. In terms of through-
+1,3) sends 1MB, 512KB, and 128KB, and second version            put, we see an increase from 37% to 71%. The results
+of Vegas with          and        (denoted Vegas-2,4) sends     are similar for retransmissions, as the relative number of
+1MB. We inserted a 45 second delay between each transfer        Vegas retransmissions goes from 51% of Reno’s to 17%
+in a run to give the network a chance to settle down, a run     of Reno’s.
+started approximately once every hour, and we shuffled             Notice that the number of kilobytes retransmitted by
+the order of the transfers within each run.                     Reno starts to flatten out as the transfer size decreases.
+   Table 1 shows the results for the 1MB transfers. De-         When we decreased the transfer size by half, from 1MB to
+pending on the congestion avoidance thresholds, it shows        512KB, we see a 42% decrease in the number of kilobytes
+between 37% and 42% improvement over Reno’s through-            retransmitted. When we further decrease the transfer size
+put with only 51% to 61% of the retransmissions. When           to one-fourth its previous value, from 512KB to 128KB,
+comparing Vegas and Reno within each run, Vegas out-            the number of kilobytes retransmitted only decreases by
+performs Reno 92% of the time and across all levels of          18%. This indicates that we are approaching the average
+congestion; i.e., during both the middle of the night and       number of kilobytes retransmitted due to Reno’s slow-
+during periods of high load. Also, the throughput was           start losses. From these results, we conclude that there
+a little higher with the bigger thresholds, since the Ve-       are around 20KBs retransmitted during slow-start, for the
+gas connection used more buffers at the bottleneck router       conditions of our experiment.
+which could be used to fill bandwidth gaps occurring when          On the other hand, the number of kilobytes retransmit-
+the background traffic slowed down. However, the higher         ted by Vegas decreases almost linearly with respect to the
+buffer utilization at the bottleneck also resulted in higher    transfer size. This indicates that Vegas eliminates nearly
+losses and slightly higher delays. We prefer the more           all losses during slow-start due to its modified slow-start
+conservative approach of using fewer resources, so have         with congestion avoidance. Note that if the transfer size
+settled on avoidance thresholds of          and        .        is smaller than about twice the bandwidth-delay product,
+   Because we were concerned that Vegas’ throughput im-         then there will be no losses for neither Vegas nor Reno (as-
+
+                                                           14
+                                     Table 3: One-on-one (300KB and 1MB) transfers.
+                                              Reno/Reno Reno/Vegas Vegas/Reno                               Vegas/Vegas
+                      Throughput (KB/s)         60/109       61/123      66/119                               74/131
+                      Throughput Ratios        1.00/1.00    1.02/1.13  1.10/1.09                             1.23/1.20
+                      Retransmissions (KB)       30/22        43/1.8     1.5/18                               0.3/0.1
+                      Retransmit Ratios        1.00/1.00    1.43/0.08  0.05/0.82                             0.01/0.01
+
+
+suming the bottleneck router has enough buffers to absorb with the delay before starting the smaller transfer ranging
+temporary sending rates above the connections available between 0 and 2.5 seconds.
+bandwidth).                                                      The main thing to take away from these numbers is
+                                                              that Vegas does not adversely affect Reno’s throughput.
+                                                              Reno’s throughput stays pretty much unchanged when it
+4.2 Simulation Results
+                                                              is competing with Vegas rather than itself—the ratios for
+This subsection reports the results of series of experiments Reno are 1.02 and 1.09 for Reno/Vegas and Vegas/Reno,
+using the -kernel based simulator. The simulator allows respectively. Also, when Reno competes with Vegas rather
+us to better control the experiment, and in particular, gives than itself, the combined number of kilobytes retransmit-
+us the opportunity to see whether or not Vegas gets its ted for the pair of competing connections drops signifi-
+performance at the expense of Reno-based connections. cantly. The combined Reno/Reno retransmits are 52KB
+Note that all the experiments used in this subsection are compared with 45KB for Reno/Vegas and 19KB for Ve-
+on the network configuration shown in Fig. 6. We have gas/Reno. Finally, note that the combined Vegas/Vegas
+also run other topologies and different bandwidth-delay retransmits are less than 1KB on the average—an indica-
+parameters, with similar results.                             tion that the congestion avoidance mechanism is working.
+                                                               Since the probability that there are exactly two connec-
+4.2.1 One-on-One Experiments                                tions at one time is small in real life, we modified the
+                                                            experiment by adding tcplib background traffic. The re-
+We begin by studying how two TCP connections interfere sults were similar except for the Reno/Vegas experiment in
+with each other. To do this, we start a 1MB transfer, and which Reno only had a 6% increase in its retransmission,
+then after a variable delay, start a 300KB transfer. The versus the 43% when there was no background traffic.
+transfer sizes and delays are chosen to ensure that the        This 43% increase in the losses of Reno for the
+smaller transfer is contained completely within the larger. Reno/Vegas case is explained as follows. The Vegas
+   Table 3 gives the results for the four possible combi- connection starts first, and is using the full bandwidth
+nations, where the column heading Reno/Vegas denotes (200KB/s) by the time the Reno connection starts. When
+a 300KB transfer using Reno contained within a 1MByte Vegas detects that the network is starting to get congested,
+transfer using Vegas. For each combination, the table it decreases its sending rate to between 80 and 100KB/s.
+gives the measured throughput and number of kilobytes The losses incurred by Reno (about 48KB), are approx-
+retransmitted for both transfers; e.g., in the the case of imately the losses Reno experiences when it is running
+Reno/Vegas, the 300KB Reno transfer achieved a 61KB/s by itself on a network with 100 to 120KB/s of available
+throughput rate and the 1MByte Vegas transfer achieved bandwidth and around 15 available buffers at the bottle-
+a 123KB/s throughput rate. The ratios for both through- neck router. The reason the losses where smaller for the
+put rate and kilobytes retransmitted are relative to the 300KB transfer in the Reno/Reno experiment is that by the
+Reno/Reno column. The values in the table are averages time the 300KB transfer starts, the 1MB connection has
+from 12 runs, using 15 and 20 buffers in the routers, and stopped transmitting due to the losses in its slow-start, and
+                                                                                 it won’t start sending again until it times out at around 2
+     Comparing the small transfer to the large transfer in any given col-
+umn is not meaningful. This is because the large transfer was able to run        seconds. A Reno connection sending 300KB when there
+by itself during most of the test.                                               is 200KB/s of available bandwidth and 20 buffers at the
+
+                                                                            15
+                      Table 4: 1MByte transfer with tcplib-generated background Reno traffic.
+                                                       Reno Vegas-1,3 Vegas-2,4
+                              Throughput (KB/s)       58.30        89.40      91.80
+                              Throughput Ratio         1.00         1.53        1.58
+                              Retransmissions (KB) 55.40           27.10      29.40
+                              Retransmit Ratio          1.00        0.49        0.53
+                              Coarse Timeouts           5.60        0.90        0.90
+
+
+bottleneck router only losses about 3KB.                        the 1Mbyte transfer.
+   This type of behavior is characteristic of Reno: by            We also ran these tests with the background traffic us-
+slightly changing the parameters in the network, one can        ing Vegas rather than Reno. This simulates the situation
+observe major changes in Reno’s behavior. Vegas, on the         where the whole world uses Vegas. The throughput and
+other hand, does not show as much discontinuity in its          the kilobytes retransmitted by the 1MByte transfers didn’t
+behavior.                                                       change significantly (less than 4%).
+
+
+4.2.2   Background Traffic                                      4.2.3 Other Experiments
+
+                                                             We tried many variations of the previous experiments. On
+We next measured the performance of a distinguished TCP
+                                                             the whole, the results were similar, except for when we
+connection when the network is loaded with traffic gener-
+                                                             changed TCP’s send-buffer size. Below we summarize
+ated from tcplib. That is, the protocol TRAFFIC is running
+                                                             these experiments and their results.
+between Host1a and Host1b in Fig. 6, and a 1MByte trans-
+fer is running between Host2a and Host2b. In this set of          Two-way background traffic. There have been reports
+experiments, the tcplib traffic is running over Reno.             of change in TCP’s behavior when the background
+   Table 4 gives the results for Reno and two versions            traffic is two-way rather than one-way [18]. Thus,
+of Vegas—Vegas-1,3 and Vegas-2,4. We varied these two             we modified the experiments by adding tcplib traffic
+thresholds to study the sensitivityof our algorithm to them.      from Host3b to Host3a. The throughput ratio stayed
+The numbers shown are averages from 57 runs, obtained             the same, but the loss ratio was much better: 0.29.
+by using different seeds for tcplib, and by using 10, 15 and      Reno resent more data and Vegas remained about the
+20 buffers in the routers.                                        same. The fact that there wasn’t much change is
+                                                                  probably due to the fact that tcplib already creates
+   The table shows the throughput rate for each of the dis-       some 2-way traffic—TELNET connections send one
+tinguished connections using the three protocols, along           byte and get one or more bytes back, and FTP con-
+with their ratio to Reno’s throughput. It also gives the          nections send and get control packets before doing a
+number of kilobytes retransmitted, the ratio of retransmits       transfer.
+to Reno’s, and the average number of coarse-grained time-
+outs per transfer. For example, Vegas-1,3 had 53% better          Different TCP send-buffer sizes. For all the experi-
+throughput than Reno, with only 49% of the losses. Again          ments reported so far, we ran TCP with a 50KB send-
+                                                                  buffer. For this experiment, we tried send-buffer
+note that there is little difference between Vegas-1,3 and
+                                                                  sizes between 50KB and 5KB. Vegas’ throughputand
+Vegas-2,4.                                                        losses stayed unchanged between 50KB and 20KB;
+   These simulations tell us the expected improvement             from that point on, as the buffer decreased, so did the
+of Vegas over Reno: more than 50% improvement on                  throughput. This was due to the protocol not being
+throughput, and only half the losses. The results from the        able to keep the pipe full.
+one-on-one experiments indicate that the gains of Vegas           Reno’s throughput initially increased as the buffers
+are not made at the expense of Reno; this belief is further       got smaller, and then it decreased. It always remained
+supported by the fact that the background traffic’s through-      under the throughput measured for Vegas. We have
+put is mostly unaffected by the type of connection doing          previously seen this type of behavior while running
+
+                                                           16
+      Reno on the Internet. If we look back at Fig. 5, we        Many different propagation delays were used, with the
+      see that as Reno increases its congestion window,          appropriate results averaged.
+      it uses more and more buffers in the router until it          In the case of 2 and 4 connections, with each connection
+      loses packets by overrunning the queue. If we limit        transferring 8 MB, Reno was slightly more fair than Ve-
+      the congestion window by reducing the size of the          gas when all connections had the same propagation delay
+      send-buffer, we may prevent it from overrunning the
+                                                                 (0.993 vs. 0.989), but Vegas was slightly more fair than
+      router’s queue.
+                                                                 Reno when the propagation delay was larger for half of the
+                                                                 connections (0.962 vs. 0.953). In the experiments with
+5 Discussion                                                     16 connections, with each connection transferring 2MB,
+                                                                 Vegas was more fair than Reno in all experiments regard-
+Throughput and losses are not the only metrics by which a        less of whether the propagation delays were the same or
+transport protocol is evaluated. This section discusses sev-     not (0.972 vs. 0.921).
+eral other issues that must be addressed. It also comments          To study the effect that Reno connections have over
+on the relationship between this work and other efforts to       Vegas connections (and vice versa) we ran 8 connections,
+improve end-to-end performance on the Internet.                  each sending 2 MB of data. The experiment consisted of
+                                                                 running all the connections on top of Reno, all the connec-
+5.1    Fairness                                                  tions on top of Vegas, or one half on top on Reno and the
+                                                                 other half on top of Vegas. There was little difference be-
+If there is more than one connection sharing a bottleneck        tween the fairness index of the eight connections running
+link, we would like for each connection to receive an            a particular TCP implementation (Vegas or Reno) and the
+equal share of the bandwidth. Unfortunately, given the           fairness index of the four connections running the same
+limited amount of information currently available at the         TCP implementation and sharing the bottleneck with the
+connection endpoints, this is unlikely to happen without         four connections running the other TCP implementation.
+some help from the routers. Given that no protocol is likely     Similarly, we saw little difference in the average size of
+to be perfectly fair, we need a way to decide whether its        the bottleneck queue.
+level of fairness is acceptable or not. Also, given that so far     In another experiment, we ran four connections over
+the Internet community has found Reno’s level of fairness        background traffic. For this experiment, Vegas was always
+acceptable, we decided to compare Vegas’ fairness levels         more fair than Reno. Overall, we conclude that Vegas is
+to Reno’s and judge it in those terms.                           no less fair than Reno.
+   Before there can be any comparisons, we need a
+metric. We decided to use Jain’s fairness index [11],
+which is defined as follows: given a set of throughputs
+                                                                5.2 Stability
+                   the following function assigns a fairness A second concern is stability—itis undesirable for a proto-
+index to the set:                                               col to cause the Internet to collapse as the number of con-
+                                                                nections increases. In other words, as the load increases,
+                                                                each connection must recognize that it should decrease its
+                                                                sending rate. Up to the point where the window can be
+Given that the throughputs are nonnegative, the fairness greater than one maximum segment size, Vegas is much
+index always results in numbers between 0 and 1. If all better than Reno at recognizing and avoiding congestion—
+throughputs are the same, the fairness index is 1. If only      we have already seen that Reno does not avoid congestion,
+of the users receive equal throughput and the remaining on the contrary, it periodically creates congestion.
+       users receive zero throughput, the fairness index is       Once the load is so high that on average each connection
+     .                                                          can only send less than one maximum segment’s worth
+   We ran simulations with 2, 4 and 16 connections shar- of data, Vegas behaves like Reno. This is because this
+ing a bottleneck link, where all the connections either had extreme condition implies that coarse-grain timeouts are
+the same propagation delay, or where one half of the con- involved, and Vegas uses exactly the same coarse-grain
+nections had twice the propagation delay of the other half. mechanism as Reno. Experimental results confirm this
+
+                                                            17
+                                                                                                      TS                                  TS
+                                                                                                                               TS
+                                                                                       TS
+                                                                                                     4.03ms                               2.35ms
+                                                                                      1.7ms
+                                                                                                                          3.45ms
+                                                                                               CH             9ms
+                                                                                                                                           0.78ms
+                                                                                                     0.84ms                         CL              PSC
+                                                                                      2.83ms
+             TS        TS                                                                             TS              1.93ms             1.39ms
+                        0.43ms                                      28ms                        0.14ms
+              3.01ms
+                                                                                       TS                                                TS
+                       SF                                                                      ANL                   TS
+               2.3ms
+
+                            1.87ms
+              TS                          7ms
+                       TS                                   SDSC
+                                                         0ms
+                                                                                                                    45Mbps Link
+                                                  LA     1.12ms                       Router
+                                 3.37ms
+                                                               TS                                                   100 Mbps Link
+                                                0.63ms
+                              TS                                                      Large TCP
+                                          TS
+                                                          5.83ms
+                                                                                                              TS Tcplib Traffic Sources
+                                                                                       Transfers                 (2 or 3 hosts per TS)
+                                                           TS
+
+
+                                                         Figure 12: Complex simulation network.
+
+
+intuition: running 16 connections, with a 50ms one-way                          it seems possible that persistent queues could form at the
+propagation delay, through a router with either 10 or 20                        bottleneck router if the whole world ran Vegas. These
+buffers and 100 or 200KB/s of bandwidth produced no                             persistent queues would, in turn, add to the latency of all
+stability problems.                                                             connections that crossed that router.
+   We have also simulated complex network topologies                               Since the analytical tools currently available are not
+like the one shown in Fig. 12, which consists of 16 traffic                     good enough to realistically model and analyze the behav-
+sources each of which contains two or three hosts. Each                         ior of either Reno or Vegas, we must rely on simulations
+host, in turn, is running tcplib-based traffic. The rectangu-                   to answer this issue. Our simulations show that average
+lar boxes represent sources of “bulk data” transfers. The                       queue sizes under Reno and Vegas are approximately the
+resulting traffic consists of nearly a thousand new connec-                     same. However, they also show that TELNET connections
+tions being established per simulated second, where each                        in tcplib experience between 18 and 40% less latency, on
+connection is either a TELNET, FTP, SMTP or NNTP                                average, when all the connections are Vegas instead of
+conversation. No stability problems have occurred in any                        Reno. This seems to suggest that if the whole world ran
+of our simulations when all of the connections are running                      Vegas, Internet latency would not be adversely affected.
+Vegas.
+   In summary, there is no reason to expect Vegas to lead
+to network collapse. One reason for this is that most of                        5.4       BSD Variations
+Vegas’ mechanisms are conservative in nature—its con-
+                                                            TCP has been a rather fluid protocol over the last several
+gestion window never increases faster than Reno’s (one
+                                                            years, especially in its congestion control mechanism. Al-
+maximum segment per RTT), the purpose of the conges-
+                                                            though the general form the original mechanism described
+tion avoidance mechanism is to decrease the congestion
+                                                            in [7] has remained unchanged in all BSD-based imple-
+window before losses occur, and during slow-start, Vegas
+                                                            mentations (e.g., Tahoe, Reno, BNR2, BSD 4.4), many
+stops the exponential growth of its congestion window
+                                                            of the “constants” have changed. For example, some im-
+before Reno would under the same conditions.
+                                                            plementations ACK every segment and some ACK every
+                                                            other segment; some increase the window during linear
+5.3 Queue Behavior                                          growth by one segment per RTT and some increase by
+                                                            half a segment per RTT plus 1/8th the maximum segment
+Given that Vegas purposely tries to occupy between one size per ACK received during that RTT; and finally, some
+and three extra buffers along the path for each connection, use the timestamp option and some do not.
+
+                                                                           18
+   We have experimented with most of these variations and                      can significantly improve on Vegas in terms of unnec-
+have found the combination used in our version of Reno, as                     essary retransmissions, as there were only 6KB per MB
+reported in this paper, to be the among the most effective.                    unnecessarily retransmitted by Vegas in our Internet ex-
+For example, we found the latest version of TCP, that found                    periments. Third, selective ACKs have the potential to
+in BSD 4.4-lite, achieves 14% worse throughput than our                        retransmit lost data sooner on future networks with large
+Reno during Internet type simulations [2]. Also, others[1]                     delay/bandwidth products. It would be interesting to see
+have compared Vegas with the SunOS implementation                              how Vegas and the selective ACK mechanism work in
+of TCP, which is derived from Reno, and have reached                           tandem on such networks. Finally, we note that selective
+conclusions similar to those in this paper.                                    ACKs require a change to the TCP standard, whereas the
+                                                                               Vegas modifications are an implementation change that is
+5.5     Alternative Approaches                                                 isolated to the sender.
+
+In addition to improving TCP’s congestion control mech-
+anism, there is a large body of research addressing the                        6 Conclusions
+general question of how to fairly and effectively allocate
+resources in the Internet. We conclude this section by dis-                    We have introduced several techniques for improving TCP,
+cussing the relevance of TCP Vegas to these other efforts.                     including a new timeout mechanism, a novel approach to
+   One example is gaining much attention is the question                       congestion avoidance that tries to control the number of
+of how to guarantee bandwidth to real-time connections.                        extra buffers the connection occupies in the network, and a
+The basic approach requires that a more intelligent buffer                     modified slow-start mechanism. Experiments on both the
+manager be placed in the Internet routers [14]. One might                      Internet and using a simulator show that Vegas achieves
+question the relevance of TCP Vegas in light of such mech-                     37 to 71% better throughput, with one-fifth to one-half
+anisms. We believe end-to-end congestion control will                          as many bytes being retransmitted, as compared to the
+remain very important for two reasons. First, a significant                    implementation of TCP in the Reno distribution of BSD
+fraction of the data that will flow over the Internet will not                 Unix. We have also given evidence that Vegas is just as
+be of a real-time nature; it will be bulk-transfer applica-                    fair as Reno, that it does not suffer from stability problems,
+tions (e.g., image transfer) that want as much bandwidth                       and that it does not adversely affect latency.
+as is currently available. These transfers will be able to
+use Vegas to compete against each other for the available
+bandwidth. Second, even for a real-time connection, it                         A Detailed Graph Description
+would not be unreasonable for an application to request
+                                                                               To assist the reader develop a better understanding of the
+(and pay for) a minimally acceptable bandwidth guaran-
+                                                                               graphs used throughout this paper, and to gain a better
+tee, and then use a Vegas-like end-to-end mechanism to                         insight of Reno’s behavior, we describe in detail one of
+acquire as much additional bandwidth as the current load                       these graphs. Figure 13 is a trace of Reno when there is
+allows.                                                                        other traffic through the bottleneck router. The numbers
+   As another example, selective ACKs [8, 9] have been                         in parenthesis refer to the type of line in the graph.
+proposed as a way to decrease the number of unnecessarily                         In general, output is allowed while the UNACK-
+retransmitted packets and to provide information for a bet-                    COUNT (4) (number of bytes sent but not acknowledged)
+ter retransmit mechanism than the one in Reno. Although                        is less than the congestion window (3) and less than the
+the selective ACK mechanism is not yet well defined, we                        send window (2). The purpose of the congestion window
+make the following observations about how it compares                          is to prevent, or more realistically in Reno’s case, to con-
+                                                                               trol congestion. The send window is used for flow control,
+to Vegas. First, it only relates to Vegas’ retransmission
+                                                                               it prevents data from being sent when there is no buffer
+mechanism; selective ACKs by themselves affect neither                         space available at the receiver.
+the congestion nor the the slow-start mechanisms. Sec-                            The threshold window (1) is set to the maximum value
+ond, there is little reason to believe that selective ACKs                     (64KB) at the beginning of the connection. Soon after the
+    This is the implementation of TCP available at ftp.cdrom.com, dated        connection is started, both sides exchange information on
+4/10/94.                                                                       the size of their receive buffers, and the send window (2)
+
+                                                                          19
+                                                                     to be sent. This way the pipe can be kept full at half the
+               1         60 120                     180              previous value (since losses occurred at the previous value,
+        70
+                                   2                                 it is assumed that the available bandwidth is now only half
+        60                                                           its previous value). Earlier versions of TCP would begin
+        50                                                           the slow-start mechanism when losses were detected. This
+        40                                                           implied that the pipe would almost empty and then fill up
+                                   3      4
+   KB   30                                                           again. Reno’s mechanism allows it to stay filled.
+        20                                                               At around 1.2 seconds, a non-duplicate ACK is re-
+        10
+                                                                     ceived, and the congestion window (3) is set to the value
+                                                                     of the threshold window (1). The congestion window was
+          0
+                                                                     temporarily inflated when duplicate ACKs were received
+                   0.5      1.0 1.5 2.0 2.5      3.0      3.5
+                                                                     as a mechanism for keeping the pipe full. When a non-
+                              Time in seconds                        duplicate ACK is received, the congestion window is reset
+                                                                     to half the value it had when losses occurred.
+              Figure 13: TCP windows graph.                              Since the congestion window (3) is below the UNACK-
+                                                                     COUNT (4), no more data can be sent. At 2 seconds, a
+                                                                     retransmit timeout occurs (see black circle on top), and
+is set to the minimum of the sender’s send buffer size and           data starts to flow again. The congestion window (3)
+the receiver’s advertized window size.                               increases exponentially while it is below the threshold
+    The congestion window (3) increases exponentially                window (1). A little before 2.5 seconds, a segment is sent
+while it is less than the threshold window (1). At 0.75              that will later be retransmitted. Skipping to 3 seconds,
+seconds, losses start to occur (indicated by the tall vertical       we notice the congestion window (3) increasing linearly
+lines). More precisely, the vertical lines represent seg-            because it is above the threshold window (1).
+ments that are later retransmitted (usually because they
+were lost). At around 1, second a loss is detected after re-
+ceiving 3 duplicate ACKs and Reno’s Fast Retransmit and              Acknowledgments
+Fast Recovery mechanisms go into action. The purpose
+of these mechanisms is to detect losses before a retransmit          Thanks to Sean W. O’Malley for his help and insightful
+timeout occurs, and to keep the pipe full (we can think of           comments and to Lew Berman from the National Library
+a connection’s path as a water pipe, and our goal is to keep         of Medicine for providing a machine on the East Coast
+it full of water) while recovering from these losses.                that we could use in our experiments.
+    The congestion window (3) is set to the maximal al-
+lowed segment size (for this connection) and the UNACK-              References
+COUNT is set to zero momentarily, allowing the lost seg-
+ment to be retransmitted. The threshold window (1) is set             [1] J.-S. Ahn, P. B. Danzig, Z. Liu, and L. Yan. Expe-
+to half the value that the congestion window had before                   rience with TCP Vegas: Emulation and Experiment.
+the losses (it is assumed that this is a safe level, that losses          In Proceedings of the SIGCOMM ’95 Symposium,
+won’t occur at this window size).                                         Aug. 1995. In press.
+    The congestion window (3) is also set to this value
+after retransmitting the lost segment, but it increases with          [2] L. S. Brakmo and L. L. Peterson. Performance Prob-
+each duplicate ACK (segments whose acknowledgement                        lems in BSD4.4 TCP. ACM Computer Communica-
+number is the same as previous segments and carry no                      tion Review, 1995. In press.
+data or new window information). Since the receiver
+                                                                      [3] P. Danzig and S. Jamin. tcplib: A Library of
+sends a duplicate ACK when it receives a segment that
+                                                                          TCP Internetwork Traffic Characteristics. Technical
+it cannot acknowledge (because it has not received all
+                                                                          Report CS-SYS-91-495, Computer Science Depart-
+previous data), the reception of a duplicate ACK implies
+                                                                          ment, USC, 1991.
+that a packet has left the pipe.
+    This implies that the congestion window (3) will reach            [4] S. Floyd. TCP and Successive Fast Retrans-
+the UNACK-COUNT (4) when half the data in transit has                     mits. Technical report, Lawrence Berkeley Labo-
+been received at the other end. From this point on, the                   ratory, 1994. Available from anonymous ftp from
+reception of any duplicate ACKs will allow a segment                      ftp.ee.lbl.gov:papers/fastretrans.ps.
+
+                                                                20
+ [5] A. Heybey. The network simulator. Technical report, [18] L. Zhang, S. Shenker, and D. D. Clark. Observations
+     MIT, Sept. 1990.                                         on the Dynamics of a Congestion Control Algorithm:
+                                                              The Effects of Two-Way Traffic. In Proceedings
+ [6] N. C. Hutchinson and L. L. Peterson. The x-kernel:       of the SIGCOMM ’91 Symposium, pages 133–147,
+     An architecture for implementing network proto-          Sept. 1991.
+     cols. IEEE Transactions on Software Engineering,
+     17(1):64–76, Jan. 1991.
+
+ [7] V. Jacobson. Congestion Avoidance and Control.
+     In Proceedings of the SIGCOMM ’88 Symposium,
+     pages 314–32, Aug. 1988.
+
+ [8] V. Jacobson and R. Braden. TCP Extensions for
+     Long-Delay Paths. Request for Comments 1072,
+     Oct. 1988.
+
+ [9] V. Jacobson, R. Braden, and D. Borman. TCP Exten-
+     sions for High Performance. Request for Comments
+     1323, May 1992.
+
+[10] R. Jain. A Delay-Based Approach for Congestion
+     Avoidance in Interconnected Heterogeneous Com-
+     puter Networks. ACM Computer Communication
+     Review, 19(5):56–71, Oct. 1989.
+
+[11] R. Jain. The Art of Computer Systems Performance
+     Analysis: Techniques for ExperimentalDesign, Mea-
+     surement, Simulation and Modeling. John Wiley and
+     Sons, Inc., New York, 1991.
+
+[12] S. Keshav. REAL: A Network Simulator. Technical
+     Report 88/472, Department of Computer Science,
+     UC Berkeley, 1988.
+
+[13] S. Keshav. A Control-Theoretic Approach to Flow
+     Control. In Proceedings of the SIGCOMM ’91 Sym-
+     posium, pages 3–15, Sept. 1991.
+
+[14] D. C. . S. S. R. Braden. Integrated Services in the
+     Internet Architecture: an Overview. Request for
+     Comments 1633, Sept. 1994.
+
+[15] W. R. Stevens. TCP/IP Illustrated, Volume 1: The
+     Protocols. Addison-Wesley Publishing Co., New
+     York, 1994.
+
+[16] Z. Wang and J. Crowcroft. A New Congestion
+     Control Scheme: Slow Start and Search (Tri-S).
+     ACM Computer Communication Review, 21(1):32–
+     43, Jan. 1991.
+
+[17] Z. Wang and J. Crowcroft. Eliminating Periodic
+     Packet Losses in 4.3-Tahoe BSD TCP Congestion
+     Control Algorithm. ACM Computer Communication
+     Review, 22(2):9–16, Apr. 1992.
+
+                                                       21
+List of Figures
+  1    TCP Reno trace examples.                       2
+  2    Common elements in TCP trace graphs.           3
+  3    TCP windows graph.                             3
+  4    Example of retransmit mechanism.               4
+  5    TCP Reno with no other traffic (through-
+       put: 123 KB/s).                               5
+  6    Network configuration for simulations.        6
+  7    TCP Vegas with no other traffic (through-
+       put: 169 KB/s).                               8
+  8    Congestion detection and avoidance in Ve-
+       gas.                                           9
+  9    TCP Vegas with tcplib-generated back-
+       ground traffic.                               10
+  10   TCP Reno with tcplib-generated back-
+       ground traffic.                               11
+  11   TCP Vegas on the left, experimental on
+       the right.                                    12
+  12   Complex simulation network.                   18
+  13   TCP windows graph.                            20
+
+
+List of Tables
+  1    1MByte transfer over the Internet.            14
+  2    Effects of transfer size over the Internet.   14
+  3    One-on-one (300KB and 1MB) transfers.         15
+  4    1MByte transfer with tcplib-generated
+       background Reno traffic.                      16
+
+
+
+
+                                                         22
+

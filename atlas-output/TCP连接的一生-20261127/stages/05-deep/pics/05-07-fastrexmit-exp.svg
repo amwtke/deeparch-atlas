@@ -1,0 +1,261 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1166" font-family="JetBrains Mono, Consolas, monospace" font-size="14">
+  <defs>
+    <linearGradient id="g-blue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4080c0" stop-opacity="0.42"/><stop offset="1" stop-color="#1e3a5f" stop-opacity="0.95"/></linearGradient>
+    <linearGradient id="g-red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c04040" stop-opacity="0.42"/><stop offset="1" stop-color="#5f1e1e" stop-opacity="0.95"/></linearGradient>
+    <linearGradient id="g-green" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#40c060" stop-opacity="0.42"/><stop offset="1" stop-color="#1e5f3a" stop-opacity="0.95"/></linearGradient>
+    <linearGradient id="g-orange" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c08040" stop-opacity="0.42"/><stop offset="1" stop-color="#5f3a1e" stop-opacity="0.95"/></linearGradient>
+    <linearGradient id="g-purple" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8040c0" stop-opacity="0.42"/><stop offset="1" stop-color="#3a1e5f" stop-opacity="0.95"/></linearGradient>
+    <linearGradient id="g-grey" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5c6675" stop-opacity="0.35"/><stop offset="1" stop-color="#1a1f28" stop-opacity="0.95"/></linearGradient>
+    <filter id="sh" x="-10%" y="-10%" width="120%" height="140%"><feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#000" flood-opacity="0.55"/></filter>
+    <marker id="m-w" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#c4cedc"/></marker>
+    <marker id="m-d" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#5c6675"/></marker>
+    <marker id="m-blue" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#4080c0"/></marker>
+    <marker id="m-green" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#40c060"/></marker>
+    <marker id="m-orange" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#c08040"/></marker>
+    <marker id="m-red" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#c04040"/></marker>
+    <marker id="m-purple" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#8040c0"/></marker>
+  </defs>
+  <rect width="1200" height="1166" fill="#0a0c10"/>
+  <text x="600" y="40" fill="#e0e6f0" font-size="21" text-anchor="middle" font-weight="bold" xml:space="preserve">§11 实验：丢了包以后，两种内核怎么补</text>
+  <text x="600" y="64" fill="#a8b3c2" font-size="13" text-anchor="middle" xml:space="preserve">上栏没改的内核 7.0.0-lab00，下栏改过的内核 7.0.0-lab07，同一样东西画在同一个位置；数是两遍的值，用 / 隔开，第 1 遍在前</text>
+  <rect x="20" y="84" width="1160" height="404" rx="14" fill="#ffffff" fill-opacity="0.028"/>
+  <rect x="20" y="98" width="5" height="376" rx="2.5" fill="#4080c0"/>
+  <text x="36" y="124" fill="#e0e6f0" font-size="15" text-anchor="start" font-weight="bold" xml:space="preserve">没改的内核</text>
+  <text x="36" y="146" fill="#88c0ff" font-size="12" text-anchor="start" font-weight="bold" xml:space="preserve">7.0.0-lab00</text>
+  <rect x="125" y="94" width="510" height="232" rx="12" fill="#ffffff" fill-opacity="0.035" stroke="#ffffff" stroke-opacity="0.2" stroke-width="1.2"/>
+  <text x="139" y="116" fill="#a8b3c2" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">client</text>
+  <rect x="705" y="94" width="190" height="232" rx="12" fill="#ffffff" fill-opacity="0.035" stroke="#ffffff" stroke-opacity="0.2" stroke-width="1.2"/>
+  <text x="719" y="116" fill="#a8b3c2" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">router</text>
+  <rect x="965" y="94" width="215" height="232" rx="12" fill="#ffffff" fill-opacity="0.035" stroke="#ffffff" stroke-opacity="0.2" stroke-width="1.2"/>
+  <text x="979" y="116" fill="#a8b3c2" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">server</text>
+  <g opacity="0.6">
+  <line x1="635" y1="206" x2="705" y2="206" stroke="#8a95a5" stroke-width="5" stroke-linecap="round"/>
+  <line x1="895" y1="206" x2="965" y2="206" stroke="#8a95a5" stroke-width="5" stroke-linecap="round"/>
+  <text x="670" y="184" fill="#a8b3c2" font-size="12" text-anchor="middle" xml:space="preserve">10.0.1.2</text>
+  <text x="930" y="184" fill="#a8b3c2" font-size="12" text-anchor="middle" xml:space="preserve">10.0.2.2</text>
+  <text x="930" y="252" fill="#a8b3c2" font-size="12" text-anchor="middle" xml:space="preserve">端口 9000</text>
+  </g>
+  <path d="M922.0,198 L938.0,214 M938.0,198 L922.0,214" stroke="#e05050" stroke-width="3.2" stroke-linecap="round"/>
+  <text x="930" y="232" fill="#ff8888" font-size="12" text-anchor="middle" font-weight="bold" xml:space="preserve">丢 123 个</text>
+  <g opacity="0.62">
+  <rect x="135" y="128" width="160" height="88" rx="10" fill="url(#g-blue)" stroke="#4080c0" stroke-width="1.3"/>
+  <text x="147" y="152" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">传文件的小程序</text>
+  <text x="147" y="172" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">发送端，传</text>
+  <text x="147" y="188" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">20971520 字节，传完</text>
+  <text x="147" y="204" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">等 server 回一个字节</text>
+  <text x="139" y="236" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">RetransSegs</text>
+  <text x="226.2" y="236" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">123</text>
+  </g>
+  <text x="139" y="256" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">ss 样本里最大的</text>
+  <text x="139" y="274" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">rto</text>
+  <text x="169" y="274" fill="#88c0ff" font-size="15" text-anchor="start" font-weight="bold" xml:space="preserve">224 到 225</text>
+  <text x="260" y="274" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">毫秒</text>
+  <text x="139" y="292" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">cwnd</text>
+  <text x="177" y="292" fill="#88c0ff" font-size="15" text-anchor="start" font-weight="bold" xml:space="preserve">17 到 23</text>
+  <text x="250" y="292" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">个包</text>
+  <rect x="305" y="128" width="320" height="158" rx="11" fill="url(#g-orange)" stroke="#c08040" stroke-width="1.6" filter="url(#sh)"/>
+  <text x="317" y="150" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">client 一侧的计数</text>
+  <text x="541" y="168" fill="#a8b3c2" font-size="11.5" text-anchor="end" xml:space="preserve">er3</text>
+  <text x="621" y="168" fill="#a8b3c2" font-size="11.5" text-anchor="end" xml:space="preserve">er0</text>
+  <text x="317" y="190" fill="#e0e6f0" font-size="11.5" text-anchor="start" xml:space="preserve">TCPFastRetrans</text>
+  <text x="541" y="191" fill="#88c0ff" font-size="16" text-anchor="end" font-weight="bold" xml:space="preserve">123 / 123</text>
+  <text x="621" y="190" fill="#88c0ff" font-size="13" text-anchor="end" font-weight="bold" xml:space="preserve">123 / 123</text>
+  <text x="317" y="212" fill="#e0e6f0" font-size="11.5" text-anchor="start" xml:space="preserve">TCPSackRecovery</text>
+  <text x="541" y="213" fill="#88c0ff" font-size="16" text-anchor="end" font-weight="bold" xml:space="preserve">109 / 112</text>
+  <text x="621" y="212" fill="#88c0ff" font-size="13" text-anchor="end" font-weight="bold" xml:space="preserve">110 / 110</text>
+  <text x="317" y="234" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">TCPTimeouts</text>
+  <text x="541" y="234" fill="#8a95a5" font-size="13" text-anchor="end" xml:space="preserve">0</text>
+  <text x="621" y="234" fill="#8a95a5" font-size="13" text-anchor="end" xml:space="preserve">0</text>
+  <text x="317" y="256" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">TCPSlowStartRetrans</text>
+  <text x="541" y="256" fill="#8a95a5" font-size="13" text-anchor="end" xml:space="preserve">0</text>
+  <text x="621" y="256" fill="#8a95a5" font-size="13" text-anchor="end" xml:space="preserve">0</text>
+  <text x="317" y="278" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">TCPLossProbes</text>
+  <text x="541" y="278" fill="#8a95a5" font-size="13" text-anchor="end" xml:space="preserve">0</text>
+  <text x="621" y="278" fill="#8a95a5" font-size="13" text-anchor="end" xml:space="preserve">0</text>
+  <text x="139" y="317" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">用时</text>
+  <text x="175" y="317" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">er3</text>
+  <text x="202.6" y="317" fill="#88c0ff" font-size="15" text-anchor="start" font-weight="bold" xml:space="preserve">26.763 / 26.873</text>
+  <text x="341.6" y="317" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">秒</text>
+  <text x="375.6" y="317" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">er0</text>
+  <text x="403.2" y="317" fill="#88c0ff" font-size="15" text-anchor="start" font-weight="bold" xml:space="preserve">26.140 / 26.769</text>
+  <text x="542.2" y="317" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">秒</text>
+  <g opacity="0.7">
+  <text x="800" y="146" fill="#a8b3c2" font-size="12" text-anchor="middle" xml:space="preserve">两个出口各加</text>
+  <text x="800" y="170" fill="#e0e6f0" font-size="16" text-anchor="middle" font-weight="bold" xml:space="preserve">10 毫秒延迟</text>
+  <text x="800" y="190" fill="#a8b3c2" font-size="12" text-anchor="middle" xml:space="preserve">来回约 20 毫秒</text>
+  <text x="800" y="222" fill="#a8b3c2" font-size="12" text-anchor="middle" xml:space="preserve">连接建好后，往 server</text>
+  <text x="800" y="240" fill="#a8b3c2" font-size="12" text-anchor="middle" xml:space="preserve">一侧的出口再加</text>
+  <text x="800" y="264" fill="#e0e6f0" font-size="16" text-anchor="middle" font-weight="bold" xml:space="preserve">1% 随机丢包</text>
+  <text x="800" y="282" fill="#a8b3c2" font-size="11.5" text-anchor="middle" xml:space="preserve">（netem，seed 7）</text>
+  <text x="800" y="308" fill="#ff8888" font-size="15" text-anchor="middle" font-weight="bold" xml:space="preserve">丢包数 123</text>
+  </g>
+  <g opacity="0.62">
+  <rect x="977" y="128" width="191" height="96" rx="10" fill="url(#g-blue)" stroke="#4080c0" stroke-width="1.3"/>
+  <text x="989" y="152" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">传文件的小程序</text>
+  <text x="989" y="172" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">接收端，读到对方</text>
+  <text x="989" y="188" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">关闭，回一个字节</text>
+  </g>
+  <circle cx="985" cy="256" r="6" fill="#40c060"/>
+  <text x="999" y="261" fill="#88ff88" font-size="15" text-anchor="start" font-weight="bold" xml:space="preserve">传完</text>
+  <text x="1037" y="261" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">（四组都传完）</text>
+  <g opacity="0.7">
+  <rect x="125.0" y="336" width="52.0" height="24" rx="12" fill="#c4cedc" fill-opacity="0.14" stroke="#c4cedc" stroke-opacity="0.75" stroke-width="1"/>
+  <text x="151" y="352.5" fill="#c4cedc" font-size="12.5" text-anchor="middle" xml:space="preserve">线上</text>
+  <rect x="195" y="337" width="20" height="14" rx="3" fill="url(#g-orange)" stroke="#c08040" stroke-width="1.2"/>
+  <line x1="205" y1="337" x2="205" y2="351" stroke="#c08040" stroke-width="1"/>
+  <text x="223" y="349" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">client 的网卡每个包只带一个 MSS</text>
+  <text x="223" y="366" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">（gso_max_segs 1，日志里读回）</text>
+  </g>
+  <path d="M 590 327 V 384 H 1075 V 329" fill="none" stroke="#4080c0" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-blue)"/>
+  <text x="832.5" y="370" fill="#88c0ff" font-size="14" text-anchor="middle" font-weight="bold" xml:space="preserve">丢了的包大多在确认里被发现，当场补上</text>
+  <path d="M 1055 398 Q 832.5 450 626 398" fill="none" stroke="#c08040" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-orange)"/>
+  <text x="832.5" y="446" fill="#ffaa55" font-size="13" text-anchor="middle" font-weight="bold" xml:space="preserve">确认里写着：后面的收到了，中间缺一段</text>
+  <text x="139" y="446" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">TCPTimeouts 0：一次定时器都没到点</text>
+  <rect x="20" y="544" width="1160" height="404" rx="14" fill="#ffffff" fill-opacity="0.028"/>
+  <rect x="20" y="558" width="5" height="376" rx="2.5" fill="#e05050"/>
+  <text x="36" y="584" fill="#e0e6f0" font-size="15" text-anchor="start" font-weight="bold" xml:space="preserve">改过的内核</text>
+  <text x="36" y="606" fill="#ff8888" font-size="12" text-anchor="start" font-weight="bold" xml:space="preserve">7.0.0-lab07</text>
+  <rect x="125" y="554" width="510" height="232" rx="12" fill="#ffffff" fill-opacity="0.035" stroke="#ffffff" stroke-opacity="0.2" stroke-width="1.2"/>
+  <text x="139" y="576" fill="#a8b3c2" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">client</text>
+  <rect x="705" y="554" width="190" height="232" rx="12" fill="#ffffff" fill-opacity="0.035" stroke="#ffffff" stroke-opacity="0.2" stroke-width="1.2"/>
+  <text x="719" y="576" fill="#a8b3c2" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">router</text>
+  <rect x="965" y="554" width="215" height="232" rx="12" fill="#ffffff" fill-opacity="0.035" stroke="#ffffff" stroke-opacity="0.2" stroke-width="1.2"/>
+  <text x="979" y="576" fill="#a8b3c2" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">server</text>
+  <g opacity="0.6">
+  <line x1="635" y1="666" x2="705" y2="666" stroke="#8a95a5" stroke-width="5" stroke-linecap="round"/>
+  <line x1="895" y1="666" x2="965" y2="666" stroke="#8a95a5" stroke-width="5" stroke-linecap="round"/>
+  <text x="670" y="644" fill="#a8b3c2" font-size="12" text-anchor="middle" xml:space="preserve">10.0.1.2</text>
+  <text x="930" y="644" fill="#a8b3c2" font-size="12" text-anchor="middle" xml:space="preserve">10.0.2.2</text>
+  <text x="930" y="712" fill="#a8b3c2" font-size="12" text-anchor="middle" xml:space="preserve">端口 9000</text>
+  </g>
+  <path d="M922.0,658 L938.0,674 M938.0,658 L922.0,674" stroke="#e05050" stroke-width="3.2" stroke-linecap="round"/>
+  <text x="930" y="692" fill="#ff8888" font-size="12" text-anchor="middle" font-weight="bold" xml:space="preserve">丢 123 个</text>
+  <g opacity="0.62">
+  <rect x="135" y="588" width="160" height="88" rx="10" fill="url(#g-blue)" stroke="#4080c0" stroke-width="1.3"/>
+  <text x="147" y="612" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">传文件的小程序</text>
+  <text x="147" y="632" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">发送端，传</text>
+  <text x="147" y="648" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">20971520 字节，传完</text>
+  <text x="147" y="664" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">等 server 回一个字节</text>
+  <text x="139" y="696" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">RetransSegs</text>
+  <text x="226.2" y="696" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">123</text>
+  </g>
+  <text x="139" y="716" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">ss 样本里最大的</text>
+  <text x="139" y="734" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">rto</text>
+  <text x="169" y="734" fill="#ff8888" font-size="15" text-anchor="start" font-weight="bold" xml:space="preserve">448 到 450</text>
+  <text x="260" y="734" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">毫秒</text>
+  <text x="139" y="752" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">cwnd</text>
+  <text x="177" y="752" fill="#ff8888" font-size="15" text-anchor="start" font-weight="bold" xml:space="preserve">30 到 44</text>
+  <text x="250" y="752" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">个包</text>
+  <rect x="305" y="588" width="320" height="158" rx="11" fill="url(#g-orange)" stroke="#c08040" stroke-width="1.6" filter="url(#sh)"/>
+  <text x="317" y="610" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">client 一侧的计数</text>
+  <text x="541" y="628" fill="#a8b3c2" font-size="11.5" text-anchor="end" xml:space="preserve">er3</text>
+  <text x="621" y="628" fill="#a8b3c2" font-size="11.5" text-anchor="end" xml:space="preserve">er0</text>
+  <text x="317" y="650" fill="#e0e6f0" font-size="11.5" text-anchor="start" xml:space="preserve">TCPFastRetrans</text>
+  <text x="541" y="651" fill="#ff8888" font-size="16" text-anchor="end" font-weight="bold" xml:space="preserve">0 / 0</text>
+  <text x="621" y="650" fill="#ff8888" font-size="13" text-anchor="end" font-weight="bold" xml:space="preserve">0 / 0</text>
+  <text x="317" y="672" fill="#e0e6f0" font-size="11.5" text-anchor="start" xml:space="preserve">TCPSackRecovery</text>
+  <text x="541" y="673" fill="#ff8888" font-size="16" text-anchor="end" font-weight="bold" xml:space="preserve">0</text>
+  <text x="621" y="672" fill="#ff8888" font-size="13" text-anchor="end" font-weight="bold" xml:space="preserve">0</text>
+  <text x="317" y="694" fill="#e0e6f0" font-size="11.5" text-anchor="start" xml:space="preserve">TCPTimeouts</text>
+  <text x="541" y="695" fill="#ffaa55" font-size="16" text-anchor="end" font-weight="bold" xml:space="preserve">78 / 79</text>
+  <text x="621" y="694" fill="#ffaa55" font-size="13" text-anchor="end" font-weight="bold" xml:space="preserve">75 / 76</text>
+  <text x="317" y="716" fill="#e0e6f0" font-size="11.5" text-anchor="start" xml:space="preserve">TCPSlowStartRetrans</text>
+  <text x="541" y="717" fill="#ffaa55" font-size="16" text-anchor="end" font-weight="bold" xml:space="preserve">45 / 44</text>
+  <text x="621" y="716" fill="#ffaa55" font-size="13" text-anchor="end" font-weight="bold" xml:space="preserve">48 / 47</text>
+  <text x="317" y="738" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">TCPLossProbes</text>
+  <text x="541" y="738" fill="#8a95a5" font-size="13" text-anchor="end" xml:space="preserve">0</text>
+  <text x="621" y="738" fill="#8a95a5" font-size="13" text-anchor="end" xml:space="preserve">0</text>
+  <text x="139" y="777" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">用时</text>
+  <text x="175" y="777" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">er3</text>
+  <text x="202.6" y="777" fill="#ff8888" font-size="15" text-anchor="start" font-weight="bold" xml:space="preserve">35.482 / 36.299</text>
+  <text x="341.6" y="777" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">秒</text>
+  <text x="375.6" y="777" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">er0</text>
+  <text x="403.2" y="777" fill="#ff8888" font-size="15" text-anchor="start" font-weight="bold" xml:space="preserve">36.660 / 36.239</text>
+  <text x="542.2" y="777" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">秒</text>
+  <g opacity="0.7">
+  <text x="800" y="606" fill="#a8b3c2" font-size="12" text-anchor="middle" xml:space="preserve">两个出口各加</text>
+  <text x="800" y="630" fill="#e0e6f0" font-size="16" text-anchor="middle" font-weight="bold" xml:space="preserve">10 毫秒延迟</text>
+  <text x="800" y="650" fill="#a8b3c2" font-size="12" text-anchor="middle" xml:space="preserve">来回约 20 毫秒</text>
+  <text x="800" y="682" fill="#a8b3c2" font-size="12" text-anchor="middle" xml:space="preserve">连接建好后，往 server</text>
+  <text x="800" y="700" fill="#a8b3c2" font-size="12" text-anchor="middle" xml:space="preserve">一侧的出口再加</text>
+  <text x="800" y="724" fill="#e0e6f0" font-size="16" text-anchor="middle" font-weight="bold" xml:space="preserve">1% 随机丢包</text>
+  <text x="800" y="742" fill="#a8b3c2" font-size="11.5" text-anchor="middle" xml:space="preserve">（netem，seed 7）</text>
+  <text x="800" y="768" fill="#ff8888" font-size="15" text-anchor="middle" font-weight="bold" xml:space="preserve">丢包数 123</text>
+  </g>
+  <g opacity="0.62">
+  <rect x="977" y="588" width="191" height="96" rx="10" fill="url(#g-blue)" stroke="#4080c0" stroke-width="1.3"/>
+  <text x="989" y="612" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">传文件的小程序</text>
+  <text x="989" y="632" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">接收端，读到对方</text>
+  <text x="989" y="648" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">关闭，回一个字节</text>
+  </g>
+  <circle cx="985" cy="716" r="6" fill="#40c060"/>
+  <text x="999" y="721" fill="#88ff88" font-size="15" text-anchor="start" font-weight="bold" xml:space="preserve">传完</text>
+  <text x="1037" y="721" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">（四组都传完）</text>
+  <g opacity="0.7">
+  <rect x="125.0" y="796" width="52.0" height="24" rx="12" fill="#c4cedc" fill-opacity="0.14" stroke="#c4cedc" stroke-opacity="0.75" stroke-width="1"/>
+  <text x="151" y="812.5" fill="#c4cedc" font-size="12.5" text-anchor="middle" xml:space="preserve">线上</text>
+  <rect x="195" y="797" width="20" height="14" rx="3" fill="url(#g-orange)" stroke="#c08040" stroke-width="1.2"/>
+  <line x1="205" y1="797" x2="205" y2="811" stroke="#c08040" stroke-width="1"/>
+  <text x="223" y="809" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">client 的网卡每个包只带一个 MSS</text>
+  <text x="223" y="826" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">（gso_max_segs 1，日志里读回）</text>
+  </g>
+  <path d="M 590 787 V 844 H 1075 V 789" fill="none" stroke="#4080c0" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-blue)"/>
+  <rect x="688" y="828" width="12" height="32" rx="3" fill="#e05050" stroke="#ffb0b0" stroke-width="1.2"/>
+  <text x="694" y="820" fill="#ff8888" font-size="13" text-anchor="middle" font-weight="bold" xml:space="preserve">确认里的信息不再标丢（补丁）</text>
+  <circle cx="806" cy="812" r="10" fill="url(#g-orange)" stroke="#c08040" stroke-width="1.6"/>
+  <path d="M806,806 V812 L811,815" fill="none" stroke="#ffaa55" stroke-width="1.6" stroke-linecap="round"/>
+  <text x="824" y="813" fill="#ffaa55" font-size="12.5" text-anchor="start" font-weight="bold" xml:space="preserve">丢了的包等重发定时器到点，约 224 毫秒</text>
+  <text x="824" y="829" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">（用没改的内核的 rto 代替，没有单独量）</text>
+  <text x="139" y="882" fill="#e0e6f0" font-size="12.5" text-anchor="start" font-weight="bold" xml:space="preserve">超时次数加超时之后重发的包数 = 123</text>
+  <text x="139" y="899" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">78 加 45，79 加 44，75 加 48，76 加 47（由两个数相加得来）</text>
+  <text x="139" y="922" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">TCPSpuriousRTOs</text>
+  <text x="264" y="922" fill="#e0e6f0" font-size="12.5" text-anchor="start" font-weight="bold" xml:space="preserve">er3 13 / 12，er0 7 / 8</text>
+  <text x="139" y="940" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">TCPSackFailures</text>
+  <text x="264" y="940" fill="#e0e6f0" font-size="12.5" text-anchor="start" font-weight="bold" xml:space="preserve">er3 78 / 79，er0 74 / 76</text>
+  <rect x="760" y="872" width="400" height="76" rx="10" fill="url(#g-grey)" stroke="#5c6675" stroke-width="1.3"/>
+  <text x="774" y="894" fill="#e0e6f0" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">传到第 6 秒的 ss 样本</text>
+  <text x="774" y="915" fill="#a8b3c2" font-size="12.5" text-anchor="start" xml:space="preserve">rto:448 backoff:1，cwnd:1</text>
+  <text x="774" y="934" fill="#a8b3c2" font-size="12.5" text-anchor="start" xml:space="preserve">sacked:49，lost:3</text>
+  <rect x="20" y="495" width="1160" height="42" rx="12" fill="#ffffff" fill-opacity="0.07" stroke="#ffffff" stroke-opacity="0.18"/>
+  <text x="38" y="521" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">两栏对比</text>
+  <text x="130" y="521" fill="#a8b3c2" font-size="12.5" text-anchor="start" xml:space="preserve">用时</text>
+  <text x="163" y="522" fill="#88c0ff" font-size="16" text-anchor="start" font-weight="bold" xml:space="preserve">26 到 27</text>
+  <text x="239.6" y="521" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">秒</text>
+  <text x="254.6" y="521" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">对</text>
+  <text x="272.6" y="522" fill="#ff8888" font-size="16" text-anchor="start" font-weight="bold" xml:space="preserve">约 36</text>
+  <text x="320.4" y="521" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">秒</text>
+  <text x="365.4" y="521" fill="#a8b3c2" font-size="12.5" text-anchor="start" xml:space="preserve">TCPFastRetrans</text>
+  <text x="478.4" y="522" fill="#88c0ff" font-size="16" text-anchor="start" font-weight="bold" xml:space="preserve">123</text>
+  <text x="510.2" y="521" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">对</text>
+  <text x="528.2" y="522" fill="#ff8888" font-size="16" text-anchor="start" font-weight="bold" xml:space="preserve">0</text>
+  <text x="570.8" y="521" fill="#a8b3c2" font-size="12.5" text-anchor="start" xml:space="preserve">TCPTimeouts</text>
+  <text x="661.3" y="522" fill="#88c0ff" font-size="16" text-anchor="start" font-weight="bold" xml:space="preserve">0</text>
+  <text x="673.9" y="521" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">对</text>
+  <text x="691.9" y="522" fill="#ff8888" font-size="16" text-anchor="start" font-weight="bold" xml:space="preserve">75 到 79</text>
+  <text x="798.5" y="521" fill="#a8b3c2" font-size="12.5" text-anchor="start" xml:space="preserve">TCPSackRecovery</text>
+  <text x="919" y="522" fill="#88c0ff" font-size="16" text-anchor="start" font-weight="bold" xml:space="preserve">109 到 112</text>
+  <text x="1014.8" y="521" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">对</text>
+  <text x="1032.8" y="522" fill="#ff8888" font-size="16" text-anchor="start" font-weight="bold" xml:space="preserve">0</text>
+  <text x="1162" y="521" fill="#ff8888" font-size="12.5" text-anchor="end" font-weight="bold" xml:space="preserve">用时多约三分之一</text>
+  <rect x="20" y="962" width="760" height="132" rx="12" fill="url(#g-purple)" stroke="#8040c0" stroke-width="1.5" filter="url(#sh)"/>
+  <text x="36" y="988" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">超时前的试探：改过的内核上另挂一遍探针（只开前 60 秒）</text>
+  <rect x="36" y="1006" width="500" height="22" rx="4" fill="#ffffff" fill-opacity="0.08" stroke="#ffffff" stroke-opacity="0.25"/>
+  <rect x="36" y="1006" width="251.5" height="22" rx="4" fill="#c088ff" fill-opacity="0.85"/>
+  <text x="36" y="1048" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">tcp_schedule_loss_probe 被调用</text>
+  <text x="252.8" y="1049" fill="#e0e6f0" font-size="17" text-anchor="start" font-weight="bold" xml:space="preserve">2749</text>
+  <text x="297.6" y="1048" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">次</text>
+  <text x="40" y="1021" fill="#0a0c10" font-size="12" text-anchor="start" font-weight="bold" xml:space="preserve">返回“挂上了”</text>
+  <text x="295.546" y="1021" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">没挂</text>
+  <text x="40" y="1021" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve"></text>
+  <text x="550" y="1021" fill="#e0e6f0" font-size="15" text-anchor="start" font-weight="bold" xml:space="preserve">1383 次挂上了</text>
+  <text x="550" y="1046" fill="#88ff88" font-size="15" text-anchor="start" font-weight="bold" xml:space="preserve">0 次到点发包</text>
+  <text x="36" y="1080" fill="#ffaa55" font-size="12.5" text-anchor="start" font-weight="bold" xml:space="preserve">试探定时器挂上了，一次也没到点</text>
+  <text x="237.5" y="1080" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">（没有 tcp_send_loss_probe 的计数行，按 0 次算；TCPLossProbes 四组都是 0）</text>
+  <text x="1160" y="988" fill="#a8b3c2" font-size="12" text-anchor="end" xml:space="preserve">只有 netem 的随机丢包一种丢法；</text>
+  <text x="1160" y="1006" fill="#a8b3c2" font-size="12" text-anchor="end" xml:space="preserve">发包的是正常程序和正常连接，</text>
+  <text x="1160" y="1024" fill="#a8b3c2" font-size="12" text-anchor="end" xml:space="preserve">没有自己造包、改包；</text>
+  <text x="1160" y="1042" fill="#a8b3c2" font-size="12" text-anchor="end" xml:space="preserve">这套数是 1% 丢包、来回约 20 毫秒、</text>
+  <text x="1160" y="1060" fill="#a8b3c2" font-size="12" text-anchor="end" xml:space="preserve">传 20 MiB 下的结果。</text>
+  <text x="40" y="1126" fill="#e0e6f0" font-size="13.5" text-anchor="start" xml:space="preserve">只拿掉“从确认里标丢”这一步，丢了的包就只能等定时器：超时从 0 次变成 75 到 79 次，用时多约三分之一。</text>
+  <text x="1160" y="1150" fill="#a8b3c2" font-size="11.5" text-anchor="end" xml:space="preserve">数来自 base-summary.txt、base2-summary.txt、mod-summary.txt、mod2-summary.txt、mod-tlp-probe.txt。</text>
+</svg>

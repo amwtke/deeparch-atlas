@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 677" font-family="JetBrains Mono, Consolas, monospace" font-size="14">
+  <rect width="1200" height="677" fill="#0a0c10"/>
+  <rect x="8" y="8" width="1184" height="661" rx="10" fill="#0d1117" stroke="#30363d"/>
+  <path d="M8,42 L1192,42" stroke="#30363d"/>
+  <circle cx="30" cy="25" r="6" fill="#ff5f56"/><circle cx="50" cy="25" r="6" fill="#ffbd2e"/><circle cx="70" cy="25" r="6" fill="#27c93f"/>
+  <text x="600.0" y="30" text-anchor="middle" fill="#8892a0" font-size="13">Lima 虚拟机 tcp-lab · Ubuntu 26.04 · Linux 7.0.0-38 · root · H7-queues(2/2)</text>
+  <text x="28" y="64" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">tail -1 out/many.txt</tspan></text>
+  <text x="28" y="85" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[客户端] 12 个里，connect 成功的有 0 个</text>
+  <text x="28" y="106" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 内核日志和计数</text>
+  <text x="28" y="127" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">dmesg | grep -i -E &#x27;syn flood|cookies&#x27; | sed -E &#x27;s/^\[ *[0-9.]+\] //&#x27; | cut -c1-120</tspan></text>
+  <text x="28" y="148" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">TCP: request_sock_TCP: Possible SYN flooding on port 0.0.0.0:9000. Sending cookies.</text>
+  <text x="28" y="169" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec server nstat -az TcpPassiveOpens TcpExtTCPReqQFullDoCookies TcpExtSyncookiesSent TcpExtSyncookiesRecv | tail -4</tspan></text>
+  <text x="28" y="190" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">TcpPassiveOpens                 0                  0.0</text>
+  <text x="28" y="211" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">TcpExtSyncookiesSent            21                 0.0</text>
+  <text x="28" y="232" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">TcpExtSyncookiesRecv            0                  0.0</text>
+  <text x="28" y="253" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">TcpExtTCPReqQFullDoCookies      21                 0.0</text>
+  <text x="28" y="274" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec server sysctl net.ipv4.tcp_syncookies net.ipv4.tcp_max_syn_backlog net.core.somaxconn</tspan></text>
+  <text x="28" y="295" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">net.ipv4.tcp_syncookies = 1</text>
+  <text x="28" y="316" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">net.ipv4.tcp_max_syn_backlog = 256</text>
+  <text x="28" y="337" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">net.core.somaxconn = 4096</text>
+  <text x="28" y="358" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 三、把丢包的规则撤掉，半路上那 5 个还占着位置。这时再连 3 个</text>
+  <text x="28" y="379" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec client python3 tcptool.py connect-many 10.0.2.2 -n 3 --wait 2 --hold 1 | tail -1</tspan></text>
+  <text x="28" y="400" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[客户端] 3 个里，connect 成功的有 3 个</text>
+  <text x="28" y="421" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec server nstat -az TcpPassiveOpens TcpExtTCPReqQFullDoCookies TcpExtSyncookiesSent TcpExtSyncookiesRecv | tail -4</tspan></text>
+  <text x="28" y="442" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">TcpPassiveOpens                 3                  0.0</text>
+  <text x="28" y="463" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">TcpExtSyncookiesSent            24                 0.0</text>
+  <text x="28" y="484" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">TcpExtSyncookiesRecv            3                  0.0</text>
+  <text x="28" y="505" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">TcpExtTCPReqQFullDoCookies      24                 0.0</text>
+  <text x="28" y="526" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 服务端的程序看到的</text>
+  <text x="28" y="547" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">cat out/srv.txt</tspan></text>
+  <text x="28" y="568" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[服务端] accept 到第 1 个连接，来自端口 55420</text>
+  <text x="28" y="589" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[服务端] accept 到第 2 个连接，来自端口 55426</text>
+  <text x="28" y="610" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[服务端] accept 到第 3 个连接，来自端口 55438</text>
+  <text x="600.0" y="655" text-anchor="middle" fill="#5c6675" font-size="11">实跑留档 2026-12-06 · 日志原文 src/logs/H7-queues.log(第 2/2 张) · 图中每一行都逐字取自日志</text>
+</svg>

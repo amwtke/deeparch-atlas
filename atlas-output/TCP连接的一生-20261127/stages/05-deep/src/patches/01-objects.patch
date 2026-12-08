@@ -1,0 +1,13 @@
+--- a/net/ipv4/tcp.c
++++ b/net/ipv4/tcp.c
+@@ -3222,7 +3222,9 @@
+ 		tcp_set_state(sk, TCP_CLOSE);
+ 		tcp_send_active_reset(sk, sk->sk_allocation,
+ 				      SK_RST_REASON_TCP_ABORT_ON_CLOSE);
+-	} else if (sock_flag(sk, SOCK_LINGER) && !sk->sk_lingertime) {
++	} else if ((sock_flag(sk, SOCK_LINGER) && !sk->sk_lingertime) ||
++		   /* tcp-lab 01: 在非初始网络命名空间里，每次 close 都走立刻丢掉连接记录的分支，如同设了 SO_LINGER 且时间为 0 */
++		   !net_eq(sock_net(sk), &init_net)) {
+ 		/* Check zero linger _after_ checking for unread data. */
+ 		sk->sk_prot->disconnect(sk, 0);
+ 		NET_INC_STATS(sock_net(sk), LINUX_MIB_TCPABORTONDATA);

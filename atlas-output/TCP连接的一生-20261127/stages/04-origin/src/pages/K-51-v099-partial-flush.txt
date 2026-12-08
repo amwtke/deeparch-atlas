@@ -1,0 +1,36 @@
+https://cdn.kernel.org/pub/linux/kernel/Historic/v0.99/linux-0.99.tar.gz#net/tcp/tcp.c
+
+抓取日期：2026-12-07
+----
+### net/tcp/tcp.c (Linux 0.99), lines 815-830 (end of tcp_write)
+      copied += copy;
+      len -= copy;
+      skb->len += copy;
+      skb->free = 0;
+      sk->send_seq += copy;
+
+      if (sk->send_tmp != NULL)
+	{
+	  continue;
+	}
+
+      tcp_send_check ((struct tcp_header *)buff, sk->saddr, sk->daddr,
+		       copy +sizeof (struct tcp_header), sk);
+
+
+      skb->h.seq = sk->send_seq;
+### net/tcp/tcp.c (Linux 0.99), lines 2105-2118 (in tcp_ack)
+	    sk->time_wait.len = sk->rtt*2;
+	    reset_timer ((struct timer *)&sk->time_wait);
+	 }
+    }
+
+
+  if (sk->packets_out == 0 && sk->send_tmp != NULL &&
+      sk->wfront == NULL && sk->send_head == NULL)
+    {
+      tcp_send_partial (sk);
+    }
+
+  /* see if we are done. */
+  if ( sk->state == TCP_TIME_WAIT)

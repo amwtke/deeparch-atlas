@@ -1,0 +1,31 @@
+https://git.kernel.org/pub/scm/linux/kernel/git/tglx/history.git/commit/?id=3525bea4ce3bcd70f8072bf67e6ac9f76e201c06
+
+抓取日期：2026-12-07
+----
+commit 3525bea4ce3bcd70f8072bf67e6ac9f76e201c06
+Author:     Benjamin LaHaise <bcrl@redhat.com>
+AuthorDate: Tue Oct 8 03:47:13 2002 -0700
+Commit:     David S. Miller <davem@nuts.ninka.net>
+CommitDate: Tue Oct 8 03:47:13 2002 -0700
+
+    [AIO]: First stage of AIO infrastructure for networking.
+    - Change socket lock users to owner which is a pointer.
+    - Add sock_owned_by_user
+
+ include/net/sock.h       | 13 ++++++++-----
+ include/net/tcp.h        |  2 +-
+ net/core/sock.c          |  2 +-
+ net/decnet/dn_nsp_in.c   |  4 ++--
+ net/decnet/dn_timer.c    |  4 ++--
+ net/ipv4/tcp.c           |  4 ++--
+ net/ipv4/tcp_input.c     |  8 ++++----
+ net/ipv4/tcp_ipv4.c      | 14 +++++++-------
+ net/ipv4/tcp_minisocks.c |  2 +-
+ net/ipv4/tcp_timer.c     |  6 +++---
+ net/ipv6/tcp_ipv6.c      | 12 ++++++------
+ net/llc/llc_c_ac.c       |  2 +-
+ net/llc/llc_mac.c        |  2 +-
+ net/llc/llc_proc.c       |  2 +-
+ net/x25/x25_dev.c        |  2 +-
+ net/x25/x25_timer.c      |  4 ++--
+ 16 files changed, 43 insertions(+), 40 deletions(-)

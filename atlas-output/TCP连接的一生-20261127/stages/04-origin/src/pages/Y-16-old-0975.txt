@@ -1,0 +1,94 @@
+https://git.kernel.org/pub/scm/linux/kernel/git/tglx/history.git/commit/?id=06a6b4131133b2b5aee6363557870d728b2f498b
+
+抓取日期：2026-12-07
+----
+commit 06a6b4131133b2b5aee6363557870d728b2f498b
+Author:     linus1 <torvalds@linuxfoundation.org>
+AuthorDate: Sat Sep 12 11:00:00 1992 -0600
+Commit:     Linus Torvalds <torvalds@linuxfoundation.org>
+CommitDate: Fri Nov 23 15:09:05 2007 -0500
+
+    [PATCH] Linux-0.97.5 (September 12, 1992)
+    
+    SCSI CD-ROM support by David Giller (based on sd.c by Drew)
+    
+    Microsoft Busmouse support by Teemu Rantanen
+    
+    Do the same buffer cleanups to extfs that we just did to Minixfs.
+    
+    Efficient VGA emulation in dosemu wanted to know when we write
+    to the pseudo-VGA memory area. Add vm86 mode hooks for that.
+    
+    [Original announcement below]
+    
+    Patch 5 fixes the extended filesystem problems (thanks to Remy Card), as
+    well as including many smaller fixes (some more fs cleanups, the CDROM
+    patches and several other minor changes).  Pl5 finally removes even the
+    last few header-files that were incompatible with the normal headers, so
+    the "-nostdinc -I$(KERNELHDRS)" stuff is gone.
+    
+    Patch 5 should also fix the problems with iopl() that resulted in the
+    X8514-server having problems with 0.97.pl2 and above.
+    
+    In case people are wondering, my schedule for 1.0 looks something like
+    this:
+    
+     - 0.98 out in about a week: this is essentially 0.97.5 + the tcp/ip
+       directory, as well as any fixes that may come up.  I'll try to get
+       the loadable driver interface into it too.
+    
+     - 0.99 out after 0.98 has been shaken down: a month or so.
+    
+     - 1.0 will be the same as 0.99: the only changes will be eventual
+       trivial bug-fixes in case 0.99 has some problems.  This is just to
+       try to get over the "X.0" bug syndrome.
+    
+    There are a few on-going projects: depending on circumstances these will
+    be implemented sooner or later, so I won't give any promises.  These
+    include: loadable drivers/fs's (alpha-patches already availabla), full
+    support for different block-sizes (some work still required), and a
+    extensive rewrite of the mm routines (I'll want to make a vmm interface
+    similar to the vfs interface for the filesystem routines).
+    
+                    Linus
+
+ Makefile                       |  10 +-
+ README                         |  26 +--
+ boot/setup.S                   |  16 +-
+ fs/Makefile                    |   2 +-
+ fs/buffer.c                    |  31 +++-
+ fs/ext/blkdev.c                |   4 +-
+ fs/ext/chrdev.c                |   4 +-
+ fs/ext/dir.c                   |   8 +-
+ fs/ext/file.c                  |  49 +++---
+ fs/ext/freelists.c             |  24 ++-
+ fs/ext/inode.c                 | 260 +++++++++++++++++++-----------
+ fs/ext/namei.c                 |  75 +++------
+ fs/ext/symlink.c               |  18 +--
+ fs/ext/truncate.c              | 200 +++++++++++++++--------
+ fs/fifo.c                      |   6 +-
+ fs/inode.c                     |  11 +-
+ fs/ioctl.c                     |  17 +-
+ fs/minix/inode.c               |  18 ++-
+ fs/minix/namei.c               |   6 +-
+ fs/minix/truncate.c            |  29 ++--
+ fs/msdos/fat.c                 |   2 +-
+ fs/namei.c                     |   4 +-
+ fs/pipe.c                      |   4 +-
+ fs/select.c                    |   2 -
+ fs/stat.c                      |  18 +--
+ include/asm/io.h               |  55 ++++---
+ include/linux/busmouse.h       |  49 +++++-
+ include/linux/cdrom.h          | 355 +++++++++++++++++++++++++++++++++++++++++
+ include/linux/config.dist.h    |   2 +
+ include/linux/config.h         |   3 +-
+ include/linux/ext_fs.h         |   6 +-
+ include/linux/ext_fs_i.h       |   1 +
+ include/linux/fs.h             |  38 ++---
+ include/linux/kd.h             | 179 +++++++++++++++++++++
+ include/linux/minix_fs_i.h     |   1 +
+ include/linux/mktime.h         |  13 ++
+ include/linux/mman.h           |  14 ++
+ include/linux/mouse.h          |   1 +
+ include/linux/pipe_fs_i.h      |  25 +++
+ include/linux/sched.h          |   3 +-

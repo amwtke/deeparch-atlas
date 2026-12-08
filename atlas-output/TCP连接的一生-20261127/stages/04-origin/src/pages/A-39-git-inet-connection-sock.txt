@@ -1,0 +1,46 @@
+https://github.com/torvalds/linux/commit/463c84b97f24010a67cd871746d6a7e4c925a5f9
+
+抓取日期：2026-12-07
+----
+commit 463c84b97f24010a67cd871746d6a7e4c925a5f9
+Author:     Arnaldo Carvalho de Melo <acme@ghostprotocols.net>
+AuthorDate: Tue Aug 9 20:10:42 2005 -0700
+Commit:     David S. Miller <davem@sunset.davemloft.net>
+CommitDate: Mon Aug 29 15:43:19 2005 -0700
+
+    [NET]: Introduce inet_connection_sock
+    
+    This creates struct inet_connection_sock, moving members out of struct
+    tcp_sock that are shareable with other INET connection oriented
+    protocols, such as DCCP, that in my private tree already uses most of
+    these members.
+    
+    The functions that operate on these members were renamed, using a
+    inet_csk_ prefix while not being moved yet to a new file, so as to
+    ease the review of these changes.
+    
+    Signed-off-by: Arnaldo Carvalho de Melo <acme@ghostprotocols.net>
+    Signed-off-by: David S. Miller <davem@davemloft.net>
+
+ include/linux/ip.h                 |   2 -
+ include/linux/ipv6.h               |   8 +-
+ include/linux/tcp.h                |  39 +-----
+ include/net/inet_connection_sock.h |  86 ++++++++++++
+ include/net/inet_hashtables.h      |   6 +-
+ include/net/request_sock.h         |   6 +-
+ include/net/sock.h                 |   3 -
+ include/net/tcp.h                  | 222 +++++++++++++++----------------
+ include/net/tcp_ecn.h              |   2 +-
+ net/ipv4/inet_hashtables.c         |  15 +--
+ net/ipv4/inet_timewait_sock.c      |   5 +-
+ net/ipv4/syncookies.c              |   2 +-
+ net/ipv4/tcp.c                     |  90 +++++++------
+ net/ipv4/tcp_diag.c                |  21 +--
+ net/ipv4/tcp_input.c               | 266 +++++++++++++++++++------------------
+ net/ipv4/tcp_ipv4.c                | 158 ++++++++++++----------
+ net/ipv4/tcp_minisocks.c           |  28 ++--
+ net/ipv4/tcp_output.c              |  86 ++++++------
+ net/ipv4/tcp_timer.c               | 165 ++++++++++++-----------
+ net/ipv6/addrconf.c                |   2 +-
+ net/ipv6/tcp_ipv6.c                |  54 ++++----
+ 21 files changed, 685 insertions(+), 581 deletions(-)

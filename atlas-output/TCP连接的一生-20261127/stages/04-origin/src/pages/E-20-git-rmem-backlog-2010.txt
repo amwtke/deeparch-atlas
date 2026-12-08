@@ -1,0 +1,35 @@
+https://github.com/torvalds/linux/commit/c377411f2494a931ff7facdbb3a6839b1266bcf6
+
+抓取日期：2026-12-07
+----
+commit c377411f2494a931ff7facdbb3a6839b1266bcf6
+Author:     Eric Dumazet <eric.dumazet@gmail.com>
+AuthorDate: Tue Apr 27 15:13:20 2010 -0700
+Commit:     David S. Miller <davem@davemloft.net>
+CommitDate: Tue Apr 27 15:13:20 2010 -0700
+
+    net: sk_add_backlog() take rmem_alloc into account
+    
+    Current socket backlog limit is not enough to really stop DDOS attacks,
+    because user thread spend many time to process a full backlog each
+    round, and user might crazy spin on socket lock.
+    
+    We should add backlog size and receive_queue size (aka rmem_alloc) to
+    pace writers, and let user run without being slow down too much.
+    
+    Introduce a sk_rcvqueues_full() helper, to avoid taking socket lock in
+    stress situations.
+    
+    Under huge stress from a multiqueue/RPS enabled NIC, a single flow udp
+    receiver can now process ~200.000 pps (instead of ~100 pps before the
+    patch) on a 8 core machine.
+    
+    Signed-off-by: Eric Dumazet <eric.dumazet@gmail.com>
+    Signed-off-by: David S. Miller <davem@davemloft.net>
+
+ include/net/sock.h | 13 +++++++++++--
+ net/core/sock.c    |  5 ++++-
+ net/ipv4/udp.c     |  4 ++++
+ net/ipv6/udp.c     |  8 ++++++++
+ net/sctp/socket.c  |  3 ---
+ 5 files changed, 27 insertions(+), 6 deletions(-)

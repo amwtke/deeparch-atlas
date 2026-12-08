@@ -1,0 +1,49 @@
+https://github.com/torvalds/linux/commit/ccce324dabfe2143519daf50ed8b1ef1d0c542f7
+
+抓取日期：2026-12-07
+----
+commit ccce324dabfe2143519daf50ed8b1ef1d0c542f7
+Author:     David Morley <morleyd@google.com>
+AuthorDate: Tue May 9 18:05:58 2023 +0000
+Commit:     Paolo Abeni <pabeni@redhat.com>
+CommitDate: Thu May 11 10:31:16 2023 +0200
+
+    tcp: make the first N SYN RTO backoffs linear
+    
+    Currently the SYN RTO schedule follows an exponential backoff
+    scheme, which can be unnecessarily conservative in cases where
+    there are link failures. In such cases, it's better to
+    aggressively try to retransmit packets, so it takes routers
+    less time to find a repath with a working link.
+    
+    We chose a default value for this sysctl of 4, to follow
+    the macOS and IOS backoff scheme of 1,1,1,1,1,2,4,8, ...
+    MacOS and IOS have used this backoff schedule for over
+    a decade, since before this 2009 IETF presentation
+    discussed the behavior:
+    https://www.ietf.org/proceedings/75/slides/tcpm-1.pdf
+    
+    This commit makes the SYN RTO schedule start with a number of
+    linear backoffs given by the following sysctl:
+    * tcp_syn_linear_timeouts
+    
+    This changes the SYN RTO scheme to be: init_rto_val for
+    tcp_syn_linear_timeouts, exp backoff starting at init_rto_val
+    
+    For example if init_rto_val = 1 and tcp_syn_linear_timeouts = 2, our
+    backoff scheme would be: 1, 1, 1, 2, 4, 8, 16, ...
+    
+    Signed-off-by: David Morley <morleyd@google.com>
+    Signed-off-by: Yuchung Cheng <ycheng@google.com>
+    Signed-off-by: Neal Cardwell <ncardwell@google.com>
+    Tested-by: David Morley <morleyd@google.com>
+    Reviewed-by: Eric Dumazet <edumazet@google.com>
+    Link: https://lore.kernel.org/r/20230509180558.2541885-1-morleyd.kernel@gmail.com
+    Signed-off-by: Paolo Abeni <pabeni@redhat.com>
+
+ Documentation/networking/ip-sysctl.rst | 17 ++++++++++++++---
+ include/net/netns/ipv4.h               |  1 +
+ net/ipv4/sysctl_net_ipv4.c             | 10 ++++++++++
+ net/ipv4/tcp_ipv4.c                    |  1 +
+ net/ipv4/tcp_timer.c                   | 17 +++++++++++++----
+ 5 files changed, 39 insertions(+), 7 deletions(-)

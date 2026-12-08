@@ -1,0 +1,64 @@
+https://github.com/torvalds/linux/commit/6869c4d8e066e21623c812c448a05f1ed931c9c6
+
+抓取日期：2026-12-07
+----
+commit 6869c4d8e066e21623c812c448a05f1ed931c9c6
+Author:     Harald Welte <laforge@netfilter.org>
+AuthorDate: Tue Aug 9 19:24:19 2005 -0700
+Commit:     David S. Miller <davem@sunset.davemloft.net>
+CommitDate: Mon Aug 29 15:31:04 2005 -0700
+
+    [NETFILTER]: reduce netfilter sk_buff enlargement
+    
+    As discussed at netconf'05, we're trying to save every bit in sk_buff.
+    The patch below makes sk_buff 8 bytes smaller.  I did some basic
+    testing on my notebook and it seems to work.
+    
+    The only real in-tree user of nfcache was IPVS, who only needs a
+    single bit.  Unfortunately I couldn't find some other free bit in
+    sk_buff to stuff that bit into, so I introduced a separate field for
+    them.  Maybe the IPVS guys can resolve that to further save space.
+    
+    Initially I wanted to shrink pkt_type to three bits (PACKET_HOST and
+    alike are only 6 values defined), but unfortunately the bluetooth code
+    overloads pkt_type :(
+    
+    The conntrack-event-api (out-of-tree) uses nfcache, but Rusty just
+    came up with a way how to do it without any skb fields, so it's safe
+    to remove it.
+    
+    - remove all never-implemented 'nfcache' code
+    - don't have ipvs code abuse 'nfcache' field. currently get's their own
+      compile-conditional skb->ipvs_property field.  IPVS maintainers can
+      decide to move this bit elswhere, but nfcache needs to die.
+    - remove skb->nfcache field to save 4 bytes
+    - move skb->nfctinfo into three unused bits to save further 4 bytes
+    
+    Signed-off-by: Harald Welte <laforge@netfilter.org>
+    Signed-off-by: David S. Miller <davem@davemloft.net>
+
+ include/linux/netfilter.h              |  3 +++
+ include/linux/netfilter_decnet.h       |  3 +++
+ include/linux/netfilter_ipv4.h         |  3 +++
+ include/linux/netfilter_ipv6.h         |  3 +++
+ include/linux/skbuff.h                 | 10 +++++-----
+ net/bridge/netfilter/ebt_mark.c        |  5 ++---
+ net/core/skbuff.c                      |  2 --
+ net/ipv4/ip_output.c                   |  1 -
+ net/ipv4/ipvs/ip_vs_core.c             |  9 +++++----
+ net/ipv4/ipvs/ip_vs_xmit.c             |  2 +-
+ net/ipv4/netfilter/ip_conntrack_core.c |  7 +------
+ net/ipv4/netfilter/ip_nat_core.c       |  1 -
+ net/ipv4/netfilter/ip_nat_standalone.c |  2 --
+ net/ipv4/netfilter/ip_queue.c          |  1 -
+ net/ipv4/netfilter/ip_tables.c         |  1 -
+ net/ipv4/netfilter/ipt_CLASSIFY.c      |  4 +---
+ net/ipv4/netfilter/ipt_CONNMARK.c      |  4 +---
+ net/ipv4/netfilter/ipt_DSCP.c          |  1 -
+ net/ipv4/netfilter/ipt_ECN.c           |  2 --
+ net/ipv4/netfilter/ipt_MARK.c          | 10 ++++------
+ net/ipv4/netfilter/ipt_REJECT.c        |  1 -
+ net/ipv4/netfilter/ipt_TCPMSS.c        |  1 -
+ net/ipv4/netfilter/ipt_TOS.c           |  1 -
+ net/ipv6/ip6_output.c                  | 16 ++--------------
+ net/ipv6/netfilter/ip6_queue.c         |  1 -

@@ -1,0 +1,78 @@
+// H21：程序 write 进去的数据，最后是谁发出去的。
+// 只看发送方那条连接(对方端口 9000)。内核每把一块新数据交给下面去发，都会调 tcp_event_new_data_sent；
+// 在这一刻记：这是在软中断里还是在程序自己的时间里，是被什么引起的。
+// "引起"靠几个记号来认：正在处理程序的 write / 正在处理到来的包 / 正在处理定时器 / 下面排队的地方腾出来了(tcp_tsq_*)。
+// 用法：bpftrace -q h21-who-sends.bt 1    (kill -INT 时打印汇总。最后那个参数：1 = 每一类第一次出现时打印调用栈，0 = 不打印)
+
+config = { print_maps_on_exit = false }
+
+fentry:vmlinux:tcp_sendmsg_locked /bswap(args->sk->__sk_common.skc_dport) == 9000/ { @snd[tid] = 1; }
+fexit:vmlinux:tcp_sendmsg_locked /@snd[tid]/ { @snd[tid] = 0; }
+
+fentry:vmlinux:tcp_v4_do_rcv /bswap(args->sk->__sk_common.skc_dport) == 9000/ { @rcv[tid] = 1; }
+fexit:vmlinux:tcp_v4_do_rcv /@rcv[tid]/ { @rcv[tid] = 0; }
+
+fentry:vmlinux:tcp_write_timer_handler /bswap(args->sk->__sk_common.skc_dport) == 9000/ { @tmr[tid] = 1; }
+fexit:vmlinux:tcp_write_timer_handler /@tmr[tid]/ { @tmr[tid] = 0; }
+
+fentry:vmlinux:tcp_tsq_write /bswap(args->sk->__sk_common.skc_dport) == 9000/ { @tsq[tid] = 1; }
+fexit:vmlinux:tcp_tsq_write /@tsq[tid]/ { @tsq[tid] = 0; }
+
+fentry:vmlinux:tcp_event_new_data_sent
+/bswap(args->sk->__sk_common.skc_dport) == 9000/
+{
+  $soft = (curtask->thread_info.preempt.count & 0x100) != 0;
+  $len = (int64)args->skb->len;
+  @n = @n + 1; @b = @b + $len;
+  if ($soft && @tmr[tid]) {
+    @n_tmr = @n_tmr + 1; @b_tmr = @b_tmr + $len;
+  } else if ($soft && @rcv[tid]) {
+    @n_ack = @n_ack + 1; @b_ack = @b_ack + $len;
+    if (@n_ack == 1 && $1 == 1) { printf("[软中断里：对方的确认到了] 发出一块新数据，%d 字节。从下往上读：%s\n", $len, kstack(14)); }
+  } else if ($soft && @tsq[tid]) {
+    @n_tsq = @n_tsq + 1; @b_tsq = @b_tsq + $len;
+    if (@n_tsq == 1 && $1 == 1) { printf("[软中断里：下面排队的地方腾出来了] 发出一块新数据，%d 字节。从下往上读：%s\n", $len, kstack(15)); }
+  } else if ($soft) {
+    @n_softx = @n_softx + 1; @b_softx = @b_softx + $len;
+  } else if (@rcv[tid]) {
+    @n_ackp = @n_ackp + 1; @b_ackp = @b_ackp + $len;
+  } else if (@tsq[tid]) {
+    @n_tsqp = @n_tsqp + 1; @b_tsqp = @b_tsqp + $len;
+  } else if (@snd[tid]) {
+    @n_wr = @n_wr + 1; @b_wr = @b_wr + $len;
+    if (@n_wr == 1 && $1 == 1) { printf("[程序自己的时间里：write 里当场发] 发出一块新数据，%d 字节。从下往上读：%s\n", $len, kstack(16)); }
+  } else {
+    @n_procx = @n_procx + 1; @b_procx = @b_procx + $len;
+  }
+}
+
+// 下面把这条连接的一个包取走时，内核会回头通知 TCP(tcp_wfree)。只在"这条连接正因为下面压得太多而停着"的时候记
+fentry:vmlinux:tcp_wfree
+/args->skb->sk != 0 && bswap(args->skb->sk->__sk_common.skc_dport) == 9000 && (args->skb->sk->sk_tsq_flags & (1 << TSQ_THROTTLED)) != 0/
+{
+  @wfree = @wfree + 1;
+  if (@wfree == 1 && $1 == 1) {
+    printf("[这条连接正因为下面压得太多而停着] 下面取走了它的一个包，回头通知 TCP。从下往上读：%s\n", kstack(14));
+  }
+}
+
+fentry:vmlinux:__tcp_retransmit_skb
+/bswap(args->sk->__sk_common.skc_dport) == 9000/
+{
+  @rtx = @rtx + 1;
+}
+
+END
+{
+  printf("---- 汇总 ----\n");
+  printf("新数据一共交给下面 %d 块，%d 字节。按\"是谁、因为什么发的\"分：\n", @n, @b);
+  printf("  程序自己的时间里，write 里当场发的：%d 块，%d 字节\n", @n_wr, @b_wr);
+  printf("  软中断里，对方的确认到了接着发的：%d 块，%d 字节\n", @n_ack, @b_ack);
+  printf("  软中断里，下面排队的地方腾出来了接着发的：%d 块，%d 字节\n", @n_tsq, @b_tsq);
+  printf("  软中断里，定时器到点发的：%d 块，%d 字节\n", @n_tmr, @b_tmr);
+  printf("  程序自己的时间里，补处理待办里的确认时发的：%d 块，%d 字节\n", @n_ackp, @b_ackp);
+  printf("  程序自己的时间里，放开记录时补做\"下面腾出来了\"那件事发的：%d 块，%d 字节\n", @n_tsqp, @b_tsqp);
+  printf("  认不出来的：软中断里 %d 块 %d 字节，程序自己的时间里 %d 块 %d 字节\n", @n_softx, @b_softx, @n_procx, @b_procx);
+  printf("这条连接因为下面压得太多而停着的时候，下面取走包并回头通知的次数：%d 次\n", @wfree);
+  printf("重发：%d 次\n", @rtx);
+}

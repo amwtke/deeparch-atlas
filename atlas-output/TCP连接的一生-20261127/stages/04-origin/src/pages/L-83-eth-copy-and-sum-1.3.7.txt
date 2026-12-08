@@ -1,0 +1,23 @@
+https://cdn.kernel.org/pub/linux/kernel/v1.3/linux-1.3.7.tar.gz#net/ethernet/eth.c
+
+抓取日期：2026-12-07
+----
+}
+
+/*
+ *	Copy from an ethernet device memory space to an sk_buff while checksumming if IP
+ */
+ 
+void eth_copy_and_sum(struct sk_buff *dest,unsigned char *src, int length, int base)
+{
+	struct ethhdr *eth=(struct ethhdr *)dest->data;
+	memcpy(dest->data,src,34);	/* ethernet is always >= 60 */
+	length-=34;
+	if(eth->h_proto!=htons(ETH_P_IP))
+	{
+		memcpy(dest->data+34,src+34,length);
+		return;
+	}
+	dest->csum=csum_partial_copy(src+34,dest->data+34,length,base);
+	dest->ip_summed=1;
+}

@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" font-family="JetBrains Mono, Consolas, monospace" font-size="14">
+  <defs>
+    <marker id="aw" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 z" fill="#e0e6f0"/></marker>
+    <marker id="ao" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 z" fill="#c08040"/></marker>
+    <marker id="ag" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 z" fill="#40c060"/></marker>
+    <marker id="ar" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 z" fill="#c04040"/></marker>
+    <linearGradient id="g-blue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4080c0" stop-opacity="0.42"/><stop offset="1" stop-color="#1e3a5f" stop-opacity="0.95"/></linearGradient>
+    <linearGradient id="g-red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c04040" stop-opacity="0.42"/><stop offset="1" stop-color="#5f1e1e" stop-opacity="0.95"/></linearGradient>
+    <linearGradient id="g-green" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#40c060" stop-opacity="0.42"/><stop offset="1" stop-color="#1e5f3a" stop-opacity="0.95"/></linearGradient>
+    <linearGradient id="g-orange" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c08040" stop-opacity="0.42"/><stop offset="1" stop-color="#5f3a1e" stop-opacity="0.95"/></linearGradient>
+    <linearGradient id="g-purple" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8040c0" stop-opacity="0.42"/><stop offset="1" stop-color="#3a1e5f" stop-opacity="0.95"/></linearGradient>
+    <linearGradient id="g-grey" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5c6675" stop-opacity="0.35"/><stop offset="1" stop-color="#1a1f28" stop-opacity="0.95"/></linearGradient>
+    <filter id="sh" x="-10%" y="-10%" width="120%" height="140%"><feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#000" flood-opacity="0.55"/></filter>
+    <marker id="m-w" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#c4cedc"/></marker>
+    <marker id="m-d" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#5c6675"/></marker>
+    <marker id="m-blue" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#4080c0"/></marker>
+    <marker id="m-green" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#40c060"/></marker>
+    <marker id="m-orange" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#c08040"/></marker>
+    <marker id="m-red" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#c04040"/></marker>
+    <marker id="m-purple" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#8040c0"/></marker>
+  </defs>
+  <rect width="1200" height="800" fill="#0a0c10"/>
+  <text x="600.0" y="40" fill="#e0e6f0" font-size="21" text-anchor="middle" font-weight="bold" xml:space="preserve">H4 收：从包到网卡到叫醒程序 0.038 毫秒，程序一直睡着</text>
+  <text x="600.0" y="64" fill="#a8b3c2" font-size="13" text-anchor="middle" xml:space="preserve">左边从下往上是软中断里的路，右边是程序自己的线。每过一层，包前面少一个头</text>
+  <text x="40" y="108" fill="#5c6675" font-size="11" text-anchor="start" xml:space="preserve">时刻(毫秒)</text>
+  <rect x="110" y="124" width="640" height="176" rx="11" fill="url(#g-orange)" stroke="#c08040" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="128" y="154" fill="#e0e6f0" font-size="15" text-anchor="start" font-weight="bold" xml:space="preserve">⑤ TCP：处理这个包</text>
+  <text x="732" y="154" fill="#ffaa55" font-size="12.5" text-anchor="end" xml:space="preserve">tcp_rcv_established</text>
+  <text x="40" y="158" fill="#ffaa55" font-size="11.5" text-anchor="start" xml:space="preserve">+11.041</text>
+  <rect x="110" y="316" width="640" height="92" rx="11" fill="url(#g-orange)" stroke="#c08040" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="128" y="346" fill="#e0e6f0" font-size="15" text-anchor="start" font-weight="bold" xml:space="preserve">④ TCP：找到是哪条连接的</text>
+  <text x="732" y="346" fill="#ffaa55" font-size="12.5" text-anchor="end" xml:space="preserve">tcp_v4_rcv</text>
+  <text x="40" y="350" fill="#ffaa55" font-size="11.5" text-anchor="start" xml:space="preserve">+11.033</text>
+  <text x="128" y="370" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">拿包头里的四个数查表(+11.025)，找到连接记录</text>
+  <rect x="128" y="376" width="80" height="26" rx="5" fill="url(#g-green)" stroke="#40c060" stroke-width="1.1"/>
+  <text x="168.0" y="393.0" fill="#e0e6f0" font-size="11" text-anchor="middle" xml:space="preserve">TCP 头 32</text>
+  <rect x="211" y="376" width="60" height="26" rx="5" fill="url(#g-blue)" stroke="#4080c0" stroke-width="1.1"/>
+  <text x="241.0" y="393.0" fill="#e0e6f0" font-size="11" text-anchor="middle" xml:space="preserve">数据 6</text>
+  <rect x="110" y="424" width="640" height="92" rx="11" fill="url(#g-orange)" stroke="#c08040" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="128" y="454" fill="#e0e6f0" font-size="15" text-anchor="start" font-weight="bold" xml:space="preserve">③ IP 层</text>
+  <text x="732" y="454" fill="#ffaa55" font-size="12.5" text-anchor="end" xml:space="preserve">ip_rcv → ip_local_deliver</text>
+  <text x="40" y="458" fill="#ffaa55" font-size="11.5" text-anchor="start" xml:space="preserve">+11.023</text>
+  <text x="128" y="478" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">是给本机的，往上交</text>
+  <rect x="128" y="484" width="74" height="26" rx="5" fill="url(#g-orange)" stroke="#c08040" stroke-width="1.1"/>
+  <text x="165.0" y="501.0" fill="#e0e6f0" font-size="11" text-anchor="middle" xml:space="preserve">IP 头 20</text>
+  <rect x="205" y="484" width="80" height="26" rx="5" fill="url(#g-green)" stroke="#40c060" stroke-width="1.1"/>
+  <text x="245.0" y="501.0" fill="#e0e6f0" font-size="11" text-anchor="middle" xml:space="preserve">TCP 头 32</text>
+  <rect x="288" y="484" width="60" height="26" rx="5" fill="url(#g-blue)" stroke="#4080c0" stroke-width="1.1"/>
+  <text x="318.0" y="501.0" fill="#e0e6f0" font-size="11" text-anchor="middle" xml:space="preserve">数据 6</text>
+  <rect x="110" y="532" width="640" height="92" rx="11" fill="url(#g-orange)" stroke="#c08040" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="128" y="562" fill="#e0e6f0" font-size="15" text-anchor="start" font-weight="bold" xml:space="preserve">② 软中断：取包</text>
+  <text x="732" y="562" fill="#ffaa55" font-size="12.5" text-anchor="end" xml:space="preserve">process_backlog</text>
+  <text x="40" y="566" fill="#ffaa55" font-size="11.5" text-anchor="start" xml:space="preserve">+11.021</text>
+  <text x="128" y="586" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">从网卡那边把包取出来</text>
+  <rect x="128" y="592" width="92" height="26" rx="5" fill="url(#g-red)" stroke="#c04040" stroke-width="1.1"/>
+  <text x="174.0" y="609.0" fill="#e0e6f0" font-size="11" text-anchor="middle" xml:space="preserve">以太网头 14</text>
+  <rect x="223" y="592" width="74" height="26" rx="5" fill="url(#g-orange)" stroke="#c08040" stroke-width="1.1"/>
+  <text x="260.0" y="609.0" fill="#e0e6f0" font-size="11" text-anchor="middle" xml:space="preserve">IP 头 20</text>
+  <rect x="300" y="592" width="80" height="26" rx="5" fill="url(#g-green)" stroke="#40c060" stroke-width="1.1"/>
+  <text x="340.0" y="609.0" fill="#e0e6f0" font-size="11" text-anchor="middle" xml:space="preserve">TCP 头 32</text>
+  <rect x="383" y="592" width="60" height="26" rx="5" fill="url(#g-blue)" stroke="#4080c0" stroke-width="1.1"/>
+  <text x="413.0" y="609.0" fill="#e0e6f0" font-size="11" text-anchor="middle" xml:space="preserve">数据 6</text>
+  <rect x="110" y="640" width="640" height="92" rx="11" fill="url(#g-grey)" stroke="#5c6675" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="128" y="670" fill="#e0e6f0" font-size="15" text-anchor="start" font-weight="bold" xml:space="preserve">① 包到了网卡</text>
+  <text x="732" y="670" fill="#a8b3c2" font-size="12.5" text-anchor="end" xml:space="preserve"></text>
+  <text x="40" y="674" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">+11.015</text>
+  <text x="128" y="694" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">真网卡这里先有一次硬件中断，只记一笔(见 H14)</text>
+  <rect x="128" y="700" width="92" height="26" rx="5" fill="url(#g-red)" stroke="#c04040" stroke-width="1.1"/>
+  <text x="174.0" y="717.0" fill="#e0e6f0" font-size="11" text-anchor="middle" xml:space="preserve">以太网头 14</text>
+  <rect x="223" y="700" width="74" height="26" rx="5" fill="url(#g-orange)" stroke="#c08040" stroke-width="1.1"/>
+  <text x="260.0" y="717.0" fill="#e0e6f0" font-size="11" text-anchor="middle" xml:space="preserve">IP 头 20</text>
+  <rect x="300" y="700" width="80" height="26" rx="5" fill="url(#g-green)" stroke="#40c060" stroke-width="1.1"/>
+  <text x="340.0" y="717.0" fill="#e0e6f0" font-size="11" text-anchor="middle" xml:space="preserve">TCP 头 32</text>
+  <rect x="383" y="700" width="60" height="26" rx="5" fill="url(#g-blue)" stroke="#4080c0" stroke-width="1.1"/>
+  <text x="413.0" y="717.0" fill="#e0e6f0" font-size="11" text-anchor="middle" xml:space="preserve">数据 6</text>
+  <path d="M 430 638 V 626" fill="none" stroke="#c08040" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-orange)"/>
+  <path d="M 430 530 V 518" fill="none" stroke="#c08040" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-orange)"/>
+  <path d="M 430 422 V 410" fill="none" stroke="#c08040" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-orange)"/>
+  <path d="M 430 314 V 302" fill="none" stroke="#c08040" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-orange)"/>
+  <rect x="126" y="168" width="608" height="26" rx="7" fill="#000000" fill-opacity="0.24"/>
+  <text x="138" y="186" fill="#ffaa55" font-size="11.5" text-anchor="start" xml:space="preserve">+11.041</text>
+  <text x="208" y="186" fill="#e0e6f0" font-size="12.5" text-anchor="start" xml:space="preserve">看确认号：对方确认到的底稿可以删了</text>
+  <text x="724" y="186" fill="#a8b3c2" font-size="11.5" text-anchor="end" xml:space="preserve">tcp_ack</text>
+  <rect x="126" y="199" width="608" height="26" rx="7" fill="#000000" fill-opacity="0.24"/>
+  <text x="138" y="217" fill="#ffaa55" font-size="11.5" text-anchor="start" xml:space="preserve">+11.047</text>
+  <text x="208" y="217" fill="#e0e6f0" font-size="12.5" text-anchor="start" xml:space="preserve">数据挂进接收队列</text>
+  <text x="724" y="217" fill="#a8b3c2" font-size="11.5" text-anchor="end" xml:space="preserve">tcp_queue_rcv</text>
+  <rect x="126" y="230" width="608" height="26" rx="7" fill="#000000" fill-opacity="0.24"/>
+  <text x="138" y="248" fill="#ffaa55" font-size="11.5" text-anchor="start" xml:space="preserve">+11.053</text>
+  <text x="208" y="248" fill="#e0e6f0" font-size="12.5" text-anchor="start" xml:space="preserve">叫醒在 read 里等的程序</text>
+  <text x="724" y="248" fill="#a8b3c2" font-size="11.5" text-anchor="end" xml:space="preserve">sock_def_readable</text>
+  <rect x="126" y="261" width="608" height="26" rx="7" fill="#000000" fill-opacity="0.24"/>
+  <text x="138" y="279" fill="#ffaa55" font-size="11.5" text-anchor="start" xml:space="preserve">+11.066</text>
+  <text x="208" y="279" fill="#e0e6f0" font-size="12.5" text-anchor="start" xml:space="preserve">回一个确认给对方(程序这时还没醒)</text>
+  <text x="724" y="279" fill="#a8b3c2" font-size="11.5" text-anchor="end" xml:space="preserve">__tcp_send_ack</text>
+  <rect x="786" y="110" width="384" height="520" rx="14" fill="#ffffff" fill-opacity="0.028"/>
+  <text x="802" y="134" fill="#5c6675" font-size="12.5" text-anchor="start" font-weight="bold" xml:space="preserve">程序这一侧：echo_server 自己的时间里</text>
+  <rect x="800" y="148" width="356" height="62" rx="11" fill="url(#g-blue)" stroke="#4080c0" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="816" y="178" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">read(fd, buf, 1024)</text>
+  <text x="816" y="201" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">接收队列是空的</text>
+  <path d="M 978 210 V 228" fill="none" stroke="#4080c0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-blue)"/>
+  <rect x="800" y="232" width="356" height="78" rx="11" fill="url(#g-grey)" stroke="#5c6675" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="816" y="262" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">睡下，让出 CPU</text>
+  <text x="816" y="285" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">sk_wait_data</text>
+  <text x="816" y="304" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">把自己登记在连接记录的等待队列上</text>
+  <path d="M 978 310 V 368" fill="none" stroke="#4080c0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-blue)"/>
+  <rect x="800" y="372" width="356" height="78" rx="11" fill="url(#g-blue)" stroke="#4080c0" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="816" y="402" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">醒了：把 6 个字节拷给程序</text>
+  <text x="816" y="425" fill="#88c0ff" font-size="12" text-anchor="start" xml:space="preserve">+11.090  skb_copy_datagram_iter</text>
+  <text x="816" y="444" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">数据早就在队列里放好了</text>
+  <path d="M 978 450 V 468" fill="none" stroke="#4080c0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-blue)"/>
+  <rect x="800" y="472" width="356" height="62" rx="11" fill="url(#g-blue)" stroke="#4080c0" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="816" y="502" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">read 返回 6</text>
+  <text x="816" y="525" fill="#88c0ff" font-size="12" text-anchor="start" xml:space="preserve">+11.108  接着 write 回声</text>
+  <path d="M 734 229 C 770 229, 770 271, 796 271" fill="none" stroke="#40c060" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6,5" marker-end="url(#m-green)"/>
+  <text x="768" y="222" fill="#88ff88" font-size="11.5" text-anchor="middle" xml:space="preserve">叫醒</text>
+  <text x="1010" y="344" fill="#5c6675" font-size="11.5" text-anchor="start" xml:space="preserve">0.037 毫秒后轮到它跑</text>
+  <text x="800" y="572" fill="#e0e6f0" font-size="12" text-anchor="start" xml:space="preserve">叫醒只是标成&quot;可以跑了&quot;。</text>
+  <text x="800" y="591" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">什么时候真的跑起来，看调度。</text>
+  <text x="800" y="664" fill="#e0e6f0" font-size="12.5" text-anchor="start" xml:space="preserve">这一路从 ② 到 ⑤，CPU 上的任务是</text>
+  <text x="800" y="685" fill="#e0e6f0" font-size="12.5" text-anchor="start" xml:space="preserve">&lt;idle&gt;(空转)，不是 echo_server。</text>
+  <text x="800" y="706" fill="#88ff88" font-size="12.5" text-anchor="start" xml:space="preserve">包不等程序。</text>
+  <rect x="110" y="761" width="14" height="14" rx="4" fill="url(#g-blue)" stroke="#4080c0" stroke-width="1.2"/>
+  <text x="132" y="772" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">程序自己的时间里</text>
+  <rect x="254.0" y="761" width="14" height="14" rx="4" fill="url(#g-orange)" stroke="#c08040" stroke-width="1.2"/>
+  <text x="276.0" y="772" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">软中断里(包到了)</text>
+</svg>

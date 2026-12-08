@@ -1,0 +1,49 @@
+https://github.com/torvalds/linux/commit/7c657876b63cb1d8a2ec06f8fc6c37bb8412e66c
+
+抓取日期：2026-12-07
+----
+commit 7c657876b63cb1d8a2ec06f8fc6c37bb8412e66c
+Author:     Arnaldo Carvalho de Melo <acme@ghostprotocols.net>
+AuthorDate: Tue Aug 9 20:14:34 2005 -0700
+Commit:     David S. Miller <davem@sunset.davemloft.net>
+CommitDate: Mon Aug 29 15:49:46 2005 -0700
+
+    [DCCP]: Initial implementation
+    
+    Development to this point was done on a subversion repository at:
+    
+    http://oops.ghostprotocols.net:81/cgi-bin/viewcvs.cgi/dccp-2.6/
+    
+    This repository will be kept at this site for the foreseable future,
+    so that interested parties can see the history of this code,
+    attributions, etc.
+    
+    If I ever decide to take this offline I'll provide the full history at
+    some other suitable place.
+    
+    Signed-off-by: Arnaldo Carvalho de Melo <acme@ghostprotocols.net>
+    Signed-off-by: David S. Miller <davem@davemloft.net>
+
+ include/linux/dccp.h    |  432 ++++++++++
+ include/linux/in.h      |    1 +
+ include/linux/net.h     |    1 +
+ include/linux/socket.h  |    1 +
+ net/Kconfig             |    1 +
+ net/Makefile            |    1 +
+ net/dccp/Kconfig        |   24 +
+ net/dccp/Makefile       |    5 +
+ net/dccp/ccid.c         |  139 +++
+ net/dccp/ccid.h         |  156 ++++
+ net/dccp/ccids/Kconfig  |   25 +
+ net/dccp/ccids/Makefile |    3 +
+ net/dccp/ccids/ccid3.c  | 2164 +++++++++++++++++++++++++++++++++++++++++++++++
+ net/dccp/ccids/ccid3.h  |  137 +++
+ net/dccp/dccp.h         |  422 +++++++++
+ net/dccp/input.c        |  510 +++++++++++
+ net/dccp/ipv4.c         | 1289 ++++++++++++++++++++++++++++
+ net/dccp/minisocks.c    |  199 +++++
+ net/dccp/options.c      |  763 +++++++++++++++++
+ net/dccp/output.c       |  406 +++++++++
+ net/dccp/proto.c        |  818 ++++++++++++++++++
+ net/dccp/timer.c        |  249 ++++++
+ 22 files changed, 7746 insertions(+)

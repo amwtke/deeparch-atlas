@@ -1,0 +1,20 @@
+https://git.kernel.org/pub/scm/linux/kernel/git/tglx/history.git/tree/include/linux/skbuff.h?id=fe4f70cf71ee3797a5ff723e9ffc29d9cfb15585
+
+抓取日期：2026-12-07
+----
+	__u16 size;
+};
+
+/* This data is invariant across clones and lives at
+ * the end of the header data, ie. at skb->end.
+ */
+struct skb_shared_info {
+	atomic_t	dataref;
+	unsigned int	nr_frags;
+	unsigned short	tso_size;
+	unsigned short	tso_segs;
+	struct sk_buff	*frag_list;
+	skb_frag_t	frags[MAX_SKB_FRAGS];
+};
+
+/** 

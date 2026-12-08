@@ -1,0 +1,38 @@
+https://github.com/torvalds/linux/commit/bec41a11dd3dc8c54f766b4f494140ca92ba7c10
+
+抓取日期：2026-12-07
+----
+commit bec41a11dd3dc8c54f766b4f494140ca92ba7c10
+Author:     Yuchung Cheng <ycheng@google.com>
+AuthorDate: Thu Jan 12 22:11:39 2017 -0800
+Commit:     David S. Miller <davem@davemloft.net>
+CommitDate: Fri Jan 13 22:37:16 2017 -0500
+
+    tcp: remove early retransmit
+    
+    This patch removes the support of RFC5827 early retransmit (i.e.,
+    fast recovery on small inflight with <3 dupacks) because it is
+    subsumed by the new RACK loss detection. More specifically when
+    RACK receives DUPACKs, it'll arm a reordering timer to start fast
+    recovery after a quarter of (min)RTT, hence it covers the early
+    retransmit except RACK does not limit itself to specific inflight
+    or dupack numbers.
+    
+    Signed-off-by: Yuchung Cheng <ycheng@google.com>
+    Signed-off-by: Neal Cardwell <ncardwell@google.com>
+    Acked-by: Eric Dumazet <edumazet@google.com>
+    Signed-off-by: David S. Miller <davem@davemloft.net>
+
+ Documentation/networking/ip-sysctl.txt | 19 +++--------
+ include/linux/tcp.h                    |  3 +-
+ include/net/tcp.h                      | 19 -----------
+ net/ipv4/inet_diag.c                   |  1 -
+ net/ipv4/tcp.c                         |  3 --
+ net/ipv4/tcp_input.c                   | 60 ++--------------------------------
+ net/ipv4/tcp_ipv4.c                    |  1 -
+ net/ipv4/tcp_metrics.c                 |  1 -
+ net/ipv4/tcp_minisocks.c               |  1 -
+ net/ipv4/tcp_output.c                  | 11 +++----
+ net/ipv4/tcp_timer.c                   |  3 --
+ net/ipv6/tcp_ipv6.c                    |  1 -
+ 12 files changed, 12 insertions(+), 111 deletions(-)

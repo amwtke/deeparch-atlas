@@ -1,0 +1,34 @@
+https://github.com/torvalds/linux/commit/f25f4e44808f0f6c9875d94ef1c41ef86c288eb2
+
+抓取日期：2026-12-07
+----
+commit f25f4e44808f0f6c9875d94ef1c41ef86c288eb2
+Author:     Peter P Waskiewicz Jr <peter.p.waskiewicz.jr@intel.com>
+AuthorDate: Fri Jul 6 13:36:20 2007 -0700
+Commit:     David S. Miller <davem@sunset.davemloft.net>
+CommitDate: Tue Jul 10 22:16:21 2007 -0700
+
+    [CORE] Stack changes to add multiqueue hardware support API
+    
+    Add the multiqueue hardware device support API to the core network
+    stack.  Allow drivers to allocate multiple queues and manage them at
+    the netdev level if they choose to do so.
+    
+    Added a new field to sk_buff, namely queue_mapping, for drivers to
+    know which tx_ring to select based on OS classification of the flow.
+    
+    Signed-off-by: Peter P Waskiewicz Jr <peter.p.waskiewicz.jr@intel.com>
+    Signed-off-by: Patrick McHardy <kaber@trash.net>
+    Signed-off-by: David S. Miller <davem@davemloft.net>
+
+ drivers/net/Kconfig         |  8 +++++
+ include/linux/etherdevice.h |  3 +-
+ include/linux/netdevice.h   | 80 ++++++++++++++++++++++++++++++++++++++++++---
+ include/linux/skbuff.h      | 25 ++++++++++++--
+ net/core/dev.c              | 36 ++++++++++++++------
+ net/core/netpoll.c          |  8 +++--
+ net/core/pktgen.c           | 10 ++++--
+ net/core/skbuff.c           |  3 ++
+ net/ethernet/eth.c          |  9 ++---
+ net/sched/sch_teql.c        |  6 +++-
+ 10 files changed, 158 insertions(+), 30 deletions(-)

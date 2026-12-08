@@ -1,0 +1,172 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 868" font-family="JetBrains Mono, Consolas, monospace" font-size="14">
+  <defs>
+    <linearGradient id="g-blue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4080c0" stop-opacity="0.42"/><stop offset="1" stop-color="#1e3a5f" stop-opacity="0.95"/></linearGradient>
+    <linearGradient id="g-red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c04040" stop-opacity="0.42"/><stop offset="1" stop-color="#5f1e1e" stop-opacity="0.95"/></linearGradient>
+    <linearGradient id="g-green" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#40c060" stop-opacity="0.42"/><stop offset="1" stop-color="#1e5f3a" stop-opacity="0.95"/></linearGradient>
+    <linearGradient id="g-orange" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c08040" stop-opacity="0.42"/><stop offset="1" stop-color="#5f3a1e" stop-opacity="0.95"/></linearGradient>
+    <linearGradient id="g-purple" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8040c0" stop-opacity="0.42"/><stop offset="1" stop-color="#3a1e5f" stop-opacity="0.95"/></linearGradient>
+    <linearGradient id="g-grey" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5c6675" stop-opacity="0.35"/><stop offset="1" stop-color="#1a1f28" stop-opacity="0.95"/></linearGradient>
+    <filter id="sh" x="-10%" y="-10%" width="120%" height="140%"><feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#000" flood-opacity="0.55"/></filter>
+    <marker id="m-w" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#c4cedc"/></marker>
+    <marker id="m-d" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#5c6675"/></marker>
+    <marker id="m-blue" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#4080c0"/></marker>
+    <marker id="m-green" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#40c060"/></marker>
+    <marker id="m-orange" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#c08040"/></marker>
+    <marker id="m-red" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#c04040"/></marker>
+    <marker id="m-purple" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#8040c0"/></marker>
+  </defs>
+  <rect width="1200" height="868" fill="#0a0c10"/>
+  <text x="600" y="40" fill="#e0e6f0" font-size="21" text-anchor="middle" font-weight="bold" xml:space="preserve">真跑一遍：10 个包各是谁处理的</text>
+  <text x="600" y="64" fill="#a8b3c2" font-size="13" text-anchor="middle" xml:space="preserve">每行一个包；红色的 4 行进了待办队列，由程序在系统调用里处理。</text>
+  <text x="600" y="92" fill="#a8b3c2" font-size="12.5" text-anchor="middle" xml:space="preserve">跟踪了 71 个函数，60 个命中，11 个被内联；这张表 3 遍都一样。</text>
+  <text x="34" y="124" fill="#e0e6f0" font-size="12.5" text-anchor="start" font-weight="bold" xml:space="preserve">包号和标志</text>
+  <text x="190" y="124" fill="#e0e6f0" font-size="12.5" text-anchor="start" font-weight="bold" xml:space="preserve">发它的系统调用</text>
+  <text x="460" y="124" fill="#e0e6f0" font-size="12.5" text-anchor="start" font-weight="bold" xml:space="preserve">收包入口（软中断里，comm 是谁）</text>
+  <text x="722" y="124" fill="#e0e6f0" font-size="12.5" text-anchor="start" font-weight="bold" xml:space="preserve">当场处理还是进待办队列</text>
+  <text x="922" y="124" fill="#e0e6f0" font-size="12.5" text-anchor="start" font-weight="bold" xml:space="preserve">实际处理它的是谁</text>
+  <line x1="24" y1="132" x2="1176" y2="132" stroke="#ffffff" stroke-opacity="0.25"/>
+  <rect x="24" y="138" width="1152" height="56" rx="10" fill="#1e5f3a" fill-opacity="0.16" stroke="#40c060" stroke-opacity="0.35" stroke-width="1"/>
+  <line x1="180" y1="146" x2="180" y2="186" stroke="#ffffff" stroke-opacity="0.1"/>
+  <line x1="450" y1="146" x2="450" y2="186" stroke="#ffffff" stroke-opacity="0.1"/>
+  <line x1="712" y1="146" x2="712" y2="186" stroke="#ffffff" stroke-opacity="0.1"/>
+  <line x1="912" y1="146" x2="912" y2="186" stroke="#ffffff" stroke-opacity="0.1"/>
+  <text x="34" y="164" fill="#aab4c2" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">包 1  S</text>
+  <text x="34" y="181" fill="#8d97a6" font-size="11.5" text-anchor="start" xml:space="preserve">客户端到服务端</text>
+  <text x="190" y="170" fill="#aab4c2" font-size="12" text-anchor="start" xml:space="preserve">客户端的 connect</text>
+  <text x="460" y="155" fill="#aab4c2" font-size="12" text-anchor="start" xml:space="preserve">tcp_v4_rcv，在软中断里</text>
+  <text x="460" y="170" fill="#aab4c2" font-size="12" text-anchor="start" xml:space="preserve">comm 是 echo_client</text>
+  <text x="460" y="185" fill="#8d97a6" font-size="11.5" text-anchor="start" xml:space="preserve">借客户端 connect 的时间</text>
+  <text x="722" y="170" fill="#aab4c2" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">当场处理</text>
+  <text x="922" y="170" fill="#aab4c2" font-size="12" text-anchor="start" xml:space="preserve">软中断</text>
+  <rect x="24" y="199" width="1152" height="56" rx="10" fill="url(#g-red)" stroke="#e05050" stroke-width="1.6" filter="url(#sh)"/>
+  <line x1="180" y1="207" x2="180" y2="247" stroke="#ffffff" stroke-opacity="0.22"/>
+  <line x1="450" y1="207" x2="450" y2="247" stroke="#ffffff" stroke-opacity="0.22"/>
+  <line x1="712" y1="207" x2="712" y2="247" stroke="#ffffff" stroke-opacity="0.22"/>
+  <line x1="912" y1="207" x2="912" y2="247" stroke="#ffffff" stroke-opacity="0.22"/>
+  <text x="34" y="225" fill="#ffffff" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">包 2  S.</text>
+  <text x="34" y="242" fill="#ffd0d0" font-size="11.5" text-anchor="start" xml:space="preserve">服务端到客户端</text>
+  <text x="190" y="223.5" fill="#e0e6f0" font-size="12" text-anchor="start" xml:space="preserve">服务端一侧的软中断发出，在客户端的</text>
+  <text x="190" y="238.5" fill="#e0e6f0" font-size="12" text-anchor="start" xml:space="preserve">connect 里到达</text>
+  <text x="460" y="216" fill="#e0e6f0" font-size="12" text-anchor="start" xml:space="preserve">tcp_v4_rcv，在软中断里</text>
+  <text x="460" y="231" fill="#e0e6f0" font-size="12" text-anchor="start" xml:space="preserve">comm 是 echo_client</text>
+  <text x="460" y="246" fill="#ffd0d0" font-size="11.5" text-anchor="start" xml:space="preserve">借客户端 connect 的时间</text>
+  <text x="722" y="224" fill="#ffffff" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">进待办队列</text>
+  <text x="722" y="242" fill="#ffd0d0" font-size="11.5" text-anchor="start" xml:space="preserve">tcp_add_backlog</text>
+  <rect x="882" y="220.0" width="14" height="14" rx="3" fill="#ff8888" fill-opacity="0.92"/>
+  <rect x="918" y="206" width="250" height="42" rx="8" fill="url(#g-blue)" stroke="#4080c0" stroke-width="1.4"/>
+  <text x="928" y="223.5" fill="#e0e6f0" font-size="12" text-anchor="start" xml:space="preserve">客户端的程序，在 connect 里放锁时</text>
+  <text x="928" y="238.5" fill="#e0e6f0" font-size="12" text-anchor="start" xml:space="preserve">（__release_sock 之后）</text>
+  <rect x="24" y="260" width="1152" height="56" rx="10" fill="#1e5f3a" fill-opacity="0.16" stroke="#40c060" stroke-opacity="0.35" stroke-width="1"/>
+  <line x1="180" y1="268" x2="180" y2="308" stroke="#ffffff" stroke-opacity="0.1"/>
+  <line x1="450" y1="268" x2="450" y2="308" stroke="#ffffff" stroke-opacity="0.1"/>
+  <line x1="712" y1="268" x2="712" y2="308" stroke="#ffffff" stroke-opacity="0.1"/>
+  <line x1="912" y1="268" x2="912" y2="308" stroke="#ffffff" stroke-opacity="0.1"/>
+  <text x="34" y="286" fill="#aab4c2" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">包 3  .</text>
+  <text x="34" y="303" fill="#8d97a6" font-size="11.5" text-anchor="start" xml:space="preserve">客户端到服务端</text>
+  <text x="190" y="292" fill="#aab4c2" font-size="12" text-anchor="start" xml:space="preserve">客户端的 connect</text>
+  <text x="460" y="277" fill="#aab4c2" font-size="12" text-anchor="start" xml:space="preserve">tcp_v4_rcv，在软中断里</text>
+  <text x="460" y="292" fill="#aab4c2" font-size="12" text-anchor="start" xml:space="preserve">comm 是 echo_client</text>
+  <text x="460" y="307" fill="#8d97a6" font-size="11.5" text-anchor="start" xml:space="preserve">借客户端 connect 的时间</text>
+  <text x="722" y="285" fill="#aab4c2" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">当场处理</text>
+  <text x="722" y="303" fill="#8d97a6" font-size="11.5" text-anchor="start" xml:space="preserve">（在 tcp_check_req 里）</text>
+  <text x="922" y="292" fill="#aab4c2" font-size="12" text-anchor="start" xml:space="preserve">软中断</text>
+  <rect x="24" y="321" width="1152" height="56" rx="10" fill="#1e5f3a" fill-opacity="0.16" stroke="#40c060" stroke-opacity="0.35" stroke-width="1"/>
+  <line x1="180" y1="329" x2="180" y2="369" stroke="#ffffff" stroke-opacity="0.1"/>
+  <line x1="450" y1="329" x2="450" y2="369" stroke="#ffffff" stroke-opacity="0.1"/>
+  <line x1="712" y1="329" x2="712" y2="369" stroke="#ffffff" stroke-opacity="0.1"/>
+  <line x1="912" y1="329" x2="912" y2="369" stroke="#ffffff" stroke-opacity="0.1"/>
+  <text x="34" y="347" fill="#aab4c2" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">包 4  P. 6 字节</text>
+  <text x="34" y="364" fill="#8d97a6" font-size="11.5" text-anchor="start" xml:space="preserve">客户端到服务端</text>
+  <text x="190" y="353" fill="#aab4c2" font-size="12" text-anchor="start" xml:space="preserve">客户端的 write</text>
+  <text x="460" y="338" fill="#aab4c2" font-size="12" text-anchor="start" xml:space="preserve">tcp_v4_rcv，在软中断里</text>
+  <text x="460" y="353" fill="#aab4c2" font-size="12" text-anchor="start" xml:space="preserve">comm 是 echo_client</text>
+  <text x="460" y="368" fill="#8d97a6" font-size="11.5" text-anchor="start" xml:space="preserve">借客户端 write 的时间</text>
+  <text x="722" y="353" fill="#aab4c2" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">当场处理</text>
+  <text x="922" y="353" fill="#aab4c2" font-size="12" text-anchor="start" xml:space="preserve">软中断</text>
+  <rect x="24" y="382" width="1152" height="56" rx="10" fill="url(#g-red)" stroke="#e05050" stroke-width="1.6" filter="url(#sh)"/>
+  <line x1="180" y1="390" x2="180" y2="430" stroke="#ffffff" stroke-opacity="0.22"/>
+  <line x1="450" y1="390" x2="450" y2="430" stroke="#ffffff" stroke-opacity="0.22"/>
+  <line x1="712" y1="390" x2="712" y2="430" stroke="#ffffff" stroke-opacity="0.22"/>
+  <line x1="912" y1="390" x2="912" y2="430" stroke="#ffffff" stroke-opacity="0.22"/>
+  <text x="34" y="408" fill="#ffffff" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">包 5  .</text>
+  <text x="34" y="425" fill="#ffd0d0" font-size="11.5" text-anchor="start" xml:space="preserve">服务端到客户端</text>
+  <text x="190" y="414" fill="#e0e6f0" font-size="12" text-anchor="start" xml:space="preserve">客户端的 write</text>
+  <text x="460" y="399" fill="#e0e6f0" font-size="12" text-anchor="start" xml:space="preserve">tcp_v4_rcv，在软中断里</text>
+  <text x="460" y="414" fill="#e0e6f0" font-size="12" text-anchor="start" xml:space="preserve">comm 是 echo_client</text>
+  <text x="460" y="429" fill="#ffd0d0" font-size="11.5" text-anchor="start" xml:space="preserve">借客户端 write 的时间</text>
+  <text x="722" y="414" fill="#ffffff" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">进待办队列</text>
+  <rect x="882" y="403.0" width="14" height="14" rx="3" fill="#ff8888" fill-opacity="0.92"/>
+  <rect x="918" y="389" width="250" height="42" rx="8" fill="url(#g-blue)" stroke="#4080c0" stroke-width="1.4"/>
+  <text x="928" y="414" fill="#e0e6f0" font-size="12" text-anchor="start" xml:space="preserve">客户端的程序，在 write 里放锁时</text>
+  <rect x="24" y="443" width="1152" height="56" rx="10" fill="#1e5f3a" fill-opacity="0.16" stroke="#40c060" stroke-opacity="0.35" stroke-width="1"/>
+  <line x1="180" y1="451" x2="180" y2="491" stroke="#ffffff" stroke-opacity="0.1"/>
+  <line x1="450" y1="451" x2="450" y2="491" stroke="#ffffff" stroke-opacity="0.1"/>
+  <line x1="712" y1="451" x2="712" y2="491" stroke="#ffffff" stroke-opacity="0.1"/>
+  <line x1="912" y1="451" x2="912" y2="491" stroke="#ffffff" stroke-opacity="0.1"/>
+  <text x="34" y="469" fill="#aab4c2" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">包 6  P. 6 字节</text>
+  <text x="34" y="486" fill="#8d97a6" font-size="11.5" text-anchor="start" xml:space="preserve">服务端到客户端</text>
+  <text x="190" y="475" fill="#aab4c2" font-size="12" text-anchor="start" xml:space="preserve">服务端的 write</text>
+  <text x="460" y="460" fill="#aab4c2" font-size="12" text-anchor="start" xml:space="preserve">tcp_v4_rcv，在软中断里</text>
+  <text x="460" y="475" fill="#aab4c2" font-size="12" text-anchor="start" xml:space="preserve">comm 是 echo_server</text>
+  <text x="460" y="490" fill="#8d97a6" font-size="11.5" text-anchor="start" xml:space="preserve">借服务端 write 的时间</text>
+  <text x="722" y="475" fill="#aab4c2" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">当场处理</text>
+  <text x="922" y="475" fill="#aab4c2" font-size="12" text-anchor="start" xml:space="preserve">软中断</text>
+  <rect x="24" y="504" width="1152" height="56" rx="10" fill="url(#g-red)" stroke="#e05050" stroke-width="1.6" filter="url(#sh)"/>
+  <line x1="180" y1="512" x2="180" y2="552" stroke="#ffffff" stroke-opacity="0.22"/>
+  <line x1="450" y1="512" x2="450" y2="552" stroke="#ffffff" stroke-opacity="0.22"/>
+  <line x1="712" y1="512" x2="712" y2="552" stroke="#ffffff" stroke-opacity="0.22"/>
+  <line x1="912" y1="512" x2="912" y2="552" stroke="#ffffff" stroke-opacity="0.22"/>
+  <text x="34" y="530" fill="#ffffff" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">包 7  .</text>
+  <text x="34" y="547" fill="#ffd0d0" font-size="11.5" text-anchor="start" xml:space="preserve">客户端到服务端</text>
+  <text x="190" y="536" fill="#e0e6f0" font-size="12" text-anchor="start" xml:space="preserve">服务端的 write</text>
+  <text x="460" y="521" fill="#e0e6f0" font-size="12" text-anchor="start" xml:space="preserve">tcp_v4_rcv，在软中断里</text>
+  <text x="460" y="536" fill="#e0e6f0" font-size="12" text-anchor="start" xml:space="preserve">comm 是 echo_server</text>
+  <text x="460" y="551" fill="#ffd0d0" font-size="11.5" text-anchor="start" xml:space="preserve">借服务端 write 的时间</text>
+  <text x="722" y="536" fill="#ffffff" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">进待办队列</text>
+  <rect x="882" y="525.0" width="14" height="14" rx="3" fill="#ff8888" fill-opacity="0.92"/>
+  <rect x="918" y="511" width="250" height="42" rx="8" fill="url(#g-blue)" stroke="#4080c0" stroke-width="1.4"/>
+  <text x="928" y="536" fill="#e0e6f0" font-size="12" text-anchor="start" xml:space="preserve">服务端的程序，在 write 里放锁时</text>
+  <rect x="24" y="565" width="1152" height="56" rx="10" fill="#1e5f3a" fill-opacity="0.16" stroke="#40c060" stroke-opacity="0.35" stroke-width="1"/>
+  <line x1="180" y1="573" x2="180" y2="613" stroke="#ffffff" stroke-opacity="0.1"/>
+  <line x1="450" y1="573" x2="450" y2="613" stroke="#ffffff" stroke-opacity="0.1"/>
+  <line x1="712" y1="573" x2="712" y2="613" stroke="#ffffff" stroke-opacity="0.1"/>
+  <line x1="912" y1="573" x2="912" y2="613" stroke="#ffffff" stroke-opacity="0.1"/>
+  <text x="34" y="591" fill="#aab4c2" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">包 8  F.</text>
+  <text x="34" y="608" fill="#8d97a6" font-size="11.5" text-anchor="start" xml:space="preserve">客户端到服务端</text>
+  <text x="190" y="597" fill="#aab4c2" font-size="12" text-anchor="start" xml:space="preserve">客户端的 close</text>
+  <text x="460" y="582" fill="#aab4c2" font-size="12" text-anchor="start" xml:space="preserve">tcp_v4_rcv，在软中断里</text>
+  <text x="460" y="597" fill="#aab4c2" font-size="12" text-anchor="start" xml:space="preserve">comm 是 echo_client</text>
+  <text x="460" y="612" fill="#8d97a6" font-size="11.5" text-anchor="start" xml:space="preserve">借客户端 close 的时间</text>
+  <text x="722" y="597" fill="#aab4c2" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">当场处理</text>
+  <text x="922" y="597" fill="#aab4c2" font-size="12" text-anchor="start" xml:space="preserve">软中断</text>
+  <rect x="24" y="626" width="1152" height="56" rx="10" fill="#1e5f3a" fill-opacity="0.16" stroke="#40c060" stroke-opacity="0.35" stroke-width="1"/>
+  <line x1="180" y1="634" x2="180" y2="674" stroke="#ffffff" stroke-opacity="0.1"/>
+  <line x1="450" y1="634" x2="450" y2="674" stroke="#ffffff" stroke-opacity="0.1"/>
+  <line x1="712" y1="634" x2="712" y2="674" stroke="#ffffff" stroke-opacity="0.1"/>
+  <line x1="912" y1="634" x2="912" y2="674" stroke="#ffffff" stroke-opacity="0.1"/>
+  <text x="34" y="652" fill="#aab4c2" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">包 9  F.</text>
+  <text x="34" y="669" fill="#8d97a6" font-size="11.5" text-anchor="start" xml:space="preserve">服务端到客户端</text>
+  <text x="190" y="658" fill="#aab4c2" font-size="12" text-anchor="start" xml:space="preserve">服务端的 close</text>
+  <text x="460" y="643" fill="#aab4c2" font-size="12" text-anchor="start" xml:space="preserve">tcp_v4_rcv，在软中断里</text>
+  <text x="460" y="658" fill="#aab4c2" font-size="12" text-anchor="start" xml:space="preserve">comm 是 echo_server</text>
+  <text x="460" y="673" fill="#8d97a6" font-size="11.5" text-anchor="start" xml:space="preserve">借服务端 close 的时间</text>
+  <text x="722" y="658" fill="#aab4c2" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">当场处理</text>
+  <text x="922" y="658" fill="#aab4c2" font-size="12" text-anchor="start" xml:space="preserve">软中断</text>
+  <rect x="24" y="687" width="1152" height="56" rx="10" fill="url(#g-red)" stroke="#e05050" stroke-width="1.6" filter="url(#sh)"/>
+  <line x1="180" y1="695" x2="180" y2="735" stroke="#ffffff" stroke-opacity="0.22"/>
+  <line x1="450" y1="695" x2="450" y2="735" stroke="#ffffff" stroke-opacity="0.22"/>
+  <line x1="712" y1="695" x2="712" y2="735" stroke="#ffffff" stroke-opacity="0.22"/>
+  <line x1="912" y1="695" x2="912" y2="735" stroke="#ffffff" stroke-opacity="0.22"/>
+  <text x="34" y="713" fill="#ffffff" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">包 10  .</text>
+  <text x="34" y="730" fill="#ffd0d0" font-size="11.5" text-anchor="start" xml:space="preserve">客户端到服务端</text>
+  <text x="190" y="719" fill="#e0e6f0" font-size="12" text-anchor="start" xml:space="preserve">服务端的 close</text>
+  <text x="460" y="704" fill="#e0e6f0" font-size="12" text-anchor="start" xml:space="preserve">tcp_v4_rcv，在软中断里</text>
+  <text x="460" y="719" fill="#e0e6f0" font-size="12" text-anchor="start" xml:space="preserve">comm 是 echo_server</text>
+  <text x="460" y="734" fill="#ffd0d0" font-size="11.5" text-anchor="start" xml:space="preserve">借服务端 close 的时间</text>
+  <text x="722" y="719" fill="#ffffff" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">进待办队列</text>
+  <rect x="882" y="708.0" width="14" height="14" rx="3" fill="#ff8888" fill-opacity="0.92"/>
+  <rect x="918" y="694" width="250" height="42" rx="8" fill="url(#g-blue)" stroke="#4080c0" stroke-width="1.4"/>
+  <text x="928" y="719" fill="#e0e6f0" font-size="12" text-anchor="start" xml:space="preserve">服务端的程序，在 close 里放锁时</text>
+  <text x="600" y="772" fill="#e0e6f0" font-size="13" text-anchor="middle" font-weight="bold" xml:space="preserve">10 个包没有一个是 ksoftirqd 收的，软中断里的 comm 都是发包的程序</text>
+  <text x="600" y="806" fill="#a8b3c2" font-size="12.5" text-anchor="middle" xml:space="preserve">同一台机器、同一个 CPU 上的次序；两台机器上没有量</text>
+</svg>

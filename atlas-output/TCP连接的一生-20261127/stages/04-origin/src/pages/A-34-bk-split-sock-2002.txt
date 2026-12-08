@@ -1,0 +1,66 @@
+https://git.kernel.org/pub/scm/linux/kernel/git/tglx/history.git/commit/?id=e210f5c42ee46545f3b34076bc4e5f9af1f9589a
+
+抓取日期：2026-12-07
+----
+commit e210f5c42ee46545f3b34076bc4e5f9af1f9589a
+Author:     David S. Miller <davem@pizda.ninka.net>
+AuthorDate: Sun Feb 10 07:08:02 2002 -0800
+Commit:     David S. Miller <davem@pizda.ninka.net>
+CommitDate: Sun Feb 10 07:08:02 2002 -0800
+
+    Split protocol specific information out from struct sock.
+    Work done by Arnaldo Carvalho de Melo.
+
+ MAINTAINERS                            |   7 +-
+ drivers/net/pppoe.c                    |  69 +++--
+ drivers/net/pppox.c                    |   6 +-
+-- excerpt break --
+ *					skbuff comments. May be overdone,
+ *					better to prove they can be removed
+ *					than the reverse.
+ *		Alan Cox	:	Added a zapped field for tcp to note
+ *					a socket is reset and must stay shut up
+ *		Alan Cox	:	New fields for options
+ *	Pauline Middelink	:	identd support
+ *		Alan Cox	:	Eliminate low level recv/recvfrom
+ *		David S. Miller	:	New socket lookup architecture.
+ *              Steve Whitehouse:       Default routines for sock_ops
+ *              Arnaldo C. Melo :	removed net_pinfo, tp_pinfo and made
+ *              			protinfo be just a void pointer, as the
+ *              			protocol specific parts were moved to
+ *              			respective headers and ipv4/v6, etc now
+ *              			use private slabcaches for its socks
+ *
+-- excerpt break --
+do {	spin_lock_init(&((__sk)->lock.slock)); \
+	(__sk)->lock.users = 0; \
+	init_waitqueue_head(&((__sk)->lock.wq)); \
+} while(0);
+
+struct sock {
+	/* Socket demultiplex comparisons on incoming packets. */
+	__u32			daddr;		/* Foreign IPv4 addr			*/
+	__u32			rcv_saddr;	/* Bound local IPv4 addr		*/
+	__u16			dport;		/* Destination port			*/
+	unsigned short		num;		/* Local port				*/
+	int			bound_dev_if;	/* Bound device index if != 0		*/
+
+-- excerpt break --
+	int			linger2;
+
+	unsigned long last_synq_overflow; 
+};
+
+/* WARNING: don't change the layout of the members in tcp_sock! */
+struct tcp_sock {
+	struct sock	  sk;
+#if defined(CONFIG_IPV6) || defined(CONFIG_IPV6_MODULE)
+	struct ipv6_pinfo *pinet6;
+#endif
+	struct inet_opt	  inet;
+	struct tcp_opt	  tcp;
+};
+
+#define tcp_sk(__sk) (&((struct tcp_sock *)__sk)->tcp)
+
+#endif	/* _LINUX_TCP_H */

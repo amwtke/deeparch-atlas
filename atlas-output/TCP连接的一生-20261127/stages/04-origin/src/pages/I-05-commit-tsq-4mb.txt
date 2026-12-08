@@ -1,0 +1,24 @@
+https://github.com/torvalds/linux/commit/9ea3bfa61b09e5ae4802661fa9a54438c615c096
+
+抓取日期：2026-12-07
+----
+commit 9ea3bfa61b09e5ae4802661fa9a54438c615c096
+Author:     Eric Dumazet <edumazet@google.com>
+AuthorDate: Tue May 13 19:39:17 2025 +0000
+Commit:     Jakub Kicinski <kuba@kernel.org>
+CommitDate: Thu May 15 11:30:09 2025 -0700
+
+    tcp: increase tcp_limit_output_bytes default value to 4MB
+    
+    Last change happened in 2018 with commit c73e5807e4f6
+    ("tcp: tsq: no longer use limit_output_bytes for paced flows")
+    
+    Modern NIC speeds got a 4x increase since then.
+    
+    Signed-off-by: Eric Dumazet <edumazet@google.com>
+    Link: https://patch.msgid.link/20250513193919.1089692-10-edumazet@google.com
+    Signed-off-by: Jakub Kicinski <kuba@kernel.org>
+
+ Documentation/networking/ip-sysctl.rst | 2 +-
+ net/ipv4/tcp_ipv4.c                    | 4 ++--
+ 2 files changed, 3 insertions(+), 3 deletions(-)

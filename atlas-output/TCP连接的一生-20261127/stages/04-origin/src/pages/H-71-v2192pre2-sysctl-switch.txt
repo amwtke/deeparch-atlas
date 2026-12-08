@@ -1,0 +1,29 @@
+https://git.kernel.org/pub/scm/linux/kernel/git/history/history.git/commit/?id=1928de59ba4209dc5e9f2cef63560c09ba0df73b#net/ipv4/tcp_input.c
+
+抓取日期：2026-12-07
+----
+	return 0;
+}
+
+int tcp_sysctl_congavoid(ctl_table *ctl, int write, struct file * filp,
+			 void *buffer, size_t *lenp)
+{
+	int val = sysctl_tcp_cong_avoidance;
+	int retv;
+	static tcp_sys_cong_ctl_t tab[] = { 
+		tcp_cong_avoid_vanj, 
+		tcp_cong_avoid_vegas
+	};
+
+	retv = proc_dointvec(ctl, write, filp, buffer, lenp);
+
+	if (write) {
+		if ((unsigned)sysctl_tcp_cong_avoidance > 1) {
+			retv = -EINVAL;
+			sysctl_tcp_cong_avoidance = val;
+		} else {
+			tcp_sys_cong_ctl_f = tab[sysctl_tcp_cong_avoidance];
+		}
+	}
+	return retv;
+}

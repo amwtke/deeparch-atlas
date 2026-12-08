@@ -1,0 +1,46 @@
+https://github.com/mpe/linux-fullhistory/commit/4336d397c5d1002f95136d325d42208b5e2cb380 （Import 1.1.70）和 https://github.com/mpe/linux-fullhistory/commit/02716d658c87a871c14a42e1c50e4d6511bd24b9 （Import 1.3.63）
+
+抓取日期：2026-12-07
+----
+[1.1.70 相对 1.1.69 的改动，net/inet/af_inet.c 里 listen 的实现：第一次把 backlog 截到 5]
+@@ -444,8 +444,15 @@ static int inet_listen(struct socket *sock, int backlog)
+ 		return -EAGAIN;
+ 
+ 	/* We might as well re use these. */ 
++	/*
++	 * note that the backlog is "unsigned char", so truncate it
++	 * somewhere. We might as well truncate it to what everybody
++	 * else does..
++	 */
++	if (backlog > 5)
++		backlog = 5;
+ 	sk->max_ack_backlog = backlog;
+-	if (sk->state != TCP_LISTEN) 
++	if (sk->state != TCP_LISTEN)
+ 	{
+ 		sk->ack_backlog = 0;
+ 		sk->state = TCP_LISTEN;
+@@ -656,6 +663,7 @@ static int inet_create(struct socket *sock, int protocol)
+
+[1.3.63 相对 1.3.62 的改动，net/ipv4/tcp_input.c 里处理握手第一个包的函数：注释里第一次出现 3/2 那两句]
+@@ -228,8 +335,11 @@ static void tcp_conn_request(struct sock *sk, struct sk_buff *skb,
+ 	}
+ 
+ 	/*
+-	 * Make sure we can accept more.  This will prevent a
+-	 * flurry of syns from eating up all our memory.
++	 *	Make sure we can accept more.  This will prevent a
++	 *	flurry of syns from eating up all our memory.
++	 *
++	 *	BSD does some funnies here and allows 3/2 times the
++	 *	set backlog as a fudge factor. Thats just too gross.
+ 	 */
+ 
+ 	if (sk->ack_backlog >= sk->max_ack_backlog) 
+@@ -259,21 +369,24 @@ static void tcp_conn_request(struct sock *sk, struct sk_buff *skb,
+ 	memcpy(newsk, sk, sizeof(*newsk));
+ 	newsk->opt = NULL;
+ 	newsk->ip_route_cache  = NULL;
+-	if (opt && opt->optlen) {
+-	  sk->opt = (struct options*)kmalloc(sizeof(struct options)+opt->optlen, GFP_ATOMIC);
+-	  if (!sk->opt) {

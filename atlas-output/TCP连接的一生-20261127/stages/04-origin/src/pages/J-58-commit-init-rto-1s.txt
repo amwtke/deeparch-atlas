@@ -1,0 +1,36 @@
+https://github.com/torvalds/linux/commit/9ad7c049f0f79c418e293b1b68cf10d68f54fcdb
+
+抓取日期：2026-12-07
+----
+commit 9ad7c049f0f79c418e293b1b68cf10d68f54fcdb
+Author:     Jerry Chu <hkchu@google.com>
+AuthorDate: Wed Jun 8 11:08:38 2011 +0000
+Commit:     David S. Miller <davem@davemloft.net>
+CommitDate: Wed Jun 8 17:05:30 2011 -0700
+
+    tcp: RFC2988bis + taking RTT sample from 3WHS for the passive open side
+    
+    This patch lowers the default initRTO from 3secs to 1sec per
+    RFC2988bis. It falls back to 3secs if the SYN or SYN-ACK packet
+    has been retransmitted, AND the TCP timestamp option is not on.
+    
+    It also adds support to take RTT sample during 3WHS on the passive
+    open side, just like its active open counterpart, and uses it, if
+    valid, to seed the initRTO for the data transmission phase.
+    
+    The patch also resets ssthresh to its initial default at the
+    beginning of the data transmission phase, and reduces cwnd to 1 if
+    there has been MORE THAN ONE retransmission during 3WHS per RFC5681.
+    
+    Signed-off-by: H.K. Jerry Chu <hkchu@google.com>
+    Signed-off-by: David S. Miller <davem@davemloft.net>
+
+ include/linux/tcp.h      |  1 +
+ include/net/tcp.h        | 11 +++++++++--
+ net/ipv4/syncookies.c    |  1 +
+ net/ipv4/tcp_input.c     | 46 +++++++++++++++++++++++++---------------------
+ net/ipv4/tcp_ipv4.c      | 11 ++++++++---
+ net/ipv4/tcp_minisocks.c |  6 +++++-
+ net/ipv6/syncookies.c    |  1 +
+ net/ipv6/tcp_ipv6.c      |  5 +++++
+ 8 files changed, 55 insertions(+), 27 deletions(-)

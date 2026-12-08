@@ -1,0 +1,166 @@
+// H19：包被记进待办的那一刻，给对方的确认发了没有。
+// 只看接收方那条连接(本端端口 9000)。
+// 做法：跟住一个被记进待办的包，直到"确认号包含它"的那个确认发出去，再跟下一个。记三个时刻：
+//   记进待办(tcp_add_backlog) → 被处理、算进"已收到"(tcp_v4_do_rcv 返回时 rcv_nxt 越过它) → 确认发出(tcp_send_ack)
+// 每个时刻再记一件事：这是在软中断里做的，还是在程序自己的时间里做的；在程序自己的时间里的话，是哪一步。
+// 打印出来的编号都减去了连接刚建好时的起点，所以是"第几个字节"。前 3 个被跟住的包逐条打印，其余只计数。
+// 用法：bpftrace -q h19-backlog-ack.bt     (Ctrl-C 或 kill -INT 时打印汇总)
+// 注：@t0 是"正在跟一个包"的开关，记进待办和处理待办在两个 CPU 上同时发生，所以 @t0 最后才写。
+
+config = { print_maps_on_exit = false }
+
+// 记号一：程序放开记录(release_sock)，或者中途主动清一次待办(__sk_flush_backlog)
+fentry:vmlinux:release_sock,
+fentry:vmlinux:__sk_flush_backlog
+/args->sk->__sk_common.skc_num == 9000/
+{
+  @inrel[tid] = 1;
+}
+
+fexit:vmlinux:release_sock,
+fexit:vmlinux:__sk_flush_backlog
+/@inrel[tid]/
+{
+  @inrel[tid] = 0;
+}
+
+// 记号二：程序的 read 把数据拷走以后，内核顺手看一眼"要不要回个确认"(tcp_cleanup_rbuf)
+fentry:vmlinux:tcp_cleanup_rbuf
+/args->sk->__sk_common.skc_num == 9000/
+{
+  @inread[tid] = 1;
+}
+
+fexit:vmlinux:tcp_cleanup_rbuf
+/@inread[tid]/
+{
+  @inread[tid] = 0;
+}
+
+// 接收程序是哪个线程：谁对这条连接调了 read，就是谁
+fentry:vmlinux:tcp_recvmsg
+/args->sk->__sk_common.skc_num == 9000/
+{
+  @rtid = tid;
+}
+
+// 起点：第一次按正常流程处理这条连接的包时，rcv_nxt 还是"一个字节都没收到"时的值
+fentry:vmlinux:tcp_rcv_established
+/args->sk->__sk_common.skc_num == 9000 && @base == 0/
+{
+  @base = ((struct tcp_sock *)args->sk)->rcv_nxt;
+}
+
+// 一、包到了，程序正占着记录：记进待办
+fentry:vmlinux:tcp_add_backlog
+/args->sk->__sk_common.skc_num == 9000/
+{
+  $tp = (struct tcp_sock *)args->sk;
+  $cb = (struct tcp_skb_cb *)((uint64)args->skb + offsetof(struct sk_buff, cb));
+  $nxt = $tp->rcv_nxt;
+  $soft = (curtask->thread_info.preempt.count & 0x100) != 0;
+  if (@base == 0) { @base = $nxt; }
+  @parked = @parked + 1;
+  if ($soft) { @parked_soft = @parked_soft + 1; }
+  if ($soft && tid == @rtid) { @parked_self = @parked_self + 1; }   // 这个软中断是插在接收程序自己的系统调用中间跑的
+  if ($cb->end_seq == $cb->seq) {
+    @parked_nodata = @parked_nodata + 1;       // 不带数据的包(比如对方对我们 FIN 的确认)，不跟
+    return;
+  }
+  if ((int32)($nxt - $cb->end_seq) >= 0) { @parked_counted = @parked_counted + 1; }
+  if (@t0 == 0) {
+    @e = $cb->end_seq; @p = 0;
+    @tracked = @tracked + 1;
+    if (@tracked <= 3) {
+      printf("---- 跟住的第 %d 个包 ----\n", @tracked);
+      printf("[软中断里] 包到了，程序正占着记录，包被记进待办。这个包带的是第 %u 到第 %u 个字节；此刻记录里记的\"已收到\"是 %u 个字节\n",
+             (uint32)($cb->seq - @base) + 1, (uint32)($cb->end_seq - @base), (uint32)($nxt - @base));
+    }
+    @t0 = nsecs;
+  }
+}
+
+// 二、被跟住的包什么时候被处理(算进"已收到")
+fexit:vmlinux:tcp_v4_do_rcv
+/args->sk->__sk_common.skc_num == 9000 && @t0 != 0 && @p == 0/
+{
+  $tp = (struct tcp_sock *)args->sk;
+  if ((int32)($tp->rcv_nxt - @e) >= 0) {
+    @p = nsecs;
+    $us = (int64)((nsecs - @t0) / 1000);
+    $soft = (curtask->thread_info.preempt.count & 0x100) != 0;
+    $rel = @inrel[tid];
+    if (@pw_n == 0 || $us < @pw_min) { @pw_min = $us; }
+    if ($us > @pw_max) { @pw_max = $us; }
+    @pw_n = @pw_n + 1; @pw_sum = @pw_sum + $us;
+    if ($soft) {
+      @proc_soft = @proc_soft + 1;
+      if (@tracked <= 3) { printf("[软中断里] 过了 %d 微秒，这个包被处理了。\"已收到\"变成 %u 个字节\n", $us, (uint32)($tp->rcv_nxt - @base)); }
+    } else if ($rel) {
+      @proc_rel = @proc_rel + 1;
+      if (@tracked <= 3) { printf("[程序自己的时间里：放开记录那一步] 过了 %d 微秒，待办里的这个包被处理了。\"已收到\"变成 %u 个字节\n", $us, (uint32)($tp->rcv_nxt - @base)); }
+    } else {
+      @proc_other = @proc_other + 1;
+      if (@tracked <= 3) { printf("[程序自己的时间里：别的地方] 过了 %d 微秒，待办里的这个包被处理了。\"已收到\"变成 %u 个字节\n", $us, (uint32)($tp->rcv_nxt - @base)); }
+    }
+  }
+}
+
+// 三、这条连接每一次发确认
+fentry:vmlinux:tcp_send_ack
+/args->sk->__sk_common.skc_num == 9000/
+{
+  $tp = (struct tcp_sock *)args->sk;
+  $ackno = $tp->rcv_nxt;                                // 确认号 = 此刻记录里的"已收到"
+  $read = $tp->copied_seq;                              // 程序已经读走到哪
+  $soft = (curtask->thread_info.preempt.count & 0x100) != 0;
+  $rel = @inrel[tid];
+  $rd = @inread[tid];
+  @acks = @acks + 1;
+  if ($soft) { @ack_soft = @ack_soft + 1; } else if ($rd) { @ack_read = @ack_read + 1; } else if ($rel) { @ack_rel = @ack_rel + 1; } else { @ack_other = @ack_other + 1; }
+  if ((int32)($ackno - $read) > 0) { @ack_ahead = @ack_ahead + 1; }
+  if (@t0 != 0) {
+    $us = (int64)((nsecs - @t0) / 1000);
+    if ((int32)($ackno - @e) >= 0) {
+      if (@aw_n == 0 || $us < @aw_min) { @aw_min = $us; }
+      if ($us > @aw_max) { @aw_max = $us; }
+      @aw_n = @aw_n + 1; @aw_sum = @aw_sum + $us;
+      if ($soft) {
+        @cov_soft = @cov_soft + 1;
+        if (@tracked <= 3) { printf("[软中断里] 过了 %d 微秒，发出确认，确认号 = 已收到 %u 个字节(包含这个包)。这时程序读走了 %u 个字节\n", $us, (uint32)($ackno - @base), (uint32)($read - @base)); }
+      } else if ($rd) {
+        @cov_read = @cov_read + 1;
+        if (@tracked <= 3) { printf("[程序自己的时间里：后面一次 read 把数据拷走之后] 过了 %d 微秒，发出确认，确认号 = 已收到 %u 个字节(包含这个包)。这时程序读走了 %u 个字节\n", $us, (uint32)($ackno - @base), (uint32)($read - @base)); }
+      } else if ($rel) {
+        @cov_rel = @cov_rel + 1;
+        if (@tracked <= 3) { printf("[程序自己的时间里：放开记录那一步] 过了 %d 微秒，发出确认，确认号 = 已收到 %u 个字节(包含这个包)。这时程序读走了 %u 个字节\n", $us, (uint32)($ackno - @base), (uint32)($read - @base)); }
+      } else {
+        @cov_other = @cov_other + 1;
+        if (@tracked <= 3) { printf("[程序自己的时间里：别的地方] 过了 %d 微秒，发出确认，确认号 = 已收到 %u 个字节(包含这个包)。这时程序读走了 %u 个字节\n", $us, (uint32)($ackno - @base), (uint32)($read - @base)); }
+      }
+      if (!$soft && @stack_shown == 0) {
+        @stack_shown = 1;
+        printf("发这个确认的函数 tcp_send_ack，是谁一层层调下来的(从下往上读)：%s\n", kstack(18));
+      }
+      @t0 = 0;
+    } else {
+      @ack_not_cover = @ack_not_cover + 1;
+      if (@tracked <= 3) { printf("[这期间] 过了 %d 微秒，发出过一个确认，确认号 = 已收到 %u 个字节(不包含待办里的这个包)\n", $us, (uint32)($ackno - @base)); }
+    }
+  }
+}
+
+END
+{
+  printf("---- 汇总 ----\n");
+  printf("记进待办的包：%d 个(都是在软中断里记的：%d 个)，其中带数据的 %d 个\n", @parked, @parked_soft, @parked - @parked_nodata);
+  printf("这 %d 个里，软中断正好插在接收程序自己的系统调用中间跑的：%d 个；在别的 CPU 上、别的任务中间跑的：%d 个\n", @parked, @parked_self, @parked - @parked_self);
+  printf("带数据的这些，记进待办的那一刻，数据已经算进\"已收到\"的：%d 个\n", @parked_counted);
+  printf("跟住了其中 %d 个，等到被处理的有 %d 个：软中断里处理的 %d 个；程序放开记录那一步处理的 %d 个；程序别的地方 %d 个\n", @tracked, @pw_n, @proc_soft, @proc_rel, @proc_other);
+  if (@pw_n > 0) { printf("  从记进待办到被处理，隔了多久(微秒)：最短 %d，平均 %d，最长 %d\n", @pw_min, @pw_sum / @pw_n, @pw_max); }
+  printf("这些包，包含它的那个确认是在哪里发出的：软中断里 %d 次；程序放开记录那一步 %d 次；程序后面的 read 把数据拷走之后 %d 次；别的地方 %d 次\n", @cov_soft, @cov_rel, @cov_read, @cov_other);
+  if (@aw_n > 0) { printf("  从记进待办到这个确认发出，隔了多久(微秒)：最短 %d，平均 %d，最长 %d\n", @aw_min, @aw_sum / @aw_n, @aw_max); }
+  printf("包还在待办里没处理的时候，这条连接发出过确认 %d 次，确认号都不包含待办里的包\n", @ack_not_cover);
+  printf("整条连接一共发出确认 %d 次：包到的时候在软中断里当场发的 %d 次；程序放开记录那一步 %d 次；程序的 read 把数据拷走之后 %d 次；别的地方 %d 次\n", @acks, @ack_soft, @ack_rel, @ack_read, @ack_other);
+  printf("这 %d 次确认里，确认号超过\"程序已经读走的字节数\"的(也就是确认了程序还没读的数据)：%d 次\n", @acks, @ack_ahead);
+}

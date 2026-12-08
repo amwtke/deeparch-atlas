@@ -1,0 +1,37 @@
+https://github.com/torvalds/linux/commit/4f693b55c3d2d2239b8a0094b518a1e533cf75d5
+
+抓取日期：2026-12-07
+----
+commit 4f693b55c3d2d2239b8a0094b518a1e533cf75d5
+Author:     Eric Dumazet <edumazet@google.com>
+AuthorDate: Tue Nov 27 14:42:03 2018 -0800
+Commit:     David S. Miller <davem@davemloft.net>
+CommitDate: Fri Nov 30 13:26:54 2018 -0800
+
+    tcp: implement coalescing on backlog queue
+    
+    In case GRO is not as efficient as it should be or disabled,
+    we might have a user thread trapped in __release_sock() while
+    softirq handler flood packets up to the point we have to drop.
+    
+    This patch balances work done from user thread and softirq,
+    to give more chances to __release_sock() to complete its work
+    before new packets are added the the backlog.
+    
+    This also helps if we receive many ACK packets, since GRO
+    does not aggregate them.
+    
+    This patch brings ~60% throughput increase on a receiver
+    without GRO, but the spectacular gain is really on
+    1000x release_sock() latency reduction I have measured.
+    
+    Signed-off-by: Eric Dumazet <edumazet@google.com>
+    Cc: Neal Cardwell <ncardwell@google.com>
+    Cc: Yuchung Cheng <ycheng@google.com>
+    Acked-by: Neal Cardwell <ncardwell@google.com>
+    Signed-off-by: David S. Miller <davem@davemloft.net>
+
+ include/uapi/linux/snmp.h |  1 +
+ net/ipv4/proc.c           |  1 +
+ net/ipv4/tcp_ipv4.c       | 92 +++++++++++++++++++++++++++++++++++++++++++----
+ 3 files changed, 88 insertions(+), 6 deletions(-)

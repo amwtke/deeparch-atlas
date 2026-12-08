@@ -1,0 +1,196 @@
+https://git.kernel.org/pub/scm/linux/kernel/git/tglx/history.git/commit/?id=63413da5d31d99ba8d89cf9d9ff997f93b49443d
+
+抓取日期：2026-12-07
+----
+commit 63413da5d31d99ba8d89cf9d9ff997f93b49443d
+Author:     Arnaldo Carvalho de Melo <acme@conectiva.com.br>
+AuthorDate: Wed Jun 4 16:00:32 2003 -0300
+Commit:     Arnaldo Carvalho de Melo <acme@conectiva.com.br>
+CommitDate: Wed Jun 4 16:00:32 2003 -0300
+
+    o net: create struct sock_common and use in struct sock & tcp_tw_bucket
+    
+    With this the data dependency is reduced to just making sure that the first
+    member of both struct sock and struct tcp_tw_bucket are a struct sock_common.
+    
+    Also makes it easier to grep for struct sock and struct tcp_tw_bucket usage in
+    the tree as all the members in those structs are prefixed, respectively, with
+    sk_ and tw_, like struct inode (i_), struct block_device (bd_), etc.
+    
+    Checked namespace with make tags/ctags, just one colision with the macros for
+    the struct sock members, with a wanrouter struct, fixed that
+    s/sk_state/state_sk/g in the wanrouter struct.
+    
+    Checked as well if the names of the members in both structs collided with some
+    macro, none found.
+
+ drivers/atm/he.c                       |   2 +-
+ drivers/atm/idt77252.c                 |   5 +-
+ drivers/atm/iphase.c                   |   8 +-
+ drivers/net/pppoe.c                    |  61 ++---
+ drivers/net/pppox.c                    |  13 +-
+ fs/ncpfs/inode.c                       |  24 +-
+ fs/ncpfs/sock.c                        |   8 +-
+ include/linux/atalk.h                  |   2 +-
+ include/linux/atmdev.h                 |   9 +-
+ include/linux/if_ec.h                  |   2 +-
+ include/linux/if_pppox.h               |   2 +-
+ include/linux/if_wanpipe.h             |   4 +-
+ include/linux/ipv6.h                   |   2 +-
+ include/linux/rtnetlink.h              |   4 +-
+ include/net/af_unix.h                  |   4 +-
+ include/net/ax25.h                     |   2 +-
+ include/net/bluetooth/hci_core.h       |   2 +-
+ include/net/bluetooth/l2cap.h          |   2 +-
+ include/net/bluetooth/rfcomm.h         |   2 +-
+ include/net/bluetooth/sco.h            |   2 +-
+ include/net/dn.h                       |   2 +-
+ include/net/dn_nsp.h                   |   2 +-
+ include/net/ip.h                       |   2 +-
+ include/net/ip6_route.h                |   4 +-
+ include/net/ipx.h                      |   2 +-
+ include/net/irda/af_irda.h             |   2 +-
+ include/net/llc_c_ev.h                 |   4 +-
+ include/net/llc_conn.h                 |   2 +-
+ include/net/netrom.h                   |   2 +-
+ include/net/rose.h                     |   2 +-
+ include/net/route.h                    |   2 +-
+ include/net/sctp/sctp.h                |   2 +-
+ include/net/sock.h                     | 480 +++++++++++++++++----------------
+ include/net/tcp.h                      | 179 ++++++------
+ include/net/tcp_ecn.h                  |   4 +-
+ include/net/udp.h                      |   3 +-
+ include/net/x25.h                      |   2 +-
+ include/net/xfrm.h                     |  18 +-
+ net/appletalk/aarp.c                   |   2 +-
+ net/appletalk/atalk_proc.c             |  11 +-
+ net/appletalk/ddp.c                    | 103 +++----
+ net/atm/atm_misc.c                     |   8 +-
+ net/atm/br2684.c                       |   4 +-
+ net/atm/clip.c                         |  10 +-
+ net/atm/common.c                       |  44 +--
+ net/atm/lec.c                          |  18 +-
+ net/atm/mpc.c                          |  13 +-
+ net/atm/pppoatm.c                      |   2 +-
+ net/atm/proc.c                         |  15 +-
+ net/atm/raw.c                          |   7 +-
+ net/atm/signaling.c                    |  17 +-
+ net/atm/svc.c                          |  10 +-
+ net/ax25/af_ax25.c                     | 170 ++++++------
+ net/ax25/ax25_ds_in.c                  |   4 +-
+ net/ax25/ax25_ds_timer.c               |  13 +-
+ net/ax25/ax25_in.c                     |  18 +-
+ net/ax25/ax25_route.c                  |   2 +-
+ net/ax25/ax25_std_in.c                 |   4 +-
+ net/ax25/ax25_std_timer.c              |  13 +-
+ net/ax25/ax25_subr.c                   |   8 +-
+ net/bluetooth/af_bluetooth.c           |  52 ++--
+ net/bluetooth/bnep/core.c              |  14 +-
+ net/bluetooth/bnep/netdev.c            |  12 +-
+ net/bluetooth/bnep/sock.c              |   6 +-
+ net/bluetooth/hci_sock.c               |  22 +-
+ net/bluetooth/l2cap.c                  | 182 ++++++-------
+ net/bluetooth/rfcomm/core.c            |  22 +-
+ net/bluetooth/rfcomm/sock.c            | 128 ++++-----
+ net/bluetooth/rfcomm/tty.c             |   4 +-
+ net/bluetooth/sco.c                    | 118 ++++----
+ net/core/datagram.c                    |  43 +--
+ net/core/filter.c                      |   8 +-
+ net/core/netfilter.c                   |   4 +-
+ net/core/rtnetlink.c                   |   7 +-
+ net/core/sock.c                        | 291 ++++++++++----------
+ net/decnet/af_decnet.c                 | 207 +++++++-------
+ net/decnet/dn_nsp_in.c                 |  57 ++--
+ net/decnet/dn_nsp_out.c                |  37 +--
+ net/decnet/dn_timer.c                  |  18 +-
+ net/decnet/netfilter/dn_rtmsg.c        |   6 +-
+ net/econet/af_econet.c                 |  55 ++--
+ net/ipv4/af_inet.c                     | 143 +++++-----
+ net/ipv4/icmp.c                        |  16 +-
+ net/ipv4/ip_input.c                    |   6 +-
+ net/ipv4/ip_output.c                   |  57 ++--
+ net/ipv4/ip_sockglue.c                 |  47 ++--
+ net/ipv4/ipmr.c                        |   3 +-
+ net/ipv4/netfilter/ip_conntrack_core.c |   2 +-
+ net/ipv4/netfilter/ip_queue.c          |   6 +-
+ net/ipv4/netfilter/ipchains_core.c     |   2 +-
+ net/ipv4/netfilter/ipfwadm_core.c      |   2 +-
+ net/ipv4/netfilter/ipt_ULOG.c          |   4 +-
+ net/ipv4/netfilter/ipt_owner.c         |  14 +-
+ net/ipv4/raw.c                         |  69 ++---
+ net/ipv4/syncookies.c                  |   2 +-
+ net/ipv4/tcp.c                         | 297 ++++++++++----------
+ net/ipv4/tcp_diag.c                    |  59 ++--
+ net/ipv4/tcp_input.c                   | 141 +++++-----
+ net/ipv4/tcp_ipv4.c                    | 286 ++++++++++----------
+ net/ipv4/tcp_minisocks.c               | 261 +++++++++---------
+ net/ipv4/tcp_output.c                  |  52 ++--
+ net/ipv4/tcp_timer.c                   |  50 ++--
+ net/ipv4/udp.c                         | 120 +++++----
+ net/ipv6/af_inet6.c                    |  54 ++--
+ net/ipv6/datagram.c                    |  16 +-
+ net/ipv6/icmp.c                        |  18 +-
+ net/ipv6/ip6_output.c                  |  28 +-
+ net/ipv6/ipv6_sockglue.c               |  61 ++---
+ net/ipv6/mcast.c                       |   4 +-
+ net/ipv6/ndisc.c                       |   4 +-
+ net/ipv6/netfilter/ip6_queue.c         |   4 +-
+ net/ipv6/raw.c                         |  88 +++---
+ net/ipv6/tcp_ipv6.c                    | 244 +++++++++--------
+ net/ipv6/udp.c                         | 111 ++++----
+ net/ipx/af_ipx.c                       |  72 ++---
+ net/ipx/ipx_proc.c                     |  13 +-
+ net/ipx/ipx_route.c                    |   2 +-
+ net/irda/af_irda.c                     | 179 ++++++------
+ net/key/af_key.c                       |  38 +--
+ net/llc/af_llc.c                       | 118 ++++----
+ net/llc/llc_c_ac.c                     |   2 +-
+ net/llc/llc_conn.c                     |  60 +++--
+ net/llc/llc_if.c                       |   6 +-
+ net/llc/llc_mac.c                      |   2 +-
+ net/llc/llc_main.c                     |  16 +-
+ net/llc/llc_proc.c                     |  16 +-
+ net/llc/llc_sap.c                      |  22 +-
+ net/netlink/af_netlink.c               | 101 +++----
+ net/netrom/af_netrom.c                 | 168 ++++++------
+ net/netrom/nr_in.c                     |   4 +-
+ net/netrom/nr_out.c                    |  13 +-
+ net/netrom/nr_subr.c                   |  12 +-
+ net/netrom/nr_timer.c                  |  24 +-
+ net/packet/af_packet.c                 | 116 ++++----
+ net/rose/af_rose.c                     | 175 ++++++------
+ net/rose/rose_in.c                     |   7 +-
+ net/rose/rose_out.c                    |   9 +-
+ net/rose/rose_route.c                  |   8 +-
+ net/rose/rose_subr.c                   |  12 +-
+ net/rose/rose_timer.c                  |  24 +-
+ net/sched/sch_atm.c                    |   3 +-
+ net/sctp/associola.c                   |  12 +-
+ net/sctp/endpointola.c                 |  14 +-
+ net/sctp/input.c                       |   6 +-
+ net/sctp/ipv6.c                        |  46 ++--
+ net/sctp/output.c                      |   4 +-
+ net/sctp/outqueue.c                    |   2 +-
+ net/sctp/protocol.c                    |  30 +--
+ net/sctp/sm_make_chunk.c               |   2 +-
+ net/sctp/sm_sideeffect.c               |  14 +-
+ net/sctp/sm_statefuns.c                |   3 +-
+ net/sctp/socket.c                      | 149 +++++-----
+ net/sctp/transport.c                   |   2 +-
+ net/sctp/ulpqueue.c                    |  18 +-
+ net/socket.c                           |  16 +-
+ net/sunrpc/svcsock.c                   |  80 +++---
+ net/sunrpc/xprt.c                      |  91 +++----
+ net/unix/af_unix.c                     | 287 ++++++++++----------
+ net/unix/garbage.c                     |  27 +-
+ net/wanrouter/af_wanpipe.c             | 436 ++++++++++++++++--------------
+ net/x25/af_x25.c                       | 170 ++++++------
+ net/x25/x25_in.c                       |  11 +-
+ net/x25/x25_out.c                      |  13 +-
+ net/x25/x25_proc.c                     |   9 +-
+ net/x25/x25_subr.c                     |  14 +-
+ net/x25/x25_timer.c                    |  14 +-
+ net/xfrm/xfrm_policy.c                 |  28 +-
+ net/xfrm/xfrm_state.c                  |   3 +-
+ net/xfrm/xfrm_user.c                   |   9 +-
+ 169 files changed, 3919 insertions(+), 3747 deletions(-)

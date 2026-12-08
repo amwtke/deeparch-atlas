@@ -1,0 +1,22 @@
+https://git.kernel.org/pub/scm/linux/kernel/git/tglx/history.git/commit/?id=39e8d3e10cb1f0fb9402f60fe41fc0e34ab11353
+
+抓取日期：2026-12-07
+----
+commit 39e8d3e10cb1f0fb9402f60fe41fc0e34ab11353
+Author:     David S. Miller <davem@nuts.davemloft.net>
+AuthorDate: Thu Jul 29 03:34:40 2004 -0700
+Commit:     David S. Miller <davem@nuts.davemloft.net>
+CommitDate: Thu Jul 29 03:34:40 2004 -0700
+
+    [NET]: Decrease skb->cb[] to 40 bytes.
+    
+    No control block usage, even on 64-bit, needs
+    the full current 48 bytes.  This brings sk_buff
+    size down to 256 bytes on 64-bit platforms and
+    fixes some performance regressions due to the
+    addition of the input_dev member.
+    
+    Signed-off-by: David S. Miller <davem@redhat.com>
+
+ include/linux/skbuff.h | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)

@@ -1,0 +1,71 @@
+https://cdn.kernel.org/pub/linux/kernel/v2.4/linux-2.4.0.tar.gz#
+
+抓取日期：2026-12-07
+----
+## Local linux-old results: first commit (= released version) in which a string appears (git log --reverse -S<string>; title names the version)
+
+### -S'sys_socketcall' -- net include arch kernel
+eba1bde57 | [PATCH] Linux-0.96a (May 22, 1992 ??)
+bec0ff9b9 | [PATCH] Linux-0.96-pre (April 21, 1992)
+
+### -S'sock_map_fd' -- net
+bcbdb6214 | Import 2.3.15pre3
+
+### -S'sockfs' -- net
+66d99cf11 | Import 2.3.99pre7-2
+
+### -S'sock_mnt' -- net
+f2f05bd04 | Import 2.4.0-test3pre3
+
+### -S'struct tcp_opt' -- include
+a449ad7e8 | Import 1.3.69
+
+### -S'tp_pinfo' -- include net
+107702715 | Import 2.1.8
+
+### -S'i_socket' -- include/linux/fs.h
+cf6a6e431 | Import 0.99.14b
+
+### -S'socket_i' -- include/linux/fs.h
+c5aa2b0c2 | Import 1.1.81
+
+### -S'freesockets' -- net
+c79c71387 | Import 1.1.79
+
+### -S'sock_init_data' -- net/core/sock.c
+4799d6013 | Import 2.1.22
+
+### -S'sk->socket = sock' -- net
+1378a434d | Import 0.99.13k
+
+### -S'sk_alloc' -- net include
+df402e9db | Import 1.3.82
+
+### 'struct sock *sk;' member in include/linux/net.h struct socket (replacing 'void *data;')
+cc8d89b3f | Import 2.1.15
+
+### direct socket syscall numbers (include/asm-*/unistd.h)
+alpha, first appears:
+2786e088d | Import 1.3.11
+--- include/asm-alpha/unistd.h in Import 1.3.11:
+#define __NR_fcntl		 92
+#define __NR_select		 93
+#define __NR_fsync		 95
+#define __NR_setpriority	 96
+#define __NR_socket		 97
+#define __NR_connect		 98
+--- include/asm-i386/unistd.h in 2.4.0:
+109:#define __NR_socketcall		102
+--- include/asm-sparc/unistd.h in 2.4.0:
+115:#define __NR_socket              97 /* Common                                      */
+153:#define __NR_socketpair         135 /* Common                                      */
+224:#define __NR_socketcall         206 /* Linux Specific                              */
+--- include/asm-ia64/unistd.h in 2.4.0:
+182:#define __NR_socket			1190
+189:#define __NR_socketpair			1197
+--- include/asm-mips/unistd.h in 2.4.0:
+1091:#define __NR_socketcall			(__NR_Linux + 102)
+1172:#define __NR_socket			(__NR_Linux + 183)
+1173:#define __NR_socketpair			(__NR_Linux + 184)
+--- include/asm-ppc/unistd.h in 2.4.0:
+109:#define __NR_socketcall		102

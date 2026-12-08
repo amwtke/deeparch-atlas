@@ -1,0 +1,10 @@
+// 谁调用了 tcp_close，谁把连接记录最后销毁。
+// 用法：bpftrace trace.bt | grep -v '^ *bpf_'
+fentry:tcp_close
+{
+	printf("EV tcp_close      t_ms=%llu comm=%s\n", nsecs / 1000000, comm);
+}
+fentry:inet_csk_destroy_sock
+{
+	printf("EV destroy_sock   t_ms=%llu comm=%s\n%s\n", nsecs / 1000000, comm, kstack);
+}

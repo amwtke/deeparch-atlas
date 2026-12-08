@@ -1,0 +1,35 @@
+https://cdn.kernel.org/pub/linux/kernel/Historic/v0.99/linux-0.99.15.tar.gz#net/inet/ip.c
+
+抓取日期：2026-12-07
+----
+ */
+
+void
+ip_retransmit(struct sock *sk, int all)
+{
+  ip_do_retransmit(sk, all);
+
+  /*
+   * Increase the timeout each time we retransmit.  Note that
+   * we do not increase the rtt estimate.  rto is initialized
+   * from rtt, but increases here.  Jacobson (SIGCOMM 88) suggests
+   * that doubling rto each time is the least we can get away with.
+   * In KA9Q, Karns uses this for the first few times, and then
+   * goes to quadratic.  netBSD doubles, but only goes up to *64,
+   * and clamps at 1 to 64 sec afterwards.  Note that 120 sec is
+   * defined in the protocol as the maximum possible RTT.  I guess
+   * we'll have to use something other than TCP to talk to the
+   * University of Mars.
+   */
+
+  sk->retransmits++;
+  sk->backoff++;
+  sk->rto = min(sk->rto << 1, 120*HZ);
+  reset_timer(sk, TIME_WRITE, sk->rto);
+}
+
+/*
+ *	Socket option code for IP. This is the end of the line after any TCP,UDP etc options on
+ *	an IP socket.
+ */
+ 

@@ -1,0 +1,12 @@
+https://cdn.kernel.org/pub/linux/kernel/v1.3/linux-1.3.61.tar.gz#net/ipv4/tcp.c
+
+抓取日期：2026-12-07
+----
+		/*
+		 *	Try to use the device checksum if provided.
+		 */
+		if (
+			((skb->ip_summed == CHECKSUM_HW) && tcp_check(th, len, saddr, daddr, skb->csum ))||
+		    	((skb->ip_summed == CHECKSUM_NONE) && tcp_check(th, len, saddr, daddr, csum_partial((char *)th, len, 0)))
+		    /* skip if CHECKSUM_UNNECESSARY */
+		    )

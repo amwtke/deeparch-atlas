@@ -1,0 +1,75 @@
+https://cdn.kernel.org/pub/linux/kernel/v2.1/linux-2.1.8.tar.gz#net/ipv4/tcp_input.c
+
+抓取日期：2026-12-07
+----
+
+/* 
+ *  See draft-stevens-tcpca-spec-01 for documentation.
+ */
+
+static void tcp_fast_retrans(struct sock *sk, u32 ack, int not_dup)
+{
+	struct tcp_opt *tp=&(sk->tp_pinfo.af_tcp);
+
+	/*
+	 * An ACK is a duplicate if:
+	 * (1) it has the same sequence number as the largest number we've 
+	 *     seen,
+	 * (2) it has the same window as the last ACK,
+	 * (3) we have outstanding data that has not been ACKed
+	 * (4) The packet was not carrying any data.
+	 * (5) [From Floyds paper on fast retransmit wars]
+	 *     The packet acked data after high_seq;
+	 */
+
+	if (ack == tp->snd_una && sk->packets_out && (not_dup == 0) &&
+	    after(ack, tp->high_seq))
+	{
+		
+		sk->dup_acks++;	
+		
+
+		/*
+		 * 1. When the third duplicate ack is received, set ssthresh 
+		 * to one half the current congestion window, but no less 
+		 * than two segments. Retransmit the missing segment.
+		 */
+	
+		if (sk->dup_acks == 3) 
+		{
+			sk->ssthresh = max(sk->cong_window >> 1, 2);
+			sk->cong_window = sk->ssthresh + 3;
+			tcp_do_retransmit(sk, 0);
+		}
+
+		/*
+		 * 2. Each time another duplicate ACK arrives, increment 
+		 * cwnd by the segment size. [...] Transmit a packet...
+		 *
+		 * Packet transmission will be done on normal flow processing
+		 * since we're not in "retransmit mode"
+		 */
+		
+		if (sk->dup_acks > 3) 
+		{
+			sk->cong_window++;
+		}
+	}
+	else
+	{
+		/*
+		 * 3. When the next ACK arrives that acknowledges new data,
+		 *    set cwnd to ssthresh
+		 */
+
+		if (sk->dup_acks >= 3)
+		{
+			sk->tp_pinfo.af_tcp.retrans_head = NULL;
+			sk->cong_window = sk->ssthresh;
+			sk->retransmits = 0;
+		}
+		sk->dup_acks = 0;
+	}
+	
+}
+

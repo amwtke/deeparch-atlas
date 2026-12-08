@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 593" font-family="JetBrains Mono, Consolas, monospace" font-size="14">
+  <rect width="1200" height="593" fill="#0a0c10"/>
+  <rect x="8" y="8" width="1184" height="577" rx="10" fill="#0d1117" stroke="#30363d"/>
+  <path d="M8,42 L1192,42" stroke="#30363d"/>
+  <circle cx="30" cy="25" r="6" fill="#ff5f56"/><circle cx="50" cy="25" r="6" fill="#ffbd2e"/><circle cx="70" cy="25" r="6" fill="#27c93f"/>
+  <text x="600.0" y="30" text-anchor="middle" fill="#8892a0" font-size="13">Lima 虚拟机 tcp-lab · Ubuntu 26.04 · Linux 7.0.0-38 · root · H14-realnic(2/2)</text>
+  <text x="28" y="64" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">bpftrace -q -e &#x27;fentry:tcp_rcv_established /对方端口是 8765/ { @[本端端口, cpu] = count(); }&#x27;    (同时开 4 个下载)</tspan></text>
+  <text x="28" y="85" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">@[45644, 1]: 8</text>
+  <text x="28" y="106" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">@[45642, 1]: 340</text>
+  <text x="28" y="127" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">@[45640, 3]: 387</text>
+  <text x="28" y="148" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">@[45646, 2]: 422</text>
+  <text x="28" y="169" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">@[45640, 0]: 4891</text>
+  <text x="28" y="190" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">@[45642, 0]: 4962</text>
+  <text x="28" y="211" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">@[45646, 0]: 4965</text>
+  <text x="28" y="232" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">@[45644, 0]: 5285</text>
+  <text x="28" y="253" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 打开 RPS，允许分给全部 4 个 CPU，再来一次</text>
+  <text x="28" y="274" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">echo f &gt; /sys/class/net/eth0/queues/rx-0/rps_cpus; cat /sys/class/net/eth0/queues/rx-0/rps_cpus</tspan></text>
+  <text x="28" y="295" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">f</text>
+  <text x="28" y="316" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">bpftrace -q -e &#x27;fentry:tcp_rcv_established /对方端口是 8765/ { @[本端端口, cpu] = count(); }&#x27;    (同时开 4 个下载)</tspan></text>
+  <text x="28" y="337" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">@[45664, 2]: 29</text>
+  <text x="28" y="358" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">@[45668, 3]: 35</text>
+  <text x="28" y="379" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">@[45666, 1]: 74</text>
+  <text x="28" y="400" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">@[45670, 0]: 99</text>
+  <text x="28" y="421" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">@[45670, 3]: 133</text>
+  <text x="28" y="442" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">@[45666, 0]: 322</text>
+  <text x="28" y="463" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">@[45666, 2]: 4354</text>
+  <text x="28" y="484" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">@[45668, 2]: 4463</text>
+  <text x="28" y="505" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">@[45670, 2]: 4659</text>
+  <text x="28" y="526" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">@[45664, 1]: 4834</text>
+  <text x="600.0" y="571" text-anchor="middle" fill="#5c6675" font-size="11">实跑留档 2026-12-06 · 日志原文 src/logs/H14-realnic.log(第 2/2 张) · 图中每一行都逐字取自日志</text>
+</svg>

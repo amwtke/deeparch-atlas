@@ -1,0 +1,47 @@
+https://cdn.kernel.org/pub/linux/kernel/v2.4/testing/#2.4.0-test7pre1
+
+抓取日期：2026-12-07
+----
+1751896cd linus1 Wed Aug 9 11:00:00 2000 -0600
+Linux 2.4.0-test7pre1
+
+    - fix PCI resource bug that crept in in test6 due to the new
+      requirements to handle multiple bus regions transparently
+    - ll_rw_block documentation
+    - sound driver module counting bugfix and cleanup (move to named
+      initializers)
+    - directory rename bug fix for busy directories (oops)
+    - allow "init_new_context()" to fail - it can do so on some
+      architectures when out of memory.
+    - networking updates - TCP retransmission and ordering logic
+    - fix strsep(). Not that anybody cared.
+
+
+ include/net/sock.h   | 110 ++++++----
+ include/net/tcp.h    | 603 +++++++++++++++++++++++++++++++--------------------
+ net/ipv4/tcp_timer.c | 502 ++++++++++++++----------------------------
+ 3 files changed, 605 insertions(+), 610 deletions(-)
+
+/*
+ * INET		An implementation of the TCP/IP protocol suite for the LINUX
+ *		operating system.  INET is implemented using the  BSD Socket
+ *		interface as the means of communication with the user level.
+ *
+ *		Implementation of the Transmission Control Protocol(TCP).
+ *
+ * Version:	$Id: tcp_timer.c,v 1.78 2000/08/09 11:59:04 davem Exp $
+ *
+ * Authors:	Ross Biro, <bir7@leland.Stanford.Edu>
+ *		Fred N. van Kempen, <waltje@uWalt.NL.Mugnet.ORG>
+ *		Mark Evans, <evansmp@uhura.aston.ac.uk>
+394:#define TCP_TIME_RETRANS	1	/* Retransmit timer */
+395:#define TCP_TIME_DACK		2	/* Delayed ack timer */
+396:#define TCP_TIME_PROBE0		3	/* Zero window probe timer */
+800:	case TCP_TIME_RETRANS:
+801:	case TCP_TIME_PROBE0:
+810:	case TCP_TIME_DACK:
+845:	case TCP_TIME_RETRANS:
+846:	case TCP_TIME_PROBE0:
+853:	case TCP_TIME_DACK:
+1171:		tcp_reset_xmit_timer(sk, TCP_TIME_PROBE0, tp->rto);
+1271:					tcp_reset_xmit_timer(sk, TCP_TIME_DACK, (3*TCP_RTO_MIN)/4);

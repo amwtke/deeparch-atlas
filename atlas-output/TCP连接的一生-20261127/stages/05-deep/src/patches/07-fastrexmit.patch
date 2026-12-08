@@ -1,0 +1,14 @@
+--- a/net/ipv4/tcp_input.c
++++ b/net/ipv4/tcp_input.c
+@@ -3301,6 +3301,11 @@
+ 	if (tcp_rtx_queue_empty(sk))
+ 		return;
+ 
++	/* tcp-lab 07: 在非初始网络命名空间里，不再从对方的确认里把包标成丢了；超时以后的恢复（CA_Loss）不受影响 */
++	if (!net_eq(sock_net(sk), &init_net) &&
++	    inet_csk(sk)->icsk_ca_state != TCP_CA_Loss)
++		return;
++
+ 	if (unlikely(tcp_is_reno(tp))) {
+ 		tcp_newreno_mark_lost(sk, *ack_flag & FLAG_SND_UNA_ADVANCED);
+ 	} else {

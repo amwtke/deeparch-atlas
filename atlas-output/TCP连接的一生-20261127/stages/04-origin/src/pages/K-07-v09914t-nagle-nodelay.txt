@@ -1,0 +1,69 @@
+https://cdn.kernel.org/pub/linux/kernel/Historic/v0.99/linux-0.99.14t.tar.gz#net/inet/tcp.c
+
+抓取日期：2026-12-07
+----
+### net/inet/tcp.c (Linux 0.99.14t), lines 1018-1040 (end of tcp_write)
+  sk->err = 0;
+
+/*
+ *	Nagles rule. Turn Nagle off with TCP_NODELAY for highly
+ *	interactive fast network servers. It's meant to be on and
+ *	it really improves the throughput though not the echo time
+ *	on my slow slip link - Alan
+ */
+
+  /* Avoid possible race on send_tmp - c/o Johannes Stille */
+  if(sk->send_tmp && 
+     ((!sk->packets_out) 
+     /* If not nagling we can send on the before case too.. */
+      || (sk->nonagle && before(sk->send_seq , sk->window_seq))
+      ))
+  	tcp_send_partial(sk);
+  /* -- */
+  release_sock(sk);
+  DPRINTF((DBG_TCP, "tcp_write: return 8\n"));
+  return(copied);
+}
+
+
+### same file, lines 3525-3562 (tcp_setsockopt/getsockopt)
+  	if(err)
+  		return err;
+  	
+  	val = get_fs_long((unsigned long *)optval);
+
+	switch(optname)
+	{
+		case TCP_MSS:
+			if(val<200||val>2048 || val>sk->mtu)
+				return -EINVAL;
+			sk->mss=val;
+			return 0;
+		case TCP_NODELAY:
+			sk->nonagle=(val==0)?0:1;
+			return 0;
+		default:
+			return(-ENOPROTOOPT);
+	}
+}
+
+int tcp_getsockopt(struct sock *sk, int level, int optname, char *optval, int *optlen)
+{
+	int val,err;
+
+	if(level!=SOL_TCP)
+		return ip_getsockopt(sk,level,optname,optval,optlen);
+			
+	switch(optname)
+	{
+		case TCP_MSS:
+			val=sk->mss;
+			break;
+		case TCP_NODELAY:
+			val=sk->nonagle;	/* Until Johannes stuff is in */
+			break;
+		default:
+			return(-ENOPROTOOPT);
+	}
+### same file, header modification list (grep Nagle|NODELAY|Johannes)
+48: *	Johannes Stille		:	Misc tcp fixes (not all in yet).

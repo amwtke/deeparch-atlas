@@ -1,0 +1,51 @@
+// 直接数链：__inet_lookup_established 找到记录以后，从这条记录所在那一格的链头开始，
+// 逐个往后走，数出"这条记录排在链上第几个"(pos，从 1 数) 和"这一格的链一共多长"(len)。
+// 为了不把被测的查找本身拖得太慢，每 10 次查找只抽 1 次，每一侧最多抽 20 次。
+// hnum == 9000 的是服务端一侧(srv)，其余是客户端一侧(cli)。
+// 输出行：CH side=srv slot=<格子号> pos=<位置> len=<链长>
+kprobe:__inet_lookup_established
+{
+	@h[tid] = (uint16)arg4;
+}
+
+kretprobe:__inet_lookup_established
+/@h[tid] != 0 && retval != 0/
+{
+	$hn = @h[tid];
+	delete(@h[tid]);
+	$srv = ($hn == 9000);
+	@cnt[$srv] = @cnt[$srv] + 1;
+	if ((uint64)@cnt[$srv] % 10 == 0) {
+		if (@done[$srv] >= 20) { return; }
+		@done[$srv] = @done[$srv] + 1;
+		$sk = (struct sock *)retval;
+		$hi = (struct inet_hashinfo *)kaddr("tcp_hashinfo");
+		$slot = $sk->__sk_common.skc_hash & $hi->ehash_mask;
+		$target = (uint64)retval + offsetof(struct sock_common, skc_nulls_node);
+		$n = *(uint64 *)((uint64)$hi->ehash + (uint64)$slot * 8);
+		$c = 0;
+		$pos = 0;
+		for ($i : 0..200000) {
+			if ($n & 1) { break; }
+			$c++;
+			if ($n == $target) { $pos = $c; }
+			$n = *(uint64 *)$n;
+		}
+		if ($srv) {
+			printf("CH side=srv slot=%d pos=%d len=%d\n", $slot, $pos, $c);
+		} else {
+			printf("CH side=cli slot=%d pos=%d len=%d\n", $slot, $pos, $c);
+		}
+	}
+}
+
+kretprobe:__inet_lookup_established
+/@h[tid] != 0 && retval == 0/
+{
+	delete(@h[tid]);
+}
+
+END
+{
+	clear(@h); clear(@cnt); clear(@done);
+}

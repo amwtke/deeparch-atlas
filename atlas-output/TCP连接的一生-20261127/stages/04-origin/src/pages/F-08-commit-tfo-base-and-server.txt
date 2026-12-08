@@ -1,0 +1,81 @@
+https://github.com/torvalds/linux/commit/2100c8d2d9db23c0a09901a782bb4e3b21bee298
+
+抓取日期：2026-12-07
+----
+commit 2100c8d2d9db23c0a09901a782bb4e3b21bee298
+Author:     Yuchung Cheng <ycheng@google.com>
+AuthorDate: Thu Jul 19 06:43:05 2012 +0000
+Commit:     David S. Miller <davem@davemloft.net>
+CommitDate: Thu Jul 19 10:55:36 2012 -0700
+
+    net-tcp: Fast Open base
+    
+    This patch impelements the common code for both the client and server.
+    
+    1. TCP Fast Open option processing. Since Fast Open does not have an
+       option number assigned by IANA yet, it shares the experiment option
+       code 254 by implementing draft-ietf-tcpm-experimental-options
+       with a 16 bits magic number 0xF989. This enables global experiments
+       without clashing the scarce(2) experimental options available for TCP.
+    
+       When the draft status becomes standard (maybe), the client should
+       switch to the new option number assigned while the server supports
+       both numbers for transistion.
+    
+    2. The new sysctl tcp_fastopen
+    
+    3. A place holder init function
+    
+    Signed-off-by: Yuchung Cheng <ycheng@google.com>
+    Acked-by: Eric Dumazet <edumazet@google.com>
+    Signed-off-by: David S. Miller <davem@davemloft.net>
+
+ include/linux/tcp.h        | 10 ++++++++++
+ include/net/tcp.h          |  9 ++++++++-
+ net/ipv4/Makefile          |  2 +-
+ net/ipv4/syncookies.c      |  2 +-
+ net/ipv4/sysctl_net_ipv4.c |  7 +++++++
+ net/ipv4/tcp_fastopen.c    | 11 +++++++++++
+ net/ipv4/tcp_input.c       | 26 ++++++++++++++++++++++----
+ net/ipv4/tcp_ipv4.c        |  2 +-
+ net/ipv4/tcp_minisocks.c   |  4 ++--
+ net/ipv4/tcp_output.c      | 25 +++++++++++++++++++++----
+ net/ipv6/syncookies.c      |  2 +-
+ net/ipv6/tcp_ipv6.c        |  2 +-
+ 12 files changed, 86 insertions(+), 16 deletions(-)
+[... next commit ...]
+commit 168a8f58059a22feb9e9a2dcc1b8053dbbbc12ef
+Author:     Jerry Chu <hkchu@google.com>
+AuthorDate: Fri Aug 31 12:29:13 2012 +0000
+Commit:     David S. Miller <davem@davemloft.net>
+CommitDate: Fri Aug 31 20:02:19 2012 -0400
+
+    tcp: TCP Fast Open Server - main code path
+    
+    This patch adds the main processing path to complete the TFO server
+    patches.
+    
+    A TFO request (i.e., SYN+data packet with a TFO cookie option) first
+    gets processed in tcp_v4_conn_request(). If it passes the various TFO
+    checks by tcp_fastopen_check(), a child socket will be created right
+    away to be accepted by applications, rather than waiting for the 3WHS
+    to finish.
+    
+    In additon to the use of TFO cookie, a simple max_qlen based scheme
+    is put in place to fend off spoofed TFO attack.
+    
+    When a valid ACK comes back to tcp_rcv_state_process(), it will cause
+    the state of the child socket to switch from either TCP_SYN_RECV to
+    TCP_ESTABLISHED, or TCP_FIN_WAIT1 to TCP_FIN_WAIT2. At this time
+    retransmission will resume for any unack'ed (data, FIN,...) segments.
+    
+    Signed-off-by: H.K. Jerry Chu <hkchu@google.com>
+    Cc: Yuchung Cheng <ycheng@google.com>
+    Cc: Neal Cardwell <ncardwell@google.com>
+    Cc: Eric Dumazet <edumazet@google.com>
+    Cc: Tom Herbert <therbert@google.com>
+    Signed-off-by: David S. Miller <davem@davemloft.net>
+
+ net/ipv4/tcp_input.c |  71 +++++++++++---
+ net/ipv4/tcp_ipv4.c  | 265 ++++++++++++++++++++++++++++++++++++++++++++++++---
+ 2 files changed, 309 insertions(+), 27 deletions(-)

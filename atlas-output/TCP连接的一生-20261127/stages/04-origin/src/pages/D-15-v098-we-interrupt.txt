@@ -1,0 +1,117 @@
+https://cdn.kernel.org/pub/linux/kernel/Historic/linux-0.98.tar.gz#net/tcp/we.c
+
+抓取日期：2026-12-07
+----
+}
+
+/* This routine handles the packet recieved interrupt. */
+/* Debug routines slow things down, but reveal bugs... */
+/* Modified Boundry Page Register to follow Current Page */
+
+static  void
+wd_rcv( struct device *dev )
+{
+   
+   unsigned char   pkt;	/* Next packet page start */
+   unsigned char   bnd;	/* Last packet page end */
+   unsigned char   cur;	/* Future packet page start */
+   unsigned char   cmd;	/* Command register save */
+   struct wd_ring *ring;
+   int		   done=0;
+   
+   /* Calculate next packet location */
+   cur = wd_get_cur( dev );
+   bnd = wd_get_bnd( dev );
+   if( (pkt = bnd + 1) == max_pages )
+     pkt = WD_TXBS;
+   
+   while( done != 1)
+     {
+	if (pkt != cur)
+	  {
+
+	     /* Position pointer to packet in card ring buffer */
+	     ring = (struct wd_ring *) (dev->mem_start + (pkt << 8));
+	     
+	     /* Ensure a valid packet */
+	     if( ring->status & 1 )
+	       { 
+		  /* Too small and too big packets are
+		     filtered by the board */
+		  if( wd_debug )
+		    printk("\nwd8013 - wdget: bnd = %d, pkt = %d, "
+			   "cur = %d, status = %d, len = %d, next = %d",
+			   bnd, pkt, cur, ring->status, ring->count,
+			   ring->next);
+		  
+		  stats.rx_packets++; /* count all receives */
+		  done = wdget( ring, dev ); /* get the packet */
+		  
+		  /* see if we need to process this packet again. */
+		  if (done == -1) continue;
+
+		  /* Calculate next packet location */
+		  pkt = ring->next;
+		if (errors & OWC )
+			stats.tx_window_errors++;
+	}
+}
+
+void
+wd8003_interrupt(int reg_ptr)
+{
+	unsigned char   cmd;
+	unsigned char   errors;
+	unsigned char   isr;
+	struct device *dev;
+	struct pt_regs *ptr;
+	int irq;
+	int count = 0;
+
+	ptr = (struct pt_regs *)reg_ptr;
+	irq = -(ptr->orig_eax+2);
+	for (dev = dev_base; dev != NULL; dev = dev->next)
+	  {
+	     if (dev->irq == irq) break;
+	  }
+	if (dev == NULL) 
+	  {
+	     printk ("we.c: irq %d for unknown device\n", irq);
+	     return;
+	  }
+	sti(); /* this could take a long time, we should have interrupts on. */
+
+	cmd = inb_p( CR );/* Select page 0 */  
+	if( cmd & (PS0|PS1 ) ){
+		cmd &= ~(PS0|PS1);
+		outb_p(cmd, CR );
+	}
+	
+	if (wd_debug)
+		printk("\nwd8013 - interrupt isr = x%x", inb_p( ISR ) );
+
+	status |= IN_INT;
+
+	do{ /* find out who called */ 
+
+		/* Check for overrunning receive buffer first */
+		if ( ( isr = inb_p( ISR ) ) & OVW ) {	/* Receiver overwrite warning */
+			stats.rx_over_errors++;
+			if( wd_debug )
+				printk("\nwd8013 overrun bnd = %d, cur = %d", wd_get_bnd( dev ), wd_get_cur( dev ) );
+			wd_rx_over( dev ); /* performs wd_rcv() as well */
+			outb_p( OVW, ISR ); /* acknowledge interrupt */
+		} 
+		else if ( isr & PRX ) {	/* got a packet. */
+			wd_rcv( dev );
+			outb_p( PRX, ISR ); /* acknowledge interrupt */
+		}
+		/* This completes rx processing... whats next */
+
+		if ( inb_p( ISR ) & PTX ) {	/* finished sending a packet. */
+			wd_trs( dev );
+			outb_p( PTX, ISR ); /* acknowledge interrupt */
+		}
+
+		if (inb_p( ISR ) & RXE ) {	/* recieve error */
+			stats.rx_errors++; /* general errors */

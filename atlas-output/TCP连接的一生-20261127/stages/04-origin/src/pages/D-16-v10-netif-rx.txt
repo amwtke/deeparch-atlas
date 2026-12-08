@@ -1,0 +1,27 @@
+https://cdn.kernel.org/pub/linux/kernel/v1.0/linux-1.0.tar.gz#net/inet/dev.c
+
+抓取日期：2026-12-07
+----
+/*
+ * Receive a packet from a device driver and queue it for the upper
+ * (protocol) levels.  It always succeeds.
+ */
+void
+netif_rx(struct sk_buff *skb)
+{
+  /* Set any necessary flags. */
+  skb->sk = NULL;
+  skb->free = 1;
+  
+  /* and add it to the "backlog" queue. */
+  IS_SKB(skb);
+  skb_queue_tail(&backlog,skb);
+   
+  /* If any packet arrived, mark it for processing. */
+  if (backlog != NULL) mark_bh(INET_BH);
+
+  return;
+}
+
+
+/*

@@ -1,0 +1,38 @@
+https://github.com/torvalds/linux/commit/f921a4a5bffa8a0005b190fb9421a7fc1fd716b6
+
+抓取日期：2026-12-07
+----
+commit f921a4a5bffa8a0005b190fb9421a7fc1fd716b6
+Author:     Eric Dumazet <edumazet@google.com>
+AuthorDate: Tue Oct 17 12:45:26 2023 +0000
+Commit:     Jakub Kicinski <kuba@kernel.org>
+CommitDate: Wed Oct 18 18:06:36 2023 -0700
+
+    tcp: tsq: relax tcp_small_queue_check() when rtx queue contains a single skb
+    
+    In commit 75eefc6c59fd ("tcp: tsq: add a shortcut in tcp_small_queue_check()")
+    we allowed to send an skb regardless of TSQ limits being hit if rtx queue
+    was empty or had a single skb, in order to better fill the pipe
+    when/if TX completions were slow.
+    
+    Then later, commit 75c119afe14f ("tcp: implement rb-tree based
+    retransmit queue") accidentally removed the special case for
+    one skb in rtx queue.
+    
+    Stefan Wahren reported a regression in single TCP flow throughput
+    using a 100Mbit fec link, starting from commit 65466904b015 ("tcp: adjust
+    TSO packet sizes based on min_rtt"). This last commit only made the
+    regression more visible, because it locked the TCP flow on a particular
+    behavior where TSQ prevented two skbs being pushed downstream,
+    adding silences on the wire between each TSO packet.
+    
+    Many thanks to Stefan for his invaluable help !
+    
+    Fixes: 75c119afe14f ("tcp: implement rb-tree based retransmit queue")
+    Link: https://lore.kernel.org/netdev/7f31ddc8-9971-495e-a1f6-819df542e0af@gmx.net/
+    Reported-by: Stefan Wahren <wahrenst@gmx.net>
+    Tested-by: Stefan Wahren <wahrenst@gmx.net>
+    Signed-off-by: Eric Dumazet <edumazet@google.com>
+    Acked-by: Neal Cardwell <ncardwell@google.com>
+    Link: https://lore.kernel.org/r/20231017124526.4060202-1-edumazet@google.com
+    Signed-off-by: Jakub Kicinski <kuba@kernel.org>

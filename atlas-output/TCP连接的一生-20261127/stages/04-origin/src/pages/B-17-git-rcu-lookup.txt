@@ -1,0 +1,245 @@
+https://github.com/torvalds/linux/commit/3ab5aee7fe840b5b1b35a8d1ac11c3de5281e611
+
+抓取日期：2026-12-07
+----
+/* ==== commit 271b72c7fa82 (2.6.29) ==== */
+commit 271b72c7fa82c2c7a795bc16896149933110672d
+Author:     Eric Dumazet <dada1@cosmosbay.com>
+AuthorDate: Wed Oct 29 02:11:14 2008 -0700
+Commit:     David S. Miller <davem@davemloft.net>
+CommitDate: Wed Oct 29 02:11:14 2008 -0700
+
+    udp: RCU handling for Unicast packets.
+    
+    Goals are :
+    
+    1) Optimizing handling of incoming Unicast UDP frames, so that no memory
+     writes should happen in the fast path.
+    
+     Note: Multicasts and broadcasts still will need to take a lock,
+     because doing a full lockless lookup in this case is difficult.
+    
+    2) No expensive operations in the socket bind/unhash phases :
+      - No expensive synchronize_rcu() calls.
+    
+      - No added rcu_head in socket structure, increasing memory needs,
+      but more important, forcing us to use call_rcu() calls,
+      that have the bad property of making sockets structure cold.
+      (rcu grace period between socket freeing and its potential reuse
+       make this socket being cold in CPU cache).
+      David did a previous patch using call_rcu() and noticed a 20%
+      impact on TCP connection rates.
+      Quoting Cristopher Lameter :
+       "Right. That results in cacheline cooldown. You'd want to recycle
+        the object as they are cache hot on a per cpu basis. That is screwed
+        up by the delayed regular rcu processing. We have seen multiple
+        regressions due to cacheline cooldown.
+        The only choice in cacheline hot sensitive areas is to deal with the
+        complexity that comes with SLAB_DESTROY_BY_RCU or give up on RCU."
+    
+      - Because udp sockets are allocated from dedicated kmem_cache,
+      use of SLAB_DESTROY_BY_RCU can help here.
+    
+    Theory of operation :
+    ---------------------
+    
+    As the lookup is lockfree (using rcu_read_lock()/rcu_read_unlock()),
+    special attention must be taken by readers and writers.
+    
+    Use of SLAB_DESTROY_BY_RCU is tricky too, because a socket can be freed,
+    reused, inserted in a different chain or in worst case in the same chain
+    while readers could do lookups in the same time.
+    
+    In order to avoid loops, a reader must check each socket found in a chain
+    really belongs to the chain the reader was traversing. If it finds a
+    mismatch, lookup must start again at the begining. This *restart* loop
+    is the reason we had to use rdlock for the multicast case, because
+    we dont want to send same message several times to the same socket.
+    
+    We use RCU only for fast path.
+    Thus, /proc/net/udp still takes spinlocks.
+    
+    Signed-off-by: Eric Dumazet <dada1@cosmosbay.com>
+    Signed-off-by: David S. Miller <davem@davemloft.net>
+
+ include/net/sock.h | 37 ++++++++++++++++++++++++++++++++++++-
+ net/core/sock.c    |  3 ++-
+ net/ipv4/udp.c     | 35 ++++++++++++++++++++++++++---------
+ net/ipv4/udplite.c |  1 +
+ net/ipv6/udp.c     | 31 ++++++++++++++++++++++++-------
+ net/ipv6/udplite.c |  1 +
+ 6 files changed, 90 insertions(+), 18 deletions(-)
+
+/* ==== commit 3ab5aee7fe84 (2.6.29) ==== */
+commit 3ab5aee7fe840b5b1b35a8d1ac11c3de5281e611
+Author:     Eric Dumazet <dada1@cosmosbay.com>
+AuthorDate: Sun Nov 16 19:40:17 2008 -0800
+Commit:     David S. Miller <davem@davemloft.net>
+CommitDate: Sun Nov 16 19:40:17 2008 -0800
+
+    net: Convert TCP & DCCP hash tables to use RCU / hlist_nulls
+    
+    RCU was added to UDP lookups, using a fast infrastructure :
+    - sockets kmem_cache use SLAB_DESTROY_BY_RCU and dont pay the
+      price of call_rcu() at freeing time.
+    - hlist_nulls permits to use few memory barriers.
+    
+    This patch uses same infrastructure for TCP/DCCP established
+    and timewait sockets.
+    
+    Thanks to SLAB_DESTROY_BY_RCU, no slowdown for applications
+    using short lived TCP connections. A followup patch, converting
+    rwlocks to spinlocks will even speedup this case.
+    
+    __inet_lookup_established() is pretty fast now we dont have to
+    dirty a contended cache line (read_lock/read_unlock)
+    
+    Only established and timewait hashtable are converted to RCU
+    (bind table and listen table are still using traditional locking)
+    
+    Signed-off-by: Eric Dumazet <dada1@cosmosbay.com>
+    Signed-off-by: David S. Miller <davem@davemloft.net>
+
+ include/net/inet_hashtables.h    |  4 ++--
+ include/net/inet_timewait_sock.h | 10 ++++----
+ net/core/sock.c                  |  4 +++-
+ net/dccp/ipv4.c                  |  1 +
+ net/dccp/ipv6.c                  |  1 +
+ net/dccp/proto.c                 |  4 ++--
+ net/ipv4/inet_diag.c             |  7 +++---
+ net/ipv4/inet_hashtables.c       | 78 ++++++++++++++++++++++++++++++++++++++++++------------------
+ net/ipv4/inet_timewait_sock.c    | 26 +++++++++++---------
+ net/ipv4/tcp.c                   |  4 ++--
+ net/ipv4/tcp_ipv4.c              | 25 +++++++++----------
+ net/ipv6/inet6_hashtables.c      | 70 +++++++++++++++++++++++++++++++++++------------------
+ net/ipv6/tcp_ipv6.c              |  1 +
+ 13 files changed, 151 insertions(+), 84 deletions(-)
+
+/* ==== commit 9db66bdcc837 (2.6.29) ==== */
+commit 9db66bdcc83749affe61c61eb8ff3cf08f42afec
+Author:     Eric Dumazet <dada1@cosmosbay.com>
+AuthorDate: Thu Nov 20 20:39:09 2008 -0800
+Commit:     David S. Miller <davem@davemloft.net>
+CommitDate: Thu Nov 20 20:39:09 2008 -0800
+
+    net: convert TCP/DCCP ehash rwlocks to spinlocks
+    
+    Now TCP & DCCP use RCU lookups, we can convert ehash rwlocks to spinlocks.
+    
+    /proc/net/tcp and other seq_file 'readers' can safely be converted to 'writers'.
+    
+    This should speedup writers, since spin_lock()/spin_unlock()
+    only use one atomic operation instead of two for write_lock()/write_unlock()
+    
+    Signed-off-by: Eric Dumazet <dada1@cosmosbay.com>
+    Signed-off-by: David S. Miller <davem@davemloft.net>
+
+ include/net/inet_hashtables.h | 14 +++++++-------
+ net/ipv4/inet_hashtables.c    | 21 ++++++++++-----------
+ net/ipv4/inet_timewait_sock.c | 22 +++++++++++-----------
+ net/ipv4/tcp_ipv4.c           | 12 ++++++------
+ net/ipv6/inet6_hashtables.c   | 15 +++++++--------
+ 5 files changed, 41 insertions(+), 43 deletions(-)
+
+/* ==== commit c25eb3bfb972 (2.6.29) ==== */
+commit c25eb3bfb97294d0543a81230fbc237046b4b84c
+Author:     Eric Dumazet <dada1@cosmosbay.com>
+AuthorDate: Sun Nov 23 17:22:55 2008 -0800
+Commit:     David S. Miller <davem@davemloft.net>
+CommitDate: Sun Nov 23 17:22:55 2008 -0800
+
+    net: Convert TCP/DCCP listening hash tables to use RCU
+    
+    This is the last step to be able to perform full RCU lookups
+    in __inet_lookup() : After established/timewait tables, we
+    add RCU lookups to listening hash table.
+    
+    The only trick here is that a socket of a given type (TCP ipv4,
+    TCP ipv6, ...) can now flight between two different tables
+    (established and listening) during a RCU grace period, so we
+    must use different 'nulls' end-of-chain values for two tables.
+    
+    We define a large value :
+    
+    #define LISTENING_NULLS_BASE (1U << 29)
+    
+    So that slots in listening table are guaranteed to have different
+    end-of-chain values than slots in established table. A reader can
+    still detect it finished its lookup in the right chain.
+    
+    Signed-off-by: Eric Dumazet <dada1@cosmosbay.com>
+    Signed-off-by: David S. Miller <davem@davemloft.net>
+
+ include/net/inet_hashtables.h |   9 +++-
+ net/ipv4/inet_diag.c          |   4 +-
+ net/ipv4/inet_hashtables.c    | 148 +++++++++++++++++++++++++++++++-------------------------------
+ net/ipv4/tcp_ipv4.c           |   8 ++--
+ net/ipv6/inet6_hashtables.c   |  94 ++++++++++++++++++++++++---------------
+ 5 files changed, 147 insertions(+), 116 deletions(-)
+
+/* ==== commit 5f0d5a3ae7cf (4.10) ==== */
+commit 5f0d5a3ae7cff0d7fa943c199c3a2e44f23e1fac
+Author:     Paul E. McKenney <paulmck@linux.vnet.ibm.com>
+AuthorDate: Wed Jan 18 02:53:44 2017 -0800
+Commit:     Paul E. McKenney <paulmck@linux.vnet.ibm.com>
+CommitDate: Tue Apr 18 11:42:36 2017 -0700
+
+    mm: Rename SLAB_DESTROY_BY_RCU to SLAB_TYPESAFE_BY_RCU
+    
+    A group of Linux kernel hackers reported chasing a bug that resulted
+    from their assumption that SLAB_DESTROY_BY_RCU provided an existence
+    guarantee, that is, that no block from such a slab would be reallocated
+    during an RCU read-side critical section.  Of course, that is not the
+    case.  Instead, SLAB_DESTROY_BY_RCU only prevents freeing of an entire
+    slab of blocks.
+    
+    However, there is a phrase for this, namely "type safety".  This commit
+    therefore renames SLAB_DESTROY_BY_RCU to SLAB_TYPESAFE_BY_RCU in order
+    to avoid future instances of this sort of confusion.
+    
+    Signed-off-by: Paul E. McKenney <paulmck@linux.vnet.ibm.com>
+    Cc: Christoph Lameter <cl@linux.com>
+    Cc: Pekka Enberg <penberg@kernel.org>
+    Cc: David Rientjes <rientjes@google.com>
+    Cc: Joonsoo Kim <iamjoonsoo.kim@lge.com>
+    Cc: Andrew Morton <akpm@linux-foundation.org>
+    Cc: <linux-mm@kvack.org>
+    Acked-by: Johannes Weiner <hannes@cmpxchg.org>
+    Acked-by: Vlastimil Babka <vbabka@suse.cz>
+    [ paulmck: Add comments mentioning the old name, as requested by Eric
+      Dumazet, in order to help people familiar with the old name find
+      the new one. ]
+    Acked-by: David Rientjes <rientjes@google.com>
+
+ Documentation/RCU/00-INDEX                      |  2 +-
+ Documentation/RCU/rculist_nulls.txt             |  6 +++---
+ Documentation/RCU/whatisRCU.txt                 |  3 ++-
+ drivers/gpu/drm/i915/i915_gem.c                 |  2 +-
+ drivers/gpu/drm/i915/i915_gem_request.h         |  2 +-
+ drivers/staging/lustre/lustre/ldlm/ldlm_lockd.c |  2 +-
+ fs/jbd2/journal.c                               |  2 +-
+ fs/signalfd.c                                   |  2 +-
+ include/linux/dma-fence.h                       |  4 ++--
+ include/linux/slab.h                            |  6 ++++--
+ include/net/sock.h                              |  2 +-
+ kernel/fork.c                                   |  4 ++--
+ kernel/signal.c                                 |  2 +-
+ mm/kasan/kasan.c                                |  6 +++---
+ mm/kmemcheck.c                                  |  2 +-
+ mm/rmap.c                                       |  4 ++--
+ mm/slab.c                                       |  6 +++---
+ mm/slab.h                                       |  4 ++--
+ mm/slab_common.c                                |  6 +++---
+ mm/slob.c                                       |  6 +++---
+ mm/slub.c                                       | 12 ++++++------
+ net/dccp/ipv4.c                                 |  2 +-
+ net/dccp/ipv6.c                                 |  2 +-
+ net/ipv4/tcp_ipv4.c                             |  2 +-
+ net/ipv6/tcp_ipv6.c                             |  2 +-
+ net/llc/af_llc.c                                |  2 +-
+ net/llc/llc_conn.c                              |  4 ++--
+ net/llc/llc_sap.c                               |  2 +-
+ net/netfilter/nf_conntrack_core.c               |  8 ++++----
+ net/smc/af_smc.c                                |  2 +-
+ 30 files changed, 57 insertions(+), 54 deletions(-)
+

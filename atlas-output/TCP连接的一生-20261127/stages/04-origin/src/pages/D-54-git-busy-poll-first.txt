@@ -1,0 +1,39 @@
+https://github.com/torvalds/linux/commit/060212928670593fb89243640bf05cf89560b023
+
+抓取日期：2026-12-07
+----
+commit 060212928670593fb89243640bf05cf89560b023
+Author:     Eliezer Tamir <eliezer.tamir@linux.intel.com>
+AuthorDate: Mon Jun 10 11:39:50 2013 +0300
+Commit:     David S. Miller <davem@davemloft.net>
+CommitDate: Mon Jun 10 21:22:35 2013 -0700
+
+    net: add low latency socket poll
+    
+    Adds an ndo_ll_poll method and the code that supports it.
+    This method can be used by low latency applications to busy-poll
+    Ethernet device queues directly from the socket code.
+    sysctl_net_ll_poll controls how many microseconds to poll.
+    Default is zero (disabled).
+    Individual protocol support will be added by subsequent patches.
+    
+    Signed-off-by: Alexander Duyck <alexander.h.duyck@intel.com>
+    Signed-off-by: Jesse Brandeburg <jesse.brandeburg@intel.com>
+    Signed-off-by: Eliezer Tamir <eliezer.tamir@linux.intel.com>
+    Acked-by: Eric Dumazet <edumazet@google.com>
+    Tested-by: Willem de Bruijn <willemb@google.com>
+    Signed-off-by: David S. Miller <davem@davemloft.net>
+
+ Documentation/sysctl/net.txt |   7 ++
+ include/linux/netdevice.h    |   3 +
+ include/linux/skbuff.h       |   8 ++-
+ include/net/ll_poll.h        | 148 +++++++++++++++++++++++++++++++++++++++++++
+ include/net/sock.h           |   4 ++
+ include/uapi/linux/snmp.h    |   1 +
+ net/Kconfig                  |  12 ++++
+ net/core/skbuff.c            |   4 ++
+ net/core/sock.c              |   6 ++
+ net/core/sysctl_net_core.c   |  10 +++
+ net/ipv4/proc.c              |   1 +
+ net/socket.c                 |   6 ++
+ 12 files changed, 208 insertions(+), 2 deletions(-)

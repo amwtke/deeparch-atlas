@@ -1,0 +1,386 @@
+日期	内核版本	零件	谁	改了什么	凭据
+1974-05	-	Z	Cerf、Kahn	论文提出主机之间端到端的协议，里面有窗口流量控制	Z-11-cerf-kahn-1974.txt
+1974-12	-	Z	Cerf、Dalal、Sunshine	RFC 675，第一份 TCP 规格，包头有 16 位窗口大小	Z-01-rfc675.txt
+1977-08-15	-	Z	Postel	IEN 2 批评 TCP 兼做端到端和网络层的事，建议拆开	Z-09-ien2.txt
+1980	-	K	Berkeley	接收方延迟确认；4.3BSD 里是每秒 5 次的全局快定时器(原写：1980 年代初，只是 Nagle 的说法，没有 Berkeley 当时的原文)	K-28-hn-10608356.txt；K-34-bsd43-protosw.txt；K-32-bsd43-tcp-timer.txt；K-35-bsd43-tcp-input.txt
+1981-01	-	A	Rob Gurwitz(BBN)	给 VAX 上的 4.1BSD 写了 TCP/IP(IEN 168)，伯克利的网络设计借鉴它	A-54-bsd42-netimpl-acknowledgements.txt
+1981-09	-	Z	Postel(编)	RFC 793，TCP 的正式规格	Z-02-rfc793.txt
+1981-09	-	G	Postel(RFC 793 的编者)	RFC 793 给了 RTO 示例公式，上下限只是举例	G-10-rfc793.txt
+1981-11	-	Z	Postel	RFC 801：计划到 1983-01-01 全部从 NCP 换成 IP/TCP(原写：1981-11 / 1983-01-01)	Z-03-rfc801.txt
+1982-07	-	Z	Clark	RFC 813：窗口和确认的实现策略	Z-12-rfc813.txt
+1982-07	-	K	David Clark	RFC 813 讲糊涂窗口和确认策略，有收到包可以推迟确认的规则(原写：RFC 813 的日期没有存档；日期取自 Z 记录)	K-02-rfc813-window-ack.txt
+1983	-	F	Berkeley	4.2BSD：listen 的 backlog 管 so_q0、so_q 两个队列，上限 5(原写：1983(文件头版本日期 83/07/29、83/09/29))	F-01-bsd42-uipc-socket.txt；F-02-bsd42-uipc-socket2.txt；F-03-bsd42-socketvar-h.txt；F-04-bsd42-socket-h.txt
+1983-07	-	A	Leffler、Joy、Fabry(伯克利 CSRG)	4.2BSD 网络实现笔记定稿，socket、inpcb、tcpcb 三个结构成型	A-04-bsd42-netimpl-title.txt；A-09-bsd42-socketvar-h.txt
+1983-07	-	J	BSD	4.2BSD：每秒 5 次的快函数管延迟确认，每秒 2 次的慢函数把各连接 4 个计数器各减 1	J-01-bsd42-tcp-timer-c.txt；J-61-bsd42-protosw-h.txt；J-62-bsd42-uipc-domain-c.txt
+1983-07-29	-	Z	加州大学伯克利	4.2BSD 的 tcp.h，注明 Per RFC 793	Z-16-bsd42-tcp-h.txt
+1984-01-06	-	Z	Nagle	RFC 896：拥塞崩溃、小包问题	Z-04-rfc896.txt
+1984-01-06	-	K	John Nagle(Ford Aerospace)	RFC 896：发送方有没确认的数据时，新来的小块数据先不发，等确认	K-01-rfc896-nagle.txt
+1986	-	F	Berkeley	4.3BSD 同上，没有变(原写：1986(文件头 6/5/86))	F-05-bsd43-uipc-socket.txt；F-06-bsd43-uipc-socket2.txt；F-10-bsd43-listen-man2.txt
+1986-10	-	Z	Jacobson 等	LBL 到伯克利的吞吐从 32 Kbps 掉到 40 bps	Z-10-jacobson-1988.txt
+1987	-	G	Karn、Partridge	重发过的包不拿来量往返时间，重发后的退避时间留给下一个包	G-14-karn-partridge-1987.txt
+1987-02	-	H	Van Jacobson、Mike Karels	慢启动最早在 IETF 会议上讲，叫 soft-start，3 月改叫 slow-start	H-49-jacobson-1988-congavoid.txt
+1988	-	B	BSD	4.3BSD Tahoe：in_pcblookup 链表挨个比，没有缓存	B-25-bsd43tahoe-in-pcblookup.txt
+1988	-	G	伯克利	4.3BSD Tahoe：tcprexmtthresh 为 3，最小 RTO 1 秒，最大 64 秒(原写：约 1988)	G-17-bsd43tahoe-tcp-input.txt；G-18-bsd43tahoe-tcp-timer-h.txt
+1988	-	H	Jacobson	论文《Congestion avoidance and control》，慢启动加拥塞避免	H-49-jacobson-1988-congavoid.txt
+1988-06-29	-	J	BSD	4.3BSD Tahoe：保活有 2 小时空闲、75 秒间隔、最多 8 次	J-10-bsd43tahoe-tcp-timer-h.txt
+1988-08	-	G	Jacobson	往返时间用平均值加偏差，论文是 1988 年 11 月的修订稿(原写：1988 年 8 月)	G-02-jacobson-1988.txt
+1988-10	-	Z	Jacobson、Braden	RFC 1072 窗口放大选项；Jacobson 的拥塞避免论文(原写：1988-10 / 1988-11)	Z-20-rfc1072.txt；Z-10-jacobson-1988.txt
+1989-10	-	Z	Braden(编)	RFC 1122 主机要求	Z-05-rfc1122.txt
+1989-10	-	J	Braden(编)	RFC 1122：保活默认不少于两小时；延迟确认不得超过 0.5 秒	J-12-rfc1122.txt
+1989-10	-	K	Braden(编)	RFC 1122：延迟确认必须小于 0.5 秒；应实现 Nagle，且应用能关掉	K-03-rfc1122.txt
+1990	-	B	BSD	4.3BSD Reno 加 tcp_last_inpcb 一格缓存	B-26-bsd43reno-tcp-last-inpcb.txt
+1990-04-30	-	G	Jacobson	邮件讲清楚收到 3 到 4 个重复确认就重发，不再慢启动	G-11-jacobson-ee-lbl-tcp-emails.txt
+1991-09-17	0.01	Z	Torvalds	Linux 0.01 的文件清单里没有网络代码	Z-17-linux001-filelist.txt
+1992	-	B	McKenney、Dove	论文指出链表加一格缓存对大量连接很慢，提出按散列分链(原写：1992 春)	B-27-mckenney-dove-1992.txt
+1992-05	0.96a、0.98	Z	Biro 等	0.96a 只有 AF_UNIX；0.98 才出现 net/tcp/tcp.c(原写：1992-05 / 1992-09-29)	Z-18-linux096a-socket-c.txt；Z-19-linux098-tcp-c.txt
+1992-05	-	Z	Jacobson、Braden、Borman	RFC 1323 取代 RFC 1072	Z-06-rfc1323.txt
+1992-05-22	0.96a	A	没查到	net/socket.c 首次出现，socket 放静态数组，只有 AF_UNIX(原写：1992-05-22(标题带 ??))	A-15-v096a-kern-sock-h.txt；A-16-v096a-socket-c.txt
+1992-08-06	0.97.1	Y	Ross Biro、Linus(合入)	tcp-ip 的桩先进内核，tcpip 子目录没进	Y-15-old-0971.txt
+1992-09-29	0.98	Y	Ross Biro、Linus(合入)	net/tcp/ 目录(27 个文件)首次进内核，默认没编进标准映像	Y-17-old-098.txt；Y-30-linecounts.txt
+1992-09-29	0.98	A	Ross Biro	第一个 struct sock，用 sock->data 挂在 socket 上	A-18-v098-tcp-sock-h.txt；A-19-v098-tcp-sock-c.txt
+1992-09-29	0.98	B	Ross Biro	get_sock() 按本地端口分 64 格查	B-01-v098-get-sock.txt
+1992-09-29	0.98	C	没查到	struct sk_buff 已存在，约 19 个成员，数据紧跟结构后面	C-01-v098-skb-struct.txt；C-02-v098-dev-alloc.txt；C-16-lj-cox-netbuf.txt；C-20-size-calc.txt
+1992-09-29	0.98	D	没查到	网卡中断里直接收包、排队、调协议，没有下半部	D-14-v098-dev-rint.txt；D-15-v098-we-interrupt.txt
+1992-09-29	0.98	E	Ross Biro(net-1 代码)	有 inuse 位和 back_log 队列：占着就挂队列，没占着就当场处理	E-01-v098-inuse-backlog.txt
+1992-09-29	0.98	G	Ross Biro	Linux 第一份 TCP：TCP_RETR1 为 7、TCP_RETR2 为 10，往返用简单平均	G-74-v098-commit-message.txt；G-21-v098-tcp-h-retr.txt；G-78-v098-rtt-estimate.txt；G-22-v098-timer-retransmit.txt
+1992-09-29	0.98	H	Ross Biro(代码)、Linus(合并)	第一份能用的 TCP 合进来，已有 cong_window，起步 1 个包	H-76-v098-commit-title.txt；H-01-v098-sock-cong-init.txt
+1992-09-29	0.98	I	Ross Biro	收发各有写死的上限 SK_WMEM_MAX 8192、SK_RMEM_MAX 32767	I-88-v098-commit-msg.txt；I-32-v098-sock-h-wmem-max.txt；I-33-v098-sock-c-mem-accounting.txt
+1992-09-29	0.98	J	Ross Biro	net/tcp/ 首次出现，一个 socket 一个定时器，靠 sk->timeout 区分原因	J-28-v098-tcp-h-timeouts.txt；J-29-v098-timer-c.txt
+1992-09-29	0.98	K	Ross Biro	第一份 TCP：接收方默认延迟确认，延迟常数 TCP_ACK_TIME 35	K-05-v098-delayed-ack-code.txt
+1992-12-13	0.99 到 1.0	D	没查到	出现下半部 INET_BH，包放进全机唯一的 backlog 队列(原写：1992-12-13 到 1994-03-14)	D-16-v10-netif-rx.txt；D-17-v10-inet-bh.txt；D-30-v10-ret-from-sys-call.txt
+1992-12-13	0.99	K	Ross Biro	有包没确认时，小块数据先放进 send_tmp，全确认后再发	K-06-v099-send-partial.txt；K-51-v099-partial-flush.txt
+1992-12-21	0.99.1	G	没查到	TCP_RETR1 改 10、TCP_RETR2 改 25，注释写至少 90 分钟	G-23-v0991-tcp-h-retr.txt
+1993	0.99.13k	A	没查到	struct sock 里第一次有指回 socket 的指针(原写：1993 下半年(0.99.13 与 0.99.14 之间，没有确切日期))	A-20-v09913k-sk-socket-backptr.txt
+1993	0.99.14x	H	没查到(文件头 Fixes 有 Charles Hedrick: TCP fixes)	超时重传记下 ssthresh，窗口回 1；ACK 里实现慢启动加拥塞避免(原写：1993 年末到 1994-02 之间)	H-05-v099-14w-retransmit-before.txt；H-03-v099-14x-retransmit-ssthresh.txt；H-04-v099-14x-ack-slowstart.txt；H-68-linus-freeze-announce-0915.txt
+1993	0.99.13k	I	没查到	首次有每条连接自己的 sndbuf/rcvbuf，SO_SNDBUF 最大只到 32767(原写：1993 年(0.99.13k 那版))	I-35-v09913k-sock-c-sndbuf-init.txt；I-36-v09913k-so-sndbuf.txt
+1993-02-09	0.99.5	Y	Ross Biro、Fred van Kempen	net-1 的修复，发送改用下半部；Fred 开始做 SLIP 行规程	Y-18-old-0995.txt
+1993-06-07	0.99.10	Y	Fred van Kempen、Donald Becker	网络代码重新组织，net-1 被放弃，tcp.c 搬到 net/inet/	Y-19-old-09910.txt；Y-51-v09910-tcp-head.txt
+1993-06-07	0.99.10	G	Biro、van Kempen	TCP_RETR1 为 7、TCP_RETR2 为 15，15 从此没变	G-24-v09910-tcp-h-retr.txt
+1993-06-07	0.99.10	J	没查到	TCP_SYN_RETRIES 从 30 改成 5，TCP_TIMEWAIT_LEN 写成 1000	J-30-v09910-tcp-h.txt
+1993-07-17	0.99.11	G	没查到	首次出现 mdev(平均偏差)，下限 0.1 秒、上限 2 分钟	G-25-v09911-rtt-estimate.txt
+1993-09-19	0.99.13	Y	Alan Cox	出现 net-2d 的叫法，README 标题是 NET2Debugged 1.22	Y-20-old-09913.txt；Y-65-v09913k-net-readme.txt
+1993-11	0.99.14x	G	没查到	重发时间翻倍、封顶 120 秒，注释引 Jacobson、Karn、NetBSD(原写：1993-11 到 1994-02；kernel.org 上有的是 0.99.15)	G-26-v09915-ip-retransmit-backoff.txt
+1993-11	0.99.14n	K	没查到	TCP_NODELAY 常量和 setsockopt 出现，但只是空操作(原写：1993 年 11 月前后，没查到确切发布日)	K-08-v09914n-nodelay-first.txt
+1993-11	0.99.14t	K	Alan Cox	真正的 nonagle 开关，注释写明 Nagles rule(原写：同上一行(1993 年 11 月前后，没查到确切发布日))	K-07-v09914t-nagle-nodelay.txt
+1993-11-28	0.99.14	Y	Alan Cox、Donald Becker 等	发布说明写 lots of networking bugs fixed	Y-21-old-09914.txt
+1994	1.1.4 到 1.1.56	Y	Alan Cox	源码里出现 NET3 的叫法，1.1.56 起打印 NET3.017(原写：只有版本范围，没有日期)	Y-74-printk-names.txt
+1994	1.1.4 到 1.1.20	C	没查到	skb_clone 在 1.1.4 首次出现；1.1.20 待做清单提到 skb_push()(原写：1994 年中)	C-17-first-appearance.txt；C-04-v1120-net-readme.txt
+1994	1.1.0	I	没查到	SK_WMEM_MAX 从 8192 改成 32767(原写：1994 年(1.0 之后))	I-37-v110-skbuff-h-wmem-max.txt
+1994-02-02	0.99.15	Y	Alan Cox	提交说明写 Alan Cox is active in networking	Y-22-old-09915.txt
+1994-02-02	0.99.15	H	Linus	1.0 前的功能冻结版	H-77-v09915-commit-title.txt；H-68-linus-freeze-announce-0915.txt
+1994-02-02	0.99.14u	J	没查到	TIMEWAIT 时长写成 60*HZ，TIMEOUT 时长写成 5*60*HZ(原写：只有版本 0.99.14u，无压缩包；这里取 0.99.15 的日期作上限)	J-31-v09914u-tcp-h.txt
+1994-03-13	1.0	B	Ross Biro	get_sock() 不变，仍是 64 格(日期两处不一致：本行 1994-03-13，Y-versions.tsv 里 1.0 是 1994-03-14)	B-02-v10-get-sock.txt；B-35-kernel-org-tarball-dates.txt
+1994-03-13	1.0	H	没查到	1.0 的 tcp.c 与 0.99.14x 的这部分相同(日期两处不一致：本行 1994-03-13，Y-versions.tsv 里 1.0 是 1994-03-14)	H-06-v10-tcp-ack-slowstart.txt；H-07-v10-tcp-retransmit.txt；H-20-kernelorg-dir-v10.txt
+1994-03-14	1.0	Y	Alan Cox	Net2Debugged：tcp.c 3725 行，启动打印 Net2Debugged [1.30]	Y-30-linecounts.txt；Y-74-printk-names.txt
+1994-03-14	1.0	A	没查到	inode 有 i_socket 指针，socket 仍放在静态数组里	A-21-v10-net-h-socket-c.txt；A-44-old-first-appearances.txt
+1994-03-14	1.0	C	Alan Cox	加分片链表(想法来自 Donald Becker)和 users 计数，约 31 个成员	C-03-v10-skbuff-h.txt
+1994-03-14	1.0	E	Ross Biro(net-1 代码)	结构不变，文件在 net/inet/ 下	E-02-v10-inuse-backlog.txt
+1994-05	1.1.20	G	没查到	RTO 最小值 20 个时钟节拍(0.2 秒)，理由是 BSD 对端的延迟确认(原写：1994 年 5 月(导入)；kernel.org 上第一个有的是 1.1.23，1994-06-27)	G-27-v1123-rto-min-20.txt；G-66-kernelorg-listing-v11.txt
+1994-12-15	1.1.73	D	Alan Cox	backlog 上限从 100 改成 300	D-40-v1173-backlog-300.txt
+1995-01-13	1.1.79	A	没查到	静态数组换成 kmalloc 出来的 free/used 链表，有上限(原写：日期没查；这里取 1.1.81 的日期作上限)	A-23-v1180-socket-c-kmalloc-pool.txt；A-44-old-first-appearances.txt
+1995-01-13	1.1.81	A	没查到	struct socket 直接放进 inode 的联合体，不再单独分配	A-22-v1181-socket-in-inode.txt
+1995-03-07	1.2.0	Y	Alan Cox	打印 NET3.019；af_inet.c 出现，sock.c 大幅变短	Y-74-printk-names.txt；Y-30-linecounts.txt
+1995-06	1.3.0	B	Alan Cox	加上一次命中的缓存	B-04-v130-last-hit-cache.txt
+1995-06-12	1.3.0	Y	没查到	net/inet 改名 net/ipv4，出现 net/core，tcp.c 进 net/ipv4/	Y-79-first-appearances.txt
+1995-06-12	1.2.10	F	没查到	inet_listen 把 backlog 截到 5(原写：1995-06-12 之前)	F-34-v1210-v132-v1317-backlog.txt
+1995-06-12	1.3.0	G	没查到	net/Changes 把快速重发列为待做项，看到约 3 个相同确认就重发	G-28-v130-changes-fast-retransmit.txt；G-67-kernelorg-listing-v13.txt
+1995-06-12	1.3.0	J	没查到	TCP_FIN_TIMEOUT 3 分钟；TCP_SYN_RETRIES 10	J-32-v130-tcp-h.txt
+1995-06-16	1.3.2	F	没查到	截断值从 5 改成 128(原写：1.3.2 压缩包日期)	F-34-v1210-v132-v1317-backlog.txt
+1995-06-30	1.3.6	C	Alan Cox	改缓冲区格式：有 head/data/tail/end 四个指针和 skb_put 等函数	C-07-v136-skbuff-c.txt；C-06-v136-skbuff-h.txt；C-17-first-appearance.txt
+1995-07	1.3.7	L	没查到	sk_buff 首次有 ip_summed 字段，用于驱动边拷贝边算校验和，这时是 CPU 在算	L-45-skbuff-ip-summed-1.3.7.txt；L-83-eth-copy-and-sum-1.3.7.txt；L-89-version-proofs.txt
+1995-07-13	1.3.10	I	没查到	增加编译选项 CONFIG_SKB_LARGE，打开后两个上限是 65535(原写：1995-07 以前(1.3.10 压缩包日期 1995-07-13))	I-38-v1310-skbuff-h-large.txt
+1995-08-09	1.3.17	F	没查到	128 写成常量 SOMAXCONN(原写：1.3.17 压缩包日期)	F-34-v1210-v132-v1317-backlog.txt
+1995-09-27	1.3.30	C	没查到	结构里出现 16 字节的 proto_priv，给各层放私有数据	C-17-first-appearance.txt；C-08-v200-skbuff-h.txt
+1996-02	1.3.61	L	没查到	出现 CHECKSUM_NONE、HW、UNNECESSARY 三个取值	L-46-skbuff-checksum-1.3.61.txt；L-47-tcp-rx-csum-1.3.61.txt；L-89-version-proofs.txt
+1996-02-11	1.3.62	Y	没查到	tcp.c 拆成 tcp、tcp_input、tcp_output、tcp_timer 四个文件	Y-79-first-appearances.txt
+1996-02-11	1.3.62	G	没查到	RTO 下限从 20 节拍改写成 HZ/5	G-36-v1362-rto-min-hz5.txt；G-67-kernelorg-listing-v13.txt
+1996-02-17	1.3.65	E	没查到	首次出现 lock_sock()/release_sock()，占用标记换成计数 sk->users	E-03-v1365-lock-sock.txt；Y-48-kernelorg-dir-v13.txt
+1996-02-27	1.3.69	A	没查到	struct tcp_opt 首次出现，放在 struct sock 的 protinfo 联合体里	A-29-v1369-tcp-opt-first.txt
+1996-04-12	1.3.87	G	没查到	Linux 第一次有快速重发的代码，MAX_DUP_ACKS 为 2	G-29-v1387-dupack-code.txt；G-30-v1387-max-dup-acks.txt；G-64-v1387-reno-ack-comment.txt；G-67-kernelorg-listing-v13.txt
+1996-04-12	1.3.87	K	没查到	有了 tcp_send_delayed_ack，注释写三条规则，初始 ato 为 HZ/3	K-15-v1387-delayed-ack.txt；K-16-kernelorg-v13-listing.txt
+1996-04-16	1.3.90	G	没查到	快速恢复：cong_window 设成 ssthresh+MAX_DUP_ACKS+1	G-65-v1390-fast-recovery.txt；G-67-kernelorg-listing-v13.txt
+1996-06-09	2.0.0	Y	Alan Cox	打印 NET3.034/NET3.035；tcp 代码分四个文件共约 5750 行	Y-74-printk-names.txt；Y-30-linecounts.txt
+1996-06-09	2.0.0	B	多人	仍用 get_sock()，格子增到 256，缓存还在	B-03-v20-get-sock.txt
+1996-06-09	2.0.0	C	没查到	约 41 个成员，i386 约 144 字节，TCP 序号直接是结构成员	C-08-v200-skbuff-h.txt；C-29-v200-alloc-skb.txt；C-20-size-calc.txt
+1996-06-09	2.0.0	D	没查到	INET_BH 改名 NET_BH，处理循环没有上限	D-23-v20-netif-rx.txt；D-24-v20-net-bh.txt
+1996-06-09	2.0.0	E	没查到	结构同 1.3.65，处理待办时用 start_bh_atomic() 挡住下半部	E-04-v200-users-backlog.txt
+1996-06-09	2.0.0	H	Eric Schenk 等	快速重传(3 个重复 ACK)，参照 Floyd 论文避免重复重传	H-17-kernelorg-dir-v20.txt；H-08-v20-tcp-input-header.txt；H-10-v20-tcp-input-fastretrans.txt
+1996-06-09	2.0.0	J	没查到	一个 socket 有保活、重发、延迟确认三个定时器，外加 timer	J-59-v20-sock-h-timers.txt
+1996-07	-	F	daemon9、route、infinity	Phrack 第 48 期《Project Neptune》讲 SYN 洪水和攻击程序(原写：文中署名月份 1996-07，网站标的发行日期是 1996-01-09，两者对不上)	F-14-phrack48-neptune.txt
+1996-09-06	-	F	没查到	Panix 被 SYN 洪水攻击	F-16-rosen-panix-dimacs.txt；F-12-bernstein-syncookies.txt
+1996-09-16	-	F	D. J. Bernstein、Eric Schenk	SYN cookie 的想法和细节(原写：1996-09-16 到 10-02)	F-12-bernstein-syncookies.txt；F-13-bernstein-syncookies-archive.txt
+1996-09-19	-	F	CERT	公告 CA-96.21，讲 TCP SYN 洪水和 IP 欺骗攻击	F-15-cert-ca-96-21.txt
+1996-09-20	2.0.21	F	没查到	2.0 的做法：一个计数 ack_backlog 管两种连接，没有 3/2	F-30-v2021-conn-request.txt；F-31-v2021-send-synack.txt；F-32-v2021-inet-listen.txt
+1996-11-09	2.1.8	Y	Pedro Roque	tcp_ipv4.c 拆出来，net/ipv6/tcp_ipv6.c 出现	Y-31-v218-tcp-ipv4-head.txt；Y-33-v218-tcp-ipv6-head.txt
+1996-11-09	2.1.8	A	没查到	sock.h 写下分层计划：ll_pinfo、net_pinfo、tp_pinfo 三个联合体	A-30-v218-sock-layer-plan.txt
+1996-11-09	2.1.8	E	没查到	backlog_rcv 回调首次出现在 struct sock 和 struct proto 里	E-05-v220-sock-readers.txt
+1996-11-09	2.1.8	G	Pedro Roque、Eric Schenk 等	重复确认数写成 3，按 draft 三步写，加 Floyd 快速重发战争一条	G-31-v218-fast-retrans.txt；G-63-v218-tcp-input-header.txt；G-68-kernelorg-listing-v21.txt
+1996-11-09	2.1.8	H	没查到	加进 Vegas 式拥塞避免，sysctl 开关，默认开	H-69-v218-vegas-sysctl-default1.txt；H-74-kernelorg-dir-v21.txt
+1996-11-09	2.1.8	J	没查到	重发、延迟确认、零窗口询问三个独立定时器，另有全机慢定时器扫保活	J-33-v218-tcp-timer-c.txt；J-34-v218-tcp-h.txt
+1996-11-18	2.1.11	H	没查到	Vegas 开关默认值改成 0，默认走 Jacobson 那套	H-70-v2111-cong-avoid-default0.txt；H-74-kernelorg-dir-v21.txt
+1996-12-12	2.1.15	A	没查到	struct socket 重写，data 指针换成 struct sock *sk	A-44-old-first-appearances.txt；A-25-v22-socket-sock-structs.txt
+1996-12-12	2.1.15	C	没查到	proto_priv[16] 变成 cb[32]	C-09-v2115-skbuff-h.txt
+1997-01-23	2.1.22	A	没查到	sock_init_data() 把 socket 和 sock 互指的接线放进一个函数	A-44-old-first-appearances.txt；A-26-v22-sock-init-data.txt
+1997-02-28	2.0.29	F	Eric Schenk	发布给 2.0.29 的 SYN cookie 补丁(alpha 质量)	F-13-bernstein-syncookies-archive.txt
+1997-03-03	2.1.28	Y	David S. Miller	改动记录里首次出现他的名字：新的 socket 查找架构	Y-79-first-appearances.txt
+1997-03-03	2.1.28	B	David S. Miller	新查找结构：已建立表 128 格、监听表 16 格、绑定表 64 格	B-05-v2128-tcp-hash.txt；B-33-lkml-9703-sockhash-5th.txt
+1997-03-26	2.1.30	Y	没查到	MAINTAINERS 里首次出现 netdev 邮件列表	Y-52-maintainers-old.txt
+1997-03-26	2.1.30	E	没查到	users 改名 sock_readers，没给理由	E-05-v220-sock-readers.txt；Y-49-kernelorg-dir-v21.txt
+1997-04-23	2.1.36	G	没查到	SACK 选项会解析，但 sysctl_tcp_sack 默认是 0，实际不协商	G-79-v2136-sack-option-parse.txt；G-44-v2136-sysctl-sack-zero.txt；G-68-kernelorg-listing-v21.txt
+1997-05-14	2.1.37pre3	I	没查到	上限变成运行时可调：sysctl_wmem_max 等四个(原写：1997-05 以前(2.1.37 压缩包日期 1997-05-14))	I-39-v2137-sock-c-sysctl-vars.txt
+1997-06-16	2.1.44pre3	F	Andi Kleen	主线里第一个 net/ipv4/syncookies.c(原写：1997-06-16 到 07-07；同一个文件在 2.1.44 里)	F-38-v2144-syncookies-c.txt
+1997-06-16	2.1.43	G	没查到	tcp_retries1、tcp_retries2 两个 sysctl 首次出现	G-32-v2143-retries-sysctl-vars.txt；G-33-v2143-retries-use.txt；G-68-kernelorg-listing-v21.txt
+1997-07-07	2.1.44	Y	Andi Kleen	net/ipv4/syncookies.c 出现	Y-75-v2144-syncookies-head.txt
+1997-09-04	2.1.53	F	Andi Kleen	新增 syn_backlog 和 tcp_max_syn_backlog(默认 1024)，没打开	F-33-v2153-tcp-ipv4-new-listen.txt
+1997-11-30	2.1.68	D	Alexey Kuznetsov	net_bh 一次最多跑约 1 个时钟节拍，让别的下半部有机会跑	D-27-v22-net-bh.txt；Y-49-kernelorg-dir-v21.txt
+1998	2.1.92pre2 到 2.2.0	C	没查到	cb 不再分平台，到 2.2.0 一律 48 字节(原写：1998 年上半年)	C-17-first-appearance.txt；C-11-v220-skbuff-h.txt
+1998	2.1.99pre2	J	David S. Miller(注释署名 DaveM)	TIME_WAIT 改成小结构 tcp_tw_bucket，8 个槽的死亡队列(原写：只有版本 2.1.99pre2(早于 2.1.99)，年份由前后版本推得)	J-53-v2199pre2-tcp-timer-c.txt；J-54-v2199pre2-tcp-h-twbucket.txt
+1998-01-21	2.1.80	C	没查到	64 位平台加 IPv6 时 cb 是 48 字节，其余仍 32 字节	C-10-v2180-skbuff-h.txt
+1998-03	2.1.90pre1	Y	David S. Miller	Linus 说 Davem 找到并修好 TCP 性能问题，2.2 可开始冻结	Y-76-old-pre90.txt
+1998-03	2.1.90pre1	B	David S. Miller 等	已建立表增到 512 格，监听表 32 格，加 32 项一级缓存(原写：2.1.89 与 2.1.90 之间)	B-06-v2190pre-rhash-cache.txt
+1998-03-18	2.1.90	K	Andrea Arcangeli、David Miller	tcp_snd_test 里的 Nagle 判断、tcp_enter_quickack_mode	K-17-v2190-snd-test-quickack.txt；K-10-kernelorg-v21-listing.txt
+1998-03-26	2.1.91	C	没查到	结构头改用 slab 分配，数据区另外 kmalloc，首次出现 tcp_skb_cb(原写：2.1.91(pre1 起))	C-17-first-appearance.txt；C-13-v2191-tcp-skb-cb.txt；C-21-v220-skbuff-c-head.txt；C-42-v220-alloc-skb.txt
+1998-03-26	2.1.91	G	没查到	SACK 真的用在重发队列上，默认开	G-42-v2191-sacktag.txt；G-43-v2191-sysctl-sack-default.txt；G-68-kernelorg-listing-v21.txt
+1998-04-02	2.1.92	H	David Miller 等	功能冻结；Vegas 代码和开关不在了，cwnd 改成定点数	H-72-v2192-cong-avoid-single.txt；H-73-v2192-freeze-message.txt；H-74-kernelorg-dir-v21.txt
+1998-04-07	2.1.93	F	Andi Kleen	TCP_NEW_LISTEN 成默认，握一半的和握完的各看各的上限	F-35-v2193-tcp-ipv4-new-listen-default.txt
+1998-05-08	2.1.100pre1	I	没查到	新连接的缓冲区小于 3 个 MTU 就加大到 3 个 MTU(原写：1998-05 以前(2.1.100 压缩包日期 1998-05-08))	I-40-v21100-tcp-ipv4-3mtu.txt
+1998-07-28	2.1.112	F	没查到	tcp_max_syn_backlog 默认从 1024 改成 128(原写：改动在 2.1.112pre2)	F-37-v21112pre2-max-syn-128.txt
+1998-08	2.1.119pre1	E	没查到	sock_readers 改成原子变量，lock_sock() 加 synchronize_bh()(原写：2.1.118 与 2.1.119 之间)	E-05-v220-sock-readers.txt；E-43-kernelorg-dir-v21.txt
+1998-11-07	2.1.127	K	David Miller	加 TCP_CORK(原写：版本 2.1.127(稳定后叫 2.2))	K-09-v21127-tcp-cork.txt；K-10-kernelorg-v21-listing.txt
+1999	2.3.6pre1	J	没查到	TCP_KEEPALIVE_TIME 改成 120*60*HZ(原写：只有版本 2.3.6pre1(早于 2.3.6)，年份由前后版本推得)	J-72-v236pre1-tcp-h-keepalive.txt
+1999-01-02	2.2.0pre5	Y	没查到	启动打印 NET4: Linux TCP/IP 1.0 for NET4.0	Y-74-printk-names.txt
+1999-01-25	2.2.0	Y	David S. Miller、Andi Kleen、Alexey Kuznetsov	MAINTAINERS 写这三人管 IPv4/IPv6；tcp_ipv4.c 单独成文件	Y-52-maintainers-old.txt；Y-30-linecounts.txt
+1999-01-25	2.2.0	C	没查到	tcp_skb_cb 加上 seq、end_seq、when 和收包用的 header 联合	C-14-v220-tcp-skb-cb.txt
+1999-01-25	2.2.0	D	没查到	全机同一时刻只有一个下半部在跑，注释写明	D-28-v22-softirq-c.txt；D-31-v22-do-irq-tail.txt
+1999-01-25	2.2.0	E	没查到	收包入口只看 sock_readers，不为 0 就挂进 back_log	E-05-v220-sock-readers.txt
+1999-01-26	2.2.0	B	David S. Miller 等	结构与 2.1.90pre1 相同(日期两处不一致：本行 1999-01-26，Y-versions.tsv 里 2.2.0 是 1999-01-25)	B-07-v22-tcp-lookup.txt
+1999-01-26	2.2.0	F	没查到	2.2：SYN 来时比 tcp_max_syn_backlog，第三个包来时比 backlog(日期两处不一致：本行 1999-01-26，Y-versions.tsv 里 2.2.0 是 1999-01-25)	F-36-v220-conn-request.txt
+1999-01-26	2.2.0	H	Pedro Roque、Eric Schenk	快速重传和快速恢复，Reno 风格，已有 fackets_out(日期两处不一致：本行 1999-01-26，Y-versions.tsv 里 2.2.0 是 1999-01-25)	H-11-v22-tcp-input-header.txt；H-12-v22-tcp-fast-retrans.txt；H-13-v22-tcp-cong-avoid.txt；H-18-kernelorg-dir-v22.txt
+1999-01-28	2.2.1	G	Eric Schenk	tcp_bound_rto：下限 HZ/5、上限 120*HZ，并写了理由和一条 FIXME	G-34-v221-rto-bound-erics.txt；G-71-kernelorg-listing-v22.txt
+1999-02	2.2.4pre-3	Y	David S. Miller	加入兼容 Windows 和 Apple 的 TCP 实现特性的补丁	Y-77-old-224pre3.txt
+1999-03-10	2.2.2	D	Mindcraft(Microsoft 出资)	四 CPU 四网卡测试，NT 比 Linux 快 2.5 倍(文件)和 3.7 倍(网页)(原写：1999-03-10 到 03-13 测试，1999-04 公布)	D-01-mindcraft-report-pdf.txt
+1999-05	2.3.4	B	没查到	已建立表大小改成开机时按内存算(原写：1999-05/06)	B-08-v234-dynamic-ehash.txt
+1999-05-17	2.3.4pre1	E	没查到	加自旋锁 slock、等待队列 wq，lock_sock() 可以睡眠(原写：1999-05-17 到 06-01)	E-06-v234pre1-spinlock-lock.txt；E-39-old-v234pre1-announce.txt
+1999-08	2.3.15pre3	B	没查到	每格一把读写锁；删一级缓存；散列折叠两次(原写：2.3.15 发布于 08-25，pre3 日期未定)	B-09-v2315pre-bucket-lock.txt
+1999-08	2.3.15 之后	D	Kuznetsov、David Miller	softnet 补丁系列：收发拆开，改成 softirq，老下半部改 tasklet(原写：1999-08 到 1999-09)	D-09-lwn-readme-softnet.txt；Y-05-kernelorg-dir-v23.txt
+1999-08-19	2.3.15pre3	E	没查到	睡眠等待拆成 __lock_sock()，处理待办拆成 __release_sock()(原写：1999-08-19 到 08-25)	E-45-v2315pre3-lock-split.txt
+1999-08-25	2.3.15	A	没查到	sock_map_fd() 把 fd、file、dentry、inode 的接线集中起来(原写：1999-08-25 之前(2.3.15pre3))	A-27-v23-15pre3-sock-map-fd.txt
+1999-08-25	2.3.15pre3	J	没查到	保活改成每个 socket 自己的定时器，出现 tcp_keepalive_time 等可调项(原写：早于 1999-08-25)	J-67-v2315pre3-keepalive-timer.txt；J-55-v2315pre3-tcp-input-recycle.txt
+1999-09-10	2.3.18pre1	J	没查到	出现 TCP_KEEPALIVE_INTVL(75*HZ)和 tcp_keepalive_intvl(原写：早于 1999-09-10)	J-66-v2318pre1-keepalive-sysctl.txt
+2000	2.4.0-test12	J	没查到	TCP_DELACK_MIN 和 TCP_ATO_MIN 从 2 改成 HZ/25(原写：提交日期 2000-10-03 不可信，不用；年份由测试版推得)	J-38-v240test-tcp-h-delack-min.txt
+2000-01-21	2.3.41pre2	E	Alexey Kuznetsov	加 prequeue；处理待办时放开自旋锁；加 tp->ucopy(原写：2000-01-21 到 01-28)	E-10-v2341pre2-prequeue-first.txt；E-31-lkml-0001-kleen-user-context-rx.txt
+2000-01-28	2.3.41	F	没查到	默认值 256，握一半的记录进哈希表，加两个 sysctl(原写：改动在 2.3.41pre2)	F-39-v2341-conn-request.txt；F-40-v2341-listen-init-and-syncookie-default.txt；F-41-v2341-ip-sysctl.txt
+2000-01-28	2.3.41	G	没查到	出现 TCP_RTO_MAX、TCP_RTO_MIN 两个名字，TCP_RETR1 从 7 改 3	G-41-v2341-tcp-h-consts.txt；G-69-kernelorg-listing-v23.txt
+2000-01-28	2.3.41pre2	J	David S. Miller(文件头署名 davem)	tcp_slow_timer 整个去掉，握手重发改由监听 socket 自己的定时器管(原写：早于 2000-01-28；提交本身无署名)	J-35-v2341pre2-tcp-timer-c.txt；J-36-v2341pre2-tcp-h-consts.txt
+2000-01-28	2.3.41pre2	K	没查到	重写：Minshall 版 Nagle、ack.quick、pingpong、延迟确认上下限(原写：2000-01-28 之前)	K-23-v2341pre2-delack-nagle-code.txt；K-49-v2341pre2-quickack-pingpong.txt；K-50-v2341pre2-pingpong-enter.txt
+2000-02-01	2.3.43pre5	K	没查到	TCP_DELACK_MAX 从 HZ/2 改成 HZ/5(200 毫秒)(原写：2000-02-01 到 02-10)	K-26-delack-constants-history.txt；K-11-kernelorg-v23-listing.txt
+2000-02-10	2.3.43	Y	Alexey Kuznetsov、David S. Miller	softnet：每个 CPU 一份 softnet_data，网卡驱动接口大改	Y-39-miller-softnet-readme.txt；Y-35-v2343-dev-c-head.txt；Y-68-v2343-softirq-head.txt
+2000-02-10	2.3.43	D	Kuznetsov、Miller	每个 CPU 一份 softnet_data 和收包队列，出现 NET_RX_SOFTIRQ	Y-35-v2343-dev-c-head.txt；Y-36-v2343-dev-c-softnet.txt；Y-37-v2343-dev-c-rxaction.txt；Y-39-miller-softnet-readme.txt；Y-68-v2343-softirq-head.txt
+2000-02-10	2.3.43pre5	J	没查到	TCP_DELACK_MAX 从 HZ/2 改成 HZ/5(原写：早于 2000-02-10)	J-37-v2343pre5-tcp-h-consts.txt
+2000-03-24	2.3.99pre4-1	K	没查到	首次出现窗口没涨够就不在收包路径上当场确认，放在 #ifdef 里(原写：2000-03-24 到 04-11)	K-24-v2399pre4-coarse-acks.txt；K-11-kernelorg-v23-listing.txt
+2000-06-24	2.4.0-test3	A	没查到	sockfs：socket 的 inode 挂在真的文件系统 sockfs 上(原写：2000-06-24 到 2000-07-10 之间(2.4.0-test3pre3))	A-28-v24-test3pre3-sockfs.txt
+2000-08-09	2.4.0-test7pre1	I	没查到	加进 tcp_wmem、tcp_rmem、tcp_mem，发送缓冲区跟着 cwnd 自动加大(原写：2000-08-09 提交，文件 Id 行写 2000/08/10；随 2.4.0 发布(压缩包日期 2001-01-04))	I-10-t7pre1-tcp-defaults.txt；I-11-t7pre1-buffer-tuning.txt；I-12-t7pre1-tcp-new-space.txt；I-13-t7pre1-ip-sysctl-doc.txt；I-60-t7pre1-tcp-mem-schedule.txt；I-41-t7pre1-tcp-input-header.txt
+2000-08-09	2.4.0-test7pre1	J	David S. Miller(文件头署名 davem)	零窗口询问定时器并入重发定时器，用 tp->pending 记用途	J-39-v240test7pre1-write-timer.txt；J-71-v240test7pre1-commit-and-header.txt
+2000-08-10	2.4.0-test7pre1	K	没查到	上面那段去掉 #ifdef，由 tcp_recvmsg() 补发确认(原写：2000-08-10 到 08-24)	K-25-v240test7pre1-ack-code.txt；K-14-kernelorg-v24-old-test-kernels.txt
+2000-08-24	2.4.0-test7	G	没查到	重发和乱序逻辑整体换新，有 Open/Disorder/CWR/Recovery/Loss 状态机	G-35-test7pre1-commit-msg.txt；G-37-test7-state-machine-comment.txt；G-39-test7-tcp-h-consts.txt；G-40-test7-ipsysctl-retries.txt；G-70-kernelorg-listing-v24-test.txt
+2000-09-02	2.4 开发期	C	Ingo Molnar、David Miller	零拷贝框架先出现在 TUX 补丁，再有 Miller 的独立补丁(原写：2000-09-02 到 2001-01-07)	C-44-lkml-molnar-zerocopy-0009.txt；C-43-lkml-miller-zerocopy-0101.txt
+2000-11-20	2.4.0-test12	K	David Miller	TCP_DELACK_MIN 从 2 个时钟滴答改成 HZ/25(原写：2000-11-20 到 12-12，预发补丁；谁：David Miller 的 Sparc and net update 那一包)	K-26-delack-constants-history.txt；K-14-kernelorg-v24-old-test-kernels.txt
+2001	2.4.0 到 2.4.2.3	L	Andrew Morton、David Miller	发送方向可以让网卡算校验和、给网卡分散的内存块(原写：2.4.x 前期；2.4.0 头文件已有标志，3c59x 在 2.4.2.3 导入里真正打开；谁：Morton 的 3c59x 更新，Miller 的 zerocopy)	L-43-netdevice-features-2.4.0.txt；L-48-v2.4.3.3-zerocopy-import.txt；L-49-v2.4.2.3-3c59x-import.txt；L-50-3c59x-sg-csum-flags.txt
+2001-01-04	2.4.0	Y	多人	net/ipv4 多出 tcp_minisocks.c，tcp_input.c 3853 行	Y-79-first-appearances.txt；Y-30-linecounts.txt
+2001-01-04	2.4.0	B	没查到	出现 __tcp_v4_lookup_established 和 tcp_hashinfo	B-10-v24-tcp-lookup.txt
+2001-01-04	2.4.0	C	没查到	cb[48] 有了正式注释，约 45 个成员，还没有 skb_shared_info	C-12-v240-skbuff-h.txt；C-20-size-calc.txt；C-17-first-appearance.txt
+2001-01-04	2.4.0	E	多人	收包入口分三路：先试 prequeue，占着就进待办，否则当场处理	E-08-v240-socket-lock.txt；E-09-v240-prequeue-vj-comment.txt；E-11-v240-timer-blocked.txt
+2001-01-04	2.4.0	H	没查到	起步窗口按 MSS 取 2、3、4 个包(tcp_init_cwnd)	H-14-v24pre-tcp-init-cwnd.txt；H-15-v24pre-tcp-input-header.txt；H-19-kernelorg-dir-v24.txt
+2001-04	2.4.4-pre3	C	David Miller	首次有 skb_shared_info：frags[6]、frag_list、dataref 等(原写：2001 年 4 月中旬(BK 导入 v2.4.3.3))	C-41-v244pre3-skbuff-h.txt；C-15-v244pre3-makefile.txt；L-48-v2.4.3.3-zerocopy-import.txt
+2001-04	2.4.3.3	I	没查到	tcp_mem 的算法改成 768<<order、1024<<order、1536<<order(原写：2.4.3.3 那个导入，日期不可用；这里的月份取自 C 记录的 2.4.3.3 导入时间)	I-83-bk-v2433-tcp-mem-768.txt
+2001-04-13	2.4.4-pre3	K	David Miller	加 TCP_QUICKACK(network zerocopy 那一包)(原写：2.4.4 在 2001-04-28)	K-27-v244pre3-tcp-quickack.txt；K-13-kernelorg-v24-testing-old.txt；K-12-kernelorg-v24-listing.txt
+2001-05-26	2.4.5	D	Ingo Molnar	报告软中断被推迟最长 140 毫秒	D-45-lkml-molnar-softirq-bug-0532.txt
+2001-07	2.4.7-pre5	D	Andrea Arcangeli、Linus Torvalds	加入每个 CPU 一个的 ksoftirqd 内核线程，Miller 公开反对(原写：2.4.6 与 2.4.7 之间)	D-42-bk-ksoftirqd-commit.txt；D-46-lkml-miller-vs-ksoftirqd-0710.txt；D-47-lkml-andrea-ksoftirqd-0724.txt
+2002-02-05	2.5.4	A	Alexander Viro	inode 瘦身：socket 从 inode 联合体里去掉，和 inode 并排放(原写：版本 2.5.4 前后(Makefile 写 2.5.4-pre1))	A-33-bk-viro-socket-i-killed.txt
+2002-02-10	2.5.4	A	David S. Miller、Arnaldo Carvalho de Melo	协议专属部分从 struct sock 拆出，各协议用自己的 slab	A-34-bk-split-sock-2002.txt
+2002-03-13	2.5.7	D	Jamal Hadi Salim、Robert Olsson、Alexey Kuznetsov	NAPI：关网卡接收中断，在软中断里轮询(David Miller 合入)(原写：标签日期 2002-03-17)	D-41-bk-napi-commit.txt
+2002-08-28	2.5.33	C	Alexey Kuznetsov	skb_shared_info 加 tso_size、tso_segs	L-41-skbuff-tso-size-2002.txt
+2002-08-28	2.5.33	L	Alexey Kuznetsov	TSO 三个提交：核心结构、e1000 支持、TCP 支持，e1000 是第一块网卡(原写：标签日期 2002-08-31)	L-01-tso-core-2002.txt；L-02-tso-e1000-2002.txt；L-03-tso-tcp-2002.txt；L-89-version-proofs.txt
+2002-09-02	2.5.33	L	Scott Feldman(Intel)	公开宣布 TSO 可用，给出测试数字	L-51-feldman-tso-announce-2002.txt
+2002-09-18	2.5.37	L	David Miller	tg3 的 TSO 修了但仍关着，性能很差	L-04-tg3-tso-disabled-2002.txt
+2002-09-28	2.5.40	D	Ingo Molnar	删除老的下半部，定时器改成每个 CPU 一个 tasklet(原写：标签日期 2002-09-30)	D-43-bk-smptimers-commit.txt
+2002-09-28	2.5.41	J	Ingo Molnar	每个 CPU 一套定时器向量(smptimers)并入 2.5	J-49-commit-smptimers-2002.txt
+2002-10-08	2.5.42	E	Benjamin LaHaise	users 换成指针 owner，新增 sock_owned_by_user()	E-29-git-owned-by-user-aio-2002.txt
+2002-10-09	2.5.43	G	Pasi Sarolahti	加 F-RTO，同一天改成默认关	G-45-bk-frto-sarolahti-2002.txt；G-77-bk-frto-off-by-default.txt；G-72-git-tag-dates.txt
+2002-10-29	2.5.45	J	Andrew Morton(转 Dipankar Sarma 的补丁)	每个 CPU 的 tvec_bases 改用 per_cpu 数据区	J-50-commit-percpu-timers-2002.txt
+2002-11-16	2.5.48	D	Matthew Wilcox	定时器从 tasklet 改成软中断 TIMER_SOFTIRQ(原写：标签日期 2002-11-17)	D-44-bk-timer-softirq-commit.txt
+2002-11-28	2.4.20	D	Marcelo	2.4.20 的源码里有了 NAPI	D-58-v2420-dev-c-napi.txt；Y-06-kernelorg-dir-v24.txt
+2003-01-26	2.5.60	E	David S. Miller(基于 Andi Kleen 的补丁)	加 tcp_low_latency 开关，可以关掉 prequeue	E-12-bk-tcp-low-latency-2003.txt
+2003-05-02	2.5.69	B	David S. Miller	路由缓存、conntrack、半连接表改用 jhash 加随机数	B-24-bk-2003-2005-hash-commits.txt
+2003-06-04	2.5.70	A	Arnaldo Carvalho de Melo	新增 sock_common，sock 的成员统一加 sk_ 前缀(原写：版本 2.5.70 前后)	A-35-bk-sock-common.txt
+2003-06-16	2.5.72	B	Arnaldo Carvalho de Melo	各表的链改成 hlist	B-24-bk-2003-2005-hash-commits.txt
+2003-10-28	2.6.0-test10	F	Nickolai Zeldovich	SOMAXCONN 可以通过 sysctl 调(原写：2.6.0-test10 里合入(man 页说 2.4.25 起))	无
+2003-12-17	2.6.0	Y	David S. Miller、Alexey Kuznetsov、Pekka Savola、James Morris、Hideaki Yoshifuji	MAINTAINERS 的 NETWORKING [IPv4/IPv6] 写这五人	Y-52-maintainers-old.txt
+2003-12-17	2.6.0	C	没查到	i386 约 152 字节，有 sec_path、real_dev、list	C-46-v260-skbuff-h.txt；C-20-size-calc.txt
+2004-02-18	2.6.3	B	Ken Chen、Andrew Morton	加 thash_entries= 启动参数，限制已建立表大小(原写：版本约 2.6.3)	B-24-bk-2003-2005-hash-commits.txt
+2004-04-21	2.6.6-rc3	H	David Miller、Stephen Hemminger	内核里重新加入 Vegas(sysctl 开关)(原写：2.6.6-rc3 之前合并；David Miller 初移植，Hemminger 整理)	H-35-commit-vegas-add.txt
+2004-05-08	2.6.6	H	Stephen Hemminger	BIC TCP 加入，写死在 tcp_input.c 里，sysctl 开关	H-32-commit-bic-2-6-6.txt
+2004-05-27	2.6.7	I	David S. Miller	加 tcp_rcv_space_adjust()：接收缓冲区按每个往返里读走多少自己加大	I-76-bk-commit-rcvbuf-grow.txt；I-80-bk-v267-tcp-rcv-space-adjust.txt
+2004-05-28	2.6.7	I	David S. Miller	加 tcp_moderate_rcvbuf 开关，提交说明写 off for now	I-77-bk-commit-rcvbuf-sysctl-off.txt
+2004-06-10	2.6.7	I	David S. Miller	修两处：窗口上限跟着缓冲区走；换算要算上 tcp_adv_win_scale	I-78-bk-commit-rcvbuf-fixes.txt
+2004-06-15	2.6.8	H	David Miller	tcp_bic 默认值改 1；同一天 Vegas 默认先开后关(原写：版本 2.6.8(源码核对))	H-33-commit-bic-default-sysctl.txt；H-34-commit-vegas-off.txt；H-43-v268-sysctl-bic.txt；H-44-v267-sysctl-bic.txt
+2004-06-15	2.6.8	I	David S. Miller	tcp_moderate_rcvbuf 默认改成 1，即默认开	I-79-bk-commit-sysctl-defaults.txt
+2004-07-29	2.6.8	C	David Miller	cb 从 48 减到 40 字节，64 位上 sk_buff 到 256 字节(原写：BK 提交，进 2.6.8)	C-24-bk-cb40-2004.txt
+2004-09-13	2.6.9-rc1	A	Arnaldo Carvalho de Melo	各协议自己的 slab 通用化，为 DCCP 做准备(原写：版本 2.6.9-rc1 前后)	A-36-bk-slab-per-proto.txt
+2004-12-27	2.6.10	A	Arnaldo Carvalho de Melo	inet_opt 改名 inet_sock，tcp_opt 并进 tcp_sock(原写：2004-12-27 / 12-28；版本 2.6.10 前后)	A-37-bk-inet-sock.txt；A-38-bk-tcp-sock-merge.txt
+2005	-	L	Leonid Grossman(Neterion)	OLS 2005 提出接收方向的 LRO，没进主线	L-84-ols2005-grossman-abstract.txt；L-67-lwn-lro-2007.txt
+2005-01-07	2.6.11-rc1	E	Ingo Molnar	__release_sock() 每处理一个包调一次 cond_resched_softirq()(原写：版本 2.6.11-rc1 之前)	E-40-bk-release-sock-resched-2005.txt；E-13-v2612rc2-lock-backlog.txt
+2005-03-01	2.6.11	B	没查到	2.6.11 的查找代码，作为这一阶段的取证版本	B-11-v2611-tcp-lookup.txt
+2005-04-03	2.6.12-rc2	E	没查到	状态快照：有 sock_owned_by_user 和 prequeue，待办无上限	E-13-v2612rc2-lock-backlog.txt；E-14-v2612rc2-prequeue.txt
+2005-06-23	2.6.13	D	Stephen Hemminger	软中断一次处理多少包从 netdev_max_backlog 分出，叫 netdev_budget(原写：标签日期 2005-08-28)	D-56-git-netdev-budget.txt
+2005-06-23	2.6.13	H	Stephen Hemminger(合入者 David Miller)	可替换的拥塞控制框架 tcp_congestion_ops，BIC 等同日以模块加入	H-21-commit-pluggable-infra.txt；H-22-commit-bic-module.txt
+2005-07	2.6.13、2.6.14	C	Thomas Graf、Harald Welte、Patrick McHardy、David Miller	一串省空间的改动：删字段、位域合并等(原写：2005-07 到 2005-08)	C-27-git-netfilter-shrink-2005.txt；C-28-git-timestamp-shrink-2005.txt
+2005-08	-	L	Chelsio、David Miller 等	Chelsio 提交 TOE 补丁被拒，Miller 说有价值的都能用无状态卸载做到	L-70-lwn-toe-2005.txt；L-72-ma-toe-msg01663.txt；L-76-ma-toe-msg01753.txt
+2005-08-09	2.6.14	A	Arnaldo Carvalho de Melo	新增 inet_connection_sock，抽出可与 DCCP 共用的成员(原写：2005-08-09 写成，2005-08-29 提交)	A-39-git-inet-connection-sock.txt；A-40-git-dccp-initial.txt
+2005-08-09	2.6.14-rc1	B	Arnaldo Carvalho de Melo	抽成通用的 inet_hashinfo，给 DCCP 共用	B-22-git-inet-hashtables-generalise.txt
+2005-08-17	2.6.14	C	David Miller	一次分配两个 sk_buff(fclone)	C-26-git-fclone-2005.txt
+2005-10-03	2.6.14-rc4	B	Eric Dumazet	链里每个 sock 存完整散列值，先比散列值	B-16-git-ehash-layout-locks.txt
+2005-12-13	2.6.16	H	Stephen Hemminger	CUBIC 作为新模块加入，替换 BIC 1.1 的窗口增长函数(原写：2005-12-13(提交日期 2006-01-03))	H-25-commit-cubic-v2.txt
+2006-01	-	L	Van Jacobson、David Miller、Kuznetsov	netchannels 提出；半年后 Miller 说别太兴奋，Kuznetsov 公开批评(原写：2006-01 / 2006-07)	L-23-lwn-netchannels.txt；L-24-lwn-netchannels-later.txt；L-31-miller-vj-netchannels-2006.txt；L-33-marc-netchannels-115326375702621.txt
+2006-01-06	2.6.16	C	Patrick McHardy	cb 又从 40 字节加回 48 字节	C-25-git-cb48-2006.txt
+2006-03-25	2.6.17-rc1	I	John Heffner	自动调的最大值改成按内存池大小算，最多 4 MB	I-26-commit-heffner-max-buffers.txt
+2006-04-19	-	L	Jeff Garzik	在 linux-net 维基上建立 TOE 说明页	L-80-ma-toe-info-msg11054.txt；L-81-ma-toe-info-msg11063.txt；L-29-osdl-toe-2006.txt
+2006-06-22	2.6.18	L	Herbert Xu	GSO：没有硬件支持也把切分推迟到驱动入口之前(原写：2.6.18(发布 2006-09-19))	L-05-gso-herbert.txt；L-69-gso-cover-2006.txt；L-89-version-proofs.txt
+2006-09-24	2.6.19	H	Stephen Hemminger	先做默认算法配置菜单，再把默认从 BIC 改成 CUBIC	H-24-commit-default-menu.txt；H-23-commit-cubic-default.txt；H-36-v2618-kconfig-bic.txt；H-37-v2619-kconfig-default.txt
+2006-11-16	2.6.20	F	Eric Dumazet	握一半的哈希表大小按三个值取小再取 2 的幂	F-27-commit-size-listen-hash-2006.txt
+2007-02-08	2.6.21-rc1	B	Eric Dumazet	TIME_WAIT 链和主链放进同一个格子	B-16-git-ehash-layout-locks.txt
+2007-03-06	2.6.21	F	David Miller	撤销两处改动：backlog 为 N 就允许 N+1 个	F-23-commit-n-plus-1-revert.txt
+2007-03-23	2.6.22-rc1	B	David S. Miller	已建立表改用 jhash 加开机随机数	B-15-git-ehash-hash-function.txt
+2007-04	2.6.22	C	Arnaldo Carvalho de Melo	各层头位置和 tail 改成偏移，64 位上 256 字节	C-31-git-sk-buff-offsets-2007.txt；C-32-git-tail-offset-2007.txt
+2007-07-06	2.6.23	L	Peter Waskiewicz(Intel)	内核核心加入多队列网卡的接口	L-39-multiqueue-api.txt；L-89-version-proofs.txt
+2007-08-08	2.6.24	L	Jan-Bernd Themann(IBM)	通用 LRO(inet_lro)(原写：2007-08-08(作者日期)；2.6.24 发布 2008-01-24)	L-06-lro-themann.txt；L-66-lro-rfc-2007.txt；L-89-version-proofs.txt
+2007-08-30	2.6.23	G	David S. Miller	最小 RTO 可以按路由单独设	G-57-git-rto-min-route-2007.txt
+2007-11-07	2.6.24-rc3	B	Eric Dumazet	去掉每格一把锁，改成一小组锁	B-16-git-ehash-layout-locks.txt
+2008-03-04	2.6.25-rc4	B	David S. Miller	改进 IPv4 散列，防止地址相互抵消	B-15-git-ehash-hash-function.txt
+2008-04-10	2.6.26	F	Florian Westphal	SYN cookie 借时间戳选项带回 SACK 和窗口扩大	F-28-commit-syncookie-timestamps.txt
+2008-06-19	2.6.27	L	Ben Hutchings	转发时必须关 LRO	L-36-lro-disable-forwarding.txt；L-89-version-proofs.txt
+2008-10-29	2.6.29-rc1	B	Eric Dumazet	UDP 单播查找先改成 RCU	B-17-git-rcu-lookup.txt
+2008-10-29	2.6.29	H	Sangtae Ha	CUBIC v2.3，带 HyStart 新慢启动	H-31-commit-cubic-v23-hystart.txt；H-75-v2629-tcp-cubic-header.txt
+2008-11-16	2.6.29-rc1	B	Eric Dumazet	TCP/DCCP 已建立表改 RCU	B-17-git-rcu-lookup.txt
+2008-11-20	2.6.29-rc1	B	Eric Dumazet	已建立表的读写锁换成自旋锁	B-17-git-rcu-lookup.txt
+2008-11-23	2.6.29-rc1	B	Eric Dumazet	监听表也改 RCU	B-17-git-rcu-lookup.txt
+2008-12-15	2.6.29	L	Herbert Xu	GRO 取代 LRO(原写：2.6.29(发布 2009-03-23))	L-07-gro-herbert.txt；L-54-gro-cover-letter-2008.txt；L-89-version-proofs.txt
+2009-04-08	-	L	Tom Herbert(Google)	RPS 第一版发到 netdev，后来又发了三版(原写：2009-04-08 起)	L-64-rps-first-post-2009-04.txt；L-65-rps-v3-2009-11.txt
+2009-11-21	2.6.33	F	David Miller	tcp_syncookies 默认改成开	F-40-v2341-listen-init-and-syncookie-default.txt
+2010-03-04	2.6.34	E	Zhu Yi、Eric Dumazet	待办第一次有上限：max(limit, rcvbuf << 1)	E-19-git-limit-backlog-2010.txt；E-35-v2634-sk-add-backlog.txt
+2010-03-16	2.6.35	Y	Tom Herbert	RPS：接收包按 CPU 分发	Y-55-git-herbert-rps.txt
+2010-03-16	2.6.35	L	Tom Herbert	RPS 合入(原写：2.6.35(发布 2010-08-01))	L-08-rps-commit.txt；L-89-version-proofs.txt
+2010-04-16	2.6.35	L	Tom Herbert	RFS 合入	L-09-rfs-commit.txt；L-89-version-proofs.txt
+2010-04-27	2.6.35	E	Eric Dumazet	上限里把接收队列已占的内存也算进去	E-20-git-rmem-backlog-2010.txt
+2010-08-25	2.6.36	F	Eric Dumazet	tcp_max_syn_backlog 默认值改成 max(128, 表大小/256)	F-26-commit-tune-syn-backlog-2010.txt
+2010-08-27	2.6.37	Y	Jerry Chu	加 TCP_USER_TIMEOUT	Y-57-git-chu-usertimeout.txt
+2010-08-27	2.6.37	G	Jerry Chu	加 TCP_USER_TIMEOUT，让程序自己定多久放弃	G-56-git-tcp-user-timeout-2010.txt
+2010-08-27	2.6.37	J	Jerry Chu	加 TCP_USER_TIMEOUT	J-40-commit-tcp-user-timeout.txt
+2010-08-29	2.6.37	H	Gerrit Renker	起步窗口改用 RFC 5681 的算法	H-42-v2638-rfc3390-packets.txt
+2010-09-24	2.6.36	Y	Yuchung Cheng	第一个提交：TSO 下 FACK 标记丢包的修正	Y-58-git-cheng-first.txt
+2010-11-21	2.6.38	L	Tom Herbert	XPS 合入(原写：2.6.38(发布 2011-03-14))	L-10-xps-commit.txt；L-89-version-proofs.txt
+2010-12-03	2.6.37、2.6.38	Y	Nandita Dukkipati	接收窗口初始化的修正；默认初始接收窗口加到 10 个 MSS(原写：2010-12-03 / 12-20)	Y-60-git-dukkipati-first.txt；Y-61-git-dukkipati-initrwnd.txt
+2011-02-02	2.6.39	H	David Miller(Nandita Dukkipati 签认)	起步窗口固定成 10 个包(TCP_INIT_CWND)	H-27-commit-iw10.txt；H-41-v70-tcp-init-cwnd.txt；H-67-v70-tcp-init-cwnd-func.txt
+2011-06-08	3.1	J	Jerry Chu	初始重发时间从 3 秒降到 1 秒	J-58-commit-init-rto-1s.txt
+2011-08-21	3.2	H	Nandita Dukkipati	PRR 取代窗口减半的恢复方式	H-28-commit-prr.txt
+2011-11-16	3.3	Y	Neal Cardwell	第一个提交：用 DSACK 撤销拥塞窗口的缩减	Y-59-git-cardwell-first.txt
+2011-11-28	3.3	I	Tom Herbert	BQL：每个发送队列限制字节数	I-22-commit-bql.txt
+2012-04-16	3.4	Y	Eric Dumazet	tcp_grow_window 对 GRO 大包的修正，他第一个 google.com 地址的提交	Y-54-git-dumazet-google.txt
+2012-04-22	3.5	E	Eric Dumazet	TCP 的上限改成 sk_rcvbuf 加 sk_sndbuf	E-21-git-sk-add-backlog-too-aggressive-2012.txt
+2012-05-02	3.5	G	Yuchung Cheng	加 Early Retransmit(RFC 5827)	G-46-git-early-retransmit-2012.txt
+2012-05-02	3.4	I	Eric Dumazet	tcp_adv_win_scale 默认 2 改 1，tcp_rmem[2] 4 MB 改 6 MB	I-27-commit-adv-win-scale-rmem2.txt
+2012-05-11	3.5	I	Eric Dumazet	加入 fq_codel	I-23-commit-fq-codel.txt
+2012-06-19	3.6-rc1	B	David S. Miller	提前查表(early demux)	B-18-git-early-demux.txt
+2012-07-11	3.6	E	Eric Dumazet	随 TSQ 加入 tcp_release_cb()，放手时顺带做被推迟的事	E-24-git-tsq-release-cb-2012.txt
+2012-07-11	3.6	I	Eric Dumazet	TSQ：每条连接在 qdisc 和设备队列里最多约 128 KB	I-01-commit-tsq.txt；I-24-lwn-tcp-small-queues.txt
+2012-07-19	3.6、3.7	F	Yuchung Cheng、Jerry Chu	TCP Fast Open：公共部分(3.6)和服务端(3.7)(原写：2012-07-19 / 2012-08-31)	F-08-commit-tfo-base-and-server.txt
+2012-07-20	3.6	E	Eric Dumazet	重发和延迟确认定时器、MTU 降低通知也推迟到放手时做(原写：2012-07-20 / 07-23)	E-25-git-timer-latency-release-cb-2012.txt
+2012-08-31	3.7	J	Alex Bergmann	TCP_SYN_RETRIES 从 5 改 6	J-57-commit-syn-retries-6.txt
+2013	3.11	K	Cong Wang	按路由开关 quickack	K-44-commit-quickack-route-knob.txt
+2013-01-22	3.9-rc1	B	Tom Herbert	加 SO_REUSEPORT	B-19-git-soreuseport.txt
+2013-02-21	3.9-rc1	B	Eric Dumazet	IPv6 用更强的散列	B-15-git-ehash-hash-function.txt
+2013-03-11	3.10	G	Nandita Dukkipati	加 TLP	G-47-git-tlp-2013.txt
+2013-03-11	3.10	J	Nandita Dukkipati	加尾部丢包探测(TLP)	J-43-commit-tlp.txt
+2013-03-20	3.10	G	Yuchung Cheng	按 RFC 5682 重写 F-RTO	G-55-git-frto-rfc5682-2013.txt
+2013-05-23	3.11	C	Simon Horman	inner_*_headers 改成 16 位偏移，结构缩小	C-35-git-inner-headers-16bit-2013.txt
+2013-06-10	3.11	D	Eliezer Tamir	套接字层直接轮询网卡队列(busy poll 的前身)	D-54-git-busy-poll-first.txt
+2013-07-22	3.12	I	Eric Dumazet	加 TCP_NOTSENT_LOWAT 选项和 tcp_notsent_lowat	I-58-commit-notsent-lowat.txt
+2013-08-27	3.12	I	Eric Dumazet	加 sk_pacing_rate，TSO 包按 1 毫秒大小自动定	I-19-commit-tso-autosizing.txt
+2013-08-27	3.12	L	Eric Dumazet	TSO 自动定大小(原写：3.12(发布 2013-11-03))	L-11-tso-autosize.txt；L-89-version-proofs.txt
+2013-09-20	3.13	F	Florian Westphal	cookie 里的 MSS 表从 8 个减到 4 个	F-29-commit-cookie-mss-four.txt
+2013-09-20	3.13	I	Eric Dumazet	修接收自动调：要按往返时间里读到的 4 倍报窗口	I-72-commit-fix-drs-313.txt
+2013-09-27	3.12-rc4	I	Eric Dumazet	TSQ 限额改成动态：2 个包或约 1 到 2 毫秒的量	I-02-commit-tsq-dynamic.txt
+2013-11-13	3.13	I	Eric Dumazet	因为吞吐倒退，tcp_limit_output_bytes 恢复成最小值	I-03-commit-tsq-minimal.txt
+2013-12-05	3.14	K	Eric Dumazet	自动 cork(tcp_autocorking)	K-18-commit-autocork-3-14.txt；K-54-tag-dates.txt
+2014-09	-	Z	Borman 等、Eddy(编)	RFC 7323(2014-09)和 RFC 9293(2022-08)(原写：2014-09 / 2022-08)	Z-07-rfc7323.txt；Z-08-rfc9293.txt
+2014-09-28	3.18	C	Eric Dumazet	重排字段，__copy_skb_header 能一次 memcpy，大小不变	C-33-git-reorganize-2014.txt
+2014-10-13	3.18	I	Eric Dumazet	ksoftirqd 里叫到 tcp_wfree 时，等队列放空再接着交	I-17-commit-tsq-strange-attractors.txt
+2014-12-07	3.19	I	Eric Dumazet	限额改成 min(max(2*truesize, 速率>>10), sysctl)	I-21-patch-refine-tso-autosizing.txt
+2015-03-19	4.1	J	Eric Dumazet	握手重发改成每个半连接一个定时器，不再全监听 socket 共用一个	J-64-commit-no-central-synack-timer.txt
+2015-04-12	4.1	J	Eric Dumazet	TIME_WAIT 不再有全机定时器，每个小结构自带定时器	J-42-commit-tw-no-central-timer.txt
+2015-05-15	4.2	I	Eric Dumazet	tcp_mem 砍一半	I-84-commit-halve-tcp-mem.txt
+2015-06-03	4.2	I	Wei Liu(Citrix)	tcp_limit_output_bytes 默认 128K 改 256K，原因是 Xen 虚拟网卡	I-04-commit-double-tsq.txt
+2015-07-14	4.3	A	Andy Lutomirski	32 位 x86 加上直接的 socket 系统调用(原写：2015-07-14 写成，2015-07-21 提交)	A-53-git-x86-32-direct-socket.txt
+2015-10-02	4.4-rc1	B	Eric Dumazet	握手到一半的记录放进已建立表，监听不再加锁	B-20-git-lockless-listener.txt
+2015-10-02	4.4	F	Eric Dumazet	握一半的记录放进全机连接表，上限直接比 backlog	F-21-commit-remove-max-qlen-log.txt
+2015-10-16	4.4	G	Yuchung Cheng	加 RACK	G-49-git-rack-part1-2015.txt；G-50-git-rack-part2-2015.txt
+2016-02-15	4.6	L	Ben Hutchings	删除 inet_lro	L-85-inet-lro-removed-2016.txt；L-89-version-proofs.txt
+2016-04-27	4.7	E	Eric Dumazet	prequeue 加 32 个包的上限；tcp_sendmsg() 每发一批清一次待办(原写：2016-04-27 / 04-29)	E-30-git-prequeue-care-2016.txt；E-28-git-sk-flush-backlog-tcp-sendmsg-2016.txt
+2016-07-04	4.8	J	Thomas Gleixner	内核定时器轮改成不级联	J-48-commit-timer-wheel-4-8.txt
+2016-08-27	4.9	E	Eric Dumazet	tcp_add_backlog() 单独成函数，上限再加 64 KB 余量	E-34-git-add-tcp-add-backlog-2016.txt
+2016-09-07	4.9	C	Yaogong Wang、Eric Dumazet	乱序队列改红黑树	C-36-git-ofo-rbtree-2016.txt
+2016-09-19	4.9	H	Neal Cardwell	BBR 加入	H-29-commit-bbr.txt
+2016-09-20	4.9、4.10	I	Eric Dumazet	重传也受 TSQ 限制；重传队列里只有 0 或 1 个包时不受限(原写：2016-09-20 / 2016-12-03)	I-66-commit-tsq-retransmits.txt；I-67-commit-tsq-shortcut.txt
+2016-10-26	4.10	F	Eric Dumazet	握完的队列满了，SYN 阶段就丢，不再回 SYN-ACK	F-24-commit-drop-syn-accept-full.txt
+2017-01-12	4.11	G	Yuchung Cheng	RACK 也负责触发恢复；Early Retransmit 被删；FACK 默认关	G-80-git-rack-trigger-2017.txt；G-53-git-er-remove-2017.txt；G-51-git-fack-disable-2017.txt
+2017-01-12	4.11	J	Yuchung Cheng	RACK 的乱序等待定时器，借用重发定时器	J-44-commit-rack-reo-timer.txt
+2017-03-15	4.12	J	Soheil Hassas Yeganeh	删掉 tcp_tw_recycle	J-41-commit-remove-tw-recycle.txt
+2017-05-16	4.13	H	Eric Dumazet	TCP 自己实现发送节奏(pacing)，没有 fq 也能跑 BBR	H-48-commit-internal-pacing.txt
+2017-05-16	4.13	J	Eric Dumazet	TCP 自己的发送节奏(pacing)，用高精度定时器	J-45-commit-internal-pacing.txt
+2017-07-02	4.12	B	Paul E. McKenney	SLAB_DESTROY_BY_RCU 改名 SLAB_TYPESAFE_BY_RCU(原写：2017-07-02 是 4.12 的发布日期，改名提交本身是 2017-01-18)	B-17-git-rcu-lookup.txt；B-36-release-tag-dates.txt
+2017-07-19	4.14	G	Yuchung Cheng	TLP 的定时长度公式改了	G-48-git-tlp-timeout-2017.txt
+2017-07-30	4.14	E	Florian Westphal	删除 prequeue 和 tcp_low_latency 开关	E-23-git-remove-prequeue-2017.txt；E-32-git-remove-low-latency-sysctl-2017.txt
+2017-10-05	4.15	C	Eric Dumazet	重发队列改红黑树	C-37-git-rtx-rbtree-2017.txt
+2017-10-05	4.15	G	Eric Dumazet	重发队列改成红黑树	G-54-git-rbtree-rtx-2017.txt
+2017-11-08	4.15	G	Yuchung Cheng	删掉 FACK	G-52-git-fack-retire-2017.txt
+2017-11-11	4.15	I	Eric Dumazet	加 sk_pacing_shift(默认 10)，让 wifi 驱动能放宽 TSQ	I-14-commit-drivers-tweak-tsq.txt
+2017-12-01	4.16-rc1	B	Martin KaFai Lau	监听表加第二张(按端口加地址)	B-21-git-lhash2.txt
+2017-12-10	4.16	I	Eric Dumazet	接收自动调改成连续函数	I-69-commit-smoother-autotune.txt
+2018-05-10	4.18	J	Eric Dumazet	发送节奏定时器换软中断版高精度定时器；加 SACK 压缩定时器(原写：2018-05-10、05-17)	J-46-commit-pacing-softirq-hrtimer.txt；J-47-commit-sack-compression.txt
+2018-05-17	4.18	K	Eric Dumazet	SACK 压缩(乱序时延后发 SACK)	K-20-commit-sack-compression.txt；K-54-tag-dates.txt
+2018-06-24	4.19	I	Yafang Shao	加 TCPZeroWindowDrop 和 TCPRcvQDrop 两个计数(原写：2018-06-24 / 2018-06-28)	I-42-commit-zero-window-drop-snmp.txt；I-43-commit-rcvqdrop-snmp.txt
+2018-09-27	4.20	I	Yuchung Cheng	tcp_rmem[1] 从 87380 改 131072，起始窗口约 64 KB	I-29-commit-rmem-128k.txt
+2018-11-11	5.0	I	Eric Dumazet	有 pacing 的连接不再受限；tcp_limit_output_bytes 默认改成 1 MB	I-15-commit-tsq-paced-flows.txt；I-20-patch-tsq-paced-flows.txt
+2018-11-27	5.0	E	Eric Dumazet	挂进待办时和队尾的包合并	E-22-git-tcp-add-backlog-coalesce-2018.txt
+2018-12-18	5.0	C	Florian Westphal	skb->sp 改成按需分配的扩展，结构小 8 字节	C-34-git-skb-ext-2018.txt
+2019-01-25	5.1	K	Wei Wang	pingpong 阈值从 1 个来回改成 3 个来回	K-46-commit-pingpong-thresh-3.txt
+2019-10-30	5.4	F	Eric Dumazet	somaxconn 默认改 4096，tcp_max_syn_backlog 按表大小/128 算	F-25-commit-somaxconn-4096.txt
+2020-01-08	5.6	H	Martin KaFai Lau	可用 BPF 写 tcp_congestion_ops	H-30-commit-bpf-struct-ops.txt
+2020-01-26	5.5	Y	Jakub Kicinski	进入 MAINTAINERS 的 NETWORKING [GENERAL](原写：只写 v5.5，日期取自 Y-versions.tsv)	Y-70-git-maintainers-net.txt
+2021-02-08	5.12	D	Wei Wang	允许 NAPI 轮询放进专用内核线程跑	D-55-git-threaded-napi.txt
+2021-11-28	5.17-rc1	I	Menglong Dong、Eric Dumazet	加 TCPSmallQueueFailure 计数，两天后撤回，没进过正式版(原写：2021-11-28 / 2021-11-30)	I-64-commit-tsq-snmp-added.txt；I-18-commit-revert-tsq-snmp.txt
+2022-03-20	5.17、5.18	Y	Paolo Abeni、Eric Dumazet	先后进入 NETWORKING [GENERAL](原写：只写 v5.17 / v5.18，日期取自 Y-versions.tsv 的 5.17)	Y-70-git-maintainers-net.txt
+2022-05-11	5.19-rc1	B	Martin KaFai Lau	去掉只按端口的监听表	B-21-git-lhash2.txt
+2022-05-13	5.19	L	Eric Dumazet 等	IPv6 的 BIG TCP(原写：5.19(发布 2022-07-31))	L-37-bigtcp-merge.txt；L-12-bigtcp-gso-max.txt；L-89-version-proofs.txt
+2022-09-07	6.1-rc1	B	Kuniyuki Iwashima	可选的每个网络命名空间一张已建立表	B-23-git-per-netns-ehash.txt
+2023-01-28	6.3	L	Xin Long	IPv4 的 BIG TCP(原写：6.3(发布 2023-04-23))	L-87-bigtcp-ipv4.txt；L-89-version-proofs.txt
+2023-05-09	6.5	J	David Morley	主动端 SYN 前 N 次重发改成间隔不变，N 默认 4	J-73-commit-syn-linear-backoff.txt
+2023-07-17	6.6	I	Eric Dumazet	去掉 tcp_adv_win_scale，改成每条连接自己的 scaling_ratio	I-68-commit-get-rid-adv-win-scale.txt
+2023-09-11	6.7	E	Eric Dumazet	确认推迟到放手时发，tcp_release_cb() 不再放开占用	E-26-git-backlog-ack-defer-2023.txt；E-27-git-no-release-ownership-2023.txt
+2023-09-11	6.7	K	Eric Dumazet	处理待办队列时普通确认合并成一个，推到 tcp_release_cb 发	K-43-commit-defer-ack-backlog.txt
+2023-09-20	6.7	K	Eric Dumazet	延迟确认的最大值跟着 rto_min 走	K-45-commit-delack-max-from-rto-min.txt
+2023-10-01	6.6	K	Neal Cardwell	修自 2.6.12-rc2 就有的边界问题：读走恰好一个 MSS 时确认要等 40 毫秒	K-42-commit-delack-mss-boundary.txt
+2023-10-17	6.6	I	Eric Dumazet	修回重传队列里只有一个包时不受 TSQ 限制	I-16-commit-tsq-single-skb.txt
+2024-04-23	6.10	E	Eric Dumazet	上限公式里 sk_rcvbuf 的份量翻倍	E-33-git-backlog-premature-drops-2024.txt
+2024-06-03	6.11	G	Kevin Yang	加 tcp_rto_min_us，最小 RTO 的 200 毫秒成了默认值	G-58-git-rto-min-us-sysctl-2024.txt；G-76-v70-ipsysctl-rto.txt
+2025-01-02	6.13	F	Zhongqiu Duan	握一半的上限比较从 >= 改 >，变成 backlog 加 1	F-22-commit-backlog-zero-fix.txt
+2025-02-07	6.15	G	Eric Dumazet	加 tcp_rto_max_ms，最大 RTO 的 120 秒成了默认值	G-59-git-rto-max-ms-sysctl-2025.txt；G-76-v70-ipsysctl-rto.txt
+2025-02-07	6.15	J	Eric Dumazet	重发时间上限变成可调(TCP_RTO_MAX_MS)	J-70-commit-rto-max-control.txt
+2025-03-17	6.15	K	Jason Xing	加 TCP_DELACK_MAX_US 套接字选项	K-47-commit-delack-max-us-sockopt.txt
+2025-05-13	6.16	I	Eric Dumazet	tcp_limit_output_bytes 默认 4 MB，rmem 上限 32 MB	I-05-commit-tsq-4mb.txt；I-06-commit-tsq-always-limit.txt；I-28-commit-rmem2-32mb.txt；I-70-commit-rcvspace-queue-aware.txt
+2025-06-16	6.17	I	Tejun Heo	TSQ 的后台处理从 tasklet 换成 BH workqueue	I-65-commit-tsq-bh-workqueue.txt
+2025-11-06	6.19	J	Eric Dumazet	确认压缩的延迟占 RTT 的比例变成可调，默认 33%	J-69-commit-comp-sack-rtt-percent.txt
+2025-11-19	6.19	I	Eric Dumazet	加 tcp_rcvbuf_low_rtt：往返小于 1 毫秒的连接，接收缓冲别涨太快	I-71-commit-rcvbuf-low-rtt.txt
+2026-04-12	7.0	A	多人	现状：fd 到 file 到 socket 到 sock，sock 嵌在 tcp_sock 里	A-41-v70-net-socket-c.txt；A-43-v70-sock-nesting.txt
+2026-04-12	7.0	C	没查到	现状：约 87 条声明，cb[48]，MAX_SKB_FRAGS 默认 17	C-38-v70-skbuff-h-sk-buff.txt；L-62-lwn-bigtcp-2022.txt
+2026-04-12	7.0	E	没查到	现状：owned 整数标记加自旋锁加带 len 的 sk_backlog	E-15-v70-sock-h-lock-backlog.txt；E-16-v70-sock-c-lock-release.txt；E-17-v70-tcp-add-backlog.txt；E-18-v70-tcp-release-cb.txt

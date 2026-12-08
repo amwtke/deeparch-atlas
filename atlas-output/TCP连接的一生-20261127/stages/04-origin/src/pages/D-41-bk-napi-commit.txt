@@ -1,0 +1,40 @@
+https://git.kernel.org/pub/scm/linux/kernel/git/tglx/history.git/commit/?id=abb85ec3ab0ba0029a081cc9f5e1e92fd3137942
+
+抓取日期：2026-12-07
+----
+commit abb85ec3ab0ba0029a081cc9f5e1e92fd3137942
+Author:     David S. Miller <davem@nuts.ninka.net>
+AuthorDate: Wed Mar 13 01:04:16 2002 -0800
+Commit:     David S. Miller <davem@nuts.ninka.net>
+CommitDate: Wed Mar 13 01:04:16 2002 -0800
+
+    Integrate NAPI work done by Jamal Hadi Salim,
+    Robert Olsson, and Alexey Kuznetsov.  This changeset adds
+    the framework and implementation, but drivers need to be
+    ported to NAPI in order to take advantage of the new
+    facilities.  NAPI is fully backwards compatible, current
+    drivers will continue to work as they always have.
+    
+    NAPI is a way for dealing with high packet load.  It allows
+    the driver to disable the RX interrupts on the card and enter
+    a polling mode.  Another way to describe NAPI would be as
+    implicit mitigation.  Once the device enters this polling
+    mode, it will exit back to interrupt based processing when
+    the receive packet queue is purged.
+    
+    A full porting and description document is found at:
+    Documentation/networking/NAPI_HOWTO.txt
+    and this also makes reference to Usenix papers on the
+    web and other such resources available on NAPI.
+    
+    NAPI has been found to not only increase packet processing
+    rates, it also gives greater fairness to the other interfaces
+    in the system which are not experiencing high packet load.
+
+ Documentation/networking/NAPI_HOWTO.txt | 749 ++++++++++++++++++++++++++++++++
+ include/linux/netdevice.h               |  87 +++-
+ include/linux/sysctl.h                  |   3 +-
+ net/core/dev.c                          | 281 +++++++-----
+ net/core/sysctl_net_core.c              |   4 +
+ net/netsyms.c                           |   1 +
+ 6 files changed, 1013 insertions(+), 112 deletions(-)

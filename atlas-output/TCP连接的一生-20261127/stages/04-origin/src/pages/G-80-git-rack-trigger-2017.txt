@@ -1,0 +1,32 @@
+https://github.com/torvalds/linux/commit/a0370b3f3f2cfb8b424b04c0545414abaa53f5ee
+
+抓取日期：2026-12-07
+----
+commit a0370b3f3f2cfb8b424b04c0545414abaa53f5ee
+Author:     Yuchung Cheng <ycheng@google.com>
+AuthorDate: Thu Jan 12 22:11:36 2017 -0800
+Commit:     David S. Miller <davem@davemloft.net>
+CommitDate: Fri Jan 13 22:37:16 2017 -0500
+
+    tcp: enable RACK loss detection to trigger recovery
+    
+    This patch changes two things:
+    
+    1. Start fast recovery with RACK in addition to other heuristics
+       (e.g., DUPACK threshold, FACK). Prior to this change RACK
+       is enabled to detect losses only after the recovery has
+       started by other algorithms.
+    
+    2. Disable TCP early retransmit. RACK subsumes the early retransmit
+       with the new reordering timer feature. A latter patch in this
+       series removes the early retransmit code.
+    
+    Signed-off-by: Yuchung Cheng <ycheng@google.com>
+    Signed-off-by: Neal Cardwell <ncardwell@google.com>
+    Acked-by: Eric Dumazet <edumazet@google.com>
+    Signed-off-by: David S. Miller <davem@davemloft.net>
+
+ include/net/tcp.h       | 11 ++++-------
+ net/ipv4/tcp_input.c    | 29 +++++++++++++++++++++--------
+ net/ipv4/tcp_recovery.c | 16 ++++++++++------
+ 3 files changed, 35 insertions(+), 21 deletions(-)

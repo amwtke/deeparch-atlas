@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 908" font-family="JetBrains Mono, Consolas, monospace" font-size="14">
+  <rect width="1200" height="908" fill="#0a0c10"/>
+  <rect x="8" y="8" width="1184" height="892" rx="10" fill="#0d1117" stroke="#30363d"/>
+  <path d="M8,42 L1192,42" stroke="#30363d"/>
+  <circle cx="30" cy="25" r="6" fill="#ff5f56"/><circle cx="50" cy="25" r="6" fill="#ffbd2e"/><circle cx="70" cy="25" r="6" fill="#27c93f"/>
+  <text x="600.0" y="30" text-anchor="middle" fill="#8892a0" font-size="13">Lima 虚拟机 tcp-lab · Ubuntu 26.04 · Linux 7.0.0-38 · root · H14-realnic(1/2)</text>
+  <text x="28" y="64" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 前面三台&quot;机器&quot;其实在同一个内核里，网卡是一对虚拟的(veth)，没有硬件中断。这一步换成虚拟机自己的网卡 eth0，从虚拟机外面下载一个 20 兆字</text>
+  <text x="28" y="85" xml:space="preserve" style="white-space:pre" fill="#ffaa55">节的文件</text>
+  <text x="28" y="106" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ethtool -i eth0 | head -1; ethtool -l eth0 | tail -1</tspan></text>
+  <text x="28" y="127" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">driver: virtio_net</text>
+  <text x="28" y="148" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">Combined:       1</text>
+  <text x="28" y="169" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">grep -E &#x27;CPU0|virtio0-input&#x27; /proc/interrupts | tr -s &#x27; &#x27; | cut -c1-90</tspan></text>
+  <text x="28" y="190" xml:space="preserve" style="white-space:pre" fill="#a8b3c2"> CPU0 CPU1 CPU2 CPU3 </text>
+  <text x="28" y="211" xml:space="preserve" style="white-space:pre" fill="#a8b3c2"> 33: 246811 0 0 0 GICv2m-PCI-MSIX-0000:00:01.0 1 Edge virtio0-input.0</text>
+  <text x="28" y="232" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">curl -s -o /dev/null -w &#x27;下载了 %{size_download} 字节，用时 %{time_total} 秒\n&#x27; http://192.168.5.2:8765/blob.bin</tspan></text>
+  <text x="28" y="253" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">下载了 20971520 字节，用时 0.046977 秒</text>
+  <text x="28" y="274" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 记录里各种行的数量</text>
+  <text x="28" y="295" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">grep -o -E &#x27;irq_handler_entry|softirq_entry|napi_poll|virtnet_poll|tcp_v4_rcv|sock_def_readable|sched_waking&#x27; out/nic.txt | sort | un</tspan></text>
+  <text x="28" y="316" xml:space="preserve" style="white-space:pre" fill="#e0e6f0">iq -c</text>
+  <text x="28" y="337" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">   5793 irq_handler_entry</text>
+  <text x="28" y="358" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">  14725 napi_poll</text>
+  <text x="28" y="379" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">    693 sched_waking</text>
+  <text x="28" y="400" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">   5268 sock_def_readable</text>
+  <text x="28" y="421" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">   5780 softirq_entry</text>
+  <text x="28" y="442" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">   6261 tcp_v4_rcv</text>
+  <text x="28" y="463" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">   6470 virtnet_poll</text>
+  <text x="28" y="484" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 其中连着的一段，从一次硬件中断开始(标志栏第三个字符：h 是在硬件中断里，s 是在软中断里)</text>
+  <text x="28" y="505" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">sed -n &#x27;368,376p&#x27; out/nic.txt | python3 burst.py /dev/stdin 1 | sed -E &#x27;s/sched_waking: /叫醒 /; s/napi poll on napi struct [^ ]+ /na</tspan></text>
+  <text x="28" y="526" xml:space="preserve" style="white-space:pre" fill="#e0e6f0">pi_poll /&#x27; | cut -c1-124</text>
+  <text x="28" y="547" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">          &lt;idle&gt;-0       [000] d.h1. +0.000ms: irq_handler_entry: irq=33 name=virtio0-input.0</text>
+  <text x="28" y="568" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">          &lt;idle&gt;-0       [000] ..s1. +0.001ms: softirq_entry: vec=3 [action=NET_RX]</text>
+  <text x="28" y="589" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">          &lt;idle&gt;-0       [000] ..s1. +0.002ms: virtnet_poll &lt;-__napi_poll</text>
+  <text x="28" y="610" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">          &lt;idle&gt;-0       [000] ..s1. +0.007ms: tcp_v4_rcv &lt;-ip_protocol_deliver_rcu</text>
+  <text x="28" y="631" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">          &lt;idle&gt;-0       [000] ..s2. +0.007ms: tcp_rcv_established &lt;-tcp_v4_do_rcv</text>
+  <text x="28" y="652" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">          &lt;idle&gt;-0       [000] d.H2. +0.009ms: irq_handler_entry: irq=33 name=virtio0-input.0</text>
+  <text x="28" y="673" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">          &lt;idle&gt;-0       [000] ..s2. +0.010ms: sock_def_readable &lt;-tcp_data_ready</text>
+  <text x="28" y="694" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">          &lt;idle&gt;-0       [000] d.s5. +0.010ms: 叫醒 comm=curl pid=386822 target_cpu=000</text>
+  <text x="28" y="715" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">          &lt;idle&gt;-0       [000] .Ns1. +0.018ms: napi_poll: napi_poll for device eth0 work 4 budget 64</text>
+  <text x="28" y="736" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">grep -E &#x27;virtio0-input&#x27; /proc/interrupts | tr -s &#x27; &#x27; | cut -c1-90</tspan></text>
+  <text x="28" y="757" xml:space="preserve" style="white-space:pre" fill="#a8b3c2"> 33: 252604 0 0 0 GICv2m-PCI-MSIX-0000:00:01.0 1 Edge virtio0-input.0</text>
+  <text x="28" y="778" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 这块网卡只有一个接收队列，包都由一个 CPU 来收。内核可以在软件里再分一次：按连接算出一个数，决定交给哪个 CPU 往上处理(RPS)。现在是关着</text>
+  <text x="28" y="799" xml:space="preserve" style="white-space:pre" fill="#ffaa55">的</text>
+  <text x="28" y="820" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">cat /sys/class/net/eth0/queues/rx-0/rps_cpus</tspan></text>
+  <text x="28" y="841" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">0</text>
+  <text x="600.0" y="886" text-anchor="middle" fill="#5c6675" font-size="11">实跑留档 2026-12-06 · 日志原文 src/logs/H14-realnic.log(第 1/2 张) · 图中每一行都逐字取自日志</text>
+</svg>

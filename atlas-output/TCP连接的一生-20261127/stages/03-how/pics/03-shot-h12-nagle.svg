@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 572" font-family="JetBrains Mono, Consolas, monospace" font-size="14">
+  <rect width="1200" height="572" fill="#0a0c10"/>
+  <rect x="8" y="8" width="1184" height="556" rx="10" fill="#0d1117" stroke="#30363d"/>
+  <path d="M8,42 L1192,42" stroke="#30363d"/>
+  <circle cx="30" cy="25" r="6" fill="#ff5f56"/><circle cx="50" cy="25" r="6" fill="#ffbd2e"/><circle cx="70" cy="25" r="6" fill="#27c93f"/>
+  <text x="600.0" y="30" text-anchor="middle" fill="#8892a0" font-size="13">Lima 虚拟机 tcp-lab · Ubuntu 26.04 · Linux 7.0.0-38 · root</text>
+  <text x="28" y="64" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 客户端每一轮先后 write 两次、各 10 字节；服务端凑满 20 字节才回 1 字节。链路来回一趟约 20 毫秒</text>
+  <text x="28" y="85" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 一、默认设置</text>
+  <text x="28" y="106" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec client python3 tcptool.py nagle-client 10.0.2.2 --rounds 20</tspan></text>
+  <text x="28" y="127" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[客户端] 默认设置，20 轮，每轮用时(毫秒)：53 93 98 98 98 91 95 100 106 101 98 103 92 90 105 98 91 102 93 102</text>
+  <text x="28" y="148" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[客户端] 中位数 98 毫秒，最短 53，最长 106</text>
+  <text x="28" y="169" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 其中一轮(第 10 轮)在 router 上抓到的包</text>
+  <text x="28" y="190" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">sed -E &#x27;s/, options \[[^]]*\]//&#x27; out/nagle.txt | awk &#x27;/length 10$/ {n++} n &gt;= 19 &amp;&amp; n &lt;= 20&#x27; | cut -c1-112</tspan></text>
+  <text x="28" y="211" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">17:34:02.644395 IP 10.0.1.2.45344 &gt; 10.0.2.2.9000: Flags [P.], seq 181:191, ack 10, win 126, length 10</text>
+  <text x="28" y="232" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">17:34:02.717508 IP 10.0.2.2.9000 &gt; 10.0.1.2.45344: Flags [.], ack 191, win 128, length 0</text>
+  <text x="28" y="253" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">17:34:02.717526 IP 10.0.1.2.45344 &gt; 10.0.2.2.9000: Flags [P.], seq 191:201, ack 10, win 126, length 10</text>
+  <text x="28" y="274" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">17:34:02.745006 IP 10.0.2.2.9000 &gt; 10.0.1.2.45344: Flags [.], ack 201, win 128, length 0</text>
+  <text x="28" y="295" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">17:34:02.745009 IP 10.0.2.2.9000 &gt; 10.0.1.2.45344: Flags [P.], seq 10:11, ack 201, win 128, length 1</text>
+  <text x="28" y="316" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">17:34:02.745026 IP 10.0.1.2.45344 &gt; 10.0.2.2.9000: Flags [.], ack 11, win 126, length 0</text>
+  <text x="28" y="337" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 这 20 轮里，内核的&quot;延迟确认&quot;定时器到点了几次；其中两行</text>
+  <text x="28" y="358" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">grep -c tcp_delack_timer out/delack.txt; grep tcp_delack_timer out/delack.txt | sed -n &#x27;5,6p&#x27; | cut -c1-110</tspan></text>
+  <text x="28" y="379" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">35</text>
+  <text x="28" y="400" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">          &lt;idle&gt;-0       [002] ..s1. 377794.306294: tcp_delack_timer &lt;-call_timer_fn</text>
+  <text x="28" y="421" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">          &lt;idle&gt;-0       [002] ..s1. 377794.450364: tcp_delack_timer &lt;-call_timer_fn</text>
+  <text x="28" y="442" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 二、客户端关掉合并小包(TCP_NODELAY)，其余不变</text>
+  <text x="28" y="463" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec client python3 tcptool.py nagle-client 10.0.2.2 --rounds 20 --nodelay</tspan></text>
+  <text x="28" y="484" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[客户端] 关掉了合并小包(TCP_NODELAY)，20 轮，每轮用时(毫秒)：30 29 26 24 30 27 28 27 24 29 29 28 23 27 25 26 25 29 23 28</text>
+  <text x="28" y="505" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[客户端] 中位数 27 毫秒，最短 23，最长 30</text>
+  <text x="600.0" y="550" text-anchor="middle" fill="#5c6675" font-size="11">实跑留档 2026-12-06 · 日志原文 src/logs/H12-nagle.log · 图中每一行都逐字取自日志</text>
+</svg>

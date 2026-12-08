@@ -1,0 +1,23 @@
+https://cdn.kernel.org/pub/linux/kernel/v1.0/linux-1.0.tar.gz#net/inet/timer.c
+
+抓取日期：2026-12-07
+----
+ * something, but we must be sure to process all of the
+ * sockets that need it.
+ */
+void
+net_timer (unsigned long data)
+{
+  struct sock *sk = (struct sock*)data;
+  int why = sk->timeout;
+  /* timeout is overwritten by 'delete_timer' and 'reset_timer' */
+
+  if (sk->inuse || in_inet_bh()) {
+    sk->timer.expires = 10;
+    add_timer(&sk->timer);
+    return;
+  }
+  sk->inuse = 1;
+
+  DPRINTF ((DBG_TMR, "net_timer: found sk=%X why = %d\n", sk, why));
+  if (sk->wfront && 

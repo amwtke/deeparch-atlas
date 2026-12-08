@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1034" font-family="JetBrains Mono, Consolas, monospace" font-size="14">
+  <rect width="1200" height="1034" fill="#0a0c10"/>
+  <rect x="8" y="8" width="1184" height="1018" rx="10" fill="#0d1117" stroke="#30363d"/>
+  <path d="M8,42 L1192,42" stroke="#30363d"/>
+  <circle cx="30" cy="25" r="6" fill="#ff5f56"/><circle cx="50" cy="25" r="6" fill="#ffbd2e"/><circle cx="70" cy="25" r="6" fill="#27c93f"/>
+  <text x="600.0" y="30" text-anchor="middle" fill="#8892a0" font-size="13">Lima 虚拟机 tcp-lab · Ubuntu 26.04 · Linux 7.0.0-38 · root · H7-queues(1/2)</text>
+  <text x="28" y="64" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 一、服务端 listen(backlog=2) 之后一直不 accept。客户端同时发起 6 个连接，连上的各发 5 个字节</text>
+  <text x="28" y="85" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 2.5 秒时，服务端这边。listen 的那一行：Recv-Q 是已经握完手、等着 accept 的连接数，Send-Q 是 listen 时给的 backlog</text>
+  <text x="28" y="106" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec server ss -tnl 2&gt;/dev/null | tr -s &#x27; &#x27; | cut -c1-70</tspan></text>
+  <text x="28" y="127" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">State Recv-Q Send-Q Local Address:Port Peer Address:Port</text>
+  <text x="28" y="148" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">LISTEN 3 2 0.0.0.0:9000 0.0.0.0:* </text>
+  <text x="28" y="169" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 服务端这边一共有几条连接、各是什么状态</text>
+  <text x="28" y="190" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec server ss -tan 2&gt;/dev/null | awk &#x27;NR &gt; 1 {print $1}&#x27; | sort | uniq -c</tspan></text>
+  <text x="28" y="211" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">      3 ESTAB</text>
+  <text x="28" y="232" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">      1 LISTEN</text>
+  <text x="28" y="253" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 客户端这边</text>
+  <text x="28" y="274" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec client ss -tan 2&gt;/dev/null | awk &#x27;NR &gt; 1 {print $1}&#x27; | sort | uniq -c</tspan></text>
+  <text x="28" y="295" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">      6 ESTAB</text>
+  <text x="28" y="316" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 客户端的程序看到的</text>
+  <text x="28" y="337" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">cat out/many.txt</tspan></text>
+  <text x="28" y="358" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[客户端] 第 1 个：connect 成功，用了 25 毫秒，本端端口 39404</text>
+  <text x="28" y="379" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[客户端] 第 2 个：connect 成功，用了 25 毫秒，本端端口 39410</text>
+  <text x="28" y="400" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[客户端] 第 3 个：connect 成功，用了 25 毫秒，本端端口 39416</text>
+  <text x="28" y="421" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[客户端] 第 4 个：connect 成功，用了 25 毫秒，本端端口 39420</text>
+  <text x="28" y="442" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[客户端] 第 5 个：connect 成功，用了 25 毫秒，本端端口 39428</text>
+  <text x="28" y="463" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[客户端] 第 6 个：connect 成功，用了 25 毫秒，本端端口 39432</text>
+  <text x="28" y="484" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[客户端] 6 个里，connect 成功的有 6 个</text>
+  <text x="28" y="505" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[客户端] 给连上的 6 个连接各发了 5 个字节，send 都返回成功</text>
+  <text x="28" y="526" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[客户端] 3 秒后，本端端口 39404 的那 5 个字节：对方已确认</text>
+  <text x="28" y="547" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[客户端] 3 秒后，本端端口 39410 的那 5 个字节：对方已确认</text>
+  <text x="28" y="568" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[客户端] 3 秒后，本端端口 39416 的那 5 个字节：对方已确认</text>
+  <text x="28" y="589" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[客户端] 3 秒后，本端端口 39420 的那 5 个字节：对方一直没确认，内核已经重发了 3 次</text>
+  <text x="28" y="610" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[客户端] 3 秒后，本端端口 39428 的那 5 个字节：对方一直没确认，内核已经重发了 3 次</text>
+  <text x="28" y="631" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[客户端] 3 秒后，本端端口 39432 的那 5 个字节：对方一直没确认，内核已经重发了 3 次</text>
+  <text x="28" y="652" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 服务端内核的计数(-a 是从这台&quot;机器&quot;起来到现在的总数)</text>
+  <text x="28" y="673" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec server nstat -az TcpPassiveOpens TcpExtTCPReqQFullDoCookies TcpExtSyncookiesSent TcpExtSyncookiesRecv TcpExtListenOverf</tspan></text>
+  <text x="28" y="694" xml:space="preserve" style="white-space:pre" fill="#e0e6f0">lows TcpExtListenDrops TcpOutRsts | tail -7</text>
+  <text x="28" y="715" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">TcpPassiveOpens                 3                  0.0</text>
+  <text x="28" y="736" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">TcpOutRsts                      0                  0.0</text>
+  <text x="28" y="757" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">TcpExtSyncookiesSent            3                  0.0</text>
+  <text x="28" y="778" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">TcpExtSyncookiesRecv            18                 0.0</text>
+  <text x="28" y="799" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">TcpExtListenOverflows           18                 0.0</text>
+  <text x="28" y="820" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">TcpExtListenDrops               18                 0.0</text>
+  <text x="28" y="841" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">TcpExtTCPReqQFullDoCookies      3                  0.0</text>
+  <text x="28" y="862" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 二、换一种满法：服务端正常 accept(backlog=4)，但握手的第二个包全在 router 上被丢掉，握手都停在半路</text>
+  <text x="28" y="883" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec router nft &#x27;add rule ip lab drops tcp sport 9000 tcp flags &amp; (syn | ack) == (syn | ack) drop&#x27;</tspan></text>
+  <text x="28" y="904" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 客户端同时发起 12 个连接。1.5 秒时，服务端这边停在半路的握手(SYN-RECV)有几个</text>
+  <text x="28" y="925" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec server ss -tan 2&gt;/dev/null | awk &#x27;NR &gt; 1 {print $1}&#x27; | sort | uniq -c</tspan></text>
+  <text x="28" y="946" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">      1 LISTEN</text>
+  <text x="28" y="967" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">      5 SYN-RECV</text>
+  <text x="600.0" y="1012" text-anchor="middle" fill="#5c6675" font-size="11">实跑留档 2026-12-06 · 日志原文 src/logs/H7-queues.log(第 1/2 张) · 图中每一行都逐字取自日志</text>
+</svg>

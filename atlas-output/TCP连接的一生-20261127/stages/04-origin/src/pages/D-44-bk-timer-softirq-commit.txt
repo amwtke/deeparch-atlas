@@ -1,0 +1,19 @@
+https://git.kernel.org/pub/scm/linux/kernel/git/tglx/history.git/commit/?id=4280435807b231e125f3bf97af66298e829925f2
+
+抓取日期：2026-12-07
+----
+commit 4280435807b231e125f3bf97af66298e829925f2
+Author:     Matthew Wilcox <willy@debian.org>
+AuthorDate: Sat Nov 16 18:13:20 2002 -0800
+Commit:     Linus Torvalds <torvalds@home.transmeta.com>
+CommitDate: Sat Nov 16 18:13:20 2002 -0800
+
+    [PATCH] Run timers as softirqs, not tasklets
+    
+    The timer code is attempting to replicate the softirq characteristics at
+    the tasklet level, which is a little pointless.  This patch converts
+    timers to be a first-class softirq citizen.
+
+ include/linux/interrupt.h |  1 +
+ kernel/timer.c            | 11 ++++-------
+ 2 files changed, 5 insertions(+), 7 deletions(-)

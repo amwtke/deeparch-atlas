@@ -1,0 +1,58 @@
+https://github.com/torvalds/linux/blob/v4.0/net/ipv4/tcp_input.c
+
+抓取日期：2026-12-07
+----
+### v2.6.13 net/ipv4/tcp_input.c __tcp_ack_snd_check
+3370-	struct tcp_sock *tp = tcp_sk(sk);
+3371-
+3372:	    /* More than one full frame received... */
+3373-	if (((tp->rcv_nxt - tp->rcv_wup) > tp->ack.rcv_mss
+3374-	     /* ... and right edge of window advances far enough.
+3375-	      * (tcp_recvmsg() will send ACK otherwise). Or...
+3376-	      */
+3377-	     && __tcp_select_window(sk) >= tp->rcv_wnd) ||
+3378-	    /* We ACK each frame or... */
+3379-	    tcp_in_quickack_mode(tp) ||
+3380-	    /* We have out of order data. */
+3381-	    (ofo_possible &&
+3382-	     skb_peek(&tp->out_of_order_queue))) {
+3383-		/* Then ack it now */
+3384-		tcp_send_ack(sk);
+3385-	} else {
+3386-		/* Else, send delayed ack. */
+### v3.0 net/ipv4/tcp_input.c __tcp_ack_snd_check
+4924-	struct tcp_sock *tp = tcp_sk(sk);
+4925-
+4926:	    /* More than one full frame received... */
+4927-	if (((tp->rcv_nxt - tp->rcv_wup) > inet_csk(sk)->icsk_ack.rcv_mss &&
+4928-	     /* ... and right edge of window advances far enough.
+4929-	      * (tcp_recvmsg() will send ACK otherwise). Or...
+4930-	      */
+4931-	     __tcp_select_window(sk) >= tp->rcv_wnd) ||
+4932-	    /* We ACK each frame or... */
+4933-	    tcp_in_quickack_mode(sk) ||
+4934-	    /* We have out of order data. */
+4935-	    (ofo_possible && skb_peek(&tp->out_of_order_queue))) {
+4936-		/* Then ack it now */
+4937-		tcp_send_ack(sk);
+4938-	} else {
+4939-		/* Else, send delayed ack. */
+4940-		tcp_send_delayed_ack(sk);
+### v4.0 net/ipv4/tcp_input.c __tcp_ack_snd_check
+4819-	struct tcp_sock *tp = tcp_sk(sk);
+4820-
+4821:	    /* More than one full frame received... */
+4822-	if (((tp->rcv_nxt - tp->rcv_wup) > inet_csk(sk)->icsk_ack.rcv_mss &&
+4823-	     /* ... and right edge of window advances far enough.
+4824-	      * (tcp_recvmsg() will send ACK otherwise). Or...
+4825-	      */
+4826-	     __tcp_select_window(sk) >= tp->rcv_wnd) ||
+4827-	    /* We ACK each frame or... */
+4828-	    tcp_in_quickack_mode(sk) ||
+4829-	    /* We have out of order data. */
+4830-	    (ofo_possible && skb_peek(&tp->out_of_order_queue))) {
+4831-		/* Then ack it now */
+4832-		tcp_send_ack(sk);
+4833-	} else {
+4834-		/* Else, send delayed ack. */
+4835-		tcp_send_delayed_ack(sk);

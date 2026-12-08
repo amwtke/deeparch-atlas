@@ -1,0 +1,105 @@
+https://cdn.kernel.org/pub/linux/kernel/Historic/linux-0.99.tar.gz#net/tcp/tcp.c
+
+抓取日期：2026-12-07
+----
+   return;
+}
+
+static void
+tcp_send_partial(volatile struct sock *sk)
+{
+  struct sk_buff *skb;
+  
+  if (sk == NULL || sk->send_tmp == NULL) return;
+  
+  skb = sk->send_tmp;
+  /* we need to complete and send the packet. */
+  tcp_send_check (skb->h.th, sk->saddr, sk->daddr,
+		  skb->len-(unsigned long)skb->h.th +
+		  (unsigned long)(skb+1), sk);
+  
+  skb->h.seq = sk->send_seq;
+  if (after (sk->send_seq , sk->window_seq) ||
+      sk->packets_out >= sk->cong_window)
+    {
+      PRINTK ("sk->cong_window = %d, sk->packets_out = %d\n",
+	      sk->cong_window, sk->packets_out);
+      PRINTK ("sk->send_seq = %d, sk->window_seq = %d\n",
+	      sk->send_seq, sk->window_seq);
+      skb->next = NULL;
+      skb->magic = TCP_WRITE_QUEUE_MAGIC;
+      if (sk->wback == NULL)
+	{
+	  sk->wfront=skb;
+	}
+      else
+	{
+	  sk->wback->next = skb;
+	}
+      sk->wback = skb;
+    }
+  else
+    {
+      sk->prot->queue_xmit (sk, skb->dev, skb,0);
+    }
+  sk->send_tmp = NULL;
+}
+
+
+
+----
+
+      /* Now we need to check if we have a half built packet. */
+      if (sk->send_tmp != NULL)
+	{
+	  /* if sk->mss has been changed this could cause problems. */
+	  /* add more stuff to the end of skb->len*/
+	  skb = sk->send_tmp;
+	  if (!(flags & MSG_OOB))
+	    {
+	      copy = min (sk->mss - skb->len + 128 + prot->max_header, len);
+	      
+	      /* this is really a bug. */
+	      if (copy <= 0)
+		copy = 0;
+	  
+	      memcpy_fromfs ((unsigned char *)(skb+1) + skb->len, from, copy);
+	      skb->len += copy;
+	      from += copy;
+	      copied += copy;
+	      len -= copy;
+	      sk->send_seq += copy;
+	    }
+
+	  if (skb->len - (unsigned long)skb->h.th +
+	      (unsigned long)(skb+1) >= sk->mss
+	      || (flags & MSG_OOB))
+	    {
+	      tcp_send_partial (sk);
+	    }
+	  continue;
+	  
+	}
+
+      /* we also need to worry about the window.  The smallest we
+	 will send is about 200 bytes. */
+
+      copy = min (sk->mtu, diff(sk->window_seq, sk->send_seq));
+
+      /* redundent check here. */
+      if (copy < 200 || copy > sk->mtu) copy = sk->mtu;
+      copy = min (copy, len);
+
+      /* we should really check the window here also. */
+      if (sk->packets_out && copy < sk->mss && !(flags & MSG_OOB)) 
+	{
+	  /* we will release the socket incase we sleep here. */
+	  release_sock (sk);
+	  skb=prot->wmalloc (sk,
+			     sk->mss + 128 + prot->max_header + sizeof (*skb),
+			     0, GFP_KERNEL);
+	  sk->inuse = 1;
+
+ /* tcp.c */
+ /*
+     Copyright (C) 1992  Ross Biro

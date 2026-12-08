@@ -1,0 +1,20 @@
+https://git.kernel.org/pub/scm/linux/kernel/git/tglx/history.git/tree/include/net/tcp.h?id=fe4f70cf71ee3797a5ff723e9ffc29d9cfb15585
+
+抓取日期：2026-12-07
+----
+ * cannot be large. However, taking into account rare use of URG, this
+ * is not a big flaw.
+ */
+
+static __inline__ unsigned int tcp_current_mss(struct sock *sk, int large)
+{
+	struct tcp_opt *tp = tcp_sk(sk);
+	struct dst_entry *dst = __sk_dst_get(sk);
+	int mss_now = large && (sk->route_caps&NETIF_F_TSO) && !tp->urg_mode ?
+		tp->mss_cache : tp->mss_cache_std;
+
+	if (dst && dst->pmtu != tp->pmtu_cookie)
+ 		mss_now = tcp_sync_mss(sk, dst->pmtu);
+
+	if (tp->eff_sacks)
+		mss_now -= (TCPOLEN_SACK_BASE_ALIGNED +

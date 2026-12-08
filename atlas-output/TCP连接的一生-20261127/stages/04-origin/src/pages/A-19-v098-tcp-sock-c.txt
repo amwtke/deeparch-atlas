@@ -1,0 +1,40 @@
+https://cdn.kernel.org/pub/linux/kernel/Historic/v0.98/linux-0.98.tar.gz#net/tcp/sock.c
+
+抓取日期：2026-12-07
+----
+ip_proto_create (struct socket *sock, int protocol)
+{
+  volatile struct sock *sk;
+  struct proto *prot;
+  int err;
+
+  sk = malloc (sizeof (*sk));
+  if (sk == NULL)
+    return (-ENOMEM);
+  sk->num = 0;
+
+
+  switch (sock->type)
+    {
+    case SOCK_STREAM:
+    case SOCK_SEQPACKET:
+       if (protocol && protocol != IP_TCP)
+	 {
+	    free_s ((void *)sk, sizeof (*sk));
+	    return (-EPROTONOSUPPORT);
+-- excerpt break --
+  sk->wback = NULL;
+  sk->wfront = NULL;
+  sk->rqueue = NULL;
+  sk->mtu = 576;
+  sk->prot = prot;
+  sk->sleep = sock->wait;
+  sk->daddr = 0;
+  sk->saddr = MY_IP_ADDR;
+  sk->err = 0;
+-- excerpt break --
+  sk->timeout = 0;
+  sk->back_log = NULL;
+  sk->blog = 0;
+  sock->data =(void *) sk;
+  sk->dummy_th.doff = sizeof (sk->dummy_th)/4;

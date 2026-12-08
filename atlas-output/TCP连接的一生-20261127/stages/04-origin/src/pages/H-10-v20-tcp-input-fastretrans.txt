@@ -1,0 +1,80 @@
+https://cdn.kernel.org/pub/linux/kernel/v2.0/linux-2.0.tar.gz#net/ipv4/tcp_input.c
+
+抓取日期：2026-12-07
+----
+
+	/*
+	 *	Remember the highest ack received and update the
+	 *	right hand window edge of the host.
+	 *	We do a bit of work here to track number of times we've
+	 *	seen this ack without a change in the right edge of the
+	 *	window and no data in the packet.
+	 *	This will allow us to do fast retransmits.
+	 */
+
+	/* We are looking for duplicate ACKs here.
+	 * An ACK is a duplicate if:
+	 * (1) it has the same sequence number as the largest number we've seen,
+	 * (2) it has the same window as the last ACK,
+	 * (3) we have outstanding data that has not been ACKed
+	 * (4) The packet was not carrying any data.
+	 * (5) [From Floyd's paper on fast retransmit wars]
+	 *     The packet acked data after high_seq;
+	 * I've tried to order these in occurrence of most likely to fail
+	 * to least likely to fail.
+	 * [These are an extension of the rules BSD stacks use to
+	 *  determine if an ACK is a duplicate.]
+	 */
+
+	if (sk->rcv_ack_seq == ack
+		&& sk->window_seq == window_seq
+		&& len != th->doff*4
+		&& before(ack, sk->sent_seq)
+		&& after(ack, sk->high_seq))
+	{
+		/* Prevent counting of duplicate ACKs if the congestion
+		 * window is smaller than 3. Note that since we reduce
+		 * the congestion window when we do a fast retransmit,
+		 * we must be careful to keep counting if we were already
+		 * counting. The idea behind this is to avoid doing
+		 * fast retransmits if the congestion window is so small
+		 * that we cannot get 3 ACKs due to the loss of a packet
+		 * unless we are getting ACKs for retransmitted packets.
+		 */
+		if (sk->cong_window >= 3 || sk->rcv_ack_cnt > MAX_DUP_ACKS+1)
+			sk->rcv_ack_cnt++;
+		/* See draft-stevens-tcpca-spec-01 for explanation
+		 * of what we are doing here.
+		 */
+		if (sk->rcv_ack_cnt == MAX_DUP_ACKS+1) {
+			int tmp;
+
+			/* We need to be a bit careful to preserve the
+			 * count of packets that are out in the system here.
+			 */
+			sk->ssthresh = max(sk->cong_window >> 1, 2);
+			sk->cong_window = sk->ssthresh+MAX_DUP_ACKS+1;
+			tmp = sk->packets_out;
+			tcp_do_retransmit(sk,0);
+			sk->packets_out = tmp;
+		} else if (sk->rcv_ack_cnt > MAX_DUP_ACKS+1) {
+			sk->cong_window++;
+			/*
+			* At this point we are suppose to transmit a NEW
+			* packet (not retransmit the missing packet,
+			* this would only get us into a retransmit war.)
+			* I think that having just adjusted cong_window
+			* we will transmit the new packet below.
+			*/
+		}
+	}
+	else
+	{
+		if (sk->rcv_ack_cnt > MAX_DUP_ACKS) {
+			sk->cong_window = sk->ssthresh;
+		}
+		sk->window_seq = window_seq;
+		sk->rcv_ack_seq = ack;
+		sk->rcv_ack_cnt = 1;
+	}
+	

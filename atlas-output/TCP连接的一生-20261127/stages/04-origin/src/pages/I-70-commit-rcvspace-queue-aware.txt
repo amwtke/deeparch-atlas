@@ -1,0 +1,25 @@
+https://github.com/torvalds/linux/commit/ea33537d82921e71f852ea2ed985acc562125efe
+
+抓取日期：2026-12-07
+----
+commit ea33537d82921e71f852ea2ed985acc562125efe
+Author:     Eric Dumazet <edumazet@google.com>
+AuthorDate: Tue May 13 19:39:12 2025 +0000
+Commit:     Jakub Kicinski <kuba@kernel.org>
+CommitDate: Thu May 15 11:30:08 2025 -0700
+
+    tcp: add receive queue awareness in tcp_rcv_space_adjust()
+    
+    If the application can not drain fast enough a TCP socket queue,
+    tcp_rcv_space_adjust() can overestimate tp->rcvq_space.space.
+    
+    Then sk->sk_rcvbuf can grow and hit tcp_rmem[2] for no good reason.
+    
+    Fix this by taking into acount the number of available bytes.
+    
+    Keeping sk->sk_rcvbuf at the right size allows better cache efficiency.
+    
+    Signed-off-by: Eric Dumazet <edumazet@google.com>
+    Reviewed-by: Wei Wang <weiwan@google.com>
+    Link: https://patch.msgid.link/20250513193919.1089692-5-edumazet@google.com
+    Signed-off-by: Jakub Kicinski <kuba@kernel.org>

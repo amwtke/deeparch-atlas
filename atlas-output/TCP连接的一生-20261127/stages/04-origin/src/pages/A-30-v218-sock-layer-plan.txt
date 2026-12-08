@@ -1,0 +1,35 @@
+https://cdn.kernel.org/pub/linux/kernel/v2.1/linux-2.1.8.tar.gz#include/net/sock.h
+
+抓取日期：2026-12-07
+----
+ * 
+ *	struct sock {
+ *		sockmem [mem, proto, callbacks]
+ *
+ *		union or struct {
+ *			netrom;
+ *			ax_25;
+ *		} ll_pinfo;
+ *	
+ *		union {
+ *			ipv4;
+ *			ipv6;
+ *			ipx;
+ *		} net_pinfo;
+ *
+ *		union {
+ *			tcp;
+ *			udp;
+ *			spx;
+ *		} tp_pinfo;
+ *
+ *	}
+ */
+
+/*
+ *  TCP will start to use the new protinfo while *still using the old* fields 
+ */
+
+struct sock 
+{
+	struct options		*opt;

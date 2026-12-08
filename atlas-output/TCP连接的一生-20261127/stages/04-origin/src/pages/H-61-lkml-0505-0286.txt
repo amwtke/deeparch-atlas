@@ -1,0 +1,59 @@
+https://lkml.indiana.edu/0505.3/0286.html
+
+抓取日期：2026-12-07
+----
+Linux-Kernel Archive: 2.6.12-rc4-tcp3
+
+2.6.12-rc4-tcp3
+ From: Stephen Hemminger
+Date:  Tue May 24 2005 - 18:41:48 EST
+
+Next message:   Lee Revell: "Re: RT patch acceptance"
+Previous message:   blaisorblade: "[patch 1/1] Cleanup DEFINE_WAIT"
+Next in thread:   Maciej Soltysiak: "Re: 2.6.12-rc4-tcp3"
+Messages sorted by: [ date ] [ thread ] [ subject ] [ author ]
+
+   http://developer.osdl.org/shemminger/patches/2.6.12-rc4-tcp3
+
+ This is the third revision of the TCP pluggable congestion framework with
+ other network changes (targeted for 2.6.13)
+
+ Minor tweaks from last time:
+ - startup changed because westwood and hybla
+ need to do setup after initial connection establishment
+ - initialization happens when socket is created (fixes bug with
+ auto module load and preempt).
+ - module refcounting fix for passive opens
+ - cleanup westwood and get rid of too much inlining
+ - latest version of TSO patch included in set
+ - fix min_cwnd undershoot bug for all but legacy reno
+
+ # Changes involving network core to remove throttling
+ fastroute-stats-remove
+ no-congestion
+ no-throttle
+ bigger-backlog
+ fix-weightp
+ # TSO fixes from dave
+ tcp_ack26
+ tcp_super_tso_v3
+ # TCP infrastructure
+ tcp_infra
+ tcp_bic
+ tcp_westwood
+ hstcp
+ hybla
+ vegas
+ h-tcp
+ # Makefile version
+ version
+ -
+ To unsubscribe from this list: send the line "unsubscribe linux-kernel" in
+ the body of a message to majordomo@xxxxxxxxxxxxxxx
+ More majordomo info at http://vger.kernel.org/majordomo-info.html
+ Please read the FAQ at http://www.tux.org/lkml/
+
+Next message:   Lee Revell: "Re: RT patch acceptance"
+Previous message:   blaisorblade: "[patch 1/1] Cleanup DEFINE_WAIT"
+Next in thread:   Maciej Soltysiak: "Re: 2.6.12-rc4-tcp3"
+Messages sorted by: [ date ] [ thread ] [ subject ] [ author ]

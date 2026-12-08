@@ -1,0 +1,50 @@
+https://cdn.kernel.org/pub/linux/kernel/Historic/v0.99/linux-0.99.11.tar.gz#net/inet/tcp.c
+
+抓取日期：2026-12-07
+----
+		printk("INET: tcp.c: *** bug send_list out of order.\n");
+		sort_send(sk);
+	}
+
+	if (before(sk->send_head->h.seq, ack+1)) {
+		struct sk_buff *oskb;
+
+		sk->retransmits = 0;
+
+		/* We have one less packet out there. */
+		if (sk->packets_out > 0) sk->packets_out --;
+		DPRINTF((DBG_TCP, "skb=%X skb->h.seq = %d acked ack=%d\n",
+				sk->send_head, sk->send_head->h.seq, ack));
+
+		/* Wake up the process, it can probably write more. */
+		if (!sk->dead) wake_up(sk->sleep);
+
+		oskb = sk->send_head;
+
+		/* Estimate the RTT. Ignore the ones right after a retransmit. */
+		if (sk->retransmits == 0 && !(flag&2)) {
+		  long abserr, rtt = jiffies - oskb->when;
+
+		  if (sk->state == TCP_SYN_SENT || sk->state == TCP_SYN_RECV)
+		    /* first ack, so nothing else to average with */
+		    sk->rtt = rtt;
+		  else {
+		    abserr = (rtt > sk->rtt) ? rtt - sk->rtt : sk->rtt - rtt;
+		    sk->rtt = (7 * sk->rtt + rtt) >> 3;
+		    sk->mdev = (3 * sk->mdev + abserr) >> 2;
+		  }
+		  sk->backoff = 0;
+		}
+		flag |= (2|4);
+		/* no point retransmitting faster than .1 sec */
+		/* 2 minutes is max legal rtt for Internet */
+		if (sk->rtt < 10) sk->rtt = 10;
+		if (sk->rtt > 12000) sk->rtt = 12000;
+
+		cli();
+
+		oskb = sk->send_head;
+		sk->send_head =(struct sk_buff *)oskb->link3;
+		if (sk->send_head == NULL) {
+			sk->send_tail = NULL;
+		}

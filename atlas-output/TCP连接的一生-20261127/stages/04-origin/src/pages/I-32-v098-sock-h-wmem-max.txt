@@ -1,0 +1,55 @@
+https://git.kernel.org/pub/scm/linux/kernel/git/history/history.git/tree/net/tcp/sock.h?id=49a5ead6f581d947f74bb0acab00edd2184f84a6
+
+抓取日期：2026-12-07
+----
+/* used with free skb */
+#define FREE_READ 1
+#define FREE_WRITE 0
+
+struct sk_buff
+{
+  struct sk_buff *next;
+  struct sk_buff *prev;
+  struct sk_buff *link3;
+  volatile struct sock *sk;
+  unsigned long when; /* used to compute rtt's. */
+  struct device *dev;
+  void *mem_addr;
+  union
+    {
+       struct tcp_header *th;
+       struct enet_header *eth;
+       struct ip_header *iph;
+       struct udp_header *uh;
+       struct arp *arp;
+       unsigned char *raw;
+       unsigned long seq;
+    } h;
+  unsigned long mem_len;
+  unsigned long len;
+  unsigned long saddr;
+  unsigned long daddr;
+  unsigned long acked:1,used:1,free:1,arp:1, urg_used:1, lock:1;
+};
+
+#define PROT_SOCK 1024
+#define SK_WMEM_MAX 8192
+#define SK_RMEM_MAX 32767
+#define SHUTDOWN_MASK 3
+#define RCV_SHUTDOWN 1
+#define SEND_SHUTDOWN 2
+
+void destroy_sock (volatile struct sock *sk);
+unsigned short get_new_socknum (struct proto *, unsigned short);
+void put_sock (unsigned short, volatile struct sock *); 
+void release_sock (volatile struct sock *sk);
+volatile struct sock *get_sock(struct proto *, unsigned short, unsigned long,
+			       unsigned short, unsigned long);
+void print_sk (volatile struct sock *);
+void print_skb (struct sk_buff *);
+void *sock_wmalloc(volatile struct sock *sk, unsigned long size, int force);
+void *sock_rmalloc(volatile struct sock *sk, unsigned long size, int force);
+void sock_wfree(volatile struct sock *sk, void *mem, unsigned long size);
+void sock_rfree(volatile struct sock *sk, void *mem, unsigned long size);
+unsigned long sock_rspace(volatile struct sock *sk);
+unsigned long sock_wspace(volatile struct sock *sk);

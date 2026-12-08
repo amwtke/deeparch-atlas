@@ -1,0 +1,723 @@
+http://conferences.sigcomm.org/sigcomm/1998/tp/paper26.pdf
+
+抓取日期：2026-12-07
+----
+                                         Automatic TCP Bu er Tuning
+                            Je rey Semke and Jamshid Mahdavi and Matthew Mathis 
+                                            Pittsburgh Supercomputing Center
+                                                 fsemke,mahdavi,mathisg@psc.edu
+
+
+
+
+Abstract                                                          default TCP parameters on a host to be optimal for all pos-
+                                                                  sible paths through the network. It is possible for someone
+With the growth of high performance networking, a single          to be connected to an FTP server via a 9600bps modem
+host may have simultaneous connections that vary in band-         while someone else is connected through a 100Mbps bottle-
+width by as many as six orders of magnitude. We identify          neck to the same server. An experienced system adminis-
+requirements for an automatically-tuning TCP to achieve           trator can tune a system for a particular type of connec-
+maximum throughput across all connections simultaneously          tion [Mah96], but then performance su ers for connections
+within the resource limits of the sender. Our auto-tuning         that exceed the expected bandwidth-delay product, while
+TCP implementation makes use of several existing tech-            system resources are wasted for low bandwidth*delay con-
+nologies and adds dynamically adjusting socket bu ers to          nections. Since there are often many more \small" connec-
+achieve maximum transfer rates on each connection without         tions than \large" ones, system-wide tuning can easily cause
+manual con guration.                                              bu er memory to be ineciently utilized by more than an
+   Our implementation involved slight modi cations to a           order of magnitude.
+BSD-based socket interface and TCP stack. With these                  Tuning knobs are also available to applications for con g-
+modi cations, we achieved drastic improvements in perfor-         uring individual connection parameters [Wel96]. However,
+mance over large bandwidth*delay paths compared to the            use of the knobs requires the knowledge of a networking ex-
+default system con guration, and signi cant reductions in         pert, and often must be completed prior to establishing a
+memory usage compared to hand-tuned connections, allow-           connection. Such expertise is not normally available to end
+ing servers to support at least twice as many simultaneous        users, and it is wrong to require it of applications and users.
+connections.                                                      Further, even an expert cannot predict changes in conditions
+                                                                  of the network path over the lifetime of a connection.
+1 Introduction                                                        Finally, static tuning con gurations do not account for
+                                                                  changes in the number of simultaneous connections. As
+Paths in the Internet span more than 6 orders of magnitude        more connections are added, more total memory is used un-
+in bandwidth. The congestion control algorithms [RFC2001,         til mbuf exhaustion occurs, which can ultimately cause the
+Jac88] and large window extensions [RFC1323] in TCP per-          operating system to crash.
+mit a host running a single TCP stack to support concur-              This paper proposes a system for adaptive tuning of
+rent connections across the entire range of bandwidth. In         bu er sizes based upon network conditions and system mem-
+principle, all application programs that use TCP should           ory availability. It is intended to operate transparently
+be able to enjoy the appropriate share of available band-         without modifying existing applications. Since it does not
+width on any path without involving manual con guration           change TCP's Congestion Avoidance characteristics, it does
+by the application, user, or system administrator. While          not change TCP's basic interactions with the Internet or
+most would agree with such a simple statement, in many            other Internet applications. Test results from a running im-
+circumstances TCP connections require manual tuning to            plementation are presented.
+obtain respectable performance.
+    For a given path, TCP requires at least one bandwidth-        1.1 Prerequisites for Auto-Tuning of TCP
+delay product of bu er space at each end of the connec-
+tion. Because bandwidth-delay products in the Internet can        Before adding auto-tuning of bu ers, a TCP should make
+span 4 orders of magnitude, it is impossible to con gure          use of the following features to improve throughput:
+   This work is supported by National Science Foundation Grant      1. \TCP Extensions for High Performance" [RFC1323,
+No. NCR-9415552.                                                        Ste94] allows large windows of outstanding packets for
+                                                                        long delay, high-bandwidth paths, by using a window
+                                                                        scaling option and timestamps. All the operating sys-
+                                                                        tems used in tests in this paper support window scal-
+                                                                        ing.
+                                                                     2. \TCP Selective Acknowledgment Options" [RFC2018]
+                                                                        (SACK) is able to treat multiple packet losses as sin-
+                                                                        gle congestion events. SACK allows windows to grow
+     larger than the ubiquitous Reno TCP, since Reno                   If the send bu er size is excessively large compared to
+     will timeout and reduce its congestion window to one          the bandwidth-delay product of the path, bulk transfer ap-
+     packet if a congested router drops several packets due        plications still keep the bu er full, wasting kernel memory.
+     to a single congestion event. SACK is able to rec-            As a result, the number of concurrent connections that can
+     ognize burst losses by having the receiver piggyback          exist is limited. If the send bu er is too small, data is trick-
+     lost packet information on acknowledgements. The              led into the network and low throughput results, because
+     authors have added the PSC SACK implementation                TCP must wait until acknowledgements are received before
+     to the hosts used in testing [SAC98].                         allowing old data in the bu er to be replaced by new, unsent
+                                                                   data1 .
+  3. \Path MTU Discovery" [RFC1191, Ste94] allows the                  Applications have no information about network conges-
+     largest possible packet size (Maximum Transmission            tion or kernel memory availability to make informed calcu-
+     Unit) to be sent between two hosts. Without pMTU              lations of optimal bu er sizes and should not be burdened
+     discovery, hosts are often restricted to sending pack-        by lower layers.
+     ets of around 576 bytes. Using small packets can lead
+     to reduced performance [MSMO97]. A sender imple-              2 Implementation
+     ments pMTU discovery by setting the \Don't Frag-
+     ment" bit in packets, and reducing the packet size ac-        Our implementation involved changes to the socket code and
+     cording to ICMP Messages received from intermediate           TCP code in the NetBSD 1.2 kernel [Net96]. The standard
+     routers. Since not all of the operating systems used          NetBSD 1.2 kernel supports RFC 1323 TCP extensions for
+     in this paper support pMTU discovery, static routes           high performance. Our kernel also included the PSC SACK
+     specifying the path MTU were established on the test          port [SAC98].
+     hosts.                                                            Since NetBSD is based on 4.4 BSD Lite [MBKQ96,
+                                                                   WS95], the code changes should be widely applicable to a
+1.2 Receive Socket Bu er Background                                large number of operating systems.
+Before delving into implementation details for dynamically
+adjusting socket bu ers, it may be useful to understand con-       2.1 Large Receive Socket Bu er
+ventional tuning of socket bu ers. Socket bu ers are the           During a transfer, the receiver has no simple way of deter-
+hand-o area between TCP and an application, storing data           mining the congestion window size, and therefore cannot be
+that is to be sent or that has been received. Sender-side and      easily tuned dynamically. One idea for dynamic tuning of
+receiver-side bu ers behave in very di erent ways.                 the receive socket bu er is to increase the bu er size when
+    The receiver's socket bu er is used to reassemble the data     it is mostly empty, since the lack of data queued for deliv-
+in sequential order, queuing it for delivery to the application.   ery to the application indicates a low data rate that could
+On hosts that are not CPU-limited or application-limited,          be the result of a receive window-limited connection. The
+the bu er is largely empty except during data recovery, when       peak usage is reached during recovery (indicated by a lost
+it holds an entire window of data minus the dropped packets.       packet), so the bu er size can be reduced if it is much larger
+    The amount of available space in the receive bu er deter-      than the space required during recovery. If the low data
+mines the receiver's advertised window (or receive window ),       rate is not caused by a small receive window, but rather by
+the maximum amount of data the receiver allows the sender          a slow bottleneck link, the bu er size will still calibrate itself
+to transmit beyond the highest-numbered acknowledgement            when it detects a packet loss. This idea was inspired by a
+issued by the receiver [RFC793, Ste94].                            discussion with Greg Minshall [Min97] and requires further
+    The intended purpose of the receive window is to im-           research.
+plement end-to-end ow control, allowing an application to              However, the complexity of a receive bu er tuning algo-
+limit the amount of data sent to it. It was designed at a          rithm may be completely unnecessary for all practical pur-
+time when RAM was expensive, and the receiver needed a             poses. If a network expert con gured the receive bu er size
+way to throttle the sender to limit the amount of memory           for an application desiring high throughput, they would set
+required.                                                          it to be two times larger than the congestion window for
+    If the receiver's advertised window is smaller than cwnd       the connection. The bu er would typically be empty, and
+on the sender, the connection is receive window-limited (con-      would, during recovery, hold one congestion window's worth
+trolled by the receiver), rather than congestion window-           of data plus a limited amount of new data sent to maintain
+limited (controlled by the sender using feedback from the          the Self-clock.
+network).                                                              The same e ect can be obtained simply by con guring
+    A small receive window may be con gured as an inten-           the receive bu er size to be the operating system's maximum
+tional limit by interactive applications, such as telnet, to       socket bu er size, which   our auto-tuning TCP implementa-
+prevent large bu ering delays (ie. a ^C may not take e ect         tion does by default2 . In addition, if an application manu-
+until many pages of queued text have scrolled by). However
+most applications, including WWW and FTP, are better                   1 One rule of thumb in hand-tuning send bu er sizes is to choose
+served by the high throughput that large bu ers o er.              a bu er size that is twice the bandwidth-delay product for the path
+                                                                   of that connection. The doubling of the bandwidth-delay product
+                                                                   provides SACK-based TCPs with one window's worth of data for the
+1.3 Send Socket Bu er Background                                   round trip in which the loss was su ered, and another window's worth
+                                                                   of unsent data to be sent during recovery to keep the Self-clock of
+In contrast to the receive bu er, the sender's socket bu er        acknowledgements owing [MM96].
+holds data that the application has passed to TCP until the            2 Using large windows to obtain high performance is only possible
+receiver has acknowledged receipt of the data. It is nearly        if the Congestion Avoidance algorithm of the TCP is well behaved.
+always full for applications with much data to send, and is        SACK-based TCPs are well behaved because they treat burst losses
+                                                                   as single congestion events, so they are not penalized with a time-
+nearly always empty for interactive applications.                  out when the bottleneck queue over ows [FF96, MM96]. Poor per-
+                                                                   formance of congestion window-limited connections was observed by
+ally sets the receive bu er or send bu er size with setsock-
+opt(), auto-tuning is turned o for that connection, allowing         kbytes
+
+low-latency applications like telnet to prevent large queues                                                                 cwnd
+
+from forming in the receive bu er. Immediately before con-             700.00                                                sb_net_target
+
+nection establishment, auto-tuned connections choose the               650.00
+smallest window scale that is large enough to support the
+maximum receive socket bu er size, since the window scale
+                                                                       600.00
+
+
+can not be changed after the connection has been estab-                550.00
+
+lished [RFC1323].                                                      500.00
+    It is important to note that in BSD-based systems, the
+bu er size is only a limit on the amount of space that can
+                                                                       450.00
+
+
+be allocated for that connection, not a preallocated block of          400.00
+
+space.                                                                 350.00
+
+                                                                       300.00
+2.2 Adjusting the Send Socket Bu er                                    250.00
+
+The send socket bu er is determined by three algorithms.
+The rst determines a target bu er size based on network
+                                                                       200.00
+
+
+conditions. The second attempts to balance memory us-                  150.00
+
+age, while the third asserts a hard limit to prevent excessive         100.00
+
+memory usage.
+   Our implementation makes use of some existing kernel
+                                                                        50.00
+
+
+variables and adds some new ones. Information on the vari-               0.00
+
+ables used in our implementation appears below.
+                                                                                                                                             sec
+                                                                                0.00   10.00    20.00    30.00     40.00
+
+
+NMBCLUSTERS An existing kernel constant (with                                    Figure 1: sb net target and cwnd over time
+      global scope) that speci es the maximum number of
+      mbuf clusters in the system.
+AUTO SND THRESH A new kernel constant (with                          [RFC2001, Jac88]. When equilibrium is reached during Con-
+      global scope) that limits the fraction of NMBCLUS-             gestion Avoidance, there is a factor of two between the mini-
+      TERS that may be dedicated to send socket bu ers.              mum and maximum values of cwnd. Therefore, auto-tuning
+      This is NMBCLUSTERS/2 in our implementation.                   TCP doesn't decrease sb net target until cwnd falls below
+                                                                     sb net target=4,3 to reduce the apping of sb net target dur-
+cwnd An existing TCP variable (for a single connection)              ing equilibrium .
+      that estimates the available bandwidth-delay product              The operation of sb net target is illustrated in Figure 1.
+      to determine the appropriate amount of data to keep            The rough sawtooth pattern at the bottom is cwnd from
+      in ight.                                                       an actual connection. Above cwnd is sb net target, which
+                                                                     stays between 2  cwnd and 4  cwnd.
+sb net target A new TCP variable (for a single connec-
+      tion) that suggests a send socket bu er size by consid-        2.2.2 Fair Share of Memory
+      ering only cwnd.
+                                                                     Since Congestion Avoidance regulates the sharing of band-
+hiwat fair share A new kernel variable (with global                  width through a bottleneck, determining the bu er size of
+      scope) that speci es the fair share of memory that an          connections from cwnd should also regulate the memory us-
+      individual connection can use for its send socket bu er.       age of all connections through that bottleneck. But basing
+sb mem target A new TCP variable (for a single connec-               the send bu er sizes on cwnd is not sucient for balanc-
+      tion) that suggests a send socket bu er size by taking         ing memory usage, since concurrent connections may not
+      the minimum of sb net target and hiwat fair share.             share a bottleneck, but do share the same pool of (possibly
+                                                                     limited) memory4.
+                                                                         A mechanism inspired by the Max-Min Fair Share algo-
+2.2.1 Network-based target                                           rithm [MSZ96] was added to more strictly balance the mem-
+The sender uses the variable cwnd to estimate the ap-                ory usage of each connection. hiwat fair share represents
+propriate congestion window size. In our implementation,             the amount of memory that each connection is entitled to
+sb net target represents the desired send bu er size when            use. Small connections (sb net target < hiwat fair share)
+considering the value of cwnd, but not considering mem-              contribute the memory they don't use to the \shared pool",
+ory constraints. Following the 2  bandwidth  delay rule of         which is divided up equally among all connections that de-
+thumb described in footnote 1, (and keeping in mind that             sire more than the fair share. The fair share is calculated in
+cwnd estimates the bandwidth-delay product), auto-tuning             the tcp slowtimo() routine twice per second, which should
+TCP will increase sb net target if cwnd grows larger than               3 It is not known if the apping of sb net target would cause per-
+sb net target=2.                                                     formance problems, but it seems wise to limit small, periodic uctu-
+    In the Congestion Avoidance phase, cwnd increases                ations until more is known.
+                                                                        4 The problem of balancing memory usage of connections also
+linearly until a loss is detected, then it is cut in half            presents itself for hosts which are not attempting to auto-tune, but
+others [VS94, MTW98] when a bug in TCP caused Congestion Avoid-      simply have very large numbers of connections open (e.g. large web
+ance to open the window too aggressively. TCPs without this bug do   servers). As mentioned earlier, BSD-based systems use the bu er
+not su er severe performance degradation when they are congestion    size as a limit, not as an allocation, so systems that are manually
+window-limited.                                                      tuned for performance can become overcommitted if a large number
+                                                                     of connections are in use simultaneously.
+be low enough frequency to reduce the overhead caused by                                                           NetBSD
+
+traversal of the connection list, but fast enough to maintain                                                     Auto-tuned
+                                                                                                                   Sender
+
+general fairness. Appendix A contains the detailed calcula-
+tion of hiwat fair share.
+    Each time hiwat fair share is calculated, and each time
+sb net target changes, sb mem target is updated to indicate
+                                                                                                               100Mbps FDDI ring
+
+
+the intended value of the send socket bu er size.
+  sb mem target = min(sb net target;hiwat fair share)                              Router                                          Workstation
+                                                                                                                                     Router
+                                                                                             ATM MAN link
+
+    sb mem target holds the intended bu er size, even if the                                 40Mbps rate-shaped
+                                                                                             1 ms delay
+
+size cannot be attained immediately. If sb mem target in-                                                                                        10Mbps ethernet
+
+dicates an increase in the send bu er size, the bu er is in-
+                                                                                    Router
+
+
+creased immediately. On the other hand, if sb mem target                                                                                                local
+
+indicates a decrease in the send bu er size, the bu er is re-                                  ATM WAN cloud                                         DEC Alpha
+
+
+duced in size as data is removed from the bu er (i.e. as the
+                                                                                               155Mbps                                                Receiver
+                                                                                               ~66 ms delay
+
+data is acknowledged by the receiver) until the target is met.
+                                                                                   Router
+
+2.2.3 Memory Threshold
+Even though memory usage is regulated by the algorithm
+above, it seems important to include a mechanism to limit
+                                                                                100Mbps FDDI ring
+
+
+
+the amount of system memory used by TCP since the au-
+thors are not aware of any operating system that is reliably                         remote
+
+well-behaved under mbuf exhaustion. Exhaustion could oc-                           DEC Alpha
+
+
+cur if a large number of mbuf clusters are in use by other
+                                                                                    Receiver
+
+
+
+protocols, or in the case of unexpected conditions. There-                                       Figure 2: Test Topology
+fore, a threshold has been added so that bu er sizes are
+further restricted when memory is severely limited.
+    On the sender side a single thresh-                                  Events included entering or exiting recovery, triggering a
+old, AUTO SND THRESH , a ects the send bu er size5 .                     retransmit timeout, or changing sb net target. The kernel
+If the number of mbuf clusters in use system-wide exceeds                log le was read periodically by a user-level process using
+AUTO SND THRESH , then auto-tuned send bu ers are                        NetBSD's kvm kernel memory interface.
+reduced as acknowledged data is removed from them, re-                       The receivers were DEC Alphas running Digital Unix
+gardless of the value of sb mem target.                                  4.0 with PSC SACK modi cations. The remote receiver,
+    Choosing the optimal value for AUTO SND THRESH                       which was used in all the tests, was a DEC 3000 Model 900
+requires additional research.                                            AXP workstation with 64MB of RAM located on the vBNS
+                                                                         Test Net at San Diego (see Figure 2, bottom left). Between
+3 Test Environment                                                       the sender and the remote receiver there was a site-internal
+                                                                         40Mbps bottleneck link and a minimum round-trip delay of
+The test environment involved a FDDI-attached sender PC                  68ms, resulting in a bandwidth-delay product of 340kB.
+in Pittsburgh running NetBSD 1.2 (see Figure 2, top).                        The local receiver was a DEC Alphastation 200 4/166
+While it had 64MB of RAM to allow many concurrent pro-                   with 96MB of RAM located in Pittsburgh (see Figure 2, bot-
+cesses to run, the amount of memory available for network                tom right). It was connected to the same FDDI ring as the
+bu ers was intentionally limited in some tests. The NetBSD               sender via a 10Mbps private ethernet through a workstation
+sender kernels for the tests in Sections 4.1 and 4.3 were                router. The path delay was approximately 1ms, resulting in
+compiled with NMBCLUSTERS of 4MB, allowing a total                       a bandwidth-delay product of 1.25kB.
+of 4MB of mbuf clusters to be used for all network connec-                   Since pMTU discovery was not available for NetBSD 1.2,
+tions, and 2MB to be used for send socket bu ers. The test               the MTUs were con gured by hand with static routes on the
+in Section 4.2 used a kernel compiled with NMBCLUSTERS                   end hosts to be 4352 bytes for the remote connection, and
+of 2MB, allowing 2MB of mbuf clusters for all connections,               1480 bytes for the local connection.
+and limiting the total memory used by send socket bu ers                     Since the receivers were not modi ed for auto-tuning,
+to only 1MB.                                                             their receive socket bu ers were set to 1MB by the re-
+    The kernel was modi ed to include PSC SACK and the                   ceiving application. The connections were, therefore, not
+auto-tuning implementation described in Section 2. In ad-                receive window-limited, and simulated the behavior of an
+dition to the auto-tuning code, kernel monitoring was added              auto-tuning receiver.
+to be able to examine the internal e ects of auto-tuning.
+    The kernel monitor logged TCP connection variables to                4 Auto-tuning Tests
+a global table upon encountering events in the TCP stack6 .
+   5 We make a slight approximation here. The thresholds are based       For all of the tests below, a modi ed version of
+on NMBCLUSTERS , a rigid upper bound on the number of 2048               nettest [Cra92] was used to perform data transfers. The
+byte mbuf clusters. Additional network memory is available from          modi cations involved stripping out all but basic functional-
+128-byte mbufs, which do not have a rigid upper bound. Future work       ity for unidirectional transfers, and customizing the output.
+may re ne how upper bounds on memory are determined.
+   6 It was decided to log variables upon events rather than periodi-    Concurrent transfers were coordinated by a parent process
+cally in order to pinpoint important events, and to reduce the size of   that managed the data-transfer child processes, the kernel
+the data les.                                                            monitoring process, and the archiving of data to a remote
+tape archiver. In order to separate the time required to
+fork a process from the transfer time, all the data-transfer
+processes were started in a sleep-state ahead of time, await-
+ing a \START" signal from the parent. The parent would
+then send a \START" signal to the appropriate number of
+processes, which would open the data transfer TCP connec-
+tions immediately. When all running children signaled to
+the parent that they were nished, the kernel monitor data
+from the run was archived, then the next set of concurrent      Mbps
+
+transfers was set in motion with a \START" signal from the         42.00                                                            Auto
+
+parent.                                                            40.00
+                                                                                                                                    Hiperf
+
+    Performance was recorded on the receiver-side, since the
+                                                                                                                                    Default
+                                                                   38.00
+
+sender processes believed they were nished as soon as the          36.00
+
+last data was placed in the (potentially large) send socket        34.00
+
+bu er.                                                             32.00
+
+    The transfer size was 100MB per connection to the re-          30.00
+
+mote receiver, and 25MB per connection to the local re-            28.00
+
+ceiver, re ecting the 4:1 ratio of bandwidths of the two           26.00
+
+paths.                                                             24.00
+
+    On the DEC Alpha receivers, the maximum limit of mbuf          22.00
+
+clusters is an auto-sizing number. Since the receivers had         20.00
+
+sucient RAM, the operating system allowed the maximum             18.00
+
+mbuf cluster limit to be large enough that it did not impose       16.00
+
+a limit on the transfer speeds.                                    14.00
+
+    Each TCP connection was one of three types:                    12.00
+                                                                   10.00
+
+default The default connection type used the NetBSD 1.2             8.00
+
+      static default socket bu er size of 16kB.                     6.00
+                                                                    4.00
+
+hiperf The hiperf connection type was hand-tuned for per-           2.00
+
+      formance to have a static socket bu er size of 400kB,         0.00                                                               conns
+
+      which was adequate for connections to the remote re-                 0.00      5.00   10.00   15.00   20.00   25.00   30.00
+
+      ceiver. It is overbu ered for local connections.
+                                                                              Figure 3: Aggregate Bandwidth comparison
+auto Auto-tuned connections used dynamically adjusted
+      socket bu er sizes according to the implementation de-    Mbytes
+      scribed in Section 2.                                                                                                         Auto
+                                                                    4.00                                                            Hiperf
+    Concurrent connections were all of the same type. Auto-         3.80                                                            Default
+
+tuned bu ers were limited from growing larger than the ker-         3.60
+nel's maximum socket bu er size, which was set to 1MB on            3.40
+the sender.                                                         3.20
+                                                                    3.00
+
+4.1 Basic Functionality                                             2.80
+                                                                    2.60
+The Basic Functionality test involved concurrent data trans-        2.40
+
+fers between the sender and the remote receiver.                    2.20
+
+    In Figure 3, the aggregate bandwidth obtained by each           2.00
+
+set of connections is graphed. Only one type of connec-             1.80
+
+tion was run at a time to more easily examine the perfor-           1.60
+
+mance and memory usage for each connection type. For in-            1.40
+
+stance, rst a single auto-tuning connection was run, and its        1.20
+
+bandwidth was recorded. Next two auto-tuning connections            1.00
+
+were run simultaneously, and their aggregate bandwidth was          0.80
+
+recorded.                                                           0.60
+
+    From the gure, it can be seen that the default tuning           0.40
+
+underutilizes the link when less than 22 concurrent connec-         0.20
+
+tions are running. The send socket bu ers of the connections        0.00
+                                                                                                                                       conns
+
+were too small, limiting the rate of the transfers.                        0.00      5.00   10.00   15.00   20.00   25.00   30.00
+
+    On the other hand, the hiperf hand-tuned connections
+get full performance because their socket bu ers were con-                        Figure 4: Peak usage of network memory
+  gured to be large enough not to limit the transfer rate.
+As more connections were added, less send bu er space per
+connection was actually required due to the sharing of the
+link bandwidth, but since the sending application processes
+still had data to send, they lled the 400kB send bu ers
+needlessly. Figure 4 illustrates memory usage for each type
+of connection.
+                                                                                      As the number of connections was increased, the hiperf
+                                                                                  sender began to run out of network memory, causing its be-
+                                                                                  havior to degrade until the system nally crashed. Figure 5
+                                                                                  shows the system memory being exhausted during the hiperf
+                                                                                  test with 12 concurrent connections. In Figure 6, it can be
+                                                                                  seen that around 220 seconds into the test all 12 connections
+                                                                                  stop sending data until two of the connections abort, freeing
+Mbytes                                                                            memory for the other connections to complete.
+                                                                                      As the behavior of the system degraded in progressive
+    4.00
+                                                                                  hiperf tests, data became unavailable and is not shown in
+    3.80
+                                                                                  the graphs. The same degradation occurred with default-
+    3.60
+                                                                                  tuned connections when more than 26 of them were running
+    3.40
+                                                                                  concurrently.
+    3.20
+                                                                                      The auto-tuned connections were able to achieve the per-
+                                                                                  formance of the hand-tuned hiperf connections by increasing
+    3.00
+
+
+                                                                                  the size of the send socket bu ers when there were few con-
+    2.80
+
+
+                                                                                  nections, but decreased the send bu er sizes as connections
+    2.60
+
+
+                                                                                  were added. Therefore maximum bandwidth was able to be
+    2.40
+
+
+                                                                                  achieved across a much broader    number of connections than
+    2.20
+    2.00
+    1.80                                                                          either statically-tuned type7 . In fact, the auto-tuned sender
+    1.60                                                                          was able to support twice as many connections as the sender
+    1.40                                                                          that was hand-tuned for high performance.
+    1.20
+    1.00
+                                                                                  4.2 Overall Fairness of Multiple Connections under
+    0.80
+    0.60
+                                                                                         Memory-Limited Conditions
+    0.40                                                                          The authors hypothesized that auto-tuning would exhibit
+    0.20                                                                          more fairness than hiperf tuning, because some small num-
+    0.00                                                                          ber of hiperf connections were expected to seize all of the
+           0.00   100.00    200.00     300.00      400.00      500.00
+                                                                            sec
+                                                                                  available memory, preventing other connections from using
+                                                                                  any. In order to test the fairness hypothesis, we ran several
+Figure 5: Network memory usage vs. time for 12 concurrent                         sets of experiments where the amount of available system
+hiperf connections                                                                memory was quite low in comparison to the hiperf bu er
+                                                                                  tuning. (Speci cally, the total network memory available
+                                                                                  was 1MB, allowing only two of the 400kB hiperf tuned con-
+                                                                                  nections to exist without exhausting memory).
+Mbytes
+  100.00
+                                                                                      In the course of running the experiments, we searched
+                                                                        conn1
+   95.00                                                                conn2
+   90.00                                                                conn3     for evidence of unfairness in the hiperf connections, but only
+   85.00
+                                                                        conn4
+                                                                                  saw fair sharing of bandwidth among parallel connections.
+                                                                                  Thus, we conclude that although there is no explicit mech-
+                                                                        conn5
+   80.00                                                                conn6
+   75.00                                                                conn7     anism for enforcing fairness among hiperf connections, par-
+   70.00
+                                                                        conn8
+                                                                                  allel hiperf connections appear to achieve fairness.
+   65.00
+                                                                        conn9
+                                                                                      While the authors were not able to nd proof that auto-
+                                                                                  tuning enhances fairness among concurrent connections, it
+                                                                        conn10
+   60.00                                                                conn11
+   55.00                                                                conn12    is worth pointing out that auto-tuning still exhibits a major
+   50.00                                                                          advantage over hiperf tuning. The hiperf tuned connections
+   45.00                                                                          caused the system to become unstable and crash with a small
+   40.00                                                                          number of connections. The auto-tuned connections, on the
+   35.00                                                                          other hand, were able to run fairly and stably up to large
+   30.00                                                                          numbers of connections.
+   25.00
+   20.00
+   15.00
+                                                                                  4.3 Diverse Concurrent Connections
+   10.00                                                                          In the Diverse Concurrent Connections test, concurrent data
+    5.00                                                                          transfers were run from the sender to both the remote re-
+    0.00                                                                          ceiver and the local receiver. The bandwidth-delay product
+                                                                            sec   of the two paths was vastly di erent: 340kB to the remote
+           0.00   100.00   200.00    300.00     400.00      500.00
+                                                                                  receiver, and 1.25kB locally.
+                                                                                      Figure 7 shows the aggregate bandwidth on each path.
+Figure 6: Relative sequence number vs. time for 12 concur-                        The x axis represents the number of connections concur-
+rent hiperf connections                                                           rently transferring data to each receiver. For each type of
+                                                                                     7 It is believed that an underbu ered bottleneck router is responsi-
+                                                                                  ble for the reduced performance seen at the left of Figure 3. As more
+                                                                                  connections are added, each requires less bu er space in the router's
+                                                                                  queue. Statistically, the connections don't all require the bu er space
+                                                                                  at the exact same time, so less total bu er space is needed at the
+                                                                                  router as more connections use the same total bandwidth.
+Mbps                                                                           Mbytes
+                                                         Auto - SDSC                                                                          Auto
+  32.00                                                                            3.60
+                                                         Hiperf - SDSC                                                                        Hiperf
+  30.00                                                  Default - SDSC            3.40                                                       Default
+                                                         Auto - local
+                                                                                   3.20
+  28.00                                                  Hiperf - local
+                                                         Default - local           3.00
+  26.00
+                                                                                   2.80
+  24.00
+                                                                                   2.60
+  22.00                                                                            2.40
+  20.00                                                                            2.20
+
+  18.00                                                                            2.00
+
+                                                                                   1.80
+  16.00
+                                                                                   1.60
+  14.00
+                                                                                   1.40
+  12.00
+                                                                                   1.20
+  10.00
+                                                                                   1.00
+   8.00                                                                            0.80
+
+   6.00                                                                            0.60
+
+   4.00                                                                            0.40
+
+                                                                                   0.20
+   2.00
+                                                                                   0.00
+                                                                       conns                                                                     conns
+                    5.00          10.00          15.00                                      5.00    10.00    15.00   20.00    25.00   30.00
+
+
+
+          Figure 7: Aggregate Bandwidth over each path                         Figure 8: Peak usage of network memory for connections
+ The x axis represents the number of connections to each receiver.             over two paths
+ The three lines around 9.3 Mbps represent connections to the local               The x axis represents the total number of connections to both
+receiver. The remaining three lines that achieve more than 10 Mbps                                           receivers
+            represent connections to the remote receiver.
+                                                                               connection is not controlled by the congestion window. For
+tuning, the same number of connections were opened simul-                      connections that are receive window-limited, send window-
+taneously to the local receiver and to the remote receiver.                    limited, or application-limited, cwnd may grow without
+The aggregate bandwidth of the connections on each path                        bound, needlessly expanding the automatically-sizing send
+are graphed individually.                                                      bu ers, wasting memory.
+    In the default case, the 16kB send bu ers were large                           A speci c example is an interactive application such as
+enough to saturate the ethernet of the local path, while at                    telnet. If a large le is displayed over an auto-tuned telnet
+the same time, they caused the link to the remote receiver                     connection, and the user types ^C to interrupt the connec-
+to be underutilized because of the longer round trip time. In                  tion, it may take a while to empty the large bu ers. The
+Figure 8, it can be seen that the maximum amount of net-                       same behavior also exists without auto-tuning if a system
+work memory used in the default tests increased gradually                      administrator manually con gures the system to use large
+as more connections were active.                                               bu ers. In both cases, the application can resolve the situ-
+    Consider now the hiperf case. The 400kB send bu ers are                    ation by setting the socket bu er sizes to a small size with
+overkill for the local ethernet, which can easily be saturated                 setsockopt().
+(see Figure 7). However, the local connections waste mem-                          Another concern that requires further study is that al-
+ory that could be used for the remote connections, which                       lowing very large windows might cause unexpected behav-
+get only about 27Mbps. But, as can be seen from Figure 8,                      iors. One example might be slow control-system response
+memory is quickly used up needlessly until the operating                       due to long queues of packets in network drivers or interface
+system crashed.                                                                cards.
+    Auto-tuning, on the other hand, gets improved perfor-                          A nal point that should be made is that all the
+mance to the remote receiver, while still saturating the local                 tests were performed with an auto-tuning NetBSD 1.2
+ethernet, because memory not needed by local connections                       sender. Some aspects of auto-tuning are socket layer
+is dedicated to the high bandwidth*delay connections. As                       implementation-dependent and may behave di erently when
+can be seen from Figure 8, not enough memory is available                      ported to other operating systems.
+to achieve the full 40Mbps, since AUTO SND THRESH
+is only 2MB, but the available memory is better utilized to                    6 Conclusion
+obtain over 30Mbps, while allowing many more concurrent
+connections to be used.                                                        As network users require TCP to operate across an increas-
+    As mentioned in footnote 7, the bottleneck router is un-                   ingly wide range of network types, practicality demands that
+derbu ered, causing reduced performance at small numbers                       TCP itself must be able to adapt the resource utilization of
+of connections.                                                                individual connections to the conditions of the network path
+                                                                               and should be able to prevent some connections from being
+5 Open Issues                                                                  starved for memory by other connections. We proposed a
+                                                                               method for the automatic tuning of socket bu ers to pro-
+Several minor problems still remain to be examined. The                        vide adaptability that is missing in current TCP implemen-
+ rst is that many TCPs allow cwnd to grow, even when the                       tations.
+    We presented an implementation of auto-tuning socket
+bu ers that is straightforward, requiring only about 140
+lines of code. The improved performance obtained by auto-
+tuning is coupled with more intelligent use of networking
+memory. Finally, we described tests demonstrating that
+our implementation is robust when memory is limited, and
+provides high performance without manual con guration.
+Clearly visible in the tests is one key bene t of auto-tuning
+over hand-tuning: resource exhaustion is avoided.
+    It is important to note that none of the elements of auto-
+tuning allows a user to \steal" more than their fair share of
+bandwidth. As described by Mathis [MSMO97], TCP tends
+to equalize the window (in packets) of all connections that
+share a bottleneck, and the addition of auto-tuning to TCP
+doesn't change that behavior.
+7 Acknowledgements
+The authors would like to thank Greg Miller, of the vBNS
+division of MCI, for coordinating our use of their resources
+for the tests in this paper. The authors would also like
+to thank Kevin Lahey, of NASA Ames, and kc cla y and
+Jambi Ganbar, of SDSC for setting up hosts to allow testing
+during development of auto-tuning. And nally, the authors
+would like to thank the National Science Foundation for the
+continued funding of our network research.
+A Detail of Memory-Balancing Algorithm
+hiwat fair share is determined twice per second as fol-
+lows. The size of the \shared pool" is controlled by the
+kernel constant AUTO SND THRESH , which is set to
+NMBCLUSTERS=2 in our implementation. Let s be the
+set of small connections (i.e. those connections for which
+sb net target < hiwat fair share) that are currently in ES-
+TABLISHED or CLOSE WAIT states [RFC793, Ste94]. Let
+M be the sum of sb net target for all connections in s. We
+denote the number of connections in set s as jsj. Let s be the
+set of ESTABLISHED or CLOSE WAIT connections not in
+s.
+    If M  AUTO SND THRESH , then too many small
+connections exist, and the memory must be divided equally
+among all connections.
+       hiwat fair share = AUTO SND          THRESH
+                                      js [ sj
+    Note that on the next iteration, hiwat fair share is
+much smaller, causing some connections to move from s to
+s.
+    If M < AUTO SND THRESH , the portion of the
+pool that is left unused by the small connections is divided
+equally by the large connections.
+     hiwat fair share = AUTO SND jTHRESH            ,M
+                                         sj
+References                                                      [RFC2018] Matthew Mathis, Jamshid Mahdavi, Sally
+                                                                          Floyd, and Allyn Romanow. TCP Selective Ac-
+[Cra92] Nettest, 1992. Network performance analysis                       knowledgement options, Request for Comments
+           tool, Cray Research Inc.                                       2018, October 1996.
+[FF96]     Kevin Fall and Sally Floyd. Simulations-based        [SAC98] Experimental TCP selective acknow-
+           comparisons of tahoe, reno and SACK TCP.                       ledgment implementations, 1998. Obtain via:
+           Computer Communications Review, 26(3), July                    http://www.psc.edu/networking/tcp.html.
+           1996.
+                                                                [Ste94]   W. Richard Stevens. TCP/IP Illustrated, vol-
+[Jac88]    Van Jacobson. Congestion avoidance and con-                    ume 1. Addison-Wesley, Reading MA, 1994.
+           trol. Proceedings of ACM SIGCOMM '88, Au-
+           gust 1988.                                           [VS94]    Curtis Villamizar and Cheng Song. High perfor-
+                                                                          mance TCP in the ANSNET. ACM SIGCOMM
+[Mah96] Jamshid Mahdavi. Enabling high perfor-                            Computer Communication Review, 24(5), Octo-
+           mance data transfers on hosts: (notes for                      ber 1994.
+           users and system administrators), November
+           1996. Obtain via: http://www.psc.edu/net-            [Wel96] Von Welch. A user's guide to TCP windows,
+           working/perf tune.html.                                        1996.
+                                                                          Obtain via: http://www.ncsa.uiuc.edu/Peo-
+[MBKQ96] Marshall         Kirk      McKusick,          Keith              ple/vwelch/net perf/tcp windows.html.
+           Bostic, Michael J. Karels, and John S. Quarter-
+           man. The Design and Implementation of the 4.4        [WS95] Gary R. Wright and W. Richard Stevens.
+           BSD Operating System. Addison-Wesley, Read-                    TCP/IP Illustrated, volume 2. Addison-Wesley,
+           ing MA, 1996.                                                  Reading MA, 1995.
+[Min97] March 1997. Private conversation between Greg
+           Minshall and the authors.
+[MM96] Matthew Mathis and Jamshid Mahdavi. For-
+           ward Acknowledgment: Re ning TCP conges-
+           tion control. Proceedings of ACM SIGCOMM
+           '96, August 1996.
+[MSMO97] Matthew Mathis, Je rey Semke, Jamshid Mah-
+           davi, and Teunis Ott. The macroscopic behav-
+           ior of the TCP Congestion Avoidance algorithm.
+           Computer Communications Review, 27(3), July
+           1997.
+[MSZ96] Qingming Ma, Peter Steenkiste, and Hui Zhang.
+           Routing high-bandwidth trac in max-min fair
+           share networks. Proceedings of ACM SIG-
+           COMM '96, August 1996.
+[MTW98] Gregory J. Miller, Kevin Thompson, and Rick
+           Wilder. Performance measurement on the
+           vBNS. In Interop'98 Engineering Conference,
+           1998.
+[Net96] NetBSD 1.2 operating system, 1996. Based
+           upon 4.4BSD Lite, it is the result of a collective
+           volunteer e ort. See http://www.netbsd.org.
+[RFC793] J. Postel. Transmission control protocol, Re-
+           quest for Comments 793, September 1981.
+[RFC1191] Je rey Mogul and Steve Deering. Path MTU
+           discovery, Request for Comments 1191, October
+           1991.
+[RFC1323] Van Jacobson, Robert Braden, and Dave Bor-
+           man. TCP extensions for high performance, Re-
+           quest for Comments 1323, May 1992.
+[RFC2001] W. Richard Stevens. TCP slow start, congestion
+           avoidance, fast retransmit, and fast recovery al-
+           gorithms, Request for Comments 2001, March
+           1996.
+

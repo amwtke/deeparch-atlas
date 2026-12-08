@@ -1,0 +1,29 @@
+https://cdn.kernel.org/pub/linux/kernel/Historic/v0.98/linux-0.98.tar.gz#net/kern_sock.h
+
+抓取日期：2026-12-07
+----
+/*
+ * internel representation of a socket. not all the fields are used by
+ * all configurations:
+ *
+ *		server			client
+ * conn		client connected to	server connected to
+ * iconn	list of clients		-unused-
+ *		 awaiting connections
+ * wait		sleep for clients,	sleep for connection,
+ *		sleep for i/o		sleep for i/o
+ */
+struct socket {
+	short type;			/* SOCK_STREAM, ... */
+	socket_state state;
+	long flags;
+	struct proto_ops *ops;		/* protocols do most everything */
+	void *data;			/* protocol data */
+	struct socket *conn;		/* server socket connected to */
+	struct socket *iconn;		/* incomplete client connections */
+	struct socket *next;
+	struct wait_queue **wait;	/* ptr to place to wait on */
+	void *dummy;
+};
+
+struct proto_ops {

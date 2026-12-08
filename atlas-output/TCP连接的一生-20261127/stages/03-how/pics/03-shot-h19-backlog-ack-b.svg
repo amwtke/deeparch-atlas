@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1013" font-family="JetBrains Mono, Consolas, monospace" font-size="14">
+  <rect width="1200" height="1013" fill="#0a0c10"/>
+  <rect x="8" y="8" width="1184" height="997" rx="10" fill="#0d1117" stroke="#30363d"/>
+  <path d="M8,42 L1192,42" stroke="#30363d"/>
+  <circle cx="30" cy="25" r="6" fill="#ff5f56"/><circle cx="50" cy="25" r="6" fill="#ffbd2e"/><circle cx="70" cy="25" r="6" fill="#27c93f"/>
+  <text x="600.0" y="30" text-anchor="middle" fill="#8892a0" font-size="13">Lima 虚拟机 tcp-lab · Ubuntu 26.04 · Linux 7.0.0-38 · root · H19-backlog-ack(2/3)</text>
+  <text x="28" y="64" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 跟踪脚本 h19-backlog-ack.bt 的输出。编号是&quot;第几个字节&quot;。调用栈里 bpf_ 开头的几行是跟踪工具自己的，去掉了；函数名后面的偏移也去掉了</text>
+  <text x="28" y="85" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">bpftrace -q h19-backlog-ack.bt | grep -v bpf_ | sed -E &#x27;s/\+[0-9]+$//&#x27; | uniq</tspan></text>
+  <text x="28" y="106" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">---- 跟住的第 1 个包 ----</text>
+  <text x="28" y="127" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[软中断里] 包到了，程序正占着记录，包被记进待办。这个包带的是第 101361 到第 126448 个字节；此刻记录里记的&quot;已收到&quot;是 101360 个字节</text>
+  <text x="28" y="148" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[程序自己的时间里：放开记录那一步] 过了 3 微秒，待办里的这个包被处理了。&quot;已收到&quot;变成 126448 个字节</text>
+  <text x="28" y="169" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[程序自己的时间里：后面一次 read 把数据拷走之后] 过了 15 微秒，发出确认，确认号 = 已收到 126448 个字节(包含这个包)。这时程序读走了 2000</text>
+  <text x="28" y="190" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">0 个字节</text>
+  <text x="28" y="211" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">发这个确认的函数 tcp_send_ack，是谁一层层调下来的(从下往上读)：</text>
+  <text x="28" y="232" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">        tcp_send_ack</text>
+  <text x="28" y="253" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">        __tcp_cleanup_rbuf</text>
+  <text x="28" y="274" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">        tcp_cleanup_rbuf</text>
+  <text x="28" y="295" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">        tcp_recvmsg_locked</text>
+  <text x="28" y="316" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">        tcp_recvmsg</text>
+  <text x="28" y="337" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">        inet_recvmsg</text>
+  <text x="28" y="358" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">        sock_recvmsg</text>
+  <text x="28" y="379" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">        __sys_recvfrom</text>
+  <text x="28" y="400" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">        __arm64_sys_recvfrom</text>
+  <text x="28" y="421" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">        invoke_syscall.constprop.0</text>
+  <text x="28" y="442" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">        el0_svc_common.constprop.0</text>
+  <text x="28" y="463" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">        do_el0_svc</text>
+  <text x="28" y="484" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">        el0_svc</text>
+  <text x="28" y="505" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">---- 跟住的第 2 个包 ----</text>
+  <text x="28" y="526" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[软中断里] 包到了，程序正占着记录，包被记进待办。这个包带的是第 346097 到第 377328 个字节；此刻记录里记的&quot;已收到&quot;是 346096 个字节</text>
+  <text x="28" y="547" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[程序自己的时间里：放开记录那一步] 过了 1 微秒，待办里的这个包被处理了。&quot;已收到&quot;变成 377328 个字节</text>
+  <text x="28" y="568" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[程序自己的时间里：后面一次 read 把数据拷走之后] 过了 40 微秒，发出确认，确认号 = 已收到 377328 个字节(包含这个包)。这时程序读走了 2718</text>
+  <text x="28" y="589" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">88 个字节</text>
+  <text x="28" y="610" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">---- 跟住的第 3 个包 ----</text>
+  <text x="28" y="631" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[软中断里] 包到了，程序正占着记录，包被记进待办。这个包带的是第 377329 到第 442488 个字节；此刻记录里记的&quot;已收到&quot;是 377328 个字节</text>
+  <text x="28" y="652" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[程序自己的时间里：放开记录那一步] 过了 1 微秒，待办里的这个包被处理了。&quot;已收到&quot;变成 471536 个字节</text>
+  <text x="28" y="673" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[程序自己的时间里：后面一次 read 把数据拷走之后] 过了 4 微秒，发出确认，确认号 = 已收到 471536 个字节(包含这个包)。这时程序读走了 38732</text>
+  <text x="28" y="694" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">8 个字节</text>
+  <text x="28" y="715" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">---- 汇总 ----</text>
+  <text x="28" y="736" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">记进待办的包：421 个(都是在软中断里记的：421 个)，其中带数据的 420 个</text>
+  <text x="28" y="757" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">这 421 个里，软中断正好插在接收程序自己的系统调用中间跑的：421 个；在别的 CPU 上、别的任务中间跑的：0 个</text>
+  <text x="28" y="778" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">带数据的这些，记进待办的那一刻，数据已经算进&quot;已收到&quot;的：0 个</text>
+  <text x="28" y="799" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">跟住了其中 291 个，等到被处理的有 291 个：软中断里处理的 0 个；程序放开记录那一步处理的 291 个；程序别的地方 0 个</text>
+  <text x="28" y="820" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">  从记进待办到被处理，隔了多久(微秒)：最短 0，平均 0，最长 5</text>
+  <text x="28" y="841" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">这些包，包含它的那个确认是在哪里发出的：软中断里 0 次；程序放开记录那一步 0 次；程序后面的 read 把数据拷走之后 291 次；别的地方 0 次</text>
+  <text x="28" y="862" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">  从记进待办到这个确认发出，隔了多久(微秒)：最短 2，平均 12，最长 40</text>
+  <text x="28" y="883" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">包还在待办里没处理的时候，这条连接发出过确认 0 次，确认号都不包含待办里的包</text>
+  <text x="28" y="904" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">整条连接一共发出确认 506 次：包到的时候在软中断里当场发的 4 次；程序放开记录那一步 0 次；程序的 read 把数据拷走之后 502 次；别的地方 0 </text>
+  <text x="28" y="925" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">次</text>
+  <text x="28" y="946" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">这 506 次确认里，确认号超过&quot;程序已经读走的字节数&quot;的(也就是确认了程序还没读的数据)：339 次</text>
+  <text x="600.0" y="991" text-anchor="middle" fill="#5c6675" font-size="11">实跑留档 2026-12-06 · 日志原文 src/logs/H19-backlog-ack.log(第 2/3 张) · 图中每一行都逐字取自日志</text>
+</svg>

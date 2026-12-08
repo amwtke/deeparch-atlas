@@ -1,0 +1,53 @@
+https://git.kernel.org/pub/scm/linux/kernel/git/history/history.git/tree/net/inet/tcp.c?id=4bd143ce5cbc9506102ca352a32d9fc0d4e9e3a6
+
+抓取日期：2026-12-07
+----
+
+/*
+ * This routine probes a zero window.  It makes a copy of the first
+ * packet in the write queue, but with just one byte of data.
+ */
+void
+tcp_send_probe0(struct sock *sk)
+{
+  unsigned char *raw;
+  struct iphdr *iph;
+  struct sk_buff *skb2, *skb;
+  int len, hlen, data;
+  struct tcphdr *t1;
+  struct device *dev;
+
+  if (sk->zapped)
+	return;	/* Afer a valid reset we can send no more */
+
+  if (sk -> state != TCP_ESTABLISHED && sk->state != TCP_CLOSE_WAIT &&
+      sk -> state != TCP_FIN_WAIT1 && sk->state != TCP_FIN_WAIT2)
+  	return;
+
+  skb = sk->wfront;
+  if (skb == NULL)
+        return;
+
+  dev = skb->dev;
+  /* I know this can't happen but as it does.. */
+  if(dev==NULL)
+    {
+      printk("tcp_send_probe0: NULL device bug!\n");
+      return;
+    }
+  IS_SKB(skb);
+
+  raw = skb->data;
+  iph = (struct iphdr *) (raw + dev->hard_header_len);
+
+  hlen = (iph->ihl * sizeof(unsigned long)) + dev->hard_header_len;
+  data = skb->len - hlen - sizeof(struct tcphdr);
+  len = hlen + sizeof(struct tcphdr) + (data ? 1 : 0);
+ 	
+  /* Allocate buffer. */
+  if ((skb2 = alloc_skb(sizeof(struct sk_buff) + len,GFP_KERNEL)) == NULL) {
+/*    printk("alloc failed raw %x th %x hlen %d data %d len %d\n",
+	   raw, skb->h.th, hlen, data, len); */
+    reset_timer (sk, TIME_PROBE0, 10);  /* try again real soon */
+    return;
+  }

@@ -1,0 +1,26 @@
+https://github.com/torvalds/linux/commit/51b0bdedb8e784d0d969a6b77151911130812400
+
+抓取日期：2026-12-07
+----
+commit 51b0bdedb8e784d0d969a6b77151911130812400
+Author:     Stephen Hemminger <shemminger@osdl.org>
+AuthorDate: Thu Jun 23 20:14:40 2005 -0700
+Commit:     David S. Miller <davem@davemloft.net>
+CommitDate: Thu Jun 23 20:14:40 2005 -0700
+
+    [NET]: Separate two usages of netdev_max_backlog.
+    
+    Separate out the two uses of netdev_max_backlog. One controls the
+    upper bound on packets processed per softirq, the new name for this is
+    netdev_budget; the other controls the limit on packets queued via
+    netif_rx.
+    
+    Increase the max_backlog default to account for faster processors.
+    
+    Signed-off-by: Stephen Hemminger <shemminger@osdl.org>
+    Signed-off-by: David S. Miller <davem@davemloft.net>
+
+ include/linux/sysctl.h     | 1 +
+ net/core/dev.c             | 6 +++---
+ net/core/sysctl_net_core.c | 9 +++++++++
+ 3 files changed, 13 insertions(+), 3 deletions(-)

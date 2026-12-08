@@ -1,0 +1,95 @@
+https://github.com/torvalds/linux/commit/304a16180fb6d2b153b45f6fbbcec1fa814496e5
+
+抓取日期：2026-12-07
+----
+/* ==== commit 304a16180fb6 (2.6.14) ==== */
+commit 304a16180fb6d2b153b45f6fbbcec1fa814496e5
+Author:     Arnaldo Carvalho de Melo <acme@ghostprotocols.net>
+AuthorDate: Tue Aug 9 19:59:20 2005 -0700
+Commit:     David S. Miller <davem@sunset.davemloft.net>
+CommitDate: Mon Aug 29 15:38:22 2005 -0700
+
+    [INET]: Move the TCP ehash functions to include/net/inet_hashtables.h
+    
+    To be shared with DCCP (and others), this is the start of a series of patches
+    that will expose the already generic TCP hash table routines.
+    
+    The few changes noticed when calling gcc -S before/after on a pentium4 were of
+    this type:
+    
+            movl    40(%esp), %edx
+            cmpl    %esi, 472(%edx)
+            je      .L168
+    -       pushl   $291
+    +       pushl   $272
+            pushl   $.LC0
+            pushl   $.LC1
+            pushl   $.LC2
+    
+    [acme@toy net-2.6.14]$ size net/ipv4/tcp_ipv4.before.o net/ipv4/tcp_ipv4.after.o
+       text    data     bss     dec     hex filename
+      17804     516     140   18460    481c net/ipv4/tcp_ipv4.before.o
+      17804     516     140   18460    481c net/ipv4/tcp_ipv4.after.o
+    
+    Holler if some weird architecture has issues with things like this 8)
+    
+    Signed-off-by: Arnaldo Carvalho de Melo <acme@ghostprotocols.net>
+    Signed-off-by: David S. Miller <davem@davemloft.net>
+
+ include/net/inet_hashtables.h | 40 ++++++++++++++++++++++++++++++++++++++++
+ net/ipv4/tcp_ipv4.c           | 28 +++++-----------------------
+ 2 files changed, 45 insertions(+), 23 deletions(-)
+
+/* ==== commit 77d8bf9c6208 (2.6.14) ==== */
+commit 77d8bf9c6208eb535f05718168ffcc476be0ca8c
+Author:     Arnaldo Carvalho de Melo <acme@ghostprotocols.net>
+AuthorDate: Tue Aug 9 20:00:51 2005 -0700
+Commit:     David S. Miller <davem@sunset.davemloft.net>
+CommitDate: Mon Aug 29 15:38:39 2005 -0700
+
+    [INET]: Move the TCP hashtable functions/structs to inet_hashtables.[ch]
+    
+    Signed-off-by: Arnaldo Carvalho de Melo <acme@ghostprotocols.net>
+    Signed-off-by: David S. Miller <davem@davemloft.net>
+
+ include/net/inet_common.h     |   5 +++
+ include/net/inet_hashtables.h | 122 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ include/net/tcp.h             | 120 ++-----------------------------------------------------------
+ net/ipv4/Makefile             |   2 +-
+ net/ipv4/inet_hashtables.c    |  51 ++++++++++++++++++++++++++
+ net/ipv4/tcp_ipv4.c           |  26 --------------
+ 6 files changed, 181 insertions(+), 145 deletions(-)
+
+/* ==== commit e48c414ee61f (2.6.14) ==== */
+commit e48c414ee61f4ac8d5cff2973e66a7cbc8a93aa5
+Author:     Arnaldo Carvalho de Melo <acme@ghostprotocols.net>
+AuthorDate: Tue Aug 9 20:09:46 2005 -0700
+Commit:     David S. Miller <davem@sunset.davemloft.net>
+CommitDate: Mon Aug 29 15:42:18 2005 -0700
+
+    [INET]: Generalise the TCP sock ID lookup routines
+    
+    And also some TIME_WAIT functions.
+    
+    [acme@toy net-2.6.14]$ grep built-in /tmp/before.size /tmp/after.size
+    /tmp/before.size: 282955   13122    9312  305389   4a8ed net/ipv4/built-in.o
+    /tmp/after.size:  281566   13122    9312  304000   4a380 net/ipv4/built-in.o
+    [acme@toy net-2.6.14]$
+    
+    I kept them still inlined, will uninline at some point to see what
+    would be the performance difference.
+    
+    Signed-off-by: Arnaldo Carvalho de Melo <acme@ghostprotocols.net>
+    Signed-off-by: David S. Miller <davem@davemloft.net>
+
+ include/net/inet_hashtables.h    | 77 +++++++++++++++++++++++++++++++++++++++++++++++++++----
+ include/net/inet_timewait_sock.h |  9 +++++++
+ include/net/sock.h               | 12 ++++-----
+ net/ipv4/Makefile                |  1 +
+ net/ipv4/inet_hashtables.c       |  2 ++
+ net/ipv4/inet_timewait_sock.c    | 83 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ net/ipv4/tcp_diag.c              |  8 +++---
+ net/ipv4/tcp_ipv4.c              | 83 ++++++------------------------------------------------------
+ net/ipv4/tcp_minisocks.c         | 78 +++-----------------------------------------------------
+ 9 files changed, 188 insertions(+), 165 deletions(-)
+

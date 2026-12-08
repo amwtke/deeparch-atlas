@@ -1,0 +1,20 @@
+https://git.kernel.org/pub/scm/linux/kernel/git/history/history.git/commit/?id=9a707a5aeccd676801a0ebce0d8e11b2c6f04634#net/ipv4/tcp_input.c
+
+抓取日期：2026-12-07
+----
+ * SIGCOMM '88, p. 328.
+ *
+ * FIXME: What happens when the congestion window gets larger
+ * than the maximum receiver window by some large factor
+ * Suppose the pipeline never looses packets for a long
+ * period of time, then traffic increases causing packet loss.
+ * The congestion window should be reduced, but what it should
+ * be reduced to is not clear, since 1/2 the old window may
+ * still be larger than the maximum sending rate we ever achieved.
+ */
+static void tcp_cong_avoid(struct tcp_opt *tp, u32 seq, u32 ack, u32 seq_rtt)
+{
+        if ((tp->snd_cwnd>>TCP_CWND_SHIFT) <= tp->snd_ssthresh) {
+                /* In "safe" area, increase. */
+                tp->snd_cwnd += (1 << TCP_CWND_SHIFT);
+	} else {

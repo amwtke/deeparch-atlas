@@ -1,0 +1,27 @@
+https://git.kernel.org/pub/scm/linux/kernel/git/tglx/history.git/commit/?id=1378a434dd1f719f5100aa6c5f923fbc085c680b
+
+抓取日期：2026-12-07
+----
+
+  /* This part is used for the timeout functions (timer.c). */
+  int				timeout;	/* What are we waiting for? */
+  struct timer_list		timer;
+
+  /* identd */
+  struct socket			*socket;
+};
+
+-- excerpt break --
+					 */
+		sk->num = protocol;
+		break;
+
+	default:
+		kfree_s((void *)sk, sizeof(*sk));
+		return(-ESOCKTNOSUPPORT);
+  }
+  sk->socket = sock;
+  sk->protocol = protocol;
+  sk->wmem_alloc = 0;
+  sk->rmem_alloc = 0;
+  sk->sndbuf = SK_WMEM_MAX;

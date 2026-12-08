@@ -1,0 +1,47 @@
+https://cdn.kernel.org/pub/linux/kernel/v2.3/linux-2.3.41.tar.gz#net/ipv4/tcp.c
+
+抓取日期：2026-12-07
+----
+		return -ENOMEM;
+
+	memset(lopt, 0, sizeof(struct tcp_listen_opt));
+	for (lopt->max_qlen_log = 6; ; lopt->max_qlen_log++)
+		if ((1<<lopt->max_qlen_log) >= sysctl_max_syn_backlog)
+			break;
+
+	write_lock_bh(&tp->syn_wait_lock);
+		sysctl_tcp_max_tw_buckets = 180000;
+		sysctl_tcp_max_orphans = 4096<<(order-4);
+		sysctl_max_syn_backlog = 1024;
+	} else if (order < 3) {
+		sysctl_local_port_range[0] = 1024*(3-order);
+		sysctl_tcp_max_tw_buckets >>= (3-order);
+		sysctl_tcp_max_orphans >>= (3-order);
+		sysctl_max_syn_backlog = 128;
+	}
+	tcp_port_rover = sysctl_local_port_range[0] - 1;
+[... other file, same version ...]
+#ifdef CONFIG_SYSCTL
+#define SYNC_INIT 0 /* let the user enable it */
+#else
+#define SYNC_INIT 1
+#endif
+int sysctl_tcp_syncookies = SYNC_INIT; 
+[... linux-git commit ...]
+commit e994b7c901ded7200b525a707c6da71f2cf6d4bb
+Author:     David S. Miller <davem@davemloft.net>
+AuthorDate: Sat Nov 21 11:22:25 2009 -0800
+Commit:     David S. Miller <davem@davemloft.net>
+CommitDate: Sat Nov 21 11:22:25 2009 -0800
+
+    tcp: Don't make syn cookies initial setting depend on CONFIG_SYSCTL
+    
+    That's extremely non-intuitive, noticed by William Allen Simpson.
+    
+    And let's make the default be on, it's been suggested by a lot of
+    people so we'll give it a try.
+    
+    Signed-off-by: David S. Miller <davem@davemloft.net>
+
+ net/ipv4/tcp_minisocks.c | 8 +-------
+ 1 file changed, 1 insertion(+), 7 deletions(-)

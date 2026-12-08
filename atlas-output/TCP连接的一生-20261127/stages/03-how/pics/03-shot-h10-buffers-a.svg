@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 677" font-family="JetBrains Mono, Consolas, monospace" font-size="14">
+  <rect width="1200" height="677" fill="#0a0c10"/>
+  <rect x="8" y="8" width="1184" height="661" rx="10" fill="#0d1117" stroke="#30363d"/>
+  <path d="M8,42 L1192,42" stroke="#30363d"/>
+  <circle cx="30" cy="25" r="6" fill="#ff5f56"/><circle cx="50" cy="25" r="6" fill="#ffbd2e"/><circle cx="70" cy="25" r="6" fill="#27c93f"/>
+  <text x="600.0" y="30" text-anchor="middle" fill="#8892a0" font-size="13">Lima 虚拟机 tcp-lab · Ubuntu 26.04 · Linux 7.0.0-38 · root · H10-buffers(1/2)</text>
+  <text x="28" y="64" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 内核给每条连接的发送、接收缓冲区定的三个数：最小、起步、最大(字节)</text>
+  <text x="28" y="85" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">sysctl net.ipv4.tcp_wmem net.ipv4.tcp_rmem net.ipv4.tcp_moderate_rcvbuf</tspan></text>
+  <text x="28" y="106" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">net.ipv4.tcp_wmem = 4096        16384   4194304</text>
+  <text x="28" y="127" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">net.ipv4.tcp_rmem = 4096        131072  30545152</text>
+  <text x="28" y="148" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">net.ipv4.tcp_moderate_rcvbuf = 1</text>
+  <text x="28" y="169" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 一、发送这一头。接收方读得慢(每秒 100000 字节，接收缓冲区固定 65536)；发送方把发送缓冲区也固定成 65536，一口气 write 1000000 字节</text>
+  <text x="28" y="190" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 2 秒时，发送方的程序停在哪(它在内核里的调用栈，从下往上读)</text>
+  <text x="28" y="211" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">sed -E &quot;s/^\\[&lt;0&gt;\\] //; s/\\+0x.*//&quot; /proc/385870/stack | head -9</tspan></text>
+  <text x="28" y="232" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">wait_woken</text>
+  <text x="28" y="253" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">sk_stream_wait_memory</text>
+  <text x="28" y="274" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">tcp_sendmsg_locked</text>
+  <text x="28" y="295" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">tcp_sendmsg</text>
+  <text x="28" y="316" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">inet_sendmsg</text>
+  <text x="28" y="337" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">__sock_sendmsg</text>
+  <text x="28" y="358" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">__sys_sendto</text>
+  <text x="28" y="379" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">__arm64_sys_sendto</text>
+  <text x="28" y="400" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">invoke_syscall.constprop.0</text>
+  <text x="28" y="421" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 这条连接的内存账(ss -m)：tb 是发送缓冲区的上限，w 是现在占着的</text>
+  <text x="28" y="442" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec client ss -tnmi 2&gt;/dev/null | tr -s &#x27; &#x27; | grep -o -E &#x27;skmem:\([^)]*\)|notsent:[0-9]+|unacked:[0-9]+|snd_wnd:[0-9]+&#x27; | t</tspan></text>
+  <text x="28" y="463" xml:space="preserve" style="white-space:pre" fill="#e0e6f0">r &#x27;\n&#x27; &#x27; &#x27;; echo</text>
+  <text x="28" y="484" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">skmem:(r0,rb131072,t0,tb131072,f3826,w155918,o0,bl0,d0) unacked:10 notsent:136112 snd_wnd:13086 </text>
+  <text x="28" y="505" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 被卡住的 write 是谁放行的：录 1 秒。先数三样：程序进去等了几次、内核查了几次&quot;腾出地方没有&quot;、叫醒发送方的程序几次</text>
+  <text x="28" y="526" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">grep -c sk_stream_wait_memory out/wspace.txt; grep -c sk_stream_write_space out/wspace.txt; grep -c &#x27;sched_waking: comm=python3 pid=3</tspan></text>
+  <text x="28" y="547" xml:space="preserve" style="white-space:pre" fill="#e0e6f0">85870&#x27; out/wspace.txt</text>
+  <text x="28" y="568" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">1</text>
+  <text x="28" y="589" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">19</text>
+  <text x="28" y="610" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">1</text>
+  <text x="600.0" y="655" text-anchor="middle" fill="#5c6675" font-size="11">实跑留档 2026-12-06 · 日志原文 src/logs/H10-buffers.log(第 1/2 张) · 图中每一行都逐字取自日志</text>
+</svg>

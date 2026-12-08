@@ -1,0 +1,13 @@
+--- a/net/ipv4/tcp_output.c
++++ b/net/ipv4/tcp_output.c
+@@ -2256,6 +2256,10 @@
+ {
+ 	const struct tcp_congestion_ops *ca_ops = inet_csk(sk)->icsk_ca_ops;
+ 	u32 min_tso, tso_segs;
++
++	/* tcp-lab 12: 在非初始网络命名空间里，一趟只带一个包的数据 */
++	if (!net_eq(sock_net(sk), &init_net))
++		return 1;
+ 
+ 	min_tso = ca_ops->min_tso_segs ?
+ 			ca_ops->min_tso_segs(sk) :

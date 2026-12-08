@@ -1,0 +1,27 @@
+https://git.kernel.org/pub/scm/linux/kernel/git/tglx/history.git/commit/?id=fe4f70cf71ee3797a5ff723e9ffc29d9cfb15585
+
+抓取日期：2026-12-07
+----
+commit fe4f70cf71ee3797a5ff723e9ffc29d9cfb15585
+Author:     Alexey Kuznetsov <kuznet@ms2.inr.ac.ru>
+AuthorDate: Wed Aug 28 11:57:33 2002 -0700
+Commit:     David S. Miller <davem@nuts.ninka.net>
+CommitDate: Wed Aug 28 11:57:33 2002 -0700
+
+    [NET]: Add segmentation offload support to TCP.
+
+ include/linux/tcp.h      |  3 ++-
+ include/net/inetpeer.h   |  5 +++--
+ include/net/ip.h         | 16 +++++++++++--
+ include/net/sock.h       |  2 +-
+ include/net/tcp.h        | 26 +++++++++++++++++-----
+ include/net/tcp_ecn.h    |  5 +++--
+ net/ipv4/ip_output.c     | 20 ++++++++++++-----
+ net/ipv4/route.c         |  4 ++--
+ net/ipv4/tcp.c           | 14 ++++++------
+ net/ipv4/tcp_input.c     | 21 +++++++++++++++---
+ net/ipv4/tcp_ipv4.c      |  8 +++----
+ net/ipv4/tcp_minisocks.c |  2 ++
+ net/ipv4/tcp_output.c    | 58 ++++++++++++++++++++++++++++++++++++++++++------
+ net/ipv6/tcp_ipv6.c      |  6 ++---
+ 14 files changed, 145 insertions(+), 45 deletions(-)

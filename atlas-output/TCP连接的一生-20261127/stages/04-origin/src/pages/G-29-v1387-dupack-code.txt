@@ -1,0 +1,50 @@
+https://cdn.kernel.org/pub/linux/kernel/v1.3/linux-1.3.87.tar.gz#net/ipv4/tcp_input.c
+
+抓取日期：2026-12-07
+----
+	 *	Remember the highest ack received and update the
+	 *	right hand window edge of the host.
+	 *	We do a bit of work here to track number of times we've
+	 *	seen this ack without a change in the right edge of the
+	 *	window. This will allow us to do fast retransmits.
+	 */
+
+	if (sk->rcv_ack_seq == ack && sk->window_seq == window_seq)
+	{
+		/*
+		 * We only want to short cut this once, many
+		 * ACKs may still come, we'll do a normal transmit
+		 * for these ACKs.
+		 */
+		if (++sk->rcv_ack_cnt == MAX_DUP_ACKS+1)
+			flag |= 8;	/* flag for a fast retransmit */
+	}
+	else
+	{
+		sk->window_seq = window_seq;
+		sk->rcv_ack_seq = ack;
+		sk->rcv_ack_cnt = 1;
+	}
+	
+	/*
+	 *	We passed data and got it acked, remove any soft error
+	 *	log. Something worked...
+	 */
+	 
+	sk->err_soft = 0;
+
+	/*
+	 *	If this ack opens up a zero window, clear backoff.  It was
+	 *	being used to time the probes, and is probably far higher than
+	 *	it needs to be for normal retransmission.
+	 */
+
+	if (sk->ip_xmit_timeout == TIME_PROBE0) 
+	{
+		sk->retransmits = 0;	/* Our probe was answered */
+		
+		/*
+		 *	Was it a usable window open ?
+		 */
+		 
+  		if (!skb_queue_empty(&sk->write_queue) &&   /* should always be true */

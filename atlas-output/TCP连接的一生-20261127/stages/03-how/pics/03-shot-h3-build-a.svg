@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 887" font-family="JetBrains Mono, Consolas, monospace" font-size="14">
+  <rect width="1200" height="887" fill="#0a0c10"/>
+  <rect x="8" y="8" width="1184" height="871" rx="10" fill="#0d1117" stroke="#30363d"/>
+  <path d="M8,42 L1192,42" stroke="#30363d"/>
+  <circle cx="30" cy="25" r="6" fill="#ff5f56"/><circle cx="50" cy="25" r="6" fill="#ffbd2e"/><circle cx="70" cy="25" r="6" fill="#27c93f"/>
+  <text x="600.0" y="30" text-anchor="middle" fill="#8892a0" font-size="13">Lima 虚拟机 tcp-lab · Ubuntu 26.04 · Linux 7.0.0-38 · root · H3-build(1/3)</text>
+  <text x="28" y="64" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 一、服务端的 socket、bind、listen 三个系统调用，在内核里各走了哪些函数</text>
+  <text x="28" y="85" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># (换成 echo_server 之前，ip 命令自己也开过两个别的 socket，下面从 TCP 的那一个开始打印)</text>
+  <text x="28" y="106" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">python3 burst.py out/build.txt 1 | awk &#x27;{l[NR] = $0} /inet_create/ &amp;&amp; !s {s = NR - 1} END {for (i = s; i &lt;= NR; i++) print l[i]}&#x27; | s</tspan></text>
+  <text x="28" y="127" xml:space="preserve" style="white-space:pre" fill="#e0e6f0">ed -E &#x27;s/inet_sock_set_state: sport=9000 dport=0 saddr=0.0.0.0 daddr=0.0.0.0 /状态：/&#x27; | cut -c1-130</text>
+  <text x="28" y="148" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">     echo_server-385255  [001] ..... +0.326ms: __sys_socket &lt;-__arm64_sys_socket</text>
+  <text x="28" y="169" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">     echo_server-385255  [001] ..... +0.328ms: inet_create &lt;-__sock_create</text>
+  <text x="28" y="190" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">     echo_server-385255  [001] ..... +0.328ms: sk_alloc &lt;-inet_create.part.0.constprop.0</text>
+  <text x="28" y="211" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">     echo_server-385255  [001] ..... +0.330ms: tcp_v4_init_sock &lt;-inet_create.part.0.constprop.0</text>
+  <text x="28" y="232" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">     echo_server-385255  [001] ..... +0.331ms: sock_alloc_file &lt;-__sys_socket</text>
+  <text x="28" y="253" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">     echo_server-385255  [001] ..... +0.331ms: __sys_bind &lt;-__arm64_sys_bind</text>
+  <text x="28" y="274" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">     echo_server-385255  [001] ..... +0.332ms: inet_bind &lt;-__sys_bind</text>
+  <text x="28" y="295" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">     echo_server-385255  [001] ..... +0.342ms: __sys_listen &lt;-__arm64_sys_listen</text>
+  <text x="28" y="316" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">     echo_server-385255  [001] ..... +0.342ms: inet_listen &lt;-__sys_listen</text>
+  <text x="28" y="337" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">     echo_server-385255  [001] ..... +0.343ms: inet_csk_listen_start &lt;-__inet_listen_sk</text>
+  <text x="28" y="358" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">     echo_server-385255  [001] ..... +0.344ms: 状态：oldstate=TCP_CLOSE newstate=TCP_LISTEN</text>
+  <text x="28" y="379" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">     echo_server-385255  [001] ..... +0.345ms: __sys_accept4 &lt;-__arm64_sys_accept</text>
+  <text x="28" y="400" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">     echo_server-385255  [001] ..... +0.346ms: sock_alloc_file &lt;-do_accept</text>
+  <text x="28" y="421" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">     echo_server-385255  [001] ..... +0.347ms: inet_csk_accept &lt;-inet_accept</text>
+  <text x="28" y="442" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 服务端现在停在哪：它在 accept 里睡着，/proc/进程号/stack 是它在内核里的调用栈(从下往上读)</text>
+  <text x="28" y="463" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">sed -E &#x27;s/^\[&lt;0&gt;\] //; s/\+0x.*//&#x27; /proc/385255/stack | head -12</tspan></text>
+  <text x="28" y="484" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">inet_csk_accept</text>
+  <text x="28" y="505" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">inet_accept</text>
+  <text x="28" y="526" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">do_accept</text>
+  <text x="28" y="547" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">__sys_accept4</text>
+  <text x="28" y="568" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">__arm64_sys_accept</text>
+  <text x="28" y="589" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">invoke_syscall.constprop.0</text>
+  <text x="28" y="610" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">el0_svc_common.constprop.0</text>
+  <text x="28" y="631" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">do_el0_svc</text>
+  <text x="28" y="652" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">el0_svc</text>
+  <text x="28" y="673" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">el0t_64_sync_handler</text>
+  <text x="28" y="694" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">el0t_64_sync</text>
+  <text x="28" y="715" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 二、客户端 connect，三次握手。跟踪两边内核里的函数</text>
+  <text x="28" y="736" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">python3 burst.py out/shake.txt</tspan></text>
+  <text x="28" y="757" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">第 1 阵：+   0.000 毫秒开始，  7 行，出现的任务：echo_client</text>
+  <text x="28" y="778" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">第 2 阵：+  10.701 毫秒开始， 10 行，出现的任务：&lt;idle&gt;</text>
+  <text x="28" y="799" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">第 3 阵：+  23.257 毫秒开始， 10 行，出现的任务：&lt;idle&gt;</text>
+  <text x="28" y="820" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">第 4 阵：+  35.529 毫秒开始， 10 行，出现的任务：&lt;idle&gt;</text>
+  <text x="600.0" y="865" text-anchor="middle" fill="#5c6675" font-size="11">实跑留档 2026-12-06 · 日志原文 src/logs/H3-build.log(第 1/3 张) · 图中每一行都逐字取自日志</text>
+</svg>

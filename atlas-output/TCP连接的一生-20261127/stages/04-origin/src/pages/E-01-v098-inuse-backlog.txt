@@ -1,0 +1,116 @@
+https://cdn.kernel.org/pub/linux/kernel/Historic/old-versions/#linux-0.98:net/tcp/tcp.c
+
+抓取日期：2026-12-07
+----
+/* linux-old 49a5ead6f net/tcp/sock.h lines 38-52 */
+  unsigned long rcv_ack_seq;
+  unsigned long window_seq;
+  unsigned long fin_seq;
+  unsigned long inuse:1, dead:1, urginline:1,
+                intr:1, blog:1, done:1, reuse:1, keepopen:1, linger:1,
+                delay_acks:1, timeout:3, destroy:1, ack_timed:1, no_check:1,
+                exp_growth:1;
+  int proc;
+  volatile struct sock *next;
+  volatile struct sock *pair;
+  struct sk_buff *send_tail;
+  struct sk_buff *send_head;
+  struct sk_buff *back_log;
+  long retransmits;
+  struct sk_buff *wback, *wfront, *rqueue;
+
+/* linux-old 49a5ead6f net/tcp/tcp.c lines 2092-2125 */
+       skb->free = 0;
+       skb->urg_used = 0;
+       skb->saddr = daddr;
+       skb->daddr = saddr;
+
+       th->seq = net32(th->seq);
+
+       cli();
+
+       /* we may need to add it to the backlog here. */
+       if (sk->inuse)
+	 {
+	    if (sk->back_log == NULL)
+	      {
+		 sk->back_log = skb;
+		 skb->next = skb;
+		 skb->prev = skb;
+	      }
+	    else
+	      {
+		 skb->next = sk->back_log;
+		 skb->prev = sk->back_log->prev;
+		 skb->prev->next = skb;
+		 skb->next->prev = skb;
+	      }
+	    sti();
+	    return (0);
+	 }
+       sk->inuse = 1;
+       sti();
+    }
+
+  /* charge the memory to the socket. */
+  if (sk->rmem_alloc + skb->mem_len >= SK_RMEM_MAX)
+
+/* linux-old 49a5ead6f net/tcp/sock.c lines 1619-1660 */
+{
+  if (sk->blog) return;
+  /* see if we have any packets built up. */
+
+  cli();
+  sk->inuse = 1;
+  while (sk->back_log != NULL)
+    {
+      struct sk_buff *skb;
+      sk->blog = 1;
+      skb = sk->back_log;
+      PRINTK ("release_sock: skb = %X:\n",skb);
+      print_skb(skb);
+      if (skb->next != skb)
+	{
+	  sk->back_log = skb->next;
+	  skb->prev->next = skb->next;
+	  skb->next->prev = skb->prev;
+	}
+      else
+	{
+	  sk->back_log = NULL;
+	}
+      sti();
+      PRINTK ("sk->back_log = %X\n",sk->back_log);
+      if (sk->prot->rcv)
+	sk->prot->rcv(skb, skb->dev, sk->opt,
+		      skb->saddr, skb->len, skb->daddr, 1,
+		      /* only used for/by raw sockets. */
+		      (struct ip_protocol *)sk->pair); 
+      cli();
+    }
+  sk->blog = 0;
+  sk->inuse = 0;
+  sti();
+  if (sk->dead && sk->state == TCP_CLOSE)
+    {
+        /* should be about 2 rtt's */
+       sk->time_wait.len = min (sk->rtt * 2, TCP_DONE_TIME);
+       sk->timeout = TIME_DONE;
+       reset_timer ((struct timer *)&sk->time_wait);
+    }
+
+/* linux-old 49a5ead6f net/tcp/tcp.c lines 440-452 */
+  int copy;
+  int tmp;
+  struct sk_buff *skb;
+  unsigned char *buff;
+  struct proto *prot;
+  struct device *dev=NULL;
+
+  PRINTK ("in TCP_WRITE sk = %X:\n",sk);
+  print_sk (sk);
+
+  sk->inuse = 1; /* no one else will use this socket. */
+  prot = sk->prot;
+  while (len > 0)
+

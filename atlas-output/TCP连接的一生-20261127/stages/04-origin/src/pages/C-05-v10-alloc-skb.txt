@@ -1,0 +1,87 @@
+https://cdn.kernel.org/pub/linux/kernel/v1.0/linux-1.0.tar.gz#net/inet/skbuff.c
+
+抓取日期：2026-12-07
+----
+		}
+	}
+	else
+		kfree_skbmem(skb->mem_addr, skb->mem_len);
+}
+
+/*
+ *	Allocate a new skbuff. We do this ourselves so we can fill in a few 'private'
+ *	fields and also do memory statistics to find all the [BEEP] leaks.
+ */
+
+struct sk_buff *alloc_skb(unsigned int size,int priority)
+{
+	struct sk_buff *skb;
+	extern unsigned long intr_count;
+
+	if (intr_count && priority != GFP_ATOMIC) {
+		printk("alloc_skb called nonatomically from interrupt %08lx\n",
+			((unsigned long *)&size)[-1]);
+		priority = GFP_ATOMIC;
+	}
+	skb=(struct sk_buff *)kmalloc(size,priority);
+	if(skb==NULL)
+		return NULL;
+	skb->free= 2;	/* Invalid so we pick up forgetful users */
+	skb->list= 0;	/* Not on a list */
+	skb->lock= 0;
+	skb->truesize=size;
+	skb->mem_len=size;
+	skb->mem_addr=skb;
+	skb->fraglist=NULL;
+	net_memory+=size;
+	net_skbcount++;
+	skb->magic_debug_cookie=SK_GOOD_SKB;
+	skb->users=0;
+	return skb;
+}
+
+/*
+ *	Free an skbuff by memory
+ */
+
+void kfree_skbmem(void *mem,unsigned size)
+{
+	struct sk_buff *x=mem;
+	IS_SKB(x);
+	if(x->magic_debug_cookie==SK_GOOD_SKB)
+	{
+		x->magic_debug_cookie=SK_FREED_SKB;
+		kfree_s(mem,size);
+		net_skbcount--;
+		net_memory-=size;
+	}
+}
+
+/*
+ *	Skbuff device locking
+ */
+ 
+void skb_kept_by_device(struct sk_buff *skb)
+{
+	skb->lock++;
+}
+
+void skb_device_release(struct sk_buff *skb, int mode)
+{
+	unsigned long flags;
+
+	save_flags(flags);
+	cli();
+	if (!--skb->lock) {
+		if (skb->free==1)
+			kfree_skb(skb,mode);
+	}
+	restore_flags(flags);
+}
+
+int skb_device_locked(struct sk_buff *skb)
+{
+	if(skb->lock)
+		return 1;
+	return 0;
+}

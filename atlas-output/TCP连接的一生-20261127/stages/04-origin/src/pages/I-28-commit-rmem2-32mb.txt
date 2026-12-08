@@ -1,0 +1,22 @@
+https://github.com/torvalds/linux/commit/572be9bf9d0d96242dd7977ce456009b6c690dce
+
+抓取日期：2026-12-07
+----
+commit 572be9bf9d0d96242dd7977ce456009b6c690dce
+Author:     Eric Dumazet <edumazet@google.com>
+AuthorDate: Tue May 13 19:39:19 2025 +0000
+Commit:     Jakub Kicinski <kuba@kernel.org>
+CommitDate: Thu May 15 11:30:09 2025 -0700
+
+    tcp: increase tcp_rmem[2] to 32 MB
+    
+    Last change to tcp_rmem[2] happened in 2012, in commit b49960a05e32
+    ("tcp: change tcp_adv_win_scale and tcp_rmem[2]")
+    
+    TCP performance on WAN is mostly limited by tcp_rmem[2] for receivers.
+    
+    After this series improvements, it is time to increase the default.
+    
+    Signed-off-by: Eric Dumazet <edumazet@google.com>
+    Link: https://patch.msgid.link/20250513193919.1089692-12-edumazet@google.com
+    Signed-off-by: Jakub Kicinski <kuba@kernel.org>

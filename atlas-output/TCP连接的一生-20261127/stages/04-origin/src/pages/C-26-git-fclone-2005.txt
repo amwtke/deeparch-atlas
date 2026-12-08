@@ -1,0 +1,32 @@
+https://github.com/torvalds/linux/commit/d179cd12928443f3ec29cfbc3567439644bd0afc
+
+抓取日期：2026-12-07
+----
+commit d179cd12928443f3ec29cfbc3567439644bd0afc
+Author:     David S. Miller <davem@davemloft.net>
+AuthorDate: Wed Aug 17 14:57:30 2005 -0700
+Commit:     David S. Miller <davem@sunset.davemloft.net>
+CommitDate: Mon Aug 29 16:01:54 2005 -0700
+
+    [NET]: Implement SKB fast cloning.
+    
+    Protocols that make extensive use of SKB cloning,
+    for example TCP, eat at least 2 allocations per
+    packet sent as a result.
+    
+    To cut the kmalloc() count in half, we implement
+    a pre-allocation scheme wherein we allocate
+    2 sk_buff objects in advance, then use a simple
+    reference count to free up the memory at the
+    correct time.
+    
+    Based upon an initial patch by Thomas Graf and
+    suggestions from Herbert Xu.
+    
+    Signed-off-by: David S. Miller <davem@davemloft.net>
+
+ include/linux/skbuff.h | 26 ++++++++++++++--
+ include/net/sock.h     |  2 +-
+ net/core/skbuff.c      | 82 ++++++++++++++++++++++++++++++++++++++++++++------
+ net/ipv4/tcp_output.c  |  4 +--
+ 4 files changed, 98 insertions(+), 16 deletions(-)

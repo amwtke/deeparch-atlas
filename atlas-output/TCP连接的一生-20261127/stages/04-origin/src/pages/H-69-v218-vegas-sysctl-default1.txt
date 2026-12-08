@@ -1,0 +1,37 @@
+https://git.kernel.org/pub/scm/linux/kernel/git/history/history.git/commit/?id=1077027158c2c39847470412d157e95714e62bd9#net/ipv4/tcp_input.c
+
+抓取日期：2026-12-07
+----
+		if (sk->dup_acks >= 3)
+		{
+			sk->tp_pinfo.af_tcp.retrans_head = NULL;
+			sk->cong_window = sk->ssthresh;
+			sk->retransmits = 0;
+		}
+		sk->dup_acks = 0;
+	}
+	
+}
+
+int sysctl_tcp_vegas_cong_avoidance = 1;
+
+/*
+ *      TCP slow start and congestion avoidance in two flavors:
+ *      RFC 1122 and TCP Vegas.
+ *
+ *      This is a /proc/sys configurable option. 
+ */
+
+#define SHIFT_FACTOR 12
+
+static void tcp_cong_avoid_vegas(struct sock *sk, u32 seq, u32 ack,
+				 u32 seq_rtt)
+{
+	/*
+	 *	From:
+	 *      TCP Vegas: New Techniques for Congestion 
+	 *	Detection and Avoidance.
+	 *              
+	 *
+	 *	Warning: This code is a scratch implementation taken
+	 *	from the paper only. The code they distribute seams

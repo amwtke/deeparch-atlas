@@ -1,0 +1,117 @@
+https://cdn.kernel.org/pub/linux/kernel/Historic/linux-0.98.tar.gz#net/tcp/tcp.c
+
+抓取日期：2026-12-07
+----
+### net/tcp/tcp.h (Linux 0.98, 1992-09-29), lines 52-75
+#define MAX_SYN_SIZE 44 + sizeof (struct sk_buff) + MAX_HEADER
+#define MAX_FIN_SIZE 40 + sizeof (struct sk_buff) + MAX_HEADER
+#define MAX_ACK_SIZE 40 + sizeof (struct sk_buff) + MAX_HEADER
+#define MAX_RESET_SIZE 40 + sizeof (struct sk_buff) + MAX_HEADER
+#define MAX_WINDOW  12000
+#define MIN_WINDOW   2048
+#define MAX_ACK_BACKLOG 2
+#define MIN_WRITE_SPACE 2048
+#define TCP_WINDOW_DIFF 2048
+
+#define TCP_RETR1       7       /* this is howmany retries it does
+				   before it tries to figure out
+				   if the gateway is down. */
+
+#define TCP_RETR2      10	/* this should take between 3 and
+				   ten minutes ( 1024 * rtt). */
+
+
+#define TCP_TIMEOUT_LEN 720000 /* should be about 2 hrs. */
+#define TCP_TIMEWAIT_LEN 6000 /* How long to wait to sucessfully 
+				 close the socket, about 60 seconds. */
+#define TCP_ACK_TIME 35 /* time to delay before sending an ack. */
+#define TCP_DONE_TIME 2500 /* maximum time to wait before actually destroying
+			     a socket. */
+
+### net/tcp/sock.c (Linux 0.98), lines 800-820
+  sk->state = TCP_CLOSE;
+  sk->dead = 0;
+  sk->ack_timed = 0;
+
+  /* this is how many unacked bytes we will accept for
+     this socket.  */
+
+  sk->max_unacked = 2048; /* needs to be at most 2 full packets. */
+
+  /* how many packets we should send before forcing an ack. 
+     if this is set to zero it is the same as sk->delay_acks = 0 */
+
+  sk->max_ack_backlog = MAX_ACK_BACKLOG;
+  sk->inuse = 0;
+  sk->delay_acks = 1; /* default to waiting a while before sending
+			 acks.  */
+  sk->wback = NULL;
+  sk->wfront = NULL;
+  sk->rqueue = NULL;
+  sk->mtu = 576;
+  sk->prot = prot;
+
+### net/tcp/tcp.c (Linux 0.98), lines 1636-1675 (receive path: when to ack now vs delay)
+  if (skb1 == NULL || skb1->acked || before (th->seq, sk->acked_seq+1))
+    {
+      if (before (th->seq, sk->acked_seq+1))
+	{
+	  sk->acked_seq = th->ack_seq;
+	  skb->acked = 1;
+	  
+	  for (skb2=skb->next; skb2 != sk->rqueue->next; skb2=skb2->next)
+	    {
+	       if (before(skb2->h.th->seq, sk->acked_seq+1))
+		 {
+		    sk->acked_seq = skb2->h.th->ack_seq;
+		    skb2->acked = 1;
+		    /* force an immediate ack. */
+		    sk->ack_backlog = sk->max_ack_backlog;
+		 }
+	       else
+		 break;
+	    }
+
+	  /* this also takes care of updating the window. */
+	  /* this if statement needs to be simplified. */
+
+	  if (!sk->delay_acks || 
+	      sk->ack_backlog >= sk->max_ack_backlog || 
+	      sk->window < 2*sk->mtu + sk->bytes_rcv ||
+	      sk->bytes_rcv > sk->max_unacked || 
+	      th->fin)
+	    {
+		tcp_send_ack (sk->send_seq, sk->acked_seq,sk,th, saddr);
+	    }
+	  else
+	    {
+	       sk->ack_backlog++;
+	       sk->time_wait.len = TCP_ACK_TIME;
+	       sk->timeout = TIME_WRITE;
+	       reset_timer ((struct timer *)&sk->time_wait);
+	    }
+       }
+   }
+### net/tcp/tcp.c (Linux 0.98), lines 696-717 (tcp_read window update ack)
+      skb->sk = sk;
+      free_skb (skb, FREE_READ);
+    }
+   /* at this point we should send an ack if the difference in
+      the window, and the amount of space is bigger than
+      TCP_WINDOW_DIFF */
+   PRINTK ("sk->window left = %d, sk->prot->rspace(sk)=%d\n",
+	   sk->window - sk->bytes_rcv, sk->prot->rspace(sk));
+
+   if ((sk->prot->rspace(sk) >
+	(sk->window - sk->bytes_rcv + TCP_WINDOW_DIFF)) ||
+       (sk->window - sk->bytes_rcv < 2*sk->mtu)) 
+     {
+	/* force it to send an ack. */
+	sk->ack_backlog++;
+	if (sk->timeout != TIME_WRITE && sk->state == TCP_ESTABLISHED)
+	  {
+	     sk->time_wait.len = TCP_ACK_TIME;
+	     sk->timeout=TIME_WRITE;
+	     reset_timer ((struct timer *)&sk->time_wait);
+	  }
+     }

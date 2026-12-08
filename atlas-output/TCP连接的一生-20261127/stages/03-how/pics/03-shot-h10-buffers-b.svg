@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 635" font-family="JetBrains Mono, Consolas, monospace" font-size="14">
+  <rect width="1200" height="635" fill="#0a0c10"/>
+  <rect x="8" y="8" width="1184" height="619" rx="10" fill="#0d1117" stroke="#30363d"/>
+  <path d="M8,42 L1192,42" stroke="#30363d"/>
+  <circle cx="30" cy="25" r="6" fill="#ff5f56"/><circle cx="50" cy="25" r="6" fill="#ffbd2e"/><circle cx="70" cy="25" r="6" fill="#27c93f"/>
+  <text x="600.0" y="30" text-anchor="middle" fill="#8892a0" font-size="13">Lima 虚拟机 tcp-lab · Ubuntu 26.04 · Linux 7.0.0-38 · root · H10-buffers(2/2)</text>
+  <text x="28" y="64" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 其中一次叫醒，和它前面的一行</text>
+  <text x="28" y="85" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">grep -B1 -m1 &#x27;sched_waking: comm=python3 pid=385870&#x27; out/wspace.txt | sed -E &#x27;s/sched_waking: /叫醒 /; s/ +[0-9]+\.[0-9]+: /  /&#x27; | cu</tspan></text>
+  <text x="28" y="106" xml:space="preserve" style="white-space:pre" fill="#e0e6f0">t -c1-110</text>
+  <text x="28" y="127" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">          &lt;idle&gt;-0       [002] ..s2.  sk_stream_write_space &lt;-__tcp_check_space</text>
+  <text x="28" y="148" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">          &lt;idle&gt;-0       [002] d.s5.  叫醒 comm=python3 pid=385870 target_cpu=003</text>
+  <text x="28" y="169" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">cat out/send.log out/recv.log</tspan></text>
+  <text x="28" y="190" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[TCP 发送方] 1000000 字节：程序把数据全部交给内核用了 8.02 秒，对方全部读完用了 10.32 秒</text>
+  <text x="28" y="211" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[TCP 接收方] 读到 1000000 字节，用时 10.30 秒</text>
+  <text x="28" y="232" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 二、接收这一头。路宽、不限速，传 3000000 字节，看接收缓冲区的上限自己怎么变</text>
+  <text x="28" y="253" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 传之前，服务端 listen 的那个 socket 的接收缓冲区上限(rb)</text>
+  <text x="28" y="274" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec server ss -tnlm 2&gt;/dev/null | grep -o -E &#x27;rb[0-9]+&#x27; | head -1</tspan></text>
+  <text x="28" y="295" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">rb131072</text>
+  <text x="28" y="316" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec client python3 tcpxfer.py send out/data3.txt 10.0.2.2</tspan></text>
+  <text x="28" y="337" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[TCP 发送方] 3000000 字节：程序把数据全部交给内核用了 0.29 秒，对方全部读完用了 0.50 秒</text>
+  <text x="28" y="358" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 内核里有个事件叫 tcp_rcvbuf_grow，每次调接收缓冲区时记一行。一共几行，以及每一行里的几栏</text>
+  <text x="28" y="379" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">grep -c tcp_rcvbuf_grow out/grow.txt</tspan></text>
+  <text x="28" y="400" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">4</text>
+  <text x="28" y="421" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">python3 burst.py out/grow.txt 1 99 2&gt;/dev/null | grep -o -E &#x27;\+[0-9.]+ms|rtt_us=[0-9]+|copied=[0-9]+|rcvbuf=[0-9]+|rcv_wnd=[0-9]+&#x27; | </tspan></text>
+  <text x="28" y="442" xml:space="preserve" style="white-space:pre" fill="#e0e6f0">paste - - - - - | head -12</text>
+  <text x="28" y="463" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">+0.000ms        rtt_us=22250    copied=55808    rcvbuf=131072   rcv_wnd=88064</text>
+  <text x="28" y="484" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">+73.710ms       rtt_us=23032    copied=240128   rcvbuf=475814   rcv_wnd=336896</text>
+  <text x="28" y="505" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">+120.060ms      rtt_us=22250    copied=284672   rcvbuf=555249   rcv_wnd=379904</text>
+  <text x="28" y="526" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">+285.024ms      rtt_us=22715    copied=231424   rcvbuf=555249   rcv_wnd=367104</text>
+  <text x="28" y="547" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">cat out/recv.log</tspan></text>
+  <text x="28" y="568" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[TCP 接收方] 读到 3000000 字节，用时 0.48 秒</text>
+  <text x="600.0" y="613" text-anchor="middle" fill="#5c6675" font-size="11">实跑留档 2026-12-06 · 日志原文 src/logs/H10-buffers.log(第 2/2 张) · 图中每一行都逐字取自日志</text>
+</svg>

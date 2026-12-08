@@ -1,0 +1,121 @@
+https://github.com/torvalds/linux/commit/19f92a030ca6d772ab44b22ee6a01378a8cb32d4
+
+抓取日期：2026-12-07
+----
+commit 19f92a030ca6d772ab44b22ee6a01378a8cb32d4
+Author:     Eric Dumazet <edumazet@google.com>
+AuthorDate: Wed Oct 30 09:36:20 2019 -0700
+Commit:     David S. Miller <davem@davemloft.net>
+CommitDate: Thu Oct 31 14:01:40 2019 -0700
+
+    net: increase SOMAXCONN to 4096
+    
+    SOMAXCONN is /proc/sys/net/core/somaxconn default value.
+    
+    It has been defined as 128 more than 20 years ago.
+    
+    Since it caps the listen() backlog values, the very small value has
+    caused numerous problems over the years, and many people had
+    to raise it on their hosts after beeing hit by problems.
+    
+    Google has been using 1024 for at least 15 years, and we increased
+    this to 4096 after TCP listener rework has been completed, more than
+    4 years ago. We got no complain of this change breaking any
+    legacy application.
+    
+    Many applications indeed setup a TCP listener with listen(fd, -1);
+    meaning they let the system select the backlog.
+    
+    Raising SOMAXCONN lowers chance of the port being unavailable under
+    even small SYNFLOOD attack, and reduces possibilities of side channel
+    vulnerabilities.
+    
+    Signed-off-by: Eric Dumazet <edumazet@google.com>
+    Cc: Willy Tarreau <w@1wt.eu>
+    Cc: Yue Cao <ycao009@ucr.edu>
+    Signed-off-by: David S. Miller <davem@davemloft.net>
+
+diff --git a/Documentation/networking/ip-sysctl.txt b/Documentation/networking/ip-sysctl.txt
+index 49e95f438ed7..0e6653471c0e 100644
+--- a/Documentation/networking/ip-sysctl.txt
++++ b/Documentation/networking/ip-sysctl.txt
+@@ -207,8 +207,8 @@ TCP variables:
+ 
+ somaxconn - INTEGER
+ 	Limit of socket listen() backlog, known in userspace as SOMAXCONN.
+-	Defaults to 128.  See also tcp_max_syn_backlog for additional tuning
+-	for TCP sockets.
++	Defaults to 4096. (Was 128 before linux-5.4)
++	See also tcp_max_syn_backlog for additional tuning for TCP sockets.
+ 
+ tcp_abort_on_overflow - BOOLEAN
+ 	If listening service is too slow to accept new connections,
+diff --git a/include/linux/socket.h b/include/linux/socket.h
+index fc0bed59fc84..4049d9755cf1 100644
+--- a/include/linux/socket.h
++++ b/include/linux/socket.h
+@@ -263,7 +263,7 @@ struct ucred {
+ #define PF_MAX		AF_MAX
+ 
+ /* Maximum queue length specifiable by listen.  */
+-#define SOMAXCONN	128
++#define SOMAXCONN	4096
+ 
+ /* Flags we can use with send/ and recv.
+    Added those for 1003.1g not all are supported yet
+[... next commit ...]
+commit 623d0c2db02043e43b698fdd8de1bd398b8e7b37
+Author:     Eric Dumazet <edumazet@google.com>
+AuthorDate: Wed Oct 30 10:05:46 2019 -0700
+Commit:     David S. Miller <davem@davemloft.net>
+CommitDate: Thu Oct 31 14:02:01 2019 -0700
+
+    tcp: increase tcp_max_syn_backlog max value
+    
+    tcp_max_syn_backlog default value depends on memory size
+    and TCP ehash size. Before this patch, the max value
+    was 2048 [1], which is considered too small nowadays.
+    
+    Increase it to 4096 to match the recent SOMAXCONN change.
+    
+    [1] This is with TCP ehash size being capped to 524288 buckets.
+    
+    Signed-off-by: Eric Dumazet <edumazet@google.com>
+    Cc: Willy Tarreau <w@1wt.eu>
+    Cc: Yue Cao <ycao009@ucr.edu>
+    Signed-off-by: David S. Miller <davem@davemloft.net>
+
+diff --git a/Documentation/networking/ip-sysctl.txt b/Documentation/networking/ip-sysctl.txt
+index 0e6653471c0e..8d4ad1d1ae26 100644
+--- a/Documentation/networking/ip-sysctl.txt
++++ b/Documentation/networking/ip-sysctl.txt
+@@ -408,11 +408,14 @@ tcp_max_orphans - INTEGER
+ 	up to ~64K of unswappable memory.
+ 
+ tcp_max_syn_backlog - INTEGER
+-	Maximal number of remembered connection requests, which have not
+-	received an acknowledgment from connecting client.
++	Maximal number of remembered connection requests (SYN_RECV),
++	which have not received an acknowledgment from connecting client.
++	This is a per-listener limit.
+ 	The minimal value is 128 for low memory machines, and it will
+ 	increase in proportion to the memory of machine.
+ 	If server suffers from overload, try increasing this number.
++	Remember to also check /proc/sys/net/core/somaxconn
++	A SYN_RECV request socket consumes about 304 bytes of memory.
+ 
+ tcp_max_tw_buckets - INTEGER
+ 	Maximal number of timewait sockets held by system simultaneously.
+diff --git a/net/ipv4/tcp_ipv4.c b/net/ipv4/tcp_ipv4.c
+index 6be568334848..b74192695955 100644
+--- a/net/ipv4/tcp_ipv4.c
++++ b/net/ipv4/tcp_ipv4.c
+@@ -2681,7 +2681,7 @@ static int __net_init tcp_sk_init(struct net *net)
+ 	net->ipv4.tcp_death_row.sysctl_max_tw_buckets = cnt / 2;
+ 	net->ipv4.tcp_death_row.hashinfo = &tcp_hashinfo;
+ 
+-	net->ipv4.sysctl_max_syn_backlog = max(128, cnt / 256);
++	net->ipv4.sysctl_max_syn_backlog = max(128, cnt / 128);
+ 	net->ipv4.sysctl_tcp_sack = 1;
+ 	net->ipv4.sysctl_tcp_window_scaling = 1;
+ 	net->ipv4.sysctl_tcp_timestamps = 1;

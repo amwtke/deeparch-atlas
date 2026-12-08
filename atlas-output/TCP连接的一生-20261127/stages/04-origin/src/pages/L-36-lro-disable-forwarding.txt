@@ -1,0 +1,31 @@
+https://github.com/torvalds/linux/commit/0187bdfb05674147774ca79a79942537f3ad54bd
+
+抓取日期：2026-12-07
+----
+commit 0187bdfb05674147774ca79a79942537f3ad54bd
+Author:     Ben Hutchings <bhutchings@solarflare.com>
+AuthorDate: Thu Jun 19 16:15:47 2008 -0700
+Commit:     David S. Miller <davem@davemloft.net>
+CommitDate: Thu Jun 19 16:15:47 2008 -0700
+
+    net: Disable LRO on devices that are forwarding
+    
+    Large Receive Offload (LRO) is only appropriate for packets that are
+    destined for the host, and should be disabled if received packets may be
+    forwarded.  It can also confuse the GSO on output.
+    
+    Add dev_disable_lro() function which uses the appropriate ethtool ops to
+    disable LRO if enabled.
+    
+    Add calls to dev_disable_lro() in br_add_if() and functions that enable
+    IPv4 and IPv6 forwarding.
+    
+    Signed-off-by: Ben Hutchings <bhutchings@solarflare.com>
+    Signed-off-by: David S. Miller <davem@davemloft.net>
+
+ include/linux/netdevice.h |  1 +
+ net/bridge/br_if.c        |  1 +
+ net/core/dev.c            | 24 ++++++++++++++++++++++++
+ net/ipv4/devinet.c        | 21 ++++++++++++++++-----
+ net/ipv6/addrconf.c       |  6 ++++++
+ 5 files changed, 48 insertions(+), 5 deletions(-)

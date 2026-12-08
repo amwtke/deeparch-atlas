@@ -1,0 +1,73 @@
+https://github.com/mpe/linux-fullhistory/tree/49a5ead6f581d947f74bb0acab00edd2184f84a6/net/tcp （Linux-0.98，September 29, 1992；同一份源码在 https://cdn.kernel.org/pub/linux/kernel/Historic/v0.98/linux-0.98.tar.gz）
+
+抓取日期：2026-12-07
+----
+[net/tcp/sock.c 第 644 到 656 行：listen 的实现，参数 backlog 没有被用到]
+static int
+ip_proto_listen(struct socket *sock, int backlog)
+{
+  volatile struct sock *sk;
+  sk = sock->data;
+   if (sk == NULL)
+     {
+	printk ("Warning: sock->data = NULL: %d\n" ,__LINE__);
+	return (0);
+     }
+  sk->state = TCP_LISTEN;
+  return (0);
+}
+
+[net/tcp/tcp.c 第 1003 到 1046 行：处理握手第一个包的函数开头，新建记录之前没有个数检查]
+tcp_conn_request(volatile struct sock *sk, struct sk_buff *skb,
+		 unsigned long daddr,
+		 unsigned long saddr, struct options *opt, struct device *dev)
+{
+  struct sk_buff *buff;
+  struct tcp_header *t1;
+  unsigned char *ptr;
+  volatile struct sock *newsk;
+  struct tcp_header *th;
+  int tmp;
+  th = skb->h.th;
+
+  PRINTK ("tcp_conn_request (sk = %X, skb = %X, daddr = %X, sadd4= %X, \n"
+	  "                  opt = %X, dev = %X)\n",
+	  sk, skb, daddr, saddr, opt, dev);
+  
+  /* if the socket is dead, don't accept the connection. */
+  if (!sk->dead)
+    {
+       wake_up(sk->sleep);
+    }
+  else
+    {
+       PRINTK ("tcp_conn_request on dead socket\n");
+       tcp_reset (daddr, saddr, th, sk->prot, opt, dev);
+       free_skb (skb, FREE_READ);
+       return;
+    }
+
+
+  /* we need to build a new sock struct. */
+  /* It is sort of bad to have a socket without an inode attached to
+     it, but the wake_up's will just wake up the listening socket,
+     and if the listening socket is destroyed before this is taken
+     off of the queue, this will take care of it. */
+
+  newsk = malloc(sizeof (struct sock));
+  if (newsk == NULL) 
+    {
+       /* just ignore the syn.  It will get retransmitted. */
+       free_skb (skb, FREE_READ);
+       return;
+    }
+
+
+[net/tcp/tcp.c 第 1069 到 1075 行]
+  newsk->ack_backlog = 0;
+  newsk->acked_seq = skb->h.th->seq+1;
+  newsk->fin_seq = skb->h.th->seq;
+  newsk->copied_seq = skb->h.th->seq;
+  newsk->state = TCP_SYN_RECV;
+  newsk->timeout = 0;
+  newsk->send_seq = timer_seq*SEQ_TICK-seq_offset;

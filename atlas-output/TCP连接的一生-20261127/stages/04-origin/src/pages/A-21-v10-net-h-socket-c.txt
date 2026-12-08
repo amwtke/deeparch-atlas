@@ -1,0 +1,133 @@
+https://cdn.kernel.org/pub/linux/kernel/v1.0/linux-1.0.tar.gz#include/linux/net.h+net/socket.c
+
+抓取日期：2026-12-07
+----
+
+/*
+ * Internel representation of a socket. not all the fields are used by
+ * all configurations:
+ *
+ *		server			client
+ * conn		client connected to	server connected to
+ * iconn	list of clients		-unused-
+ *		 awaiting connections
+ * wait		sleep for clients,	sleep for connection,
+ *		sleep for i/o		sleep for i/o
+ */
+struct socket {
+  short			type;		/* SOCK_STREAM, ...		*/
+  socket_state		state;
+  long			flags;
+  struct proto_ops	*ops;		/* protocols do most everything	*/
+  void			*data;		/* protocol data		*/
+  struct socket		*conn;		/* server socket connected to	*/
+  struct socket		*iconn;		/* incomplete client conn.s	*/
+  struct socket		*next;
+  struct wait_queue	**wait;		/* ptr to place to wait on	*/
+  struct inode		*inode;
+};
+
+-- excerpt break --
+
+/* Obtains the first available file descriptor and sets it up for use. */
+static int
+get_fd(struct inode *inode)
+{
+  int fd;
+  struct file *file;
+
+  /* Find a file descriptor suitable for return to the user. */
+  file = get_empty_filp();
+  if (!file) return(-1);
+  for (fd = 0; fd < NR_OPEN; ++fd)
+	if (!current->filp[fd]) break;
+  if (fd == NR_OPEN) {
+	file->f_count = 0;
+	return(-1);
+  }
+  FD_CLR(fd, &current->close_on_exec);
+  current->filp[fd] = file;
+  file->f_op = &socket_file_ops;
+  file->f_mode = 3;
+  file->f_flags = 0;
+  file->f_count = 1;
+  file->f_inode = inode;
+  if (inode) inode->i_count++;
+  file->f_pos = 0;
+  return(fd);
+}
+
+
+/*
+-- excerpt break --
+
+struct socket *
+socki_lookup(struct inode *inode)
+{
+  struct socket *sock;
+
+  if ((sock = inode->i_socket) != NULL) {
+	if (sock->state != SS_FREE && SOCK_INODE(sock) == inode)
+		return sock;
+	printk("socket.c: uhhuh. stale inode->i_socket pointer\n");
+  }
+  for (sock = sockets; sock <= last_socket; ++sock)
+	if (sock->state != SS_FREE && SOCK_INODE(sock) == inode) {
+		printk("socket.c: uhhuh. Found socket despite no inode->i_socket pointer\n");
+		return(sock);
+	}
+  return(NULL);
+}
+
+
+static inline struct socket *
+sockfd_lookup(int fd, struct file **pfile)
+{
+  struct file *file;
+
+  if (fd < 0 || fd >= NR_OPEN || !(file = current->filp[fd])) return(NULL);
+  if (pfile) *pfile = file;
+  return(socki_lookup(file->f_inode));
+}
+
+
+static struct socket *
+sock_alloc(int wait)
+{
+  struct socket *sock;
+
+  while (1) {
+	cli();
+	for (sock = sockets; sock <= last_socket; ++sock) {
+		if (sock->state == SS_FREE) {
+			sock->state = SS_UNCONNECTED;
+			sti();
+			sock->flags = 0;
+			sock->ops = NULL;
+			sock->data = NULL;
+			sock->conn = NULL;
+			sock->iconn = NULL;
+
+			/*
+			 * This really shouldn't be necessary, but everything
+			 * else depends on inodes, so we grab it.
+			 * Sleeps are also done on the i_wait member of this
+			 * inode.  The close system call will iput this inode
+			 * for us.
+			 */
+			if (!(SOCK_INODE(sock) = get_empty_inode())) {
+				printk("NET: sock_alloc: no more inodes\n");
+				sock->state = SS_FREE;
+				return(NULL);
+			}
+			SOCK_INODE(sock)->i_mode = S_IFSOCK;
+			SOCK_INODE(sock)->i_uid = current->euid;
+			SOCK_INODE(sock)->i_gid = current->egid;
+			SOCK_INODE(sock)->i_socket = sock;
+
+			sock->wait = &SOCK_INODE(sock)->i_wait;
+			DPRINTF((net_debug,
+				"NET: sock_alloc: sk 0x%x, ino 0x%x\n",
+				       			sock, SOCK_INODE(sock)));
+			return(sock);
+		}

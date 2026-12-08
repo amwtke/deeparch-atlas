@@ -1,0 +1,34 @@
+--- a/net/ipv4/tcp_input.c
++++ b/net/ipv4/tcp_input.c
+@@ -7624,7 +7624,8 @@
+ 	if (!tcp_syn_flood_action(sk, rsk_ops->slab_name))
+ 		return 0;
+ 
+-	if (sk_acceptq_is_full(sk)) {
++	/* tcp-lab 06: 在非初始网络命名空间里，永远不把等 accept 的队列当成满的 */
++	if (sk_acceptq_is_full(sk) && net_eq(sock_net(sk), &init_net)) {
+ 		NET_INC_STATS(sock_net(sk), LINUX_MIB_LISTENOVERFLOWS);
+ 		return 0;
+ 	}
+@@ -7676,7 +7677,8 @@
+ 		}
+ 	}
+ 
+-	if (sk_acceptq_is_full(sk)) {
++	/* tcp-lab 06: 在非初始网络命名空间里，永远不把等 accept 的队列当成满的 */
++	if (sk_acceptq_is_full(sk) && net_eq(net, &init_net)) {
+ 		NET_INC_STATS(sock_net(sk), LINUX_MIB_LISTENOVERFLOWS);
+ 		goto drop;
+ 	}
+--- a/net/ipv4/tcp_ipv4.c
++++ b/net/ipv4/tcp_ipv4.c
+@@ -1719,7 +1719,8 @@
+ #endif
+ 	struct ip_options_rcu *inet_opt;
+ 
+-	if (sk_acceptq_is_full(sk))
++	/* tcp-lab 06: 在非初始网络命名空间里，永远不把等 accept 的队列当成满的 */
++	if (sk_acceptq_is_full(sk) && net_eq(sock_net(sk), &init_net))
+ 		goto exit_overflow;
+ 
+ 	newsk = tcp_create_openreq_child(sk, req, skb);

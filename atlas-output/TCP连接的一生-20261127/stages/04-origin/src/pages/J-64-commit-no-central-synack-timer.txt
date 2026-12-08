@@ -1,0 +1,59 @@
+https://github.com/torvalds/linux/commit/fa76ce7328b289b6edd476e24eb52fd634261720
+
+抓取日期：2026-12-07
+----
+commit fa76ce7328b289b6edd476e24eb52fd634261720
+Author:     Eric Dumazet <edumazet@google.com>
+AuthorDate: Thu Mar 19 19:04:20 2015 -0700
+Commit:     David S. Miller <davem@davemloft.net>
+CommitDate: Fri Mar 20 12:40:25 2015 -0400
+
+    inet: get rid of central tcp/dccp listener timer
+    
+    One of the major issue for TCP is the SYNACK rtx handling,
+    done by inet_csk_reqsk_queue_prune(), fired by the keepalive
+    timer of a TCP_LISTEN socket.
+    
+    This function runs for awful long times, with socket lock held,
+    meaning that other cpus needing this lock have to spin for hundred of ms.
+    
+    SYNACK are sent in huge bursts, likely to cause severe drops anyway.
+    
+    This model was OK 15 years ago when memory was very tight.
+    
+    We now can afford to have a timer per request sock.
+    
+    Timer invocations no longer need to lock the listener,
+    and can be run from all cpus in parallel.
+    
+    With following patch increasing somaxconn width to 32 bits,
+    I tested a listener with more than 4 million active request sockets,
+    and a steady SYNFLOOD of ~200,000 SYN per second.
+    Host was sending ~830,000 SYNACK per second.
+    
+    This is ~100 times more what we could achieve before this patch.
+    
+    Later, we will get rid of the listener hash and use ehash instead.
+    
+    Signed-off-by: Eric Dumazet <edumazet@google.com>
+    Signed-off-by: David S. Miller <davem@davemloft.net>
+
+ include/net/inet6_connection_sock.h |   2 +-
+ include/net/inet_connection_sock.h  |  15 ++--
+ include/net/request_sock.h          |  87 +++++++++++-----------
+ net/core/request_sock.c             |  13 ++--
+ net/core/sock.c                     |   2 +-
+ net/dccp/ipv4.c                     |  10 ++-
+ net/dccp/ipv6.c                     |  12 ++--
+ net/dccp/timer.c                    |  24 +------
+ net/ipv4/inet_connection_sock.c     | 139 ++++++++++++++++++------------------
+ net/ipv4/inet_diag.c                |   4 +-
+ net/ipv4/syncookies.c               |   1 -
+ net/ipv4/tcp_fastopen.c             |   2 +-
+ net/ipv4/tcp_ipv4.c                 |  11 ++-
+ net/ipv4/tcp_minisocks.c            |   5 +-
+ net/ipv4/tcp_timer.c                |  12 +---
+ net/ipv6/inet6_connection_sock.c    |  19 ++---
+ net/ipv6/syncookies.c               |   1 -
+ net/ipv6/tcp_ipv6.c                 |  12 ++--
+ 18 files changed, 173 insertions(+), 198 deletions(-)

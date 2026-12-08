@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 971" font-family="JetBrains Mono, Consolas, monospace" font-size="14">
+  <rect width="1200" height="971" fill="#0a0c10"/>
+  <rect x="8" y="8" width="1184" height="955" rx="10" fill="#0d1117" stroke="#30363d"/>
+  <path d="M8,42 L1192,42" stroke="#30363d"/>
+  <circle cx="30" cy="25" r="6" fill="#ff5f56"/><circle cx="50" cy="25" r="6" fill="#ffbd2e"/><circle cx="70" cy="25" r="6" fill="#27c93f"/>
+  <text x="600.0" y="30" text-anchor="middle" fill="#8892a0" font-size="13">Lima 虚拟机 tcp-lab · Ubuntu 26.04 · Linux 7.0.0-38 · root</text>
+  <text x="28" y="64" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 三个开关：发送时晚一点再拆(TSO / GSO)，接收时先合起来再往上交(GRO)。先看 client 网卡上现在的状态</text>
+  <text x="28" y="85" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec client ethtool -k eth0 | grep -E &#x27;^(tcp-segmentation-offload|generic-segmentation-offload|generic-receive-offload):&#x27;</tspan></text>
+  <text x="28" y="106" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">tcp-segmentation-offload: on</text>
+  <text x="28" y="127" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">generic-segmentation-offload: on</text>
+  <text x="28" y="148" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">generic-receive-offload: off</text>
+  <text x="28" y="169" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 一、开着的时候，传 1000000 字节</text>
+  <text x="28" y="190" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec client python3 tcpxfer.py send data.txt 10.0.2.2</tspan></text>
+  <text x="28" y="211" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[TCP 发送方] 1000000 字节：程序把数据全部交给内核用了 0.11 秒，对方全部读完用了 0.23 秒</text>
+  <text x="28" y="232" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">bpftrace -q -e &#x27;...数一数：发送方的 TCP 往下交了几次、每次多大；接收方的 TCP 从下面收到几次...&#x27;</tspan></text>
+  <text x="28" y="253" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">发送方：TCP 把数据往下交了 82 次，平均每次 12195 字节</text>
+  <text x="28" y="274" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">接收方：TCP 从下面收到 81 次</text>
+  <text x="28" y="295" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># client 网卡上抓到的数据包：一共几行，最大的一行多少字节</text>
+  <text x="28" y="316" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">wc -l &lt; out/off-dump.txt; grep -o &#x27;length [0-9]*&#x27; out/off-dump.txt | sort -t&#x27; &#x27; -k2 -n | tail -1</tspan></text>
+  <text x="28" y="337" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">83</text>
+  <text x="28" y="358" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">length 55024</text>
+  <text x="28" y="379" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 二、把三个开关都关掉(两头和 router 的网卡都关)，再传一次</text>
+  <text x="28" y="400" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec client ethtool -k eth0 | grep -E &#x27;^(tcp-segmentation-offload|generic-segmentation-offload|generic-receive-offload):&#x27;</tspan></text>
+  <text x="28" y="421" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">tcp-segmentation-offload: off</text>
+  <text x="28" y="442" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">generic-segmentation-offload: off</text>
+  <text x="28" y="463" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">generic-receive-offload: off</text>
+  <text x="28" y="484" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec client python3 tcpxfer.py send data.txt 10.0.2.2</tspan></text>
+  <text x="28" y="505" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[TCP 发送方] 1000000 字节：程序把数据全部交给内核用了 0.13 秒，对方全部读完用了 0.37 秒</text>
+  <text x="28" y="526" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">bpftrace -q -e &#x27;...数一数：发送方的 TCP 往下交了几次、每次多大；接收方的 TCP 从下面收到几次...&#x27;</tspan></text>
+  <text x="28" y="547" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">发送方：TCP 把数据往下交了 89 次，平均每次 11235 字节</text>
+  <text x="28" y="568" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">接收方：TCP 从下面收到 697 次</text>
+  <text x="28" y="589" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># client 网卡上抓到的数据包：一共几行，最大的一行多少字节</text>
+  <text x="28" y="610" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">wc -l &lt; out/off-dump.txt; grep -o &#x27;length [0-9]*&#x27; out/off-dump.txt | sort -t&#x27; &#x27; -k2 -n | tail -1</tspan></text>
+  <text x="28" y="631" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">698</text>
+  <text x="28" y="652" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">length 1448</text>
+  <text x="28" y="673" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 三、只把接收方网卡的&quot;先合起来再往上交&quot;(GRO)打开，再传一次</text>
+  <text x="28" y="694" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec server ethtool -K eth0 gro on; ip netns exec server ethtool -k eth0 | grep -E &#x27;^generic-receive-offload:&#x27;</tspan></text>
+  <text x="28" y="715" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">generic-receive-offload: on</text>
+  <text x="28" y="736" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec client python3 tcpxfer.py send data.txt 10.0.2.2</tspan></text>
+  <text x="28" y="757" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[TCP 发送方] 1000000 字节：程序把数据全部交给内核用了 0.10 秒，对方全部读完用了 0.20 秒</text>
+  <text x="28" y="778" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">bpftrace -q -e &#x27;...数一数：发送方的 TCP 往下交了几次、每次多大；接收方的 TCP 从下面收到几次...&#x27;</tspan></text>
+  <text x="28" y="799" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">发送方：TCP 把数据往下交了 73 次，平均每次 13698 字节</text>
+  <text x="28" y="820" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">接收方：TCP 从下面收到 73 次</text>
+  <text x="28" y="841" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># client 网卡上抓到的数据包：一共几行，最大的一行多少字节</text>
+  <text x="28" y="862" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">wc -l &lt; out/off-dump.txt; grep -o &#x27;length [0-9]*&#x27; out/off-dump.txt | sort -t&#x27; &#x27; -k2 -n | tail -1</tspan></text>
+  <text x="28" y="883" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">693</text>
+  <text x="28" y="904" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">length 1448</text>
+  <text x="600.0" y="949" text-anchor="middle" fill="#5c6675" font-size="11">实跑留档 2026-12-06 · 日志原文 src/logs/H13-offload.log · 图中每一行都逐字取自日志</text>
+</svg>

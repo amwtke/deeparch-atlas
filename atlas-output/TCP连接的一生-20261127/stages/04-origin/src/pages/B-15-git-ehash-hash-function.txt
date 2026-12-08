@@ -1,0 +1,95 @@
+https://github.com/torvalds/linux/commit/b3da2cf37c5c6e47698957a25ab43a7223dbb90f
+
+抓取日期：2026-12-07
+----
+/* ==== commit b3da2cf37c5c (2.6.22) ==== */
+commit b3da2cf37c5c6e47698957a25ab43a7223dbb90f
+Author:     David S. Miller <davem@davemloft.net>
+AuthorDate: Fri Mar 23 11:40:27 2007 -0700
+Commit:     David S. Miller <davem@sunset.davemloft.net>
+CommitDate: Wed Apr 25 22:28:06 2007 -0700
+
+    [INET]: Use jhash + random secret for ehash.
+    
+    The days are gone when this was not an issue, there are folks out
+    there with huge bot networks that can be used to attack the
+    established hash tables on remote systems.
+    
+    So just like the routing cache and connection tracking
+    hash, use Jenkins hash with random secret input.
+    
+    Signed-off-by: David S. Miller <davem@davemloft.net>
+
+ include/net/inet6_hashtables.h | 12 +++++++-----
+ include/net/inet_sock.h        | 11 +++++++----
+ net/ipv4/af_inet.c             | 16 ++++++++++++++++
+ net/ipv6/af_inet6.c            |  5 +++++
+ 4 files changed, 35 insertions(+), 9 deletions(-)
+
+/* ==== commit 7adc3830f90d (2.6.25) ==== */
+commit 7adc3830f90df04a13366914d80a3ed407db5381
+Author:     David S. Miller <davem@davemloft.net>
+AuthorDate: Tue Mar 4 14:28:41 2008 -0800
+Commit:     David S. Miller <davem@davemloft.net>
+CommitDate: Tue Mar 4 14:28:41 2008 -0800
+
+    [TCP]: Improve ipv4 established hash function.
+    
+    If all of the entropy is in the local and foreign addresses,
+    but xor'ing together would cancel out that entropy, the
+    current hash performs poorly.
+    
+    Suggested by Cosmin Ratiu:
+    
+            Basically, the situation is as follows: There is a client
+            machine and a server machine. Both create 15000 virtual
+            interfaces, open up a socket for each pair of interfaces and
+            do SIP traffic. By profiling I noticed that there is a lot of
+            time spent walking the established hash chains with this
+            particular setup.
+    
+            The addresses were distributed like this: client interfaces
+            were 198.18.0.1/16 with increments of 1 and server interfaces
+            were 198.18.128.1/16 with increments of 1. As I said, there
+            were 15000 interfaces. Source and destination ports were 5060
+            for each connection.  So in this case, ports don't matter for
+            hashing purposes, and the bits from the address pairs used
+            cancel each other, meaning there are no differences in the
+            whole lot of pairs, so they all end up in the same hash chain.
+    
+    Signed-off-by: David S. Miller <davem@davemloft.net>
+
+ include/net/inet_sock.h | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+/* ==== commit 08dcdbf6a7b9 (3.9) ==== */
+commit 08dcdbf6a7b9d14c2302c5bd0c5390ddf122f664
+Author:     Eric Dumazet <edumazet@google.com>
+AuthorDate: Thu Feb 21 12:18:52 2013 +0000
+Commit:     David S. Miller <davem@davemloft.net>
+CommitDate: Thu Feb 21 18:15:58 2013 -0500
+
+    ipv6: use a stronger hash for tcp
+    
+    It looks like its possible to open thousands of TCP IPv6
+    sessions on a server, all landing in a single slot of TCP hash
+    table. Incoming packets have to lookup sockets in a very
+    long list.
+    
+    We should hash all bits from foreign IPv6 addresses, using
+    a salt and hash mix, not a simple XOR.
+    
+    inet6_ehashfn() can also separately use the ports, instead
+    of xoring them.
+    
+    Reported-by: Neal Cardwell <ncardwell@google.com>
+    Signed-off-by: Eric Dumazet <edumazet@google.com>
+    Cc: Yuchung Cheng <ycheng@google.com>
+    Signed-off-by: David S. Miller <davem@davemloft.net>
+
+ include/net/inet6_hashtables.h |  8 ++++----
+ include/net/inet_sock.h        |  1 +
+ include/net/ipv6.h             | 12 ++++++++++++
+ net/ipv4/af_inet.c             |  9 +++++++--
+ 4 files changed, 24 insertions(+), 6 deletions(-)
+

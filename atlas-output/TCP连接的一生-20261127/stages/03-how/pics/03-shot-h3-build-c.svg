@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 614" font-family="JetBrains Mono, Consolas, monospace" font-size="14">
+  <rect width="1200" height="614" fill="#0a0c10"/>
+  <rect x="8" y="8" width="1184" height="598" rx="10" fill="#0d1117" stroke="#30363d"/>
+  <path d="M8,42 L1192,42" stroke="#30363d"/>
+  <circle cx="30" cy="25" r="6" fill="#ff5f56"/><circle cx="50" cy="25" r="6" fill="#ffbd2e"/><circle cx="70" cy="25" r="6" fill="#27c93f"/>
+  <text x="600.0" y="30" text-anchor="middle" fill="#8892a0" font-size="13">Lima 虚拟机 tcp-lab · Ubuntu 26.04 · Linux 7.0.0-38 · root · H3-build(3/3)</text>
+  <text x="28" y="64" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 握手，第 4 阵</text>
+  <text x="28" y="85" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">python3 burst.py out/shake.txt 4 | sed -E &#x27;s/inet_sock_set_state: /状态 /; s/saddr=[0-9.]+ daddr=[0-9.]+ //; s/sched_waking: /叫醒 /&#x27;</tspan></text>
+  <text x="28" y="106" xml:space="preserve" style="white-space:pre" fill="#e0e6f0"> | cut -c1-130</text>
+  <text x="28" y="127" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">          &lt;idle&gt;-0       [001] ..s1. +35.529ms: __inet_lookup_established &lt;-tcp_v4_early_demux</text>
+  <text x="28" y="148" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">          &lt;idle&gt;-0       [001] ..s1. +35.530ms: tcp_v4_rcv &lt;-ip_protocol_deliver_rcu</text>
+  <text x="28" y="169" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">          &lt;idle&gt;-0       [001] ..s1. +35.530ms: tcp_check_req &lt;-tcp_v4_rcv</text>
+  <text x="28" y="190" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">          &lt;idle&gt;-0       [001] ..s1. +35.531ms: tcp_v4_syn_recv_sock &lt;-tcp_check_req</text>
+  <text x="28" y="211" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">          &lt;idle&gt;-0       [001] ..s1. +35.531ms: tcp_create_openreq_child &lt;-tcp_v4_syn_recv_sock</text>
+  <text x="28" y="232" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">          &lt;idle&gt;-0       [001] ..s2. +35.533ms: 状态 sport=9000 dport=51528 oldstate=TCP_LISTEN newstate=TCP_SYN_RECV</text>
+  <text x="28" y="253" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">          &lt;idle&gt;-0       [001] ..s2. +35.536ms: inet_csk_complete_hashdance &lt;-tcp_check_req</text>
+  <text x="28" y="274" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">          &lt;idle&gt;-0       [001] ..s2. +35.537ms: tcp_rcv_state_process &lt;-tcp_child_process</text>
+  <text x="28" y="295" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">          &lt;idle&gt;-0       [001] ..s2. +35.538ms: 状态 sport=9000 dport=51528 oldstate=TCP_SYN_RECV newstate=TCP_ESTABLISHED</text>
+  <text x="28" y="316" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">          &lt;idle&gt;-0       [001] d.s5. +35.540ms: 叫醒 comm=echo_server pid=385255 target_cpu=001</text>
+  <text x="28" y="337" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 握手完成后，服务端 accept 返回，多了一个 fd</text>
+  <text x="28" y="358" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ls -l /proc/385255/fd | awk &#x27;NR &gt; 1 {print $9, $10, $11}&#x27;</tspan></text>
+  <text x="28" y="379" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">0 -&gt; /dev/null</text>
+  <text x="28" y="400" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">1 -&gt; /lab/how/out/run-all.txt</text>
+  <text x="28" y="421" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">2 -&gt; /lab/how/out/run-all.txt</text>
+  <text x="28" y="442" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">3 -&gt; socket:[1030259]</text>
+  <text x="28" y="463" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">4 -&gt; socket:[1030260]</text>
+  <text x="28" y="484" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec server ss -tnl | tr -s &#x27; &#x27; | cut -c1-80; ip netns exec server ss -tn | sed -n 2p | tr -s &#x27; &#x27; | cut -c1-80</tspan></text>
+  <text x="28" y="505" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">State Recv-Q Send-Q Local Address:Port Peer Address:Port</text>
+  <text x="28" y="526" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">LISTEN 0 16 0.0.0.0:9000 0.0.0.0:* </text>
+  <text x="28" y="547" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">ESTAB 0 0 10.0.2.2:9000 10.0.1.2:51528</text>
+  <text x="600.0" y="592" text-anchor="middle" fill="#5c6675" font-size="11">实跑留档 2026-12-06 · 日志原文 src/logs/H3-build.log(第 3/3 张) · 图中每一行都逐字取自日志</text>
+</svg>

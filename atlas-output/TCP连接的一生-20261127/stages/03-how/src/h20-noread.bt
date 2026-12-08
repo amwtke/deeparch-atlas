@@ -1,0 +1,110 @@
+// H20：接收方的程序 accept 之后先不 read。内核里看三件事：
+//   一、接收方发出的确认里，报给对方的窗口什么时候变成 0、什么时候重新打开，各是谁发的；
+//   二、接收方内核有没有因为放不下而把带数据的包扔掉；
+//   三、发送方那个"问一句"的包是谁发的。
+// 接收方那条连接：本端端口 9000。发送方那条连接：对方端口 9000。
+// 编号减去了连接刚建好时的起点，是"第几个字节"；时间从接收方处理第一个数据包算起。
+// 用法：bpftrace -q h20-noread.bt     (kill -INT 时打印汇总)
+
+config = { print_maps_on_exit = false }
+
+// 记号：程序的 read 把数据拷走以后，内核顺手看一眼"要不要回个确认"
+fentry:vmlinux:tcp_cleanup_rbuf
+/args->sk->__sk_common.skc_num == 9000/
+{
+  @inread[tid] = 1;
+}
+
+fexit:vmlinux:tcp_cleanup_rbuf
+/@inread[tid]/
+{
+  @inread[tid] = 0;
+}
+
+fentry:vmlinux:tcp_rcv_established
+/args->sk->__sk_common.skc_num == 9000 && @base == 0/
+{
+  @base = ((struct tcp_sock *)args->sk)->rcv_nxt;
+  @t0 = nsecs;
+}
+
+// 一、接收方每发完一个确认，看它报出去的窗口(rcv_wnd)
+fexit:vmlinux:tcp_send_ack
+/args->sk->__sk_common.skc_num == 9000/
+{
+  $tp = (struct tcp_sock *)args->sk;
+  $soft = (curtask->thread_info.preempt.count & 0x100) != 0;
+  $rd = @inread[tid];
+  $w = $tp->rcv_wnd;
+  $ms = (int64)((nsecs - @t0) / 1000000);
+  @acks = @acks + 1;
+  if ($w == 0) {
+    @ack_zero = @ack_zero + 1;
+    if ($soft) { @zero_soft = @zero_soft + 1; } else { @zero_prog = @zero_prog + 1; }
+    @zero_nxt_last = (uint32)($tp->rcv_nxt - @base);
+    if (@closed == 0) {
+      @closed = 1;
+      @zero_nxt_first = (uint32)($tp->rcv_nxt - @base);
+      if ($soft) {
+        printf("[接收方，软中断里] 第 %d 毫秒：发出的确认里，报给对方的窗口第一次是 0。这时\"已收到\" %u 字节，程序读走了 %u 字节\n",
+               $ms, (uint32)($tp->rcv_nxt - @base), (uint32)($tp->copied_seq - @base));
+      } else {
+        printf("[接收方，程序自己的时间里] 第 %d 毫秒：发出的确认里，报给对方的窗口第一次是 0。这时\"已收到\" %u 字节，程序读走了 %u 字节\n",
+               $ms, (uint32)($tp->rcv_nxt - @base), (uint32)($tp->copied_seq - @base));
+      }
+    }
+  } else if (@closed == 1 && @reopened == 0) {
+    @reopened = 1;
+    if ($soft) {
+      printf("[接收方，软中断里] 第 %d 毫秒：窗口重新打开，这个确认报的窗口是 %u 字节。这时\"已收到\" %u 字节，程序读走了 %u 字节\n",
+             $ms, $w, (uint32)($tp->rcv_nxt - @base), (uint32)($tp->copied_seq - @base));
+    } else if ($rd) {
+      printf("[接收方，程序自己的时间里：read 把数据拷走之后] 第 %d 毫秒：窗口重新打开，这个确认报的窗口是 %u 字节。这时\"已收到\" %u 字节，程序读走了 %u 字节\n",
+             $ms, $w, (uint32)($tp->rcv_nxt - @base), (uint32)($tp->copied_seq - @base));
+    } else {
+      printf("[接收方，程序自己的时间里：别的地方] 第 %d 毫秒：窗口重新打开，这个确认报的窗口是 %u 字节。这时\"已收到\" %u 字节，程序读走了 %u 字节\n",
+             $ms, $w, (uint32)($tp->rcv_nxt - @base), (uint32)($tp->copied_seq - @base));
+    }
+    printf("发这个确认的函数 tcp_send_ack，是谁一层层调下来的(从下往上读)：%s\n", kstack(18));
+  }
+}
+
+// 二、接收方内核扔掉的包(内核每扔一个包都会记一笔)。只看属于这条连接的
+tracepoint:skb:kfree_skb
+/args->rx_sk != 0 && ((struct sock *)args->rx_sk)->__sk_common.skc_num == 9000/
+{
+  $cb = (struct tcp_skb_cb *)((uint64)args->skbaddr + offsetof(struct sk_buff, cb));
+  $len = (uint32)($cb->end_seq - $cb->seq);
+  $nxt = ((struct tcp_sock *)args->rx_sk)->rcv_nxt;
+  if ($len == 0) {
+    @drop_nodata = @drop_nodata + 1;
+  } else if ((int32)($nxt - $cb->end_seq) >= 0) {
+    @drop_dup = @drop_dup + 1; @drop_dup_bytes = @drop_dup_bytes + $len;      // 这些字节早就算进"已收到"了，是重复的
+  } else {
+    @drop_new = @drop_new + 1; @drop_new_bytes = @drop_new_bytes + $len;      // 新数据被扔掉
+  }
+}
+
+// 三、发送方："问一句"的定时器到点
+fentry:vmlinux:tcp_send_probe0
+/bswap(args->sk->__sk_common.skc_dport) == 9000/
+{
+  $soft = (curtask->thread_info.preempt.count & 0x100) != 0;
+  @probes = @probes + 1;
+  if ($soft) { @probes_soft = @probes_soft + 1; }
+  if (@pstack == 0) {
+    @pstack = 1;
+    printf("[发送方] 第 %d 毫秒：第一次发\"问一句\"的包。发它的函数 tcp_send_probe0 是谁一层层调下来的(从下往上读)：%s\n",
+           (int64)((nsecs - @t0) / 1000000), kstack(14));
+  }
+}
+
+END
+{
+  printf("---- 汇总 ----\n");
+  printf("接收方一共发出确认 %d 次，其中报窗口为 0 的 %d 次(软中断里发的 %d 次，程序自己的时间里发的 %d 次)\n", @acks, @ack_zero, @zero_soft, @zero_prog);
+  printf("第一次报 0 时\"已收到\"是 %u 字节，最后一次报 0 时\"已收到\"是 %u 字节\n", @zero_nxt_first, @zero_nxt_last);
+  printf("接收方内核扔掉的、属于这条连接的包：不带数据的 %d 个；带的是早就收下的重复数据的 %d 个(共 %d 字节)；带的是新数据的 %d 个(共 %d 字节)\n",
+         @drop_nodata, @drop_dup, @drop_dup_bytes, @drop_new, @drop_new_bytes);
+  printf("发送方\"问一句\"的定时器到点 %d 次，其中在软中断里的 %d 次\n", @probes, @probes_soft);
+}

@@ -1,0 +1,25 @@
+https://cdn.kernel.org/pub/linux/kernel/Historic/linux-1.0.tar.gz#net/inet/tcp.c
+
+抓取日期：2026-12-07
+----
+ *	the ack receive code keeps the queue straight we do
+ *	nothing clever here.
+ */
+
+static void
+tcp_retransmit(struct sock *sk, int all)
+{
+  if (all) {
+	ip_retransmit(sk, all);
+	return;
+  }
+
+  sk->ssthresh = sk->cong_window >> 1; /* remember window where we lost */
+  /* sk->ssthresh in theory can be zero.  I guess that's OK */
+  sk->cong_count = 0;
+
+  sk->cong_window = 1;
+
+  /* Do the actual retransmit. */
+  ip_retransmit(sk, all);
+}

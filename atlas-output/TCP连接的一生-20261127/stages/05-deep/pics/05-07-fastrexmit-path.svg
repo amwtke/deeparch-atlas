@@ -1,0 +1,172 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1000" font-family="JetBrains Mono, Consolas, monospace" font-size="14">
+  <defs>
+    <linearGradient id="g-blue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4080c0" stop-opacity="0.42"/><stop offset="1" stop-color="#1e3a5f" stop-opacity="0.95"/></linearGradient>
+    <linearGradient id="g-red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c04040" stop-opacity="0.42"/><stop offset="1" stop-color="#5f1e1e" stop-opacity="0.95"/></linearGradient>
+    <linearGradient id="g-green" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#40c060" stop-opacity="0.42"/><stop offset="1" stop-color="#1e5f3a" stop-opacity="0.95"/></linearGradient>
+    <linearGradient id="g-orange" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c08040" stop-opacity="0.42"/><stop offset="1" stop-color="#5f3a1e" stop-opacity="0.95"/></linearGradient>
+    <linearGradient id="g-purple" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8040c0" stop-opacity="0.42"/><stop offset="1" stop-color="#3a1e5f" stop-opacity="0.95"/></linearGradient>
+    <linearGradient id="g-grey" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5c6675" stop-opacity="0.35"/><stop offset="1" stop-color="#1a1f28" stop-opacity="0.95"/></linearGradient>
+    <filter id="sh" x="-10%" y="-10%" width="120%" height="140%"><feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#000" flood-opacity="0.55"/></filter>
+    <marker id="m-w" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#c4cedc"/></marker>
+    <marker id="m-d" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#5c6675"/></marker>
+    <marker id="m-blue" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#4080c0"/></marker>
+    <marker id="m-green" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#40c060"/></marker>
+    <marker id="m-orange" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#c08040"/></marker>
+    <marker id="m-red" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#c04040"/></marker>
+    <marker id="m-purple" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#8040c0"/></marker>
+  </defs>
+  <rect width="1200" height="1000" fill="#0a0c10"/>
+  <text x="600" y="40" fill="#e0e6f0" font-size="21" text-anchor="middle" font-weight="bold" xml:space="preserve">§11 丢了的包，是怎么被发现的</text>
+  <text x="600" y="64" fill="#a8b3c2" font-size="13" text-anchor="middle" xml:space="preserve">左半是处理确认时从收包走到标丢再到重发，右半是重发定时器到点；红色的是这次改的那个判断，过了它的包才会被标成“丢了”</text>
+  <rect x="20" y="84" width="770" height="884" rx="14" fill="#ffffff" fill-opacity="0.045"/>
+  <text x="36" y="108" fill="#5c6675" font-size="12.5" text-anchor="start" font-weight="bold" xml:space="preserve">软中断（包到的时候）</text>
+  <rect x="810" y="84" width="370" height="884" rx="14" fill="#ffffff" fill-opacity="0.045"/>
+  <text x="826" y="108" fill="#5c6675" font-size="12.5" text-anchor="start" font-weight="bold" xml:space="preserve">定时器</text>
+  <rect x="42" y="118" width="22" height="16" rx="4" fill="url(#g-orange)" stroke="#c08040" stroke-width="1.3"/>
+  <path d="M45,123 L53,128 L61,123" fill="none" stroke="#c08040" stroke-width="1.2"/>
+  <text x="74" y="132" fill="#ffaa55" font-size="12.5" text-anchor="start" font-weight="bold" xml:space="preserve">谁在动：收包的软中断（程序占着连接记录时，是程序放锁时）</text>
+  <path d="M 80 142 V 197" fill="none" stroke="#c08040" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-orange)"/>
+  <text x="94" y="156" fill="#ffaa55" font-size="11.5" text-anchor="start" xml:space="preserve">确认可疑：没确认新数据、带拥塞提示、</text>
+  <text x="94" y="172" fill="#ffaa55" font-size="11.5" text-anchor="start" xml:space="preserve">或连接不在 Open 状态</text>
+  <text x="94" y="188" fill="#ffaa55" font-size="11.5" text-anchor="start" xml:space="preserve">（tcp_ack 里，net/ipv4/tcp_input.c:4382）</text>
+  <rect x="40" y="199" width="450" height="83" rx="11" fill="url(#g-blue)" stroke="#4080c0" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="54" y="225" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">按拥塞状态分支</text>
+  <text x="54" y="247" fill="#88c0ff" font-size="11.5" text-anchor="start" xml:space="preserve">tcp_fastretrans_alert  net/ipv4/tcp_input.c:3328</text>
+  <text x="54" y="263" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">Recovery、Loss、其余状态，三个分支各调一次判丢包</text>
+  <circle cx="468" cy="221" r="11" fill="#4080c0"/>
+  <text x="468" y="226" fill="#0a0c10" font-size="11.5" text-anchor="middle" font-weight="bold" xml:space="preserve">1</text>
+  <path d="M 80 283 V 310" fill="none" stroke="#c08040" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-orange)"/>
+  <text x="94" y="301" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">三个分支各调一次</text>
+  <rect x="35" y="307" width="460" height="130" rx="13" fill="#e05050" fill-opacity="0.22"/>
+  <rect x="40" y="312" width="450" height="120" rx="10" fill="#5f1e1e" stroke="#e05050" stroke-width="3" filter="url(#sh)"/>
+  <text x="54" y="338" fill="#ffffff" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">判丢包的总入口</text>
+  <text x="54" y="360" fill="#ffb0b0" font-size="12" text-anchor="start" font-weight="bold" xml:space="preserve">tcp_identify_packet_loss</text>
+  <text x="54" y="377" fill="#c88888" font-size="11.5" text-anchor="start" xml:space="preserve">net/ipv4/tcp_input.c:3297</text>
+  <text x="54" y="402" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">先过右边这一问；过了，才交给</text>
+  <text x="54" y="419" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">NewReno 或 RACK 去标丢</text>
+  <circle cx="468" cy="334" r="11" fill="#c04040"/>
+  <text x="468" y="339" fill="#0a0c10" font-size="11.5" text-anchor="middle" font-weight="bold" xml:space="preserve">2</text>
+  <rect x="422.0" y="302" width="60.0" height="19" rx="9.5" fill="#5f1e1e" stroke="#c04040" stroke-width="1.2"/>
+  <text x="452" y="315.5" fill="#ff8888" font-size="11.5" text-anchor="middle" font-weight="bold" xml:space="preserve">这次改的</text>
+  <rect x="510" y="312" width="270" height="120" rx="10" fill="#e05050" fill-opacity="0.16" stroke="#e05050" stroke-width="2.2"/>
+  <text x="522" y="336" fill="#ffb0b0" font-size="12" text-anchor="start" font-weight="bold" xml:space="preserve">改的判断（补丁）：同时成立就返回</text>
+  <text x="522" y="358" fill="#e0e6f0" font-size="12" text-anchor="start" xml:space="preserve">1  不是初始命名空间</text>
+  <text x="522" y="378" fill="#e0e6f0" font-size="12" text-anchor="start" xml:space="preserve">2  icsk_ca_state 不是 Loss</text>
+  <circle cx="754" cy="374" r="9" fill="#1e5f3a" stroke="#40c060" stroke-width="1.2"/>
+  <path d="M750,374 L753,377.5 L759,370" fill="none" stroke="#88ff88" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="522" y="402" fill="#88ff88" font-size="11.5" text-anchor="start" font-weight="bold" xml:space="preserve">Loss 状态放行：超时之后的恢复照旧</text>
+  <text x="522" y="422" fill="#ffb0b0" font-size="12" text-anchor="start" font-weight="bold" xml:space="preserve">两条都成立：直接返回，不标任何包</text>
+  <path d="M 496 372.0 H 508" fill="none" stroke="#c04040" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 80 433 V 482" fill="none" stroke="#c08040" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-orange)"/>
+  <text x="94" y="452" fill="#ffaa55" font-size="12" text-anchor="start" font-weight="bold" xml:space="preserve">过了：没被拦住</text>
+  <text x="94" y="468" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">（原来的内核都走这里）</text>
+  <rect x="40" y="484" width="450" height="172" rx="11" fill="url(#g-blue)" stroke="#4080c0" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="54" y="510" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">按发送时间判丢包</text>
+  <text x="54" y="532" fill="#88c0ff" font-size="11.5" text-anchor="start" xml:space="preserve">tcp_rack_mark_lost  net/ipv4/tcp_recovery.c:95</text>
+  <text x="54" y="552" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">沿 tsorted_sent_queue 从最早发的包往后看；</text>
+  <text x="54" y="569" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">等过“往返时间加乱序窗口”的包，标上</text>
+  <text x="54" y="586" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">TCPCB_LOST</text>
+  <circle cx="468" cy="506" r="11" fill="#4080c0"/>
+  <text x="468" y="511" fill="#0a0c10" font-size="11.5" text-anchor="middle" font-weight="bold" xml:space="preserve">3</text>
+  <rect x="54" y="620" width="15" height="15" rx="3" fill="#ff8888" fill-opacity="0.92"/>
+  <rect x="73" y="620" width="15" height="15" rx="3" fill="#ff8888" fill-opacity="0.92"/>
+  <rect x="92" y="620" width="15" height="15" rx="3" fill="#c088ff" fill-opacity="0.92"/>
+  <rect x="111" y="620" width="15" height="15" rx="3" fill="#c088ff" fill-opacity="0.92"/>
+  <rect x="130" y="620" width="15" height="15" rx="3" fill="#c088ff" fill-opacity="0.92"/>
+  <rect x="149" y="620" width="15" height="15" rx="3" fill="#c088ff" fill-opacity="0.92"/>
+  <rect x="168" y="620" width="15" height="15" rx="3" fill="#c088ff" fill-opacity="0.92"/>
+  <text x="195" y="632" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">最早发 → 最近发</text>
+  <text x="54" y="650" fill="#ffb0b0" font-size="11.5" text-anchor="start" xml:space="preserve">红格：标上 TCPCB_LOST</text>
+  <text x="323" y="650" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve"></text>
+  <path d="M 740 433 V 456" fill="none" stroke="#c04040" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-red)"/>
+  <text x="752" y="450" fill="#ffb0b0" font-size="12" text-anchor="start" font-weight="bold" xml:space="preserve">没过</text>
+  <rect x="510" y="458" width="270" height="96" rx="10" fill="#ffffff" fill-opacity="0.04" stroke="#8a95a5" stroke-width="1.8" stroke-dasharray="7,5"/>
+  <text x="522" y="482" fill="#ffb0b0" font-size="12" text-anchor="start" font-weight="bold" xml:space="preserve">被拦住：确认里的信息</text>
+  <text x="522" y="500" fill="#e0e6f0" font-size="12" text-anchor="start" xml:space="preserve">不再标丢，lost_out 保持 0，</text>
+  <text x="522" y="518" fill="#e0e6f0" font-size="12" text-anchor="start" xml:space="preserve">连接停在 Open 或 Disorder，</text>
+  <text x="522" y="536" fill="#e0e6f0" font-size="12" text-anchor="start" xml:space="preserve">不重发</text>
+  <rect x="510" y="560" width="270" height="96" rx="9" fill="url(#g-blue)" fill-opacity="0.6" stroke="#4080c0" stroke-width="1" stroke-dasharray="4,3"/>
+  <text x="522" y="581" fill="#e0e6f0" font-size="12" text-anchor="start" xml:space="preserve">不带选择确认的连接走</text>
+  <text x="522" y="598" fill="#88c0ff" font-size="11.5" text-anchor="start" xml:space="preserve">tcp_newreno_mark_lost</text>
+  <text x="522" y="615" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">net/ipv4/tcp_recovery.c:142</text>
+  <text x="522" y="632" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">sacked_out 达到 reordering（3）</text>
+  <text x="522" y="649" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">就把队首的包标丢</text>
+  <path d="M 492 608 H 508" fill="none" stroke="#5c6675" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5,4"/>
+  <path d="M 80 657 V 686" fill="none" stroke="#c08040" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-orange)"/>
+  <text x="94" y="684" fill="#ffaa55" font-size="12" text-anchor="start" font-weight="bold" xml:space="preserve">有包被标成丢了</text>
+  <rect x="40" y="688" width="450" height="100" rx="11" fill="url(#g-blue)" stroke="#4080c0" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="54" y="714" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">有包被标丢，进恢复状态</text>
+  <text x="54" y="736" fill="#88c0ff" font-size="11.5" text-anchor="start" xml:space="preserve">tcp_enter_recovery  net/ipv4/tcp_input.c:3177</text>
+  <text x="54" y="752" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">lost_out 不是 0 才进；TCPSackRecovery 加一</text>
+  <text x="54" y="769" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">（tcp_time_to_recover，tcp_input.c:2716）</text>
+  <circle cx="468" cy="710" r="11" fill="#4080c0"/>
+  <text x="468" y="715" fill="#0a0c10" font-size="11.5" text-anchor="middle" font-weight="bold" xml:space="preserve">4</text>
+  <path d="M 80 789 V 816" fill="none" stroke="#c08040" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-orange)"/>
+  <text x="94" y="807" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">接着重发</text>
+  <rect x="40" y="818" width="450" height="116" rx="11" fill="url(#g-blue)" stroke="#4080c0" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="54" y="844" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">把标了丢的包重发</text>
+  <text x="54" y="866" fill="#88c0ff" font-size="11.5" text-anchor="start" xml:space="preserve">tcp_xmit_retransmit_queue  net/ipv4/tcp_output.c:3727</text>
+  <text x="54" y="882" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">不在 Loss 状态：重发的包记进 TCPFastRetrans</text>
+  <text x="54" y="899" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">在 Loss 状态：记进 TCPSlowStartRetrans</text>
+  <text x="54" y="916" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">net/ipv4/tcp_output.c:3764-3774</text>
+  <circle cx="468" cy="840" r="11" fill="#4080c0"/>
+  <text x="468" y="845" fill="#0a0c10" font-size="11.5" text-anchor="middle" font-weight="bold" xml:space="preserve">5</text>
+  <circle cx="80" cy="950" r="6" fill="#40c060"/>
+  <path d="M 80 935 V 942" fill="none" stroke="#c08040" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="94" y="954" fill="#88ff88" font-size="12" text-anchor="start" xml:space="preserve">没被拦住时，标丢的包就这样重发出去</text>
+  <rect x="510" y="688" width="270" height="214" rx="11" fill="url(#g-purple)" stroke="#8040c0" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="522" y="712" fill="#e0e6f0" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">连接记录里用到的字段</text>
+  <text x="522" y="742" fill="#c088ff" font-size="12" text-anchor="start" font-weight="bold" xml:space="preserve">lost_out</text>
+  <text x="524" y="756" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">被标成丢了的包数</text>
+  <text x="522" y="773" fill="#c088ff" font-size="12" text-anchor="start" font-weight="bold" xml:space="preserve">sacked_out</text>
+  <text x="524" y="787" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">对方说收到的包数</text>
+  <text x="522" y="804" fill="#c088ff" font-size="12" text-anchor="start" font-weight="bold" xml:space="preserve">reordering</text>
+  <text x="524" y="818" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">乱序程度，初值 3</text>
+  <text x="522" y="835" fill="#c088ff" font-size="12" text-anchor="start" font-weight="bold" xml:space="preserve">icsk_ca_state</text>
+  <text x="524" y="849" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">拥塞状态</text>
+  <text x="522" y="866" fill="#c088ff" font-size="12" text-anchor="start" font-weight="bold" xml:space="preserve">tsorted_sent_queue</text>
+  <text x="524" y="880" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">按发送时间排的包</text>
+  <path d="M 492 728 H 508" fill="none" stroke="#8040c0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-purple)"/>
+  <rect x="826" y="138" width="338" height="137" rx="11" fill="url(#g-purple)" stroke="#8040c0" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="840" y="164" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">超时前的试探</text>
+  <text x="840" y="186" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">tcp_early_retrans 取 3 或 4，带选择确认、状态是</text>
+  <text x="840" y="203" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">Open 或 CWR 时才挂试探定时器</text>
+  <text x="840" y="220" fill="#c088ff" font-size="11.5" text-anchor="start" xml:space="preserve">到点调 tcp_send_loss_probe</text>
+  <text x="840" y="240" fill="#e0e6f0" font-size="12" text-anchor="start" font-weight="bold" xml:space="preserve">本实验里一次也没有到点（TCPLossProbes 0）</text>
+  <text x="840" y="257" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">试探不标任何包，只是多发一个</text>
+  <rect x="826" y="532" width="338" height="168" rx="11" fill="url(#g-orange)" stroke="#c08040" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="840" y="558" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">重发定时器到点</text>
+  <text x="840" y="580" fill="#ffaa55" font-size="11.5" text-anchor="start" xml:space="preserve">tcp_retransmit_timer</text>
+  <text x="840" y="596" fill="#ffaa55" font-size="11.5" text-anchor="start" xml:space="preserve">net/ipv4/tcp_timer.c:534</text>
+  <text x="840" y="612" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">由 tcp_write_timer_handler 分派</text>
+  <text x="840" y="628" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">net/ipv4/tcp_timer.c:694</text>
+  <text x="840" y="648" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">发出队首的包，记进 TCPTimeouts</text>
+  <text x="840" y="665" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">net/ipv4/tcp_timer.c:602</text>
+  <text x="840" y="681" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">这一个包不记进上面两个重发计数</text>
+  <circle cx="1142" cy="554" r="11" fill="#c08040"/>
+  <text x="1142" y="559" fill="#0a0c10" font-size="11.5" text-anchor="middle" font-weight="bold" xml:space="preserve">6</text>
+  <rect x="826" y="748" width="338" height="136" rx="11" fill="url(#g-orange)" stroke="#c08040" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="840" y="774" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">进 Loss 状态</text>
+  <text x="840" y="796" fill="#ffaa55" font-size="11.5" text-anchor="start" xml:space="preserve">tcp_enter_loss  net/ipv4/tcp_input.c:2553</text>
+  <text x="840" y="816" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">窗口缩到在途包数加 1</text>
+  <text x="840" y="833" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">net/ipv4/tcp_input.c:2573</text>
+  <text x="840" y="849" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">队首和已等够时间的包标丢</text>
+  <text x="840" y="866" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">tcp_timeout_mark_lost  tcp_input.c:2523</text>
+  <circle cx="1142" cy="770" r="11" fill="#c08040"/>
+  <text x="1142" y="775" fill="#0a0c10" font-size="11.5" text-anchor="middle" font-weight="bold" xml:space="preserve">7</text>
+  <path d="M 886 701 V 746" fill="none" stroke="#c08040" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-orange)"/>
+  <text x="900" y="728" fill="#ffaa55" font-size="12" text-anchor="start" font-weight="bold" xml:space="preserve">超时先进 Loss 状态</text>
+  <path d="M 782 506.0 H 995.0 V 529" fill="none" stroke="#5c6675" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7,5" marker-end="url(#m-d)"/>
+  <text x="822" y="496" fill="#a8b3c2" font-size="12" text-anchor="start" font-weight="bold" xml:space="preserve">丢了的包只能等定时器</text>
+  <path d="M 824 812 H 800 V 221 H 493" fill="none" stroke="#5c6675" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7,5" marker-end="url(#m-d)"/>
+  <text x="510" y="239" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">之后的确认仍走左边这条路，</text>
+  <text x="510" y="255" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">在 Loss 状态里放行</text>
+  <text x="510" y="271" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">（net/ipv4/tcp_input.c:3403）</text>
+  <text x="826" y="350" fill="#a8b3c2" font-size="12" text-anchor="start" font-weight="bold" xml:space="preserve">对应的硬条件</text>
+  <text x="826" y="370" fill="#e0e6f0" font-size="11.5" text-anchor="start" xml:space="preserve">C1·发包带上指纹：丢了没人通知，</text>
+  <text x="826" y="386" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">只能自己判断</text>
+  <text x="826" y="406" fill="#e0e6f0" font-size="11.5" text-anchor="start" xml:space="preserve">C2·到的次序不保证：个数的门槛</text>
+  <text x="826" y="422" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">reordering 和乱序窗口</text>
+  <text x="826" y="442" fill="#e0e6f0" font-size="11.5" text-anchor="start" xml:space="preserve">C3·延迟不可预知：按往返时间比较，</text>
+  <text x="826" y="458" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">定时器下限 200 毫秒</text>
+</svg>

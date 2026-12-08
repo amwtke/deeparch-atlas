@@ -1,0 +1,71 @@
+https://github.com/torvalds/linux/commit/133c4c0d37175f510a10fa9bed51e223936073fc
+
+抓取日期：2026-12-07
+----
+commit 133c4c0d37175f510a10fa9bed51e223936073fc
+Author:     Eric Dumazet <edumazet@google.com>
+AuthorDate: Mon Sep 11 17:05:31 2023 +0000
+Commit:     Paolo Abeni <pabeni@redhat.com>
+CommitDate: Tue Sep 12 19:10:01 2023 +0200
+
+    tcp: defer regular ACK while processing socket backlog
+    
+    This idea came after a particular workload requested
+    the quickack attribute set on routes, and a performance
+    drop was noticed for large bulk transfers.
+    
+    For high throughput flows, it is best to use one cpu
+    running the user thread issuing socket system calls,
+    and a separate cpu to process incoming packets from BH context.
+    (With TSO/GRO, bottleneck is usually the 'user' cpu)
+    
+    Problem is the user thread can spend a lot of time while holding
+    the socket lock, forcing BH handler to queue most of incoming
+    packets in the socket backlog.
+    
+    Whenever the user thread releases the socket lock, it must first
+    process all accumulated packets in the backlog, potentially
+    adding latency spikes. Due to flood mitigation, having too many
+    packets in the backlog increases chance of unexpected drops.
+    
+    Backlog processing unfortunately shifts a fair amount of cpu cycles
+    from the BH cpu to the 'user' cpu, thus reducing max throughput.
+    
+    This patch takes advantage of the backlog processing,
+    and the fact that ACK are mostly cumulative.
+    
+    The idea is to detect we are in the backlog processing
+    and defer all eligible ACK into a single one,
+    sent from tcp_release_cb().
+    
+    This saves cpu cycles on both sides, and network resources.
+    
+    Performance of a single TCP flow on a 200Gbit NIC:
+    
+    - Throughput is increased by 20% (100Gbit -> 120Gbit).
+    - Number of generated ACK per second shrinks from 240,000 to 40,000.
+    - Number of backlog drops per second shrinks from 230 to 0.
+    
+    Benchmark context:
+     - Regular netperf TCP_STREAM (no zerocopy)
+     - Intel(R) Xeon(R) Platinum 8481C (Saphire Rapids)
+     - MAX_SKB_FRAGS = 17 (~60KB per GRO packet)
+    
+    This feature is guarded by a new sysctl, and enabled by default:
+     /proc/sys/net/ipv4/tcp_backlog_ack_defer
+    
+    Signed-off-by: Eric Dumazet <edumazet@google.com>
+    Acked-by: Yuchung Cheng <ycheng@google.com>
+    Acked-by: Neal Cardwell <ncardwell@google.com>
+    Acked-by: Soheil Hassas Yeganeh <soheil@google.com>
+    Acked-by: Dave Taht <dave.taht@gmail.com>
+    Signed-off-by: Paolo Abeni <pabeni@redhat.com>
+
+ Documentation/networking/ip-sysctl.rst |  7 +++++++
+ include/linux/tcp.h                    | 14 ++++++++------
+ include/net/netns/ipv4.h               |  1 +
+ net/ipv4/sysctl_net_ipv4.c             |  9 +++++++++
+ net/ipv4/tcp_input.c                   |  8 ++++++++
+ net/ipv4/tcp_ipv4.c                    |  1 +
+ net/ipv4/tcp_output.c                  |  5 ++++-
+ 7 files changed, 38 insertions(+), 7 deletions(-)

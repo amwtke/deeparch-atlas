@@ -1,0 +1,35 @@
+https://git.kernel.org/pub/scm/linux/kernel/git/history/history.git/tree/net/inet/sock.c?id=1378a434dd1f719f5100aa6c5f923fbc085c680b
+
+抓取日期：2026-12-07
+----
+		}
+		prot = &packet_prot;
+		sk->reuse = 1;
+		sk->no_check = 0;	/* Doesn't matter no checksum is
+					 * preformed anyway.
+					 */
+		sk->num = protocol;
+		break;
+
+	default:
+		kfree_s((void *)sk, sizeof(*sk));
+		return(-ESOCKTNOSUPPORT);
+  }
+  sk->socket = sock;
+  sk->protocol = protocol;
+  sk->wmem_alloc = 0;
+  sk->rmem_alloc = 0;
+  sk->sndbuf = SK_WMEM_MAX;
+  sk->rcvbuf = SK_RMEM_MAX;
+  sk->pair = NULL;
+  sk->opt = NULL;
+  sk->send_seq = 0;
+  sk->acked_seq = 0;
+  sk->copied_seq = 0;
+  sk->fin_seq = 0;
+  sk->proc = 0;
+  sk->rtt = TCP_WRITE_TIME;
+  sk->mdev = 0;
+  sk->backoff = 0;
+  sk->packets_out = 0;
+  sk->cong_window = 1; /* start with only sending one packet at a time. */

@@ -1,0 +1,109 @@
+https://cdn.kernel.org/pub/linux/kernel/Historic/old-versions/#linux-0.98:net/tcp/sock.c
+
+抓取日期：2026-12-07
+----
+/* linux-old commit 49a5ead6f: [PATCH] Linux-0.98 (September 29, 1992) */
+/* ---- net/tcp/sock.c: file header ---- */
+/* sock.c */
+/*
+    Copyright (C) 1992  Ross Biro
+
+    This program is free software; you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation; either version 2, or (at your option)
+    any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program; if not, write to the Free Software
+    Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA. 
+
+    The Author may be reached as bir7@leland.stanford.edu or
+    C/O Department of Mathematics; Stanford University; Stanford, CA 94305
+/* ---- net/tcp/sock.h ---- */
+    C/O Department of Mathematics; Stanford University; Stanford, CA 94305
+*/
+#ifndef _TCP_SOCK_H
+#define _TCP_SOCK_H
+
+#define SOCK_ARRAY_SIZE 64
+
+/* This structure really needs to be cleaned up.  Most of it is
+   for tcp, and not used by any of the other protocols. */
+
+struct sock 
+  int (*init) (volatile struct sock *sk);
+  unsigned short max_header;
+  unsigned long retransmits;
+  volatile struct sock *sock_array[SOCK_ARRAY_SIZE];
+};
+
+#define TIME_WRITE 1
+/* ---- net/tcp/sock.c ---- */
+
+/* This routine must find a socket given a tcp header.  Everyhting
+   is assumed to be in net order. */
+
+volatile struct sock *get_sock (struct proto *prot, unsigned short num,
+				unsigned long raddr,
+				unsigned short rnum, unsigned long laddr)
+{
+  volatile struct sock *s;
+  PRINTK ("get_sock (prot=%X, num=%d, raddr=%X, rnum=%d, laddr=%X)\n",
+	  prot, num, raddr, rnum, laddr);
+
+  /* SOCK_ARRAY_SIZE must be a power of two.  This will work better
+     than a prime unless 3 or more sockets end up using the same
+     array entry.  This should not be a problem because most
+     well known sockets don't overlap that much, and for
+     the other ones, we can just be careful about picking our
+     socket number when we choose an arbitrary one. */
+
+  for (s=prot->sock_array[num&(SOCK_ARRAY_SIZE-1)]; s != NULL; s=s->next)
+    {
+      if (s->num == num)
+	{
+	  /* we need to see if this is the socket that we want. */
+	  if (!ip_addr_match (s->daddr, raddr))
+	    continue;
+	  if (s->dummy_th.dest != rnum && s->dummy_th.dest != 0)
+	    continue;
+	  if (!ip_addr_match (s->saddr, laddr))
+	    continue;
+	  return (s);
+	}
+    }
+  return (NULL);
+/* ---- net/tcp/tcp.c: tcp_rcv ---- */
+tcp_rcv(struct sk_buff *skb, struct device *dev, struct options *opt,
+	unsigned long daddr, unsigned short len,
+	unsigned long saddr, int redo, struct ip_protocol * protocol)
+{
+  struct tcp_header *th;
+  volatile struct sock *sk;
+
+  th = skb->h.th;
+  /* find the socket. */
+  sk=get_sock(&tcp_prot, net16(th->dest), saddr, th->source, daddr);
+  PRINTK("<<\n");
+  PRINTK("len = %d, redo = %d, skb=%X\n", len, redo, skb);
+
+  if (sk)
+    {
+      PRINTK ("sk = %X:\n",sk);
+      print_sk (sk);
+    }
+
+  if (!redo)
+    {
+       if (th->check && tcp_check (th, len, saddr, daddr ))
+	 {
+	    skb->sk = NULL;
+	    free_skb (skb, 0);
+	    /* we don't release the socket because it was never
+	       marked in use. */
+	    return (0);

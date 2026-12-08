@@ -1,0 +1,103 @@
+https://cdn.kernel.org/pub/linux/kernel/v1.0/linux-1.0.tar.gz#net/inet/sock.c
+
+抓取日期：2026-12-07
+----
+/* linux-old commit a068026b4 (tag v1.0.0): Linux 1.0 */
+/* ---- net/inet/sock.h ---- */
+#endif
+
+#define SOCK_ARRAY_SIZE	64
+
+
+  int			(*getsockopt)(struct sock *sk, int level, int optname,
+  				char *optval, int *option);  	 
+  unsigned short	max_header;
+  unsigned long		retransmits;
+  struct sock *		sock_array[SOCK_ARRAY_SIZE];
+  char			name[80];
+};
+/* ---- net/inet/sock.c get_sock ---- */
+
+/*
+ * This routine must find a socket given a TCP or UDP header.
+ * Everyhting is assumed to be in net order.
+ */
+struct sock *get_sock(struct proto *prot, unsigned short num,
+				unsigned long raddr,
+				unsigned short rnum, unsigned long laddr)
+{
+  struct sock *s;
+  unsigned short hnum;
+
+  hnum = ntohs(num);
+  DPRINTF((DBG_INET, "get_sock(prot=%X, num=%d, raddr=%X, rnum=%d, laddr=%X)\n",
+	  prot, num, raddr, rnum, laddr));
+
+  /*
+   * SOCK_ARRAY_SIZE must be a power of two.  This will work better
+   * than a prime unless 3 or more sockets end up using the same
+   * array entry.  This should not be a problem because most
+   * well known sockets don't overlap that much, and for
+   * the other ones, we can just be careful about picking our
+   * socket number when we choose an arbitrary one.
+   */
+  for(s = prot->sock_array[hnum & (SOCK_ARRAY_SIZE - 1)];
+      s != NULL; s = s->next) 
+  {
+	if (s->num != hnum) 
+		continue;
+	if(s->dead && (s->state == TCP_CLOSE))
+		continue;
+	if(prot == &udp_prot)
+		return s;
+	if(ip_addr_match(s->daddr,raddr)==0)
+		continue;
+	if (s->dummy_th.dest != rnum && s->dummy_th.dest != 0) 
+		continue;
+	if(ip_addr_match(s->saddr,laddr) == 0)
+		continue;
+	return(s);
+  }
+  return(NULL);
+}
+
+
+void release_sock(struct sock *sk)
+{
+/* ---- net/inet/tcp.c tcp_rcv ---- */
+tcp_rcv(struct sk_buff *skb, struct device *dev, struct options *opt,
+	unsigned long daddr, unsigned short len,
+	unsigned long saddr, int redo, struct inet_protocol * protocol)
+{
+  struct tcphdr *th;
+  struct sock *sk;
+
+  if (!skb) {
+	DPRINTF((DBG_TCP, "tcp.c: tcp_rcv skb = NULL\n"));
+	return(0);
+  }
+#if 0	/* FIXME: it's ok for protocol to be NULL */
+  if (!protocol) {
+	DPRINTF((DBG_TCP, "tcp.c: tcp_rcv protocol = NULL\n"));
+	return(0);
+  }
+
+  if (!opt) {	/* FIXME: it's ok for opt to be NULL */
+	DPRINTF((DBG_TCP, "tcp.c: tcp_rcv opt = NULL\n"));
+  }
+#endif
+  if (!dev) {
+	DPRINTF((DBG_TCP, "tcp.c: tcp_rcv dev = NULL\n"));
+	return(0);
+  }
+  th = skb->h.th;
+
+  /* Find the socket. */
+  sk = get_sock(&tcp_prot, th->dest, saddr, th->source, daddr);
+  DPRINTF((DBG_TCP, "<<\n"));
+  DPRINTF((DBG_TCP, "len = %d, redo = %d, skb=%X\n", len, redo, skb));
+  
+  /* If this socket has got a reset its to all intents and purposes 
+     really dead */
+  if (sk!=NULL && sk->zapped)
+	sk=NULL;

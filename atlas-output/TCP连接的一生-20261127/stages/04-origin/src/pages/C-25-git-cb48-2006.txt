@@ -1,0 +1,39 @@
+https://github.com/torvalds/linux/commit/3e3850e989c5d2eb1aab6f0fd9257759f0f4cbc6
+
+抓取日期：2026-12-07
+----
+commit 3e3850e989c5d2eb1aab6f0fd9257759f0f4cbc6
+Author:     Patrick McHardy <kaber@trash.net>
+AuthorDate: Fri Jan 6 23:04:54 2006 -0800
+Commit:     David S. Miller <davem@sunset.davemloft.net>
+CommitDate: Sat Jan 7 12:57:33 2006 -0800
+
+    [NETFILTER]: Fix xfrm lookup in ip_route_me_harder/ip6_route_me_harder
+    
+    ip_route_me_harder doesn't use the port numbers of the xfrm lookup and
+    uses ip_route_input for non-local addresses which doesn't do a xfrm
+    lookup, ip6_route_me_harder doesn't do a xfrm lookup at all.
+    
+    Use xfrm_decode_session and do the lookup manually, make sure both
+    only do the lookup if the packet hasn't been transformed already.
+    
+    Makeing sure the lookup only happens once needs a new field in the
+    IP6CB, which exceeds the size of skb->cb. The size of skb->cb is
+    increased to 48b. Apparently the IPv6 mobile extensions need some
+    more room anyway.
+    
+    Signed-off-by: Patrick McHardy <kaber@trash.net>
+    Signed-off-by: David S. Miller <davem@davemloft.net>
+
+ include/linux/ipv6.h    |  3 +++
+ include/linux/skbuff.h  |  2 +-
+ include/net/ip.h        |  3 ++-
+ include/net/xfrm.h      |  2 +-
+ net/ipv4/ip_gre.c       |  2 +-
+ net/ipv4/ipip.c         |  2 +-
+ net/ipv4/netfilter.c    | 12 ++++++++++--
+ net/ipv4/xfrm4_output.c |  1 +
+ net/ipv6/netfilter.c    |  9 ++++++++-
+ net/ipv6/xfrm6_output.c |  1 +
+ net/xfrm/xfrm_policy.c  |  9 +++++----
+ 11 files changed, 34 insertions(+), 12 deletions(-)

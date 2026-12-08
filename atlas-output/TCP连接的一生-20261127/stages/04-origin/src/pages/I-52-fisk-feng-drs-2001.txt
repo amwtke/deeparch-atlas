@@ -1,0 +1,508 @@
+https://www.osti.gov/servlets/purl/975768
+
+抓取日期：2026-12-07
+----
+LA-UR-01-5460
+Approved for public release;
+distribution is unlimited.
+
+
+
+
+                                          Title:
+                                                      Dynamic Right-Sizing in TCP
+
+
+
+
+                                   Author(s):         Mike Fisk and Wu-chun Feng
+
+
+
+
+                              Submitted to:
+
+
+
+
+                                                      http://lib-www.lanl.gov/la-pubs/00796247.pdf
+
+
+
+
+Los Alamos National Laboratory, an affirmative action/equal opportunity employer, is operated by the University of California for the U.S. Department of
+Energy under contract W-7405-ENG-36. By acceptance of this article, the publisher recognizes that the U.S. Government retains a nonexclusive, royalty-
+free license to publish or reproduce the published form of this contribution, or to allow others to do so, for U.S. Government purposes. Los Alamos National
+Laboratory requests that the publisher identify this article as work performed under the auspices of the U.S. Department of Energy. Los Alamos National Laboratory
+strongly supports academic freedom and a researcher's right to publish; as an institution, however, the Laboratory does not endorse the
+viewpoint of a publication or guarantee its technical correctness.
+                                                                                                                                                  FORM 836 (10/96)
+                                              Dynamic Right-Sizing in TCP
+                                                    Mike Fisk§†   Wu-chun Feng§‡
+                                                   mfisk@lanl.gov feng@lanl.gov
+
+                                                   §
+                                       Los Alamos National Laboratory
+            †
+                Department of Computer Science & Engineering, University of California, San Diego
+                   ‡
+                     Department of Computer & Information Science, The Ohio State University
+
+   Abstract— With the widespread arrival of bandwidth-intensive ap-             bandwidth connections can result in an under-availability
+plications such as bulk-data transfer, multi-media web streaming                of buffers for a concurrent connection with a large delay-
+and computational grids for high-performance computing, networking
+performance over the wide-area network has become a critical compo-             bandwidth product.
+nent in the infrastructure. Tragically, operating systems are still tuned
+for yesterday’s WAN speeds and network applications. As a result,               A. Related Work
+a painstaking process of manually tuning system buffers must be un-
+dertaken to make TCP flow-control scale to meet the needs of today’s               To address these issues, several projects have examined
+bandwidth-rich networks. Consequently, we propose an operating sys-             methods for automatically tuning window sizes and buffers.
+tem technique called dynamic right-sizing that eliminates the need for          The Web100 project has released a modified FTP client that
+this manual process. Previous work has also attacked this problem,
+but with less than complete solutions. Our solution is more efficient,          uses user-space code to send a burst of pings to estimate the
+more transparent, and applies to a wider set of applications, including         latency and bandwidth at the beginning of a connection and
+those that require strict flow-control semantics because of performance         adjust the windows accordingly [9]. This approach requires
+disparities between the sender and receiver.
+                                                                                that this measurement code be deployed in each application.
+   Keywords— Wide-area networking, TCP, dynamic flow control, com-
+putational grid, high-performance networking, auto-tuning                       Further, it uses a measurement period before data is sent
+                                                                                and creates extra network traffic that is not controlled by a
+                                                                                congestion avoidance mechanism. Thus, it can only be used
+                        I. I NTRODUCTION
+                                                                                sparingly, such as at the beginning of a connection.
+   In previous work [4], we brought up two fundamen-                               Earlier work in [13] presents kernel modifications for
+tal problems with TCP in high-performance computational                         ‘auto-tuning’ a sender’s flow-control window based on the
+grids and other bandwidth-intensive applications: (1) flow-                     congestion window and then using fair-share algorithms to
+control adaptation and (2) congestion-control adaptation. In                    manage competition between connections for buffers. In
+order to address the former problem1, grid and networking                       this scheme, the receiver’s window advertisements are su-
+researchers have continued the practice of manually opti-                       perfluous. In contrast, our work shows that properly siz-
+mizing buffer sizes to keep the network pipe full [14], [10],                   ing the receiver’s window, and consequently the sender’s
+and thus achieve acceptable performance over the wide-area                      buffers, can yield better performance than always setting
+network, whether for bulk-data transfer or in support of                        windows to a large value.
+computational grids [5], data grids [1], [12], [3], or access
+grids [2].                                                                      B. Contributions
+   For example, solely by optimizing the buffer sizes of end-                      The first contribution of this paper is an analysis of how
+hosts at LANL and NCAR, as well as the LANL firewall                            over-subscription of receiver buffers, as suggested in [13],
+proxy, we were able to increase the delivered throughput                        in conjunction with some bandwidth-intensive applications,
+from less than 1 Mb/s to 15-20 Mb/s! However, the ap-                           can lead to the starvation of competing connections. Sec-
+propriate configuration changes could not be made by the                        ond, we show how a receiver can measure the round-trip
+end user who desired to transfer data between the systems.                      time without sending any data. Third, we show how a
+Instead, system administrators in three different administra-                   TCP receiver can then measure the approximate size of a
+tive domains had to separately configure their systems to use                   sender’s congestion window, so that the receiver can adver-
+larger buffers. Further these systems were manually tuned                       tise a window that does not needlessly constrain through-
+for the optimal delay-bandwidth product between LANL                            put. In contrast to the Web100 work, neither measurement
+and NCAR, and were therefore not well tuned for other                           requires transmitting any extra measurement traffic. Fi-
+pairs of sites. The result, is sub-par performance for con-                     nally, we present an implementation in the Linux kernel in
+nections with larger delay-bandwidth products. In addition,                     which a sender and receiver use this information to dynam-
+[13] shows that using too large a window for small delay-                       ically adjust their window sizes appropriately. Our analysis
+   This work was supported by the U.S. Dept. of Energy’s Next Generation        shows that not only does dynamically adjusting windows
+Internet - Earth Systems Grid and Accelerated Strategic Computing Initia-       help high-performance connections, but that it reduces the
+tive - Distance and Distributed Computing and Communication programs            number of retransmits needed on low-bandwidth connec-
+through Los Alamos National Laboratory contract W-7405-ENG-36.
+   1 The latter problem is beyond the scope of this paper and will be ad-       tions.
+dressed in a future paper.                                                         The result is a system which, like AutoNCFTP [9], elimi-
+
+                                                                            1
+nates flow control as a bottleneck to high performance, bulk          application is ready. There is no opportunity to later drop
+data transfers. However, our implementation automatically             that data to make room for higher priority data or other pres-
+benefits not just FTP, but every application on a host, in-           sures on system memory. Thus, there is a very large penalty
+cluding the increasing number of applications used to sup-            for incorrectly speculating that the application will read the
+port computational grids, data grids, and access grids. Our           data before the system runs out of buffers or memory. One
+technique complements the ‘auto-tuning’ presented in [13]             slow application may starve all other connections for indef-
+by providing the receiver with the ability to measure the size        inite periods of time.
+of the sender’s congestion window. With this information,                As a result, we claim that variable window advertisements
+the receiver can more fairly allocate buffers to connections          are still necessary to signal to the sender how much more
+based on their need for buffers. As we will show in Section           data the receiver is currently willing to buffer for that con-
+II, this becomes an issue when the throughput of the receiv-          nection. Otherwise, the receiver will have to resort to drop-
+ing application is bounded by factors other than the network.         ping packets and unnecessary triggering of the sender’s con-
+In contrast to [13], our approach does not change the se-             gestion avoidance mechanisms, thus wasting bandwidth and
+mantics or usage of TCP flow-control. At the same time,               reducing throughput for a prolonged period of time.
+our technique makes no changes to the congestion avoid-                  But how does the receiver decide what the proper window
+ance mechanisms of TCP or the fairness of the systems us-             size is? To obtain full throughput, the advertised window
+ing them.                                                             must be at least as large as the delay-bandwidth product and
+                                                                      with selective acknowledgements [11], the window should
+C. Paper Organization                                                 be no less than twice the delay-bandwidth product [13]. This
+  In Section II we describe why dynamic right-sizing is               rule of thumb allows us to keep data flowing as fast as pos-
+necessary and addresses problems not solved by [13]. In               sible, while being conservative about over-advertising valu-
+Section III we present the fundamental mechanisms of dy-              able buffer space. This paper presents the theory and imple-
+namic right-sizing and in Section IV we describe its imple-           mentation of a receiver that implements this rule.
+mentation. In Section V present our experimental results
+and we present our conclusions in Section VI.                                          III. DYNAMIC R IGHT- SIZING
+                                                                         In short, Dynamic Right-sizing lets the receiver estimate
+    II. R ECEIVERS N EED C ONSERVATIVE W INDOWS                       the sender’s congestion window size and use that estimate to
+   The ‘Auto-tuning’ proposal in [13] suggests that TCP re-           dynamically change the size of the receiver’s window adver-
+ceivers should always advertise arbitrarily large windows.            tisements. We show how to use these updates to keep pace
+To do so, they must over-subscribe their buffer space under           with the growth in the sender’s congestion window. As a
+the assumption that receiver-side buffer space is only min-           result, the sender will be congestion-window-limited rather
+imally used under most circumstances since the amount of              than flow-control-window-limited. Thus, throughput is con-
+buffer space used on the receiver due to loss or reordering in        strained by the available bandwidth of the network rather
+the network is bounded by the size of the sender’s conges-            than some arbitrarily set constant value on the receiver.
+tion window.                                                             TCP slow-start causes the sender’s congestion window to
+   However, there is another case to consider. When the re-           be smaller than the receiver’s advertised window for at least
+ceiving application, rather than the sender or network, is the        the first portion of the connection. Thus there is no value
+bottleneck, the receiver needs flow control. Otherwise, un-           in having the receiver advertise a window larger than the
+bounded amounts of receiver buffer space can be consumed              number of bytes that the sender can send with its current
+by data that has been received and acknowledged by the op-            congestion window.2 Therefore, it is sufficient for the re-
+erating system, but is waiting for the receiving application.         ceiver to advertise a window that is larger than the sender’s
+In this case, buffer usage is not bounded by the sender’s con-        congestion window can become before the receiver’s next
+gestion window and a single connection could use all avail-           adjustment. Since the congestion window at most doubles
+able buffers and starve other connections for an indefinite           once per round-trip time, knowing the current window size
+period of time. One instance of this case is the archival stor-       and round-trip time will allow us to bound the congestion
+age used by many data grids. Very large datasets are com-             window.
+monly stored on relatively slow, archival storage media in
+systems such as HPSS. The high-performance systems and                A. Receiver-side Delay-Bandwidth Measurement
+caches that access this storage can saturate numerous stor-              It is trivial to measure the amount of data received in a
+age devices simultaneously, even over a wide-area network             fixed period of time and subsequently compute the aver-
+[8]. This disparity between receiver and sender performance           age throughput over that period. However, the instantaneous
+is characteristic of applications that require flow control.          throughput of a connection seen by a receiver may be larger
+   Unlike a router which can manage its buffers by dropping           than the maximum available end-to-end bandwidth. For in-
+any packet that arrives or is already queued, a TCP receiver          stance, data may travel across a slow link only to be queued
+cannot drop already acknowledged data. When a receiver                  2 The congestion window is actually measured in packets, but the amount
+acknowledges data, it is committing that it will hold that            of bytes is bounded by product of the congestion window and the TCP
+data in buffers for as long as necessary until the receiving          maximum segment size.
+
+
+                                                                  2
+up on a downstream switch or router and then sent to the                  In order to keep pace with the growth of the sender’s con-
+receiver in one or more fast bursts. The maximum size of               gestion window during slow-start, the receiver should use
+such a burst is bounded by the size of the sender’s con-               the same doubling factor. Thus the receiver should advertise
+gestion window and the window advertised by the receiver.              a window that is twice the size of the last measured window
+The sender can send no more than one window’s worth of                 size.
+data between acknowledgements. Accordingly, a burst that
+is shorter than a round-trip time can contain at most one              C. Window Scaling
+window’s worth of data.                                                   TCP only has a 16-bit field for window size. Newer im-
+   Thus, for any period of time that is shorter than a round-          plementations support Window Scaling [6] in which a bi-
+trip time, the amount of data seen over that period is a lower-        nary shift factor (between 0 and 14 bits) is negotiated at
+bound on the size of the sender’s window. Some data may be             connection setup for each end-point. For the remainder of
+lost or delayed by the network, so the sender may have sent            the connection, this shift is implicitly applied to all windows
+more than the amount of data seen. Further, the sender may             advertised by that end-point.
+not have had a full window’s worth of data to send. So the                However, there will be a resulting loss of granularity in
+window may be significantly larger than this lower-bound,              expressing window sizes. For example, if the maximum
+but not if the connection is truly limited by the receiver’s           window scaling of 14 bits is used, window sizes of 1 gi-
+window. Measuring this minimum and making sure that the                gabyte can be represented, but the granularity will be 16
+receiver’s advertised window is always larger will let the             kilobytes. This makes it impossible to safely advertise a
+receiver track the congestion window size.                             window size of less than 16 kilobytes as anything other than
+   To make these measurements, it is necessary for the re-             0. Consequently, the receiver should use a window that is
+ceiver to know the round-trip time. In a typical TCP imple-            substantially larger than the quantum specified by the scal-
+mentation, the round-trip time is measured by observing the            ing factor.
+time between when data is sent and an acknowledgement is
+                                                                          In order to support dynamically sized buffers, the receiver
+returned [7]. But during a bulk-data transfer, the receiver
+                                                                       must request, at connection setup, a window scaling suffi-
+might not be sending any data and would therefore not have             cient to represent the largest buffer size that it wishes to be
+a good round-trip time estimate. For instance, an FTP data             able to use. It must balance this scaling with the ability to
+connection transmits data entirely in one direction. Thus,             represent smaller window sizes.
+we must develop a technique for measuring the delay from
+a system that sends no data.                                                             IV. I MPLEMENTATION
+   A system that is only transmitting acknowledgements can
+still estimate the round-trip time by observing the time be-              The algorithms described above were implemented in a
+tween when a byte is first acknowledged and the receipt of             Linux 2.2.12 kernel. To make the receive-throughput mea-
+data that is at least one window beyond the sequence num-              surements, two variables are added to kernel data structures
+ber that was acknowledged. If the sender is being throttled            for each connection. These variables are used to keep track
+by the network, this estimate will be valid. However, if the           of the time of the beginning of the measurement and the next
+sending application did not have any data to send, the mea-            sequence number that was expected at that time.
+sured time could be much larger than the actual round-trip                Upon the arrival of each TCP packet, the current time
+time. Thus this measurement acts only as an upper-bound                is compared to the last measurement time for that connec-
+on the round-trip time and should be be used only when it is           tion. If more than the current, smoothed, round-trip time has
+the only source of round-trip time information.                        passed, the highest sequence number seen (not including the
+                                                                       current packet) is compared to the next sequence number ex-
+B. Sender’s Buffers                                                    pected at the beginning of the measurement. Assuming that
+   We have outlined a method for a receiver to enlarge its             all packets are received in order, the result is the number of
+window to match the size of the sender’s window. In current            bytes that were received during the period. Packets that are
+practice, the sender’s buffers are often limited to a fixed size       received out of order may have lowered the goodput dur-
+as well. A functional solution is for the sender and receiver          ing this measurement, but will increase the goodput of the
+to work their window sizes up in harmony until they are                following measurement which, if larger, will supercede this
+sufficient to fill the delay-bandwidth product.                        measurement.
+   To maintain strict flow control, the sender cannot send                The upper bound placed on the receive buffer space for
+more data than the receiver claims it is ready to receive.             that connection is then increased, if necessary, to make sure
+These increases must consequently be initiated by the re-              that the next window advertised will be at least twice as large
+ceiver. It has already been stated that the receiver will ad-          as the the amount of data received during the last measure-
+vertise a window larger than the measured window. Thus                 ment period.
+the sender may increase its buffer allocations by tracking the
+                                                                       A. Receive Buffer
+receiver’s advertisements. This technique will not cause the
+sender’s allocations to be out of line with the useful window            The Linux 2.2 kernel advertises a receive window that is
+size for the particular connection.                                    half as large as the largest permitted receive buffer for that
+
+                                                                   3
+connection. Since data may come from the sender in pack-
+ets with payloads anywhere from 1 byte to the maximum                       x      rtt       rtt           rtt     rtt    y
+segment size, the receiver can never quite be certain how
+much buffer space will be used for a given amount of re-
+                                                                                                       t
+ceive window. In practice, high-performance connections
+use large packets with relatively low storage overhead for
+                                                                                                 Fig. 1
+headers. Since the right-sizing algorithm described above
+                                                                             C OMPOSITION OF A SAMPLING PERIOD (4 < n ≤ 6)
+already keeps the buffer size twice as large as the maxi-
+mum amount of data received during a round-trip time, the
+amount of buffer space allocated is actually four times the
+last measurement. This is a short coming in the Linux ker-              Any measurement period consists of some number of
+nel and is addressed in the Linux 2.4 kernels which advertise        whole round-trip times plus fractional round-trip times pre-
+more of their buffer space (the exact fraction is tunable with       ceding and following the complete round-trips. These frac-
+the tcp app win parameter). Dynamic right-sizing works               tions may be of any duration less than the round trip time.
+equally well in either case.                                         For example, Figure 1 shows a period that must consist of
+   In addition, the Linux kernel uses the netdev max                 between 4 and 6 round-trip periods.
+backlog parameter to limit the number of received pack-                 The possible number of round-trip periods observed is a
+ets that have not been processed yet. This value defaults            whole number bounded as follows:
+to 300 and was smaller than the sender’s congestion win-                                            
+dow during the experiments shown below. Due to the bursty                                t              t
+                                                                                             ≤n<            +2                (2)
+nature of TCP and the ability of gigabit Ethernet to deliver                            rtt            rtt
+packets very fast, we believe that we were passing this limit           Due to similar fence-post problems, a measurement of du-
+and changed the value to 3000.                                       ration equal to one round-trip time, but measured in jiffies,
+   Since the application may not have been ready to send for         may actually be up to 20ms longer than the round-trip time:
+the entire time period, the estimated window size may be
+smaller than the actual window. We therefore use the largest                             rtt ≤ t ≤ rtt + 20ms                  (3)
+measured seen during any round-trip interval. This increas-
+                                                                     Combining constraints 3 and 2, we can bound n as follows:
+ing lower-bound is used to estimate the largest window that
+                                                                                                         
+the sender may use.                                                              rtt             rtt + 20ms
+   To develop a useful upper-bound on the round-trip time,                             ≤n<                    +2           (4)
+                                                                                 rtt                 rtt
+we keep track of the minimum round-trip time observed us-
+ing passive measurement by the receiver. This minimum is             Which reduces to:
+                                                                                                           
+used only when there is no smoothed, round-trip time (srtt)                                            20ms
+available from the standard measurements made when trans-                                1≤n<                 +3               (5)
+                                                                                                        rtt
+mitting data.
+                                                                     Further substituting the min and max values of n into bound
+B. Impact of Timer Imprecision                                       1 yields:
+                                                                                                d
+   The primary system timer in Linux is jiffies which is a                               20ms      ≤w≤d                     (6)
+                                                                                            rtt   +3
+global variable incremented periodically as a result of timer
+interrupts. This value can be efficiently obtained during               Thus, in no case will the actual window be larger than the
+packet handling, but is limited to a precision of 10ms in a          measured amount of data received during the period. How-
+standard kernel. In this section we explore the impact of            ever, the amount of data received during the period may be
+using this efficient, but imprecise measure of time.                 three times the actual window size when measurements are
+   Assume the salient scenario where a sender is always              made across wide-area networks with rtt > 20ms. Further,
+sending as fast as possible, but that the network may delay          local networks with small round-trip delays may be grossly
+packets arbitrarily. However, we are concerned with the case         over-estimated.
+were the sender is limited by the window-size, so that net-             We therefore conclude that measurements made with
+work delays are small enough that no timeouts occur. Fur-            coarse timers will not cause dynamic right-sizing to un-
+ther assume that the window-size is not fluctuating during           derestimate the window size or negatively impact through-
+a measurement. Then the receiver can determine that the              put. However, to make more accurate decisions for mem-
+window size limiting the sender is bounded as follows:               ory sharing under pressure, it is advantageous to use pre-
+                                                                     cise timers. Many CPU architectures now feature hardware
+                     d        d                                      time counters that can be used to efficiently obtain a precise
+                         ≤w≤                              (1)        timestamp. In future versions of our implementation, we
+                    nmax     nmin
+                                                                     will pursue the use of these counters. However, our use of
+Where d bytes of data have been received over some number            these counters will also require that the standard TCP round-
+of round-trip times between nmin and nmax .                          trip time estimation be done with equivalent precision.
+
+                                                                 4
+             70                                                                   40
+                         Right-Sizing                                                                   Static window
+             60                                                                   35                   Static flightsize
+             50                                      Default                      30
+
+
+
+ Megabtyes                                                            Kilobytes
+                                                                                  25
+             40
+                                                                                  20
+             30
+                                                                                  15
+             20                                                                   10
+             10                                                                   5
+             0                                                                    0
+                  0    50    100     150     200     250   300                         0    50       100      150       200        250
+                                   Seconds                                                             Seconds
+                                  Fig. 2                                                              Fig. 3
+                       P ROGRESS OF DATA TRANSFERS                                 D EFAULT WINDOW SIZE : F LIGHT & WINDOW SIZES
+
+
+
+
+C. Linux 2.4                                                         A. Performance
+
+   It is worth noting that while our implementation was for            The transfers made with default window sizes took a me-
+Linux 2.2.12, the same algorithms can be easily imple-               dian time of 240 seconds to complete. The transfers with dy-
+mented in the newer 2.4 kernels. The 2.4 kernels contain             namic windows sizes were roughly 7 times faster and took
+new, complementary features designed to reduce memory                a median time of 34 seconds.
+usage on busy web servers which are transmitting data on                In Figures 3 and 4, we examine the window sizes dur-
+large numbers of network-bound TCP connections. Under                ing two of the above transfers. The amount of sent, but un-
+normal circumstances, the 2.4 kernels restrict each connec-          acknowledged data in the sender’s buffer is known as the
+tion’s send buffers to be just large enough to fill the cur-         flightsize. The flightsize is in turn bounded by the window
+rent congestion window. When total memory usage is above             advertised by the receiver.
+some threshold, the memory used by each connection is fur-
+                                                                       Figure 3 shows that in the traditional, static case with-
+ther restrained. Thus while Linux 2.4 precisely bounds send
+                                                                     out dynamic right-sizing, the congestion window, and con-
+buffers, Dynamic Right-Sizing precisely bounds receiver-
+                                                                     sequently flightsize quickly grow equal to the size of the
+side send buffers.
+                                                                     window advertisements. For most of the duration of the
+                                                                     connection, it is limited by the receiver’s low window ad-
+                      V. E XPERIMENTAL R ESULTS                      vertisement of 32KB.
+                                                                        In contrast, during the dynamic right-sizing case shown
+   In this section we demonstrate that the receiver’s estimate       in Figure 4, the receiver is able, during most of the connec-
+of the sender’s congestion window does approximate the ac-           tion, to advertise a window size that is roughly twice the
+tual size. Further we show that by using this estimate to size       largest flightsize seen to date. As a result, the flightsize is
+window advertisements, we keep the connection congestion             only constrained by the congestion window and the delay-
+window-limited rather than receive window-limited.                   bandwidth product. Slow start continues for much longer
+   As expected, the use of larger windows increases per-             and stops only when there is packet loss. At this point the
+formance compared to using smaller, default window sizes.            congestion window stabilizes on a flightsize that is 7 times
+In Figure 2, 50 transfers of 64 megabytes each were made             higher than the constrained flightsize of the static case. This
+with the ttcp program. The first 25 transfers used the de-           7-fold increase in the average flightsize is the source of the
+fault window sizes of 64 kilobytes for both the sender and           same, 7-fold increase in throughput demonstrated in Figure
+receiver. The second 25 transfers, shown in dotted lines,            2.
+used the dynamically sized windows described above. Both                Other tests did occasionally see increased queuing delay
+end points have gigabit Ethernet interfaces separated by a           caused by the congestion window growing larger than the
+WAN emulator that introduces a 100ms delay in the round-             available bandwidth. At this point the retransmit timer ex-
+trip time. The congestion control mechanisms triggered by            pired and reset the congestion window even though the orig-
+packet losses cause the abrupt decreases in slope. The im-           inal transmission of the packet was acknowledged shortly
+pact of this packet loss has equivalent, inconsequential, ef-        thereafter. In this case, the congestion window is reset to 1
+fects on the performance of both cases.                              rather than just performing a normal multiplicative decrease.
+
+                                                                 5
+             1200
+                                   Dynamic window                                                    35                         Static flightsize
+             1000                 Dynamic flightsize                                                                             Static window
+                                                                                                     30
+              800                                                                                    25
+
+ Kilobytes                                                                  Kilobytes
+                                                                                                     20
+              600
+                                                                                                     15
+              400
+                                                                                                     10
+              200                                                                                    5
+                  0                                                                                  0
+                      0     5    10    15    20     25       30   35                                      0        10      20       30     40       50   60
+                                       Seconds                                                                                  Seconds
+                                  Fig. 4                                                                                    Fig. 6
+              DYNAMIC RIGHT- SIZING : F LIGHT & WINDOW SIZES                                                  L OW- BANDWIDTH LINKS : S TATIC CASE
+
+
+
+
+             16                                                                                      60
+                                  Dynamic flightsize                                                                       Static
+
+
+
+
+                                                                            Cumulative Retransmits
+             14                    Dynamic window                                                    50                  Dynamic
+
+             12                                                                                      40
+
+
+ Kilobytes
+             10
+                                                                                                     30
+             8
+                                                                                                     20
+             6
+                                                                                                     10
+             4
+             2                                                                                       0
+                  0       10     20     30    40         50       60                                      0    5    10 15 20 25 30 35 40 45 50
+                                      Seconds                                                                              Seconds
+
+                                     Fig. 5                                                                                  Fig. 7
+                      L OW- BANDWIDTH LINKS : DYNAMIC CASE                                                    L OW- BANDWIDTH LINKS : R ETRANSMITS
+
+
+
+
+B. Low-Bandwidth Links                                                     pacity of the link other than to fill the network and its queues
+                                                                           and induce packet loss. Using Dynamic Right-sizing, how-
+   In this section, we demonstrate that because dynamic                    ever, the sender gets feedback, in the form of window ad-
+right-sizing provides the sender with feedback about the                   vertisements, about the actual rate at which packets are re-
+achieved throughput rate, it actually causes a TCP Reno                    ceived. Because the receiver observes that the throughput is
+sender to induce less congestion and fewer retransmissions                 already much less than its window size, it does not increase
+over bandwidth-limited connections. Figure 5 shows the                     its window advertisement and the sender does not double
+first part of the same transfer over a link that is simulated              the number of packets it will send. All this would achieve is
+to be only 56 kilobits. Here we see that the largest adver-                greater queueing delay and probable packet loss.
+tised window is under 13 kilobytes.
+   Figure 6 shows what happens over the same link when                                                                  VI. C ONCLUSIONS
+default window sizes are used. Other measurements show                       The capability for scaling TCP’s flow control windows
+that the two cases get virtually identical throughput. Yet,                has existed for several years, but the use of this scaling has
+the static case appears to usually have more data in flight.               remained dependent on manual tuning. To address this prob-
+As evidenced by the roughly 20% increase in the number                     lem, we have developed a general method for automatically
+of retransmissions shown in Figure 7, this additional data                 scaling the flow control window in TCP. This scalability al-
+in flight is dropped because the link cannot support that                  lows end systems to automatically support increased per-
+throughput.                                                                formance over high delay-bandwidth networks. In turn, we
+   In the static case, the sender has no way to estimate the ca-           remove one of the network roadblocks that hinder the use of
+
+                                                                       6
+present and future distributed computing environments, grid                       [10] Jamshid Mahdavi, “Enabling high performance data transfers on
+applications, and multi-media.                                                         hosts,” Webpage, http://www.psc.edu/networking/perf tune.html.
+                                                                                  [11] Matt Mathis, Jamshid Mahdavi, Sally Floyd, and Allyn Romanow,
+   It has been demonstrated that our method can successfully                           “RFC 2018: TCP selective acknowledgment options,” Oct. 1996, In-
+grow the receiver’s advertised window at a pace sufficient to                          ternet Engineering Task Force.
+avoid constraining the sender’s throughput. For the partic-                       [12] “Particle physics data grid,” http://www.cacr.caltech.edu/ppdg/.
+                                                                                  [13] Jeff Semke, Jamshid Mahdavi, and Matt Mathis., “Automatic TCP
+ular circumstances tested, a 7-fold speedup was achieved.                              buffer tuning,” Computer Communications Review, vol. 28, no. 4,
+Networks capable of supporting higher throughput would                                 pp. 315–323, Oct. 1998.
+                                                                                  [14] Brian L. Tierney, “TCP tuning guide for distributed application on
+scale equally well. Meanwhile, the receiver remains in full                            wide area networks,” ;login, vol. 26, no. 1, Feb. 2001.
+control of the flow-control mechanisms. As a result, imple-
+mentations that wish to guarantee window availability have
+the necessary information to strictly allocate buffers or con-
+trol the degree to which they are over-committed. Addi-
+tionally, network connections with small delay-bandwidth
+products are identified and the receiver can avoid allocat-
+ing unnecessarily large amounts of buffer space for these
+connections. Thus, our work complements previous work
+on buffer sharing [13]. In contrast, however, our work pre-
+serves the semantics and common usage of TCP flow control
+and better supports applications that depend on flow control
+because of performance disparities between the sender and
+receiver.
+   Finally, we showed a case where the use of observed
+throughput information to size windows constrains the
+sender from raising its congestion window too high. This
+prevents some unnecessary queueing delay and packet loss.
+The result is far fewer retransmissions.
+   In summary, we have shown that TCP flow control can be
+automatically adapted to support the large delay-bandwidth
+network connections needed by computational, data, and ac-
+cess grids. In contrast to previous work in this area, we
+show that operating systems can automatically determine
+the flow-control requirements of individual connections. As
+a result, systems can avoid the network performance prob-
+lems that result from either the under-utilization or over-
+utilization of buffer space.
+
+                            R EFERENCES
+[1]   Ann Chervenak, Ian Foster, Carl Kesselman, Charles Salisbury, and
+      Steven Tuecke, “The data grid: Towards an architecture for the dis-
+      tributed management and analysis of large scientific datasets,” Jour-
+      nal of Network and Computer Applications, vol. 23, no. 3, pp. 187–
+      200, July 2000.
+[2]   Lisa Childers, Terry Disz, Robert Olson, Michael E. Papka, Rick
+      Stevens, and Tushar Udeshi, “Access grid: Immersive group-to-group
+      collaborative visualization,” in Proceedings of the 4th International
+      Immersive Projection Technology Workshop, 2000.
+[3]   “EU-data grid,” http://www.eu-datagrid.org/.
+[4]   Wu-chun Feng and Peerapol Tinnakornsrisuphap, “The failure of
+      TCP in high-performance computational grids,” in SC2000, Nov.
+      2000.
+[5]   Ian Foster and Carl Kesselman, The Grid: Blueprint for a New Com-
+      puting Infrastructure, Morgan-Kaufmann, 1998.
+[6]   V. Jacobson, R. Braden, and D. Borman, “RFC 1323: TCP extensions
+      for high performance,” May 1992.
+[7]   Van Jacobson, “Congestion Avoidance and Control,” in Proceedings,
+      SIGCOMM ’88 Workshop. ACM SIGCOMM, Aug. 1988, pp. 314–
+      329, ACM Press, Stanford, CA.
+[8]   Jason Lee, Dan Gunter, Brian Tierney, Bill Allcock, Joe Bester, John
+      Bresnahan, and Steve Tuecke, “Applied techniques for high band-
+      width data transfers across wide area networks,” Tech. Rep. LBNL-
+      46269, Lawrence Berkeley National Laboratory, Dec. 2000.
+[9]   Jian Lui and Jim Ferguson, “Automatic TCP socket buffer tuning,” in
+      SC 2000 Research Gems, Nov. 2000, Awarded “Best Research Gem
+      of the Conference,” http://dast.nlanr.net/Features/Autobuf/.
+
+
+                                                                              7
+

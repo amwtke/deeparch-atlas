@@ -1,0 +1,24 @@
+--- a/net/ipv4/tcp_output.c
++++ b/net/ipv4/tcp_output.c
+@@ -2440,6 +2440,10 @@
+ 	struct sk_buff *head;
+ 	int win_divisor;
+ 	s64 delta;
++
++	/* tcp-lab 08: 不看拥塞窗口以后在途包数可以超过 cwnd，下面的 BUG_ON 会触发，所以这里直接发、不推迟 */
++	if (!net_eq(sock_net(sk), &init_net))
++		goto send_now;
+ 
+ 	if (icsk->icsk_ca_state >= TCP_CA_Recovery)
+ 		goto send_now;
+@@ -3008,7 +3012,9 @@
+ 		if (tcp_pacing_check(sk))
+ 			break;
+ 
+-		cwnd_quota = tcp_cwnd_test(tp);
++		/* tcp-lab 08: 不看拥塞窗口，配额直接等于一个大包最多能带的段数 */
++		cwnd_quota = !net_eq(sock_net(sk), &init_net) ?
++			     max_segs : tcp_cwnd_test(tp);
+ 		if (!cwnd_quota) {
+ 			if (push_one == 2)
+ 				/* Force out a loss probe pkt. */

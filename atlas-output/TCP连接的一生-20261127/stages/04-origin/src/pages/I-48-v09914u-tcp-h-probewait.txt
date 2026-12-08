@@ -1,0 +1,27 @@
+https://git.kernel.org/pub/scm/linux/kernel/git/history/history.git/tree/net/inet/tcp.h?id=4bd143ce5cbc9506102ca352a32d9fc0d4e9e3a6
+
+抓取日期：2026-12-07
+----
+				 * This should take at least
+				 * 90 minutes to time out.
+				 */
+
+#define TCP_TIMEOUT_LEN	(5*60*HZ)/* should be about 5 mins		*/
+#define TCP_TIMEWAIT_LEN (60*HZ) /* how long to wait to sucessfully 
+				  * close the socket, about 60 seconds	*/
+#define TCP_ACK_TIME	3000	/* time to delay before sending an ACK	*/
+#define TCP_DONE_TIME	250	/* maximum time to wait before actually
+				 * destroying a socket			*/
+#define TCP_WRITE_TIME	3000	/* initial time to wait for an ACK,
+			         * after last transmit			*/
+#define TCP_CONNECT_TIME 2000	/* time to retransmit first SYN		*/
+#define TCP_SYN_RETRIES	5	/* number of times to retry openning a
+				 * connection 				*/
+#define TCP_PROBEWAIT_LEN 100	/* time to wait between probes when
+				 * I've got something to write and
+				 * there is no window			*/
+
+#define TCP_NO_CHECK	0	/* turn to one if you want the default
+				 * to be no checksum			*/
+
+#define TCP_WRITE_QUEUE_MAGIC 0xa5f23477

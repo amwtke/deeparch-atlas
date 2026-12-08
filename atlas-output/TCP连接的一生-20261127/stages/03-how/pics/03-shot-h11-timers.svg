@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 740" font-family="JetBrains Mono, Consolas, monospace" font-size="14">
+  <rect width="1200" height="740" fill="#0a0c10"/>
+  <rect x="8" y="8" width="1184" height="724" rx="10" fill="#0d1117" stroke="#30363d"/>
+  <path d="M8,42 L1192,42" stroke="#30363d"/>
+  <circle cx="30" cy="25" r="6" fill="#ff5f56"/><circle cx="50" cy="25" r="6" fill="#ffbd2e"/><circle cx="70" cy="25" r="6" fill="#27c93f"/>
+  <text x="600.0" y="30" text-anchor="middle" fill="#8892a0" font-size="13">Lima 虚拟机 tcp-lab · Ubuntu 26.04 · Linux 7.0.0-38 · root</text>
+  <text x="28" y="64" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 几个和定时器有关的默认值</text>
+  <text x="28" y="85" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">sysctl net.ipv4.tcp_keepalive_time net.ipv4.tcp_keepalive_intvl net.ipv4.tcp_keepalive_probes net.ipv4.tcp_retries2 net.ipv4.tcp_syn_</tspan></text>
+  <text x="28" y="106" xml:space="preserve" style="white-space:pre" fill="#e0e6f0">retries net.ipv4.tcp_synack_retries</text>
+  <text x="28" y="127" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">net.ipv4.tcp_keepalive_time = 7200</text>
+  <text x="28" y="148" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">net.ipv4.tcp_keepalive_intvl = 75</text>
+  <text x="28" y="169" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">net.ipv4.tcp_keepalive_probes = 9</text>
+  <text x="28" y="190" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">net.ipv4.tcp_retries2 = 15</text>
+  <text x="28" y="211" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">net.ipv4.tcp_syn_retries = 6</text>
+  <text x="28" y="232" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">net.ipv4.tcp_synack_retries = 5</text>
+  <text x="28" y="253" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 保活。客户端在这条连接上打开保活：闲 2 秒开始问，每 1 秒问一次，3 次没回音算断。然后两边都不发数据</text>
+  <text x="28" y="274" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec client ss -tno 2&gt;/dev/null | sed -n 2p | tr -s &#x27; &#x27;</tspan></text>
+  <text x="28" y="295" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">ESTAB 0 0 10.0.1.2:56438 10.0.2.2:9000 timer:(keepalive,1.028sec,0)</text>
+  <text x="28" y="316" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 5.5 秒时把 router 的转发关掉(对方不见了)</text>
+  <text x="28" y="337" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec router sysctl -w net.ipv4.ip_forward=0</tspan></text>
+  <text x="28" y="358" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">net.ipv4.ip_forward = 0</text>
+  <text x="28" y="379" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># router 靠客户端这一侧抓到的包(去掉 options，握手的三个包略去)</text>
+  <text x="28" y="400" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">sed -E &#x27;s/, options \[[^]]*\]//&#x27; out/ka.txt | sed -n &#x27;4,$p&#x27; | cut -c1-100</tspan></text>
+  <text x="28" y="421" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">17:33:48.796085 IP 10.0.1.2.56438 &gt; 10.0.2.2.9000: Flags [.], ack 1, win 126, length 0</text>
+  <text x="28" y="442" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">17:33:48.821610 IP 10.0.2.2.9000 &gt; 10.0.1.2.56438: Flags [.], ack 1, win 128, length 0</text>
+  <text x="28" y="463" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">17:33:50.852990 IP 10.0.1.2.56438 &gt; 10.0.2.2.9000: Flags [.], ack 1, win 126, length 0</text>
+  <text x="28" y="484" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">17:33:50.882354 IP 10.0.2.2.9000 &gt; 10.0.1.2.56438: Flags [.], ack 1, win 128, length 0</text>
+  <text x="28" y="505" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">17:33:52.900379 IP 10.0.1.2.56438 &gt; 10.0.2.2.9000: Flags [.], ack 1, win 126, length 0</text>
+  <text x="28" y="526" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">17:33:53.918150 IP 10.0.1.2.56438 &gt; 10.0.2.2.9000: Flags [.], ack 1, win 126, length 0</text>
+  <text x="28" y="547" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">17:33:54.942896 IP 10.0.1.2.56438 &gt; 10.0.2.2.9000: Flags [.], ack 1, win 126, length 0</text>
+  <text x="28" y="568" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">17:33:55.971423 IP 10.0.1.2.56438 &gt; 10.0.2.2.9000: Flags [R.], seq 1, ack 1, win 126, length 0</text>
+  <text x="28" y="589" xml:space="preserve" style="white-space:pre" fill="#a8b3c2"></text>
+  <text x="28" y="610" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 客户端的程序看到的</text>
+  <text x="28" y="631" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">cat out/ka-client.txt</tspan></text>
+  <text x="28" y="652" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[客户端] 打开保活：闲 2 秒后开始问，每 1 秒问一次，3 次没回音就算断了。现在 read 等着，不发任何数据</text>
+  <text x="28" y="673" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[客户端] 9.2 秒后 read 报错：Connection timed out</text>
+  <text x="600.0" y="718" text-anchor="middle" fill="#5c6675" font-size="11">实跑留档 2026-12-06 · 日志原文 src/logs/H11-timers.log · 图中每一行都逐字取自日志</text>
+</svg>

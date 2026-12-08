@@ -1,0 +1,56 @@
+https://cdn.kernel.org/pub/linux/kernel/v1.3/linux-1.3.0.tar.gz#net/ipv4/tcp.c
+
+抓取日期：2026-12-07
+----
+/* linux-old commit 940649fbe: Import 1.3.0 */
+/* ---- net/ipv4/tcp.c: header change list ---- */
+ *					only frames. At least one pc tcp stack
+ *					generates them.
+ *		Alan Cox	:	Cache last socket.
+ *		Alan Cox	:	Per route irtt.
+ *		Matt Day	:	Select() match BSD precisely on error
+/* ---- net/ipv4/tcp.c: cache ---- */
+
+/*
+ *	Cached last hit socket
+ */
+ 
+volatile unsigned long 	th_cache_saddr,th_cache_daddr;
+volatile unsigned short  th_cache_dport, th_cache_sport;
+volatile struct sock *th_cache_sk;
+
+void tcp_cache_zap(void)
+{
+	unsigned long flags;
+	save_flags(flags);
+	cli();
+	th_cache_saddr=0;
+	th_cache_daddr=0;
+	th_cache_dport=0;
+	th_cache_sport=0;
+	th_cache_sk=NULL;
+	restore_flags(flags);
+}
+
+	}
+  
+	th = skb->h.th;
+
+	/*
+	 *	Find the socket, using the last hit cache if applicable.
+	 */
+
+	if(saddr==th_cache_saddr && daddr==th_cache_daddr && th->dest==th_cache_dport && th->source==th_cache_sport)
+		sk=(struct sock *)th_cache_sk;
+	else
+	{
+		sk = get_sock(&tcp_prot, th->dest, saddr, th->source, daddr);
+  		th_cache_saddr=saddr;
+  		th_cache_daddr=daddr;
+  		th_cache_dport=th->dest;
+  		th_cache_sport=th->source;
+  		th_cache_sk=sk;
+	}		
+
+	/*
+	 *	If this socket has got a reset it's to all intents and purposes 

@@ -1,0 +1,59 @@
+https://github.com/torvalds/linux/commit/57dde7f70de34d4251f291c9eac7ad920aaf56b2
+
+抓取日期：2026-12-07
+----
+commit 57dde7f70de34d4251f291c9eac7ad920aaf56b2
+Author:     Yuchung Cheng <ycheng@google.com>
+AuthorDate: Thu Jan 12 22:11:33 2017 -0800
+Commit:     David S. Miller <davem@davemloft.net>
+CommitDate: Fri Jan 13 22:37:16 2017 -0500
+
+    tcp: add reordering timer in RACK loss detection
+    
+    This patch makes RACK install a reordering timer when it suspects
+    some packets might be lost, but wants to delay the decision
+    a little bit to accomodate reordering.
+    
+    It does not create a new timer but instead repurposes the existing
+    RTO timer, because both are meant to retransmit packets.
+    Specifically it arms a timer ICSK_TIME_REO_TIMEOUT when
+    the RACK timing check fails. The wait time is set to
+    
+      RACK.RTT + RACK.reo_wnd - (NOW - Packet.xmit_time) + fudge
+    
+    This translates to expecting a packet (Packet) should take
+    (RACK.RTT + RACK.reo_wnd + fudge) to deliver after it was sent.
+    
+    When there are multiple packets that need a timer, we use one timer
+    with the maximum timeout. Therefore the timer conservatively uses
+    the maximum window to expire N packets by one timeout, instead of
+    N timeouts to expire N packets sent at different times.
+    
+    The fudge factor is 2 jiffies to ensure when the timer fires, all
+    the suspected packets would exceed the deadline and be marked lost
+    by tcp_rack_detect_loss(). It has to be at least 1 jiffy because the
+    clock may tick between calling icsk_reset_xmit_timer(timeout) and
+    actually hang the timer. The next jiffy is to lower-bound the timeout
+    to 2 jiffies when reo_wnd is < 1ms.
+    
+    When the reordering timer fires (tcp_rack_reo_timeout): If we aren't
+    in Recovery we'll enter fast recovery and force fast retransmit.
+    This is very similar to the early retransmit (RFC5827) except RACK
+    is not constrained to only enter recovery for small outstanding
+    flights.
+    
+    Signed-off-by: Yuchung Cheng <ycheng@google.com>
+    Signed-off-by: Neal Cardwell <ncardwell@google.com>
+    Acked-by: Eric Dumazet <edumazet@google.com>
+    Signed-off-by: David S. Miller <davem@davemloft.net>
+
+ include/net/inet_connection_sock.h |  4 ++-
+ include/net/tcp.h                  |  4 +++
+ net/ipv4/inet_diag.c               |  1 +
+ net/ipv4/tcp_input.c               |  6 ++--
+ net/ipv4/tcp_ipv4.c                |  1 +
+ net/ipv4/tcp_output.c              |  3 +-
+ net/ipv4/tcp_recovery.c            | 57 +++++++++++++++++++++++++++++++++-----
+ net/ipv4/tcp_timer.c               |  3 ++
+ net/ipv6/tcp_ipv6.c                |  1 +
+ 9 files changed, 68 insertions(+), 12 deletions(-)

@@ -1,0 +1,143 @@
+https://git.kernel.org/pub/scm/linux/kernel/git/tglx/history.git/commit/?id=1a0153507ffae9cf3350e76c12d441788c0191e1
+
+抓取日期：2026-12-07
+----
+commit 1a0153507ffae9cf3350e76c12d441788c0191e1
+Author:     Linus Torvalds <torvalds@athlon.transmeta.com>
+AuthorDate: Mon Feb 4 18:11:38 2002 -0800
+Commit:     Linus Torvalds <torvalds@athlon.transmeta.com>
+CommitDate: Mon Feb 4 18:11:38 2002 -0800
+
+    v2.4.3.2 -> v2.4.3.3
+    
+      - Hui-Fen Hsu: sis900 driver update
+      - NIIBE Yutaka: Super-H update
+      - Alan Cox: more resyncs (ARM down, but more to go)
+      - David Miller: network zerocopy, Sparc sync, qlogic,FC fix, etc.
+### include/linux/tcp.h (2.4.4-pre3)
+118:#define TCP_NODELAY		1	/* Turn off Nagle's algorithm. */
+119:#define TCP_MAXSEG		2	/* Limit MSS */
+120:#define TCP_CORK		3	/* Never send partially complete segments */
+121:#define TCP_KEEPIDLE		4	/* Start keeplives after this period */
+122:#define TCP_KEEPINTVL		5	/* Interval between keepalives */
+123:#define TCP_KEEPCNT		6	/* Number of keepalives before death */
+129:#define TCP_QUICKACK		12	/* Block/reenable quick acks */
+### net/ipv4/tcp.c (2.4.4-pre3), tcp_setsockopt TCP_QUICKACK and TCP_NODELAY/TCP_CORK
+	case TCP_NODELAY:
+		/* You cannot try to use this and TCP_CORK in
+		 * tandem, so let the user know.
+		 */
+		if (tp->nonagle == 2) {
+			err = -EINVAL;
+			break;
+		}
+		tp->nonagle = (val == 0) ? 0 : 1;
+		if (val)
+			tcp_push_pending_frames(sk, tp);
+		break;
+
+	case TCP_CORK:
+		/* When set indicates to always queue non-full frames.
+		 * Later the user clears this option and we transmit
+		 * any pending partial frames in the queue.  This is
+		 * meant to be used alongside sendfile() to get properly
+		 * filled frames when the user (for example) must write
+		 * out headers with a write() call first and then use
+		 * sendfile to send out the data parts.
+		 *
+		 * You cannot try to use TCP_NODELAY and this mechanism
+		 * at the same time, so let the user know.
+		 */
+		if (tp->nonagle == 1) {
+			err = -EINVAL;
+			break;
+		}
+		if (val != 0) {
+			tp->nonagle = 2;
+		} else {
+			tp->nonagle = 0;
+
+			tcp_push_pending_frames(sk, tp);
+		}
+		break;
+		
+	case TCP_KEEPIDLE:
+		if (val < 1 || val > MAX_TCP_KEEPIDLE)
+			err = -EINVAL;
+		else {
+			tp->keepalive_time = val * HZ;
+			if (sk->keepopen && !((1<<sk->state)&(TCPF_CLOSE|TCPF_LISTEN))) {
+				__u32 elapsed = tcp_time_stamp - tp->rcv_tstamp;
+				if (tp->keepalive_time > elapsed)
+					elapsed = tp->keepalive_time - elapsed;
+				else
+					elapsed = 0;
+				tcp_reset_keepalive_timer(sk, elapsed);
+			}
+		}
+		break;
+	case TCP_KEEPINTVL:
+		if (val < 1 || val > MAX_TCP_KEEPINTVL)
+			err = -EINVAL;
+		else
+			tp->keepalive_intvl = val * HZ;
+		break;
+	case TCP_KEEPCNT:
+		if (val < 1 || val > MAX_TCP_KEEPCNT)
+			err = -EINVAL;
+		else
+			tp->keepalive_probes = val;
+		break;
+	case TCP_SYNCNT:
+		if (val < 1 || val > MAX_TCP_SYNCNT)
+			err = -EINVAL;
+		else
+			tp->syn_retries = val;
+		break;
+
+	case TCP_LINGER2:
+		if (val < 0)
+			tp->linger2 = -1;
+		else if (val > sysctl_tcp_fin_timeout/HZ)
+			tp->linger2 = 0;
+		else
+			tp->linger2 = val*HZ;
+		break;
+
+	case TCP_DEFER_ACCEPT:
+		tp->defer_accept = 0;
+		if (val > 0) {
+			/* Translate value in seconds to number of retransmits */
+			while (tp->defer_accept < 32 && val > ((TCP_TIMEOUT_INIT/HZ)<<tp->defer_accept))
+				tp->defer_accept++;
+			tp->defer_accept++;
+		}
+		break;
+
+	case TCP_WINDOW_CLAMP:
+		if (val==0) {
+			if (sk->state != TCP_CLOSE) {
+				err = -EINVAL;
+				break;
+			}
+			tp->window_clamp = 0;
+		} else {
+			tp->window_clamp = val<SOCK_MIN_RCVBUF/2 ?
+				SOCK_MIN_RCVBUF/2 : val;
+		}
+		break;
+
+	case TCP_QUICKACK:
+		if (!val) {
+			tp->ack.pingpong = 1;
+		} else {
+			tp->ack.pingpong = 0;
+			if ((1<<sk->state)&(TCPF_ESTABLISHED|TCPF_CLOSE_WAIT) &&
+			    tcp_ack_scheduled(tp)) {
+				tp->ack.pending |= TCP_ACK_PUSHED;
+				cleanup_rbuf(sk, 1);
+				if (!(val & 1))
+					tp->ack.pingpong = 1;
+			}
+		}
+		break;

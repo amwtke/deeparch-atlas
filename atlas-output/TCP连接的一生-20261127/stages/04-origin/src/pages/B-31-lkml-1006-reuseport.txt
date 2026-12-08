@@ -1,0 +1,41 @@
+https://lkml.indiana.edu/hypermail/linux/kernel/1006.3/00599.html
+
+抓取日期：2026-12-07
+----
+Linux-Kernel Archive: Re: SO_REUSEPORT
+
+Re: SO_REUSEPORT
+ From: Tom Herbert
+Date:  Fri Jun 25 2010 - 13:45:33 EST
+
+Next message:   Andreas Dilger: "Re: [rfc] new stat*fs-like syscall?"
+Previous message:   Guenter Roeck: "Re: [lm-sensors] [PATCH v4 1/3] hwmon: Driver for SMM665Six-Channel Active DC Output Controller/Monitor"
+Messages sorted by: [ date ] [ thread ] [ subject ] [ author ]
+
+   >> Of course this depends on what you are doing, but my opinion is that the
+ >> functionality has been unneeded so far by people in the kernel, so *I*
+ >> must be doing something wrong ;)
+ >
+ > Tom Herbert gave a pretty great description of why you
+ > might want this functionality in his original patch submission:
+ >
+ > http://kerneltrap.org/mailarchive/linux-netdev/2010/4/19/6274993
+ >
+ > If you follow that thread though, there wasn't consensus about
+ > the best architecture & API for it, and nothing has made it
+ > yet.
+ >
+ I am planning to get back to this as the patch still needs some work
+ and isn't quite robust or optimized yet. Some restructuring is needed
+ in the socket hash lists. The UDP implementation in the patch will
+ work okay, and the TCP works as long as the number of listeners isn't
+ changing.
+ --
+ To unsubscribe from this list: send the line "unsubscribe linux-kernel" in
+ the body of a message to majordomo@xxxxxxxxxxxxxxx
+ More majordomo info at http://vger.kernel.org/majordomo-info.html
+ Please read the FAQ at http://www.tux.org/lkml/
+
+Next message:   Andreas Dilger: "Re: [rfc] new stat*fs-like syscall?"
+Previous message:   Guenter Roeck: "Re: [lm-sensors] [PATCH v4 1/3] hwmon: Driver for SMM665Six-Channel Active DC Output Controller/Monitor"
+Messages sorted by: [ date ] [ thread ] [ subject ] [ author ]

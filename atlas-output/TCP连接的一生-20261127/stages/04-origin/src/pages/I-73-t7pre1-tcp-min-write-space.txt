@@ -1,0 +1,25 @@
+https://git.kernel.org/pub/scm/linux/kernel/git/history/history.git/tree/include/net/tcp.h?id=1751896cd20cfd03ea9b507deb094f35b74e4c83
+
+抓取日期：2026-12-07
+----
+
+
+#include <net/tcp_ecn.h>
+
+
+/*
+ *	Compute minimal free write space needed to queue new packets. 
+ */
+static inline int tcp_min_write_space(struct sock *sk)
+{
+	return sk->wmem_queued/2;
+}
+ 
+static inline int tcp_wspace(struct sock *sk)
+{
+	return sk->sndbuf - sk->wmem_queued;
+}
+
+
+/* This determines how many packets are "in the network" to the best
+ * of our knowledge.  In many cases it is conservative, but where

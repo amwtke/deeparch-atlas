@@ -1,0 +1,20 @@
+https://github.com/torvalds/linux/commit/f31f5f051269746179b01017fc5e3dcf6b37c67e
+
+抓取日期：2026-12-07
+----
+commit f31f5f051269746179b01017fc5e3dcf6b37c67e
+Author:     Eric Dumazet <dada1@cosmosbay.com>
+AuthorDate: Wed Jun 22 14:32:51 2005 -0700
+Commit:     David S. Miller <davem@davemloft.net>
+CommitDate: Wed Jun 22 14:32:51 2005 -0700
+
+    [NET]: dont use strlen() but the result from a prior sprintf()
+    
+    Small patch to save an unecessary call to strlen() : sprintf() gave us
+    the length, just trust it.
+    
+    Signed-off-by: Eric Dumazet <dada1@cosmosbay.com>
+    Signed-off-by: David S. Miller <davem@davemloft.net>
+
+ net/socket.c | 3 +--
+ 1 file changed, 1 insertion(+), 2 deletions(-)

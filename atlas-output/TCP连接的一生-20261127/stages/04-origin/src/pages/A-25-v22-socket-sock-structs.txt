@@ -1,0 +1,167 @@
+https://cdn.kernel.org/pub/linux/kernel/v2.2/linux-2.2.0.tar.gz#include/linux/net.h+include/net/sock.h+net/socket.c
+
+抓取日期：2026-12-07
+----
+struct socket
+{
+	socket_state		state;
+
+	unsigned long		flags;
+	struct proto_ops	*ops;
+	struct inode		*inode;
+	struct fasync_struct	*fasync_list;	/* Asynchronous wake up list	*/
+	struct file		*file;		/* File back pointer for gc	*/
+	struct sock		*sk;
+	struct wait_queue	*wait;
+
+	short			type;
+	unsigned char		passcred;
+	unsigned char		tli;
+};
+-- excerpt break --
+struct sock {
+	/* This must be first. */
+	struct sock		*sklist_next;
+	struct sock		*sklist_prev;
+
+-- excerpt break --
+	                        error_queue;
+
+	struct proto		*prot;
+
+-- excerpt break --
+
+	/* Identd */
+	struct socket		*socket;
+
+-- excerpt break --
+struct socket *sock_alloc(void)
+{
+	struct inode * inode;
+	struct socket * sock;
+
+	inode = get_empty_inode();
+	if (!inode)
+		return NULL;
+
+	sock = socki_lookup(inode);
+
+	inode->i_mode = S_IFSOCK|S_IRWXUGO;
+	inode->i_sock = 1;
+	inode->i_uid = current->uid;
+	inode->i_gid = current->gid;
+
+	sock->inode = inode;
+	init_waitqueue(&sock->wait);
+	sock->fasync_list = NULL;
+	sock->state = SS_UNCONNECTED;
+	sock->flags = 0;
+	sock->ops = NULL;
+	sock->sk = NULL;
+	sock->file = NULL;
+
+	sockets_in_use++;
+	return sock;
+}
+-- excerpt break --
+int sock_create(int family, int type, int protocol, struct socket **res)
+{
+	int i;
+	struct socket *sock;
+
+	/*
+	 *	Check protocol is in range
+	 */
+	if(family<0||family>=NPROTO)
+		return -EINVAL;
+		
+#if defined(CONFIG_KMOD) && defined(CONFIG_NET)
+	/* Attempt to load a protocol module if the find failed. 
+	 * 
+	 * 12/09/1996 Marcin: But! this makes REALLY only sense, if the user 
+	 * requested real, full-featured networking support upon configuration.
+	 * Otherwise module support will break!
+	 */
+	if (net_families[family]==NULL)
+	{
+		char module_name[30];
+		sprintf(module_name,"net-pf-%d",family);
+		request_module(module_name);
+	}
+#endif
+
+	if (net_families[family]==NULL)
+		return -EINVAL;
+
+/*
+ *	Check that this is a type that we know how to manipulate and
+ *	the protocol makes sense here. The family can still reject the
+ *	protocol later.
+ */
+ 
+	if ((type != SOCK_STREAM && type != SOCK_DGRAM &&
+	     type != SOCK_SEQPACKET && type != SOCK_RAW && type != SOCK_RDM &&
+#ifdef CONFIG_XTP
+		type != SOCK_WEB  &&
+#endif
+	     type != SOCK_PACKET) || protocol < 0)
+			return -EINVAL;
+
+/*
+ *	Allocate the socket and allow the family to set things up. if
+ *	the protocol is 0, the family is instructed to select an appropriate
+ *	default.
+ */
+
+	if (!(sock = sock_alloc())) 
+	{
+		printk(KERN_WARNING "socket: no more sockets\n");
+		return -ENFILE;		/* Not exactly a match, but its the
+					   closest posix thing */
+	}
+
+	sock->type   = type;
+
+	if ((i = net_families[family]->create(sock, protocol)) < 0) 
+	{
+		sock_release(sock);
+		return i;
+	}
+
+	*res = sock;
+	return 0;
+}
+
+asmlinkage int sys_socket(int family, int type, int protocol)
+{
+	int retval;
+-- excerpt break --
+asmlinkage int sys_socket(int family, int type, int protocol)
+{
+	int retval;
+	struct socket *sock;
+
+	lock_kernel();
+
+	retval = sock_create(family, type, protocol, &sock);
+	if (retval < 0)
+		goto out;
+
+	retval = get_fd(sock->inode);
+	if (retval < 0)
+		goto out_release;
+	sock->file = fcheck(retval);
+
+out:
+	unlock_kernel();
+	return retval;
+
+out_release:
+	sock_release(sock);
+	goto out;
+-- excerpt break --
+asmlinkage int sys_socketcall(int call, unsigned long *args)
+{
+	unsigned long a[6];
+	unsigned long a0,a1;
+	int err;

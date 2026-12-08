@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 236" font-family="JetBrains Mono, Consolas, monospace" font-size="14">
+  <rect width="1200" height="236" fill="#0a0c10"/>
+  <rect x="8" y="8" width="1184" height="220" rx="10" fill="#0d1117" stroke="#30363d"/>
+  <path d="M8,42 L1192,42" stroke="#30363d"/>
+  <circle cx="30" cy="25" r="6" fill="#ff5f56"/><circle cx="50" cy="25" r="6" fill="#ffbd2e"/><circle cx="70" cy="25" r="6" fill="#27c93f"/>
+  <text x="600.0" y="30" text-anchor="middle" fill="#8892a0" font-size="13">Lima 虚拟机 tcp-lab · Ubuntu 26.04 · Linux 7.0.0-38 · root</text>
+  <text x="28" y="64" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 连接建好后客户端发一行 hello。在四个地方停一下，看发送队列和接收队列里有什么</text>
+  <text x="28" y="85" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">bpftrace -q -e &#x27;...在四个内核函数上各打印一行：包发出后、确认处理完后、包放进接收队列时、read 返回时...&#x27;</tspan></text>
+  <text x="28" y="106" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[发送方] 包交给下面去发了，底稿留在发送队列里。这个包：数据 6 字节，连容器一共占 966 字节。发送队列现在占着 966 字节</text>
+  <text x="28" y="127" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[接收方] 包放进接收队列。这个包：数据 6 字节，连容器一共占 966 字节</text>
+  <text x="28" y="148" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[接收方] 程序的 read 拿走了 6 字节。接收队列里还剩 0 个包</text>
+  <text x="28" y="169" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[发送方] 对方的确认处理完了。发送队列现在占着 0 字节</text>
+  <text x="600.0" y="214" text-anchor="middle" fill="#5c6675" font-size="11">实跑留档 2026-12-06 · 日志原文 src/logs/H16-queues.log · 图中每一行都逐字取自日志</text>
+</svg>

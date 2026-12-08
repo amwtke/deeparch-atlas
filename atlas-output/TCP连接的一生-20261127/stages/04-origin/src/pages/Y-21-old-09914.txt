@@ -1,0 +1,67 @@
+https://git.kernel.org/pub/scm/linux/kernel/git/tglx/history.git/commit/?id=63af886f07b23c1bd9c69534b53faacf890b1f0a
+
+抓取日期：2026-12-07
+----
+commit 63af886f07b23c1bd9c69534b53faacf890b1f0a
+Author:     linus1 <torvalds@linuxfoundation.org>
+AuthorDate: Sun Nov 28 12:00:00 1993 -0600
+Commit:     Linus Torvalds <torvalds@linuxfoundation.org>
+CommitDate: Fri Nov 23 15:09:15 2007 -0500
+
+    [PATCH] Linux-0.99.14 (November 28, 1993)
+    
+    Original Changelog:
+    
+    CHANGES since 0.99 patchlevel 13:
+    
+     - new kernel source layout: drivers separated
+     - lots of networking bugs fixed, and new network card drivers (Alan Cox,
+       Donald Becker &co)
+     - sound driver added to the default source distribution (Hannu
+       Savolainen)
+     - updated SCSI driver code (Eric Youngdale, Drew Eckhardt &co)
+     - readonly OS/2 filesystem support (HPFS) added (Chris Smith)
+     - NTP support (Philip Gladstone, Torsten Duwe, ??)
+     - fixed 16MB swap-area limit
+     - lots of minor cleanups, buxfixes etc.
+
+ CHANGES                        |  133 +++
+ Configure                      |    1 +
+ Makefile                       |   35 +-
+ README                         |   96 +-
+ README.orig                    |  255 ----
+ boot/bootsect.S                |   11 +-
+ boot/head.S                    |    9 +-
+ boot/setup.S                   |   29 +-
+ config.in                      |   39 +-
+ drivers/FPU-emu/Makefile       |    6 +-
+ drivers/FPU-emu/README         |    8 +-
+ drivers/FPU-emu/control_w.h    |    2 +-
+ drivers/FPU-emu/div_small.S    |    2 +-
+ drivers/FPU-emu/errors.c       |   20 +-
+ drivers/FPU-emu/exception.h    |    2 +-
+ drivers/FPU-emu/fpu_arith.c    |    2 +-
+ drivers/FPU-emu/fpu_asm.h      |    2 +-
+ drivers/FPU-emu/fpu_aux.c      |    8 +-
+ drivers/FPU-emu/fpu_emu.h      |   28 +-
+ drivers/FPU-emu/fpu_entry.c    |   29 +-
+ drivers/FPU-emu/fpu_etc.c      |    4 +-
+ drivers/FPU-emu/fpu_proto.h    |   25 +-
+ drivers/FPU-emu/fpu_system.h   |    2 +-
+ drivers/FPU-emu/fpu_trig.c     |    8 +-
+ drivers/FPU-emu/get_address.c  |    2 +-
+ drivers/FPU-emu/load_store.c   |    4 +-
+ drivers/FPU-emu/poly_2xm1.c    |    6 +-
+ drivers/FPU-emu/poly_atan.c    |    8 +-
+ drivers/FPU-emu/poly_div.S     |    2 +-
+ drivers/FPU-emu/poly_l2.c      |    8 +-
+ drivers/FPU-emu/poly_mul64.S   |    2 +-
+ drivers/FPU-emu/poly_sin.c     |    8 +-
+ drivers/FPU-emu/poly_tan.c     |   18 +-
+ drivers/FPU-emu/polynomial.S   |    8 +-
+ drivers/FPU-emu/reg_add_sub.c  |    6 +-
+ drivers/FPU-emu/reg_compare.c  |    4 +-
+ drivers/FPU-emu/reg_constant.c |   34 +-
+ drivers/FPU-emu/reg_constant.h |   34 +-
+ drivers/FPU-emu/reg_div.S      |   21 +-
+ drivers/FPU-emu/reg_ld_str.c   |    2 +-

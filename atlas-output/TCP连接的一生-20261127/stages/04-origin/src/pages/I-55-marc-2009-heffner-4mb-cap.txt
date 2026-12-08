@@ -1,0 +1,47 @@
+https://marc.info/?l=linux-netdev&m=123678567506574&w=2
+
+抓取日期：2026-12-07
+----
+'Re: TCP rx window autotuning harmful at LAN context' - MARC
+
+[prev in list] [next in list] [prev in thread] [next in thread]
+
+List:       linux-netdev
+Subject:    Re: TCP rx window autotuning harmful at LAN context
+From:       John Heffner <johnwheffner () gmail ! com>
+Date:       2009-03-11 15:34:23
+Message-ID: 1e41a3230903110834k7fd0e48clfb01e9ec5a189f1 () mail ! gmail ! com
+[Download RAW message or body]
+
+On Wed, Mar 11, 2009 at 8:01 AM, Andi Kleen <andi@firstfloor.org> wrote:
+> On Wed, Mar 11, 2009 at 06:30:58AM -0700, David Miller wrote:
+>> From: Andi Kleen <andi@firstfloor.org>
+>> Date: Wed, 11 Mar 2009 11:03:35 +0100
+>>
+>> > Perhaps this points to the default buffer sizing heuristics to
+>> > be too aggressive for >= 1GB?
+>>
+>> It's necessary Andi, you can't fill a connection on a trans-
+>> continental connection without at least a 4MB receive buffer.
+>
+> Seems pretty arbitary to me. It's the value for a given bandwidth*latency
+> product, but why not half or twice the bandwidth? I don't think
+> that number is written in stone like you claim.
+
+It is of course just a number, though not exactly arbitrary -- it's
+approximately the required value for transcontinental 100 Mbps paths.
+Choosing the value is a matter of engineering trade-offs, and seemed
+like a reasonable cap at this time.
+
+Any cap so much lower that it would give a small bound for LAN
+latencies would bring us back to the bad old days where you couldn't
+get anything more than 10 Mbps on the wide area.
+
+  -John
+--
+To unsubscribe from this list: send the line "unsubscribe netdev" in
+the body of a message to majordomo@vger.kernel.org
+More majordomo info at  http://vger.kernel.org/majordomo-info.html
+[prev in list] [next in list] [prev in thread] [next in thread]
+
+ Configure | About | News | Add a list | Sponsored by KoreLogic

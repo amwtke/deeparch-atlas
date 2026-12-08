@@ -1,0 +1,60 @@
+https://cdn.kernel.org/pub/linux/kernel/Historic/v0.99/linux-0.99.10.tar.z#net/inet/tcp.h
+
+抓取日期：2026-12-07
+----
+/*
+ * INET		An implementation of the TCP/IP protocol suite for the LINUX
+ *		operating system.  INET is implemented using the  BSD Socket
+ *		interface as the means of communication with the user level.
+ *
+ *		Definitions for the TCP module.
+ *
+ * Version:	@(#)tcp.h	1.0.5	05/23/93
+ *
+ * Authors:	Ross Biro, <bir7@leland.Stanford.Edu>
+ *		Fred N. van Kempen, <waltje@uWalt.NL.Mugnet.ORG>
+ *
+ *		This program is free software; you can redistribute it and/or
+ *		modify it under the terms of the GNU General Public License
+ *		as published by the Free Software Foundation; either version
+ *		2 of the License, or (at your option) any later version.
+ */
+#ifndef _TCP_H
+#define _TCP_H
+
+#include <linux/tcp.h>
+
+#define MAX_SYN_SIZE	44 + sizeof (struct sk_buff) + MAX_HEADER
+#define MAX_FIN_SIZE	40 + sizeof (struct sk_buff) + MAX_HEADER
+#define MAX_ACK_SIZE	40 + sizeof (struct sk_buff) + MAX_HEADER
+#define MAX_RESET_SIZE	40 + sizeof (struct sk_buff) + MAX_HEADER
+#define MAX_WINDOW	4096
+#define MIN_WINDOW	2048
+#define MAX_ACK_BACKLOG	2
+#define MIN_WRITE_SPACE	2048
+#define TCP_WINDOW_DIFF	2048
+
+#define TCP_RETR1	7	/*
+				 * This is howmany retries it does before it
+				 * tries to figure out if the gateway is
+				 * down.
+				 */
+
+#define TCP_RETR2	15	/*
+				 * This should take at least
+				 * 90 minutes to time out.
+				 */
+
+#define TCP_TIMEOUT_LEN	720000	/* should be about 2 hrs		*/
+#define TCP_TIMEWAIT_LEN 1000	/* how long to wait to sucessfully 
+				 * close the socket, about 60 seconds	*/
+#define TCP_ACK_TIME	30000	/* time to delay before sending an ACK	*/
+#define TCP_DONE_TIME	250	/* maximum time to wait before actually
+				 * destroying a socket			*/
+#define TCP_WRITE_TIME	30000	/* initial time to wait for an ACK,
+			         * after last transmit			*/
+#define TCP_CONNECT_TIME 2000	/* time to retransmit first SYN		*/
+#define TCP_SYN_RETRIES	5	/* number of times to retry openning a
+				 * connection 				*/
+#define TCP_PROBEWAIT_LEN 100	/* time to wait between probes when
+				 * I've got something to write and

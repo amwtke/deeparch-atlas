@@ -1,0 +1,35 @@
+https://cdn.kernel.org/pub/linux/kernel/Historic/linux-0.96a.tar.bz2#net/socket.c
+
+抓取日期：2026-12-07
+----
+[PATCH] Linux-0.96a (May 22, 1992 ??)
+#include <signal.h>
+#include <errno.h>
+#include <linux/sched.h>
+#include <linux/kernel.h>
+#include <asm/system.h>
+#include <asm/segment.h>
+#include <sys/socket.h>
+#include <sys/stat.h>
+#include <fcntl.h>
+#include <termios.h>
+#include "kern_sock.h"
+#include "socketcall.h"
+
+extern int sys_close(int fd);
+
+extern struct proto_ops unix_proto_ops;
+
+static struct {
+	short family;
+	char *name;
+	struct proto_ops *ops;
+} proto_table[] = {
+	AF_UNIX,	"AF_UNIX",	&unix_proto_ops
+};
+#define NPROTO (sizeof(proto_table) / sizeof(proto_table[0]))
+
+static char *
+family_name(int family)
+{
+	int i;

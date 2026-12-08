@@ -1,0 +1,35 @@
+https://git.kernel.org/pub/scm/linux/kernel/git/history/history.git/commit/?id=cef8406fb05b72926043a46292df011c955e5195#net/inet/tcp.c
+
+抓取日期：2026-12-07
+----
+static void
+tcp_retransmit(struct sock *sk, int all)
+{
+  if (all) {
+	ip_retransmit(sk, all);
+	return;
+  }
+
+/*
+ *  If we had the full V-J mechanism, this might be right.  But
+ *  for the moment we want simple slow start after error.
+ *
+ *  if (sk->cong_window > 4)
+ *       sk->cong_window = sk->cong_window / 2;
+ */
+ 
+  sk->cong_window = 1;
+  sk->exp_growth = 0;
+
+  /* Do the actuall retransmit. */
+  ip_retransmit(sk, all);
+}
+
+
+/*
+ * This routine is called by the ICMP module when it gets some
+ * sort of error condition.  If err < 0 then the socket should
+ * be closed and the error returned to the user.  If err > 0
+ * it's just the icmp type << 8 | icmp code.  After adjustment
+ * header points to the first 8 bytes of the tcp header.  We need
+ * to find the appropriate port.

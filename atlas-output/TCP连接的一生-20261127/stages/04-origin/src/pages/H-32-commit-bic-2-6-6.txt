@@ -1,0 +1,38 @@
+https://git.kernel.org/pub/scm/linux/kernel/git/tglx/history.git/commit/?id=54d05783ee595b109c209b1febabd9337bf3e0b6
+
+抓取日期：2026-12-07
+----
+commit 54d05783ee595b109c209b1febabd9337bf3e0b6
+Author:     Stephen Hemminger <shemminger@osdl.org>
+AuthorDate: Sat May 8 01:28:54 2004 -0700
+Commit:     David S. Miller <davem@nuts.davemloft.net>
+CommitDate: Sat May 8 01:28:54 2004 -0700
+
+    [TCP]: BIC TCP for Linux 2.6.6
+    
+    This is a version of Binary Increase Control (BIC) TCP
+    developed by NCSU.   It is yet another TCP congestion control
+    algorithm for handling big fat pipes. For normal size congestion
+    windows it behaves the same as existing TCP Reno, but when window
+    is large it uses additive increase to ensure fairness and when
+    window is small it uses binary search increase.
+    
+    For more details see the BIC TCP web page
+     http://www.csc.ncsu.edu/faculty/rhee/export/bitcp/
+    
+    The original code was for web100 (2.4); this version is pretty
+    much the same but targeted for 2.6 with less sysctl parameters
+    and more constants.
+    
+    I don't have a real high speed long haul network to test, but
+    when running over 1G links with delays, the performance is more stable
+    (ie tests are repeatable) and as fast as existing Reno.
+
+ Documentation/networking/ip-sysctl.txt | 24 ++++++++++++
+ include/linux/sysctl.h                 |  3 ++
+ include/linux/tcp.h                    |  7 ++++
+ include/net/tcp.h                      | 41 +++++++++++++++++++++
+ net/ipv4/sysctl_net_ipv4.c             | 24 ++++++++++++
+ net/ipv4/tcp_input.c                   | 67 +++++++++++++++++++++++++++++++++-
+ net/ipv4/tcp_minisocks.c               |  3 ++
+ 7 files changed, 168 insertions(+), 1 deletion(-)

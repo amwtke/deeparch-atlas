@@ -1,0 +1,27 @@
+https://github.com/torvalds/linux/commit/bb4d991a28cc86a2dfbeefeff32911ca9f779c18
+
+抓取日期：2026-12-07
+----
+commit bb4d991a28cc86a2dfbeefeff32911ca9f779c18
+Author:     Yuchung Cheng <ycheng@google.com>
+AuthorDate: Wed Jul 19 15:41:26 2017 -0700
+Commit:     David S. Miller <davem@davemloft.net>
+CommitDate: Wed Jul 19 16:14:10 2017 -0700
+
+    tcp: adjust tail loss probe timeout
+    
+    This patch adjusts the timeout formula to schedule the TCP loss probe
+    (TLP). The previous formula uses 2*SRTT or 1.5*RTT + DelayACKMax if
+    only one packet is in flight. It keeps a lower bound of 10 msec which
+    is too large for short RTT connections (e.g. within a data-center).
+    The new formula = 2*RTT + (inflight == 1 ? 200ms : 2ticks) which
+    performs better for short and fast connections.
+    
+    Signed-off-by: Yuchung Cheng <ycheng@google.com>
+    Signed-off-by: Neal Cardwell <ncardwell@google.com>
+    Signed-off-by: David S. Miller <davem@davemloft.net>
+
+ include/net/tcp.h       |  3 +--
+ net/ipv4/tcp_output.c   | 17 ++++++++++-------
+ net/ipv4/tcp_recovery.c |  2 +-
+ 3 files changed, 12 insertions(+), 10 deletions(-)

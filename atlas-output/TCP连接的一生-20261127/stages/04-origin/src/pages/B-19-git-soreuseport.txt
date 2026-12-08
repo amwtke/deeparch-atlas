@@ -1,0 +1,74 @@
+https://github.com/torvalds/linux/commit/da5e36308d9f7151845018369148201a5d28b46d
+
+抓取日期：2026-12-07
+----
+/* ==== commit 055dc21a1d1d (3.9) ==== */
+commit 055dc21a1d1d219608cd4baac7d0683fb2cbbe8a
+Author:     Tom Herbert <therbert@google.com>
+AuthorDate: Tue Jan 22 09:49:50 2013 +0000
+Commit:     David S. Miller <davem@davemloft.net>
+CommitDate: Wed Jan 23 13:44:00 2013 -0500
+
+    soreuseport: infrastructure
+    
+    Definitions and macros for implementing soreusport.
+    
+    Signed-off-by: Tom Herbert <therbert@google.com>
+    Signed-off-by: David S. Miller <davem@davemloft.net>
+
+ arch/alpha/include/uapi/asm/socket.h   | 2 +-
+ arch/avr32/include/uapi/asm/socket.h   | 2 +-
+ arch/cris/include/uapi/asm/socket.h    | 2 +-
+ arch/frv/include/uapi/asm/socket.h     | 2 +-
+ arch/h8300/include/uapi/asm/socket.h   | 2 +-
+ arch/ia64/include/uapi/asm/socket.h    | 2 +-
+ arch/m32r/include/uapi/asm/socket.h    | 2 +-
+ arch/mips/include/uapi/asm/socket.h    | 3 +--
+ arch/mn10300/include/uapi/asm/socket.h | 2 +-
+ arch/parisc/include/uapi/asm/socket.h  | 2 +-
+ arch/powerpc/include/uapi/asm/socket.h | 2 +-
+ arch/s390/include/uapi/asm/socket.h    | 2 +-
+ arch/sparc/include/uapi/asm/socket.h   | 2 +-
+ arch/xtensa/include/uapi/asm/socket.h  | 2 +-
+ include/linux/random.h                 | 6 ++++++
+ include/net/sock.h                     | 5 ++++-
+ include/uapi/asm-generic/socket.h      | 3 +--
+ net/core/sock.c                        | 7 +++++++
+ 18 files changed, 32 insertions(+), 18 deletions(-)
+
+/* ==== commit da5e36308d9f (3.9) ==== */
+commit da5e36308d9f7151845018369148201a5d28b46d
+Author:     Tom Herbert <therbert@google.com>
+AuthorDate: Tue Jan 22 09:50:24 2013 +0000
+Commit:     David S. Miller <davem@davemloft.net>
+CommitDate: Wed Jan 23 13:44:01 2013 -0500
+
+    soreuseport: TCP/IPv4 implementation
+    
+    Allow multiple listener sockets to bind to the same port.
+    
+    Motivation for soresuseport would be something like a web server
+    binding to port 80 running with multiple threads, where each thread
+    might have it's own listener socket.  This could be done as an
+    alternative to other models: 1) have one listener thread which
+    dispatches completed connections to workers. 2) accept on a single
+    listener socket from multiple threads.  In case #1 the listener thread
+    can easily become the bottleneck with high connection turn-over rate.
+    In case #2, the proportion of connections accepted per thread tends
+    to be uneven under high connection load (assuming simple event loop:
+    while (1) { accept(); process() }, wakeup does not promote fairness
+    among the sockets.  We have seen the  disproportion to be as high
+    as 3:1 ratio between thread accepting most connections and the one
+    accepting the fewest.  With so_reusport the distribution is
+    uniform.
+    
+    Signed-off-by: Tom Herbert <therbert@google.com>
+    Signed-off-by: David S. Miller <davem@davemloft.net>
+
+ include/net/inet_hashtables.h          | 13 ++++++++++---
+ include/net/netfilter/nf_tproxy_core.h |  1 +
+ net/ipv4/inet_connection_sock.c        | 48 +++++++++++++++++++++++++++++++++++++-----------
+ net/ipv4/inet_hashtables.c             | 28 ++++++++++++++++++++++------
+ net/ipv4/tcp_ipv4.c                    |  4 +++-
+ 5 files changed, 73 insertions(+), 21 deletions(-)
+

@@ -1,0 +1,21 @@
+https://github.com/torvalds/linux/blob/v7.0/include/linux/tcp.h
+
+抓取日期：2026-12-07
+----
+ *	Slow start and congestion control (see also Nagle, and Karn & Partridge)
+ */
+	u32	snd_cwnd_cnt;	/* Linear increase counter		*/
+	u32	snd_cwnd_clamp; /* Do not allow snd_cwnd to grow above this */
+	u32	snd_cwnd_used;
+	u32	snd_cwnd_stamp;
+	u32	prior_cwnd;	/* cwnd right before starting loss recovery */
+	u32	prr_delivered;	/* Number of newly delivered packets to
+				 * receiver in Recovery. */
+	u32	last_oow_ack_time;  /* timestamp of last out-of-window ACK */
+
+	struct hrtimer	pacing_timer;
+	struct hrtimer	compressed_ack_timer;
+
+	struct sk_buff	*ooo_last_skb; /* cache rb_last(out_of_order_queue) */
+
+	/* SACKs data, these 2 need to be together (see tcp_options_write) */

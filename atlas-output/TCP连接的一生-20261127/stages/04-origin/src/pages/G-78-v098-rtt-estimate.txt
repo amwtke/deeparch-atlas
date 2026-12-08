@@ -1,0 +1,20 @@
+https://git.kernel.org/pub/scm/linux/kernel/git/history/history.git/commit/?id=49a5ead6f581d947f74bb0acab00edd2184f84a6
+
+抓取日期：2026-12-07
+----
+    {
+      if (before (sk->send_head->h.seq, ack+1))
+	{
+	  struct sk_buff *oskb;
+	  /* we have one less packet out there. */
+	  sk->packets_out --;
+	  cli();
+	  oskb = sk->send_head;
+	  /* estimate the rtt. */
+	  sk->rtt += ((jiffies - oskb->when) - sk->rtt)/2;
+	  if (sk->rtt < 30) sk->rtt = 30;
+	  sk->send_head = oskb->link3;
+	  if (sk->send_head == NULL) 
+	    {
+	      sk->send_tail = NULL;
+	    }

@@ -1,0 +1,27 @@
+https://github.com/torvalds/linux/commit/f6a78bfcb141f963187464bac838d46a81c3882a
+
+抓取日期：2026-12-07
+----
+commit f6a78bfcb141f963187464bac838d46a81c3882a
+Author:     Herbert Xu <herbert@gondor.apana.org.au>
+AuthorDate: Thu Jun 22 02:57:17 2006 -0700
+Commit:     David S. Miller <davem@sunset.davemloft.net>
+CommitDate: Fri Jun 23 02:07:31 2006 -0700
+
+    [NET]: Add generic segmentation offload
+    
+    This patch adds the infrastructure for generic segmentation offload.
+    The idea is to tap into the potential savings of TSO without hardware
+    support by postponing the allocation of segmented skb's until just
+    before the entry point into the NIC driver.
+    
+    The same structure can be used to support software IPv6 TSO, as well as
+    UFO and segmentation offload for other relevant protocols, e.g., DCCP.
+    
+    Signed-off-by: Herbert Xu <herbert@gondor.apana.org.au>
+    Signed-off-by: David S. Miller <davem@davemloft.net>
+
+ include/linux/netdevice.h |   8 ++-
+ net/core/dev.c            | 127 ++++++++++++++++++++++++++++++++++++++++++++--
+ net/sched/sch_generic.c   |  19 +++++--
+ 3 files changed, 143 insertions(+), 11 deletions(-)

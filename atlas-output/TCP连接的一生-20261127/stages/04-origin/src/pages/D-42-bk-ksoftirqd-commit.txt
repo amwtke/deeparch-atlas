@@ -1,0 +1,40 @@
+https://git.kernel.org/pub/scm/linux/kernel/git/tglx/history.git/commit/?id=9582480a60d0be5ac47e3da2777ec828278abf7f
+
+抓取日期：2026-12-07
+----
+commit 9582480a60d0be5ac47e3da2777ec828278abf7f
+Author:     Linus Torvalds <torvalds@athlon.transmeta.com>
+AuthorDate: Mon Feb 4 19:10:49 2002 -0800
+Commit:     Linus Torvalds <torvalds@athlon.transmeta.com>
+CommitDate: Mon Feb 4 19:10:49 2002 -0800
+
+    v2.4.6.4 -> v2.4.6.5
+    
+      - remember to bump the version string
+      - Andrea Arkangeli: softirq cleanups and fixes, and everybody is happy
+      again (ie I changed some details to make me happy ;)
+      - Neil Brown: raid5 stall fix, nfsd filehandle sanity check fix
+
+ Makefile                      |   2 +-
+ arch/alpha/kernel/entry.S     |  22 ------
+ drivers/md/raid5.c            |  16 ++--
+ fs/nfsd/nfsfh.c               |   4 +-
+ include/asm-alpha/hardirq.h   |   1 +
+ include/asm-alpha/softirq.h   |  21 ++++--
+ include/asm-arm/softirq.h     |   1 -
+ include/asm-i386/hardirq.h    |   1 +
+ include/asm-i386/softirq.h    |   5 +-
+ include/asm-ppc/softirq.h     |   1 -
+ include/asm-sh/softirq.h      |   1 -
+ include/asm-sparc/hardirq.h   |   1 +
+ include/asm-sparc/softirq.h   |   6 +-
+ include/asm-sparc64/hardirq.h |   1 +
+ include/asm-sparc64/softirq.h |   7 +-
+ include/linux/interrupt.h     |   5 +-
+ include/linux/irq_cpustat.h   |   1 +
+ include/linux/netdevice.h     |   4 +-
+ kernel/ksyms.c                |   2 +
+ kernel/sched.c                |  11 +--
+ kernel/softirq.c              | 167 ++++++++++++++++++++++++++++++++----------
+ net/core/dev.c                |   4 +
+ 22 files changed, 184 insertions(+), 100 deletions(-)

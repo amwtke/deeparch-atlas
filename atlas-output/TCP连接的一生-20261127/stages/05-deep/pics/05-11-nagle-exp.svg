@@ -1,0 +1,460 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 930" font-family="JetBrains Mono, Consolas, monospace" font-size="14">
+  <defs>
+    <linearGradient id="g-blue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4080c0" stop-opacity="0.42"/><stop offset="1" stop-color="#1e3a5f" stop-opacity="0.95"/></linearGradient>
+    <linearGradient id="g-red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c04040" stop-opacity="0.42"/><stop offset="1" stop-color="#5f1e1e" stop-opacity="0.95"/></linearGradient>
+    <linearGradient id="g-green" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#40c060" stop-opacity="0.42"/><stop offset="1" stop-color="#1e5f3a" stop-opacity="0.95"/></linearGradient>
+    <linearGradient id="g-orange" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c08040" stop-opacity="0.42"/><stop offset="1" stop-color="#5f3a1e" stop-opacity="0.95"/></linearGradient>
+    <linearGradient id="g-purple" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8040c0" stop-opacity="0.42"/><stop offset="1" stop-color="#3a1e5f" stop-opacity="0.95"/></linearGradient>
+    <linearGradient id="g-grey" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5c6675" stop-opacity="0.35"/><stop offset="1" stop-color="#1a1f28" stop-opacity="0.95"/></linearGradient>
+    <filter id="sh" x="-10%" y="-10%" width="120%" height="140%"><feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#000" flood-opacity="0.55"/></filter>
+    <marker id="m-w" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#c4cedc"/></marker>
+    <marker id="m-d" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#5c6675"/></marker>
+    <marker id="m-blue" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#4080c0"/></marker>
+    <marker id="m-green" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#40c060"/></marker>
+    <marker id="m-orange" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#c08040"/></marker>
+    <marker id="m-red" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#c04040"/></marker>
+    <marker id="m-purple" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#8040c0"/></marker>
+  </defs>
+  <rect width="1200" height="930" fill="#0a0c10"/>
+  <text x="600" y="40" fill="#e0e6f0" font-size="21" text-anchor="middle" font-weight="bold" xml:space="preserve">§15 实验：每 100 微秒写 1 字节，线上有多少个包</text>
+  <text x="600" y="64" fill="#a8b3c2" font-size="13" text-anchor="middle" xml:space="preserve">上下两栏对着看，同一样东西画在同一个位置；上栏没改的内核 7.0.0-lab00，下栏改过的内核 7.0.0-lab11。图画的是 dflt 那一轮，右侧的条形图是七轮的包数。</text>
+  <rect x="20" y="84" width="1160" height="316" rx="14" fill="#ffffff" fill-opacity="0.028"/>
+  <rect x="20" y="98" width="5" height="288" rx="2.5" fill="#4080c0"/>
+  <text x="38" y="124" fill="#e0e6f0" font-size="15" text-anchor="start" font-weight="bold" xml:space="preserve">没改的内核</text>
+  <text x="38" y="146" fill="#88c0ff" font-size="12.5" text-anchor="start" font-weight="bold" xml:space="preserve">7.0.0-lab00</text>
+  <rect x="130" y="94" width="330" height="200" rx="12" fill="#ffffff" fill-opacity="0.035" stroke="#ffffff" stroke-opacity="0.2" stroke-width="1.2"/>
+  <text x="144" y="116" fill="#a8b3c2" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">client</text>
+  <rect x="526" y="94" width="124" height="200" rx="12" fill="#ffffff" fill-opacity="0.035" stroke="#ffffff" stroke-opacity="0.2" stroke-width="1.2"/>
+  <text x="540" y="116" fill="#a8b3c2" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">router</text>
+  <rect x="716" y="94" width="174" height="200" rx="12" fill="#ffffff" fill-opacity="0.035" stroke="#ffffff" stroke-opacity="0.2" stroke-width="1.2"/>
+  <text x="730" y="116" fill="#a8b3c2" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">server</text>
+  <g opacity="0.6">
+  <line x1="460" y1="194" x2="526" y2="194" stroke="#8a95a5" stroke-width="5" stroke-linecap="round"/>
+  <line x1="650" y1="194" x2="716" y2="194" stroke="#8a95a5" stroke-width="5" stroke-linecap="round"/>
+  <text x="493" y="184" fill="#a8b3c2" font-size="11.5" text-anchor="middle" xml:space="preserve">10.0.1.2</text>
+  <text x="683" y="184" fill="#a8b3c2" font-size="11.5" text-anchor="middle" xml:space="preserve">10.0.2.2</text>
+  <text x="683" y="216" fill="#a8b3c2" font-size="11.5" text-anchor="middle" xml:space="preserve">端口 9000</text>
+  </g>
+  <g opacity="0.62">
+  <rect x="142" y="128" width="156" height="82" rx="10" fill="url(#g-blue)" stroke="#4080c0" stroke-width="1.3"/>
+  <text x="154" y="152" fill="#e0e6f0" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">client 程序</text>
+  <text x="154" y="171" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">每 100 微秒写 1 字节</text>
+  <text x="154" y="187" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">共写 10000 次，</text>
+  <text x="154" y="203" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">约 1 秒写完</text>
+  <text x="142" y="244" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">初始拥塞窗口</text>
+  <text x="219" y="244" fill="#e0e6f0" font-size="17" text-anchor="start" font-weight="bold" xml:space="preserve">1000</text>
+  <text x="142" y="266" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">写完再等 1.5 秒才 close</text>
+  </g>
+  <rect x="306" y="128" width="148" height="164" rx="11" fill="url(#g-orange)" stroke="#c08040" stroke-width="2" filter="url(#sh)"/>
+  <text x="316" y="150" fill="#e0e6f0" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">攒着的数据</text>
+  <text x="316" y="167" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">写到 0.6 秒时</text>
+  <text x="316" y="190" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">在途</text>
+  <text x="345" y="190" fill="#ffaa55" font-size="17" text-anchor="start" font-weight="bold" xml:space="preserve">1</text>
+  <text x="359.2" y="190" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">个包</text>
+  <text x="316" y="205" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">unacked:1</text>
+  <text x="316" y="229" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">攒着</text>
+  <text x="345" y="229" fill="#ffaa55" font-size="19" text-anchor="start" font-weight="bold" xml:space="preserve">82</text>
+  <text x="371.8" y="229" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">字节</text>
+  <text x="316" y="244" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">notsent:82</text>
+  <text x="316" y="267" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">已发</text>
+  <text x="345" y="267" fill="#e0e6f0" font-size="17" text-anchor="start" font-weight="bold" xml:space="preserve">28</text>
+  <text x="369.4" y="267" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">个包</text>
+  <text x="316" y="282" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">data_segs_out:28</text>
+  <g opacity="0.62">
+  <text x="588" y="160" fill="#a8b3c2" font-size="12" text-anchor="middle" xml:space="preserve">两个出口各加</text>
+  <text x="588" y="186" fill="#e0e6f0" font-size="19" text-anchor="middle" font-weight="bold" xml:space="preserve">10 毫秒</text>
+  <text x="588" y="220" fill="#a8b3c2" font-size="12" text-anchor="middle" xml:space="preserve">延迟，来回约</text>
+  <text x="588" y="246" fill="#e0e6f0" font-size="18" text-anchor="middle" font-weight="bold" xml:space="preserve">20 毫秒</text>
+  <text x="588" y="274" fill="#a8b3c2" font-size="11.5" text-anchor="middle" xml:space="preserve">没加丢包，没限速</text>
+  </g>
+  <g opacity="0.62">
+  <rect x="726" y="128" width="154" height="74" rx="10" fill="url(#g-blue)" stroke="#4080c0" stroke-width="1.3"/>
+  <text x="738" y="152" fill="#e0e6f0" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">server 程序</text>
+  <text x="738" y="172" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">一直在 read 里等，</text>
+  <text x="738" y="189" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">只读不回</text>
+  </g>
+  <rect x="726" y="224" width="154" height="52" rx="10" fill="url(#g-purple)" stroke="#8040c0" stroke-width="1.3"/>
+  <circle cx="746" cy="250" r="9" fill="none" stroke="#c088ff" stroke-width="1.6"/>
+  <circle cx="746" cy="250" r="3.5" fill="#c088ff"/>
+  <text x="764" y="246" fill="#e0e6f0" font-size="12" text-anchor="start" font-weight="bold" xml:space="preserve">tcpdump 抓包</text>
+  <text x="764" y="263" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">server 一侧网卡</text>
+  <rect x="130.0" y="306" width="52.0" height="24" rx="12" fill="#c4cedc" fill-opacity="0.14" stroke="#c4cedc" stroke-opacity="0.75" stroke-width="1"/>
+  <text x="156" y="322.5" fill="#c4cedc" font-size="12.5" text-anchor="middle" xml:space="preserve">线上</text>
+  <path d="M 270 295 V 324 H 803 V 297" fill="none" stroke="#4080c0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-blue)"/>
+  <rect x="281.0" y="320.5" width="7" height="7" rx="1.5" fill="#88c0ff"/>
+  <rect x="291.7" y="320.5" width="7" height="7" rx="1.5" fill="#88c0ff"/>
+  <rect x="302.4" y="320.5" width="7" height="7" rx="1.5" fill="#88c0ff"/>
+  <rect x="313.1" y="320.5" width="7" height="7" rx="1.5" fill="#88c0ff"/>
+  <rect x="323.8" y="320.5" width="7" height="7" rx="1.5" fill="#88c0ff"/>
+  <rect x="334.5" y="320.5" width="7" height="7" rx="1.5" fill="#88c0ff"/>
+  <rect x="345.2" y="320.5" width="7" height="7" rx="1.5" fill="#88c0ff"/>
+  <rect x="355.9" y="320.5" width="7" height="7" rx="1.5" fill="#88c0ff"/>
+  <rect x="366.6" y="320.5" width="7" height="7" rx="1.5" fill="#88c0ff"/>
+  <rect x="377.3" y="320.5" width="7" height="7" rx="1.5" fill="#88c0ff"/>
+  <rect x="388.0" y="320.5" width="7" height="7" rx="1.5" fill="#88c0ff"/>
+  <rect x="398.7" y="320.5" width="7" height="7" rx="1.5" fill="#88c0ff"/>
+  <rect x="409.4" y="320.5" width="7" height="7" rx="1.5" fill="#88c0ff"/>
+  <rect x="420.1" y="320.5" width="7" height="7" rx="1.5" fill="#88c0ff"/>
+  <rect x="430.8" y="320.5" width="7" height="7" rx="1.5" fill="#88c0ff"/>
+  <rect x="441.5" y="320.5" width="7" height="7" rx="1.5" fill="#88c0ff"/>
+  <rect x="452.2" y="320.5" width="7" height="7" rx="1.5" fill="#88c0ff"/>
+  <rect x="462.9" y="320.5" width="7" height="7" rx="1.5" fill="#88c0ff"/>
+  <rect x="473.6" y="320.5" width="7" height="7" rx="1.5" fill="#88c0ff"/>
+  <rect x="484.3" y="320.5" width="7" height="7" rx="1.5" fill="#88c0ff"/>
+  <rect x="495.0" y="320.5" width="7" height="7" rx="1.5" fill="#88c0ff"/>
+  <rect x="505.7" y="320.5" width="7" height="7" rx="1.5" fill="#88c0ff"/>
+  <rect x="516.4" y="320.5" width="7" height="7" rx="1.5" fill="#88c0ff"/>
+  <rect x="527.1" y="320.5" width="7" height="7" rx="1.5" fill="#88c0ff"/>
+  <rect x="537.9" y="320.5" width="7" height="7" rx="1.5" fill="#88c0ff"/>
+  <rect x="548.6" y="320.5" width="7" height="7" rx="1.5" fill="#88c0ff"/>
+  <rect x="559.3" y="320.5" width="7" height="7" rx="1.5" fill="#88c0ff"/>
+  <rect x="570.0" y="320.5" width="7" height="7" rx="1.5" fill="#88c0ff"/>
+  <rect x="580.7" y="320.5" width="7" height="7" rx="1.5" fill="#88c0ff"/>
+  <rect x="591.4" y="320.5" width="7" height="7" rx="1.5" fill="#88c0ff"/>
+  <rect x="602.1" y="320.5" width="7" height="7" rx="1.5" fill="#88c0ff"/>
+  <rect x="612.8" y="320.5" width="7" height="7" rx="1.5" fill="#88c0ff"/>
+  <rect x="623.5" y="320.5" width="7" height="7" rx="1.5" fill="#88c0ff"/>
+  <rect x="634.2" y="320.5" width="7" height="7" rx="1.5" fill="#88c0ff"/>
+  <rect x="644.9" y="320.5" width="7" height="7" rx="1.5" fill="#88c0ff"/>
+  <rect x="655.6" y="320.5" width="7" height="7" rx="1.5" fill="#88c0ff"/>
+  <rect x="666.3" y="320.5" width="7" height="7" rx="1.5" fill="#88c0ff"/>
+  <rect x="677.0" y="320.5" width="7" height="7" rx="1.5" fill="#88c0ff"/>
+  <rect x="687.7" y="320.5" width="7" height="7" rx="1.5" fill="#88c0ff"/>
+  <rect x="698.4" y="320.5" width="7" height="7" rx="1.5" fill="#88c0ff"/>
+  <rect x="709.1" y="320.5" width="7" height="7" rx="1.5" fill="#88c0ff"/>
+  <rect x="719.8" y="320.5" width="7" height="7" rx="1.5" fill="#88c0ff"/>
+  <rect x="730.5" y="320.5" width="7" height="7" rx="1.5" fill="#88c0ff"/>
+  <rect x="741.2" y="320.5" width="7" height="7" rx="1.5" fill="#88c0ff"/>
+  <rect x="751.9" y="320.5" width="7" height="7" rx="1.5" fill="#88c0ff"/>
+  <rect x="762.6" y="320.5" width="7" height="7" rx="1.5" fill="#88c0ff"/>
+  <rect x="773.3" y="320.5" width="7" height="7" rx="1.5" fill="#88c0ff"/>
+  <rect x="784.0" y="320.5" width="7" height="7" rx="1.5" fill="#88c0ff"/>
+  <text x="130" y="356" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">带数据的包</text>
+  <text x="196" y="357" fill="#c088ff" font-size="19" text-anchor="start" font-weight="bold" xml:space="preserve">48</text>
+  <text x="222.8" y="356" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">个（第二遍 47 个）</text>
+  <text x="130" y="378" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">线上共 13168 字节，最大包 249 到 251 字节</text>
+  <text x="560" y="356" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">相邻两个包间隔的中位数</text>
+  <text x="698" y="357" fill="#c088ff" font-size="19" text-anchor="start" font-weight="bold" xml:space="preserve">约 22 到 24</text>
+  <text x="819.8" y="356" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">毫秒</text>
+  <text x="560" y="378" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">自动合并计数 TcpExtTCPAutoCorking 0</text>
+  <rect x="905" y="94" width="275" height="200" rx="12" fill="#ffffff" fill-opacity="0.035" stroke="#ffffff" stroke-opacity="0.2" stroke-width="1.2"/>
+  <text x="917" y="116" fill="#a8b3c2" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">七轮带数据的包数</text>
+  <text x="1168" y="116" fill="#8a95a5" font-size="11.5" text-anchor="end" xml:space="preserve">对数刻度</text>
+  <line x1="1049.0" y1="138" x2="1049.0" y2="286" stroke="#ffffff" stroke-opacity="0.12" stroke-dasharray="3,3"/>
+  <text x="1049" y="134" fill="#8a95a5" font-size="11.5" text-anchor="middle" xml:space="preserve">100</text>
+  <line x1="1089.0" y1="138" x2="1089.0" y2="286" stroke="#ffffff" stroke-opacity="0.12" stroke-dasharray="3,3"/>
+  <text x="1089" y="134" fill="#8a95a5" font-size="11.5" text-anchor="middle" xml:space="preserve">10000</text>
+  <rect x="910" y="136" width="265" height="19" rx="5" fill="#ffffff" fill-opacity="0.07"/>
+  <rect x="910" y="136" width="3" height="19" rx="1.5" fill="#c088ff"/>
+  <g opacity="1.0">
+  <text x="919" y="150" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">dflt</text>
+  <rect x="1009" y="140" width="33.6" height="11" rx="2.5" fill="#4080c0" fill-opacity="0.9"/>
+  <text x="1048.62" y="150" fill="#c088ff" font-size="11.5" text-anchor="start" font-weight="bold" xml:space="preserve">48（47）</text>
+  </g>
+  <g opacity="1.0">
+  <text x="919" y="170" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">noac</text>
+  <rect x="1009" y="160" width="33.3" height="11" rx="2.5" fill="#4080c0" fill-opacity="0.9"/>
+  <text x="1048.26" y="170" fill="#c088ff" font-size="11.5" text-anchor="start" font-weight="bold" xml:space="preserve">46（46）</text>
+  </g>
+  <g opacity="0.5">
+  <text x="919" y="190" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">nodelay</text>
+  <rect x="1009" y="180" width="80.0" height="11" rx="2.5" fill="#4080c0" fill-opacity="0.9"/>
+  <text x="1095" y="190" fill="#c088ff" font-size="11.5" text-anchor="start" font-weight="bold" xml:space="preserve">10000</text>
+  </g>
+  <g opacity="0.5">
+  <text x="919" y="210" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">nodelay_noac</text>
+  <rect x="1009" y="200" width="80.0" height="11" rx="2.5" fill="#4080c0" fill-opacity="0.9"/>
+  <text x="1095" y="210" fill="#c088ff" font-size="11.5" text-anchor="start" font-weight="bold" xml:space="preserve">10000</text>
+  </g>
+  <g opacity="1.0">
+  <text x="919" y="230" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">quickack</text>
+  <rect x="1009" y="220" width="33.3" height="11" rx="2.5" fill="#4080c0" fill-opacity="0.9"/>
+  <text x="1048.26" y="230" fill="#c088ff" font-size="11.5" text-anchor="start" font-weight="bold" xml:space="preserve">46（46）</text>
+  </g>
+  <g opacity="1.0">
+  <text x="919" y="250" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">dack_hold</text>
+  <rect x="1009" y="240" width="29.2" height="11" rx="2.5" fill="#4080c0" fill-opacity="0.9"/>
+  <text x="1044.25" y="250" fill="#c088ff" font-size="11.5" text-anchor="start" font-weight="bold" xml:space="preserve">29（29）</text>
+  </g>
+  <g opacity="0.5">
+  <text x="919" y="270" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">iw10</text>
+  <rect x="1009" y="260" width="79.3" height="11" rx="2.5" fill="#4080c0" fill-opacity="0.9"/>
+  <text x="1094.29" y="270" fill="#c088ff" font-size="11.5" text-anchor="start" font-weight="bold" xml:space="preserve">9214（9177）</text>
+  </g>
+  <rect x="20" y="474" width="1160" height="316" rx="14" fill="#ffffff" fill-opacity="0.028"/>
+  <rect x="20" y="488" width="5" height="288" rx="2.5" fill="#e05050"/>
+  <text x="38" y="514" fill="#e0e6f0" font-size="15" text-anchor="start" font-weight="bold" xml:space="preserve">改过的内核</text>
+  <text x="38" y="536" fill="#ff8888" font-size="12.5" text-anchor="start" font-weight="bold" xml:space="preserve">7.0.0-lab11</text>
+  <rect x="130" y="484" width="330" height="200" rx="12" fill="#ffffff" fill-opacity="0.035" stroke="#ffffff" stroke-opacity="0.2" stroke-width="1.2"/>
+  <text x="144" y="506" fill="#a8b3c2" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">client</text>
+  <rect x="526" y="484" width="124" height="200" rx="12" fill="#ffffff" fill-opacity="0.035" stroke="#ffffff" stroke-opacity="0.2" stroke-width="1.2"/>
+  <text x="540" y="506" fill="#a8b3c2" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">router</text>
+  <rect x="716" y="484" width="174" height="200" rx="12" fill="#ffffff" fill-opacity="0.035" stroke="#ffffff" stroke-opacity="0.2" stroke-width="1.2"/>
+  <text x="730" y="506" fill="#a8b3c2" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">server</text>
+  <g opacity="0.6">
+  <line x1="460" y1="584" x2="526" y2="584" stroke="#8a95a5" stroke-width="5" stroke-linecap="round"/>
+  <line x1="650" y1="584" x2="716" y2="584" stroke="#8a95a5" stroke-width="5" stroke-linecap="round"/>
+  <text x="493" y="574" fill="#a8b3c2" font-size="11.5" text-anchor="middle" xml:space="preserve">10.0.1.2</text>
+  <text x="683" y="574" fill="#a8b3c2" font-size="11.5" text-anchor="middle" xml:space="preserve">10.0.2.2</text>
+  <text x="683" y="606" fill="#a8b3c2" font-size="11.5" text-anchor="middle" xml:space="preserve">端口 9000</text>
+  </g>
+  <g opacity="0.62">
+  <rect x="142" y="518" width="156" height="82" rx="10" fill="url(#g-blue)" stroke="#4080c0" stroke-width="1.3"/>
+  <text x="154" y="542" fill="#e0e6f0" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">client 程序</text>
+  <text x="154" y="561" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">每 100 微秒写 1 字节</text>
+  <text x="154" y="577" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">共写 10000 次，</text>
+  <text x="154" y="593" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">约 1 秒写完</text>
+  <text x="142" y="634" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">初始拥塞窗口</text>
+  <text x="219" y="634" fill="#e0e6f0" font-size="17" text-anchor="start" font-weight="bold" xml:space="preserve">1000</text>
+  <text x="142" y="656" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">写完再等 1.5 秒才 close</text>
+  </g>
+  <rect x="306" y="518" width="148" height="164" rx="11" fill="url(#g-grey)" stroke="#5c6675" stroke-width="1.6"/>
+  <text x="316" y="540" fill="#a8b3c2" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">攒着的数据</text>
+  <text x="316" y="557" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">写到 0.6 秒时</text>
+  <text x="316" y="580" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">在途</text>
+  <text x="345" y="580" fill="#ff8888" font-size="17" text-anchor="start" font-weight="bold" xml:space="preserve">200</text>
+  <text x="379.6" y="580" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">个包</text>
+  <text x="316" y="595" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">unacked:200</text>
+  <text x="316" y="619" fill="#6b7585" font-size="12" text-anchor="start" xml:space="preserve">攒着  没单独量</text>
+  <text x="316" y="657" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">已发</text>
+  <text x="345" y="657" fill="#ff8888" font-size="17" text-anchor="start" font-weight="bold" xml:space="preserve">5774</text>
+  <text x="389.8" y="657" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">个包</text>
+  <text x="316" y="672" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">data_segs_out:5774</text>
+  <g opacity="0.62">
+  <text x="588" y="550" fill="#a8b3c2" font-size="12" text-anchor="middle" xml:space="preserve">两个出口各加</text>
+  <text x="588" y="576" fill="#e0e6f0" font-size="19" text-anchor="middle" font-weight="bold" xml:space="preserve">10 毫秒</text>
+  <text x="588" y="610" fill="#a8b3c2" font-size="12" text-anchor="middle" xml:space="preserve">延迟，来回约</text>
+  <text x="588" y="636" fill="#e0e6f0" font-size="18" text-anchor="middle" font-weight="bold" xml:space="preserve">20 毫秒</text>
+  <text x="588" y="664" fill="#a8b3c2" font-size="11.5" text-anchor="middle" xml:space="preserve">没加丢包，没限速</text>
+  </g>
+  <g opacity="0.62">
+  <rect x="726" y="518" width="154" height="74" rx="10" fill="url(#g-blue)" stroke="#4080c0" stroke-width="1.3"/>
+  <text x="738" y="542" fill="#e0e6f0" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">server 程序</text>
+  <text x="738" y="562" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">一直在 read 里等，</text>
+  <text x="738" y="579" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">只读不回</text>
+  </g>
+  <rect x="726" y="614" width="154" height="52" rx="10" fill="url(#g-purple)" stroke="#8040c0" stroke-width="1.3"/>
+  <circle cx="746" cy="640" r="9" fill="none" stroke="#c088ff" stroke-width="1.6"/>
+  <circle cx="746" cy="640" r="3.5" fill="#c088ff"/>
+  <text x="764" y="636" fill="#e0e6f0" font-size="12" text-anchor="start" font-weight="bold" xml:space="preserve">tcpdump 抓包</text>
+  <text x="764" y="653" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">server 一侧网卡</text>
+  <rect x="130.0" y="696" width="52.0" height="24" rx="12" fill="#c4cedc" fill-opacity="0.14" stroke="#c4cedc" stroke-opacity="0.75" stroke-width="1"/>
+  <text x="156" y="712.5" fill="#c4cedc" font-size="12.5" text-anchor="middle" xml:space="preserve">线上</text>
+  <path d="M 270 685 V 714 H 803 V 687" fill="none" stroke="#c04040" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-red)"/>
+  <rect x="284.0" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="287.6" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="291.2" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="294.8" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="298.4" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="302.0" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="305.6" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="309.2" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="312.8" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="316.4" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="320.0" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="323.6" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="327.2" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="330.8" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="334.4" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="338.0" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="341.6" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="345.2" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="348.8" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="352.4" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="356.0" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="359.6" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="363.2" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="366.8" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="370.4" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="374.0" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="377.6" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="381.2" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="384.8" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="388.4" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="392.0" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="395.6" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="399.2" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="402.8" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="406.4" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="410.0" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="413.6" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="417.2" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="420.8" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="424.4" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="428.0" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="431.6" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="435.2" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="438.8" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="442.4" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="446.0" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="449.6" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="453.2" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="456.8" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="460.4" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="464.0" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="467.6" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="471.2" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="474.8" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="478.4" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="482.0" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="485.6" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="489.2" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="492.8" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="496.4" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="500.0" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="503.6" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="507.2" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="510.8" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="514.4" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="518.0" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="521.6" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="525.2" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="528.8" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="532.4" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="536.0" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="539.6" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="543.2" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="546.8" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="550.4" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="554.0" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="557.6" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="561.2" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="564.8" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="568.4" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="572.0" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="575.6" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="579.2" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="582.8" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="586.4" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="590.0" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="593.6" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="597.2" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="600.8" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="604.4" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="608.0" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="611.6" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="615.2" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="618.8" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="622.4" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="626.0" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="629.6" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="633.2" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="636.8" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="640.4" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="644.0" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="647.6" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="651.2" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="654.8" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="658.4" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="662.0" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="665.6" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="669.2" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="672.8" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="676.4" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="680.0" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="683.6" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="687.2" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="690.8" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="694.4" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="698.0" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="701.6" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="705.2" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="708.8" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="712.4" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="716.0" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="719.6" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="723.2" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="726.8" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="730.4" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="734.0" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="737.6" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="741.2" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="744.8" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="748.4" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="752.0" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="755.6" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="759.2" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="762.8" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="766.4" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="770.0" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="773.6" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="777.2" y="710" width="3" height="8" fill="#88c0ff"/>
+  <rect x="780.8" y="710" width="3" height="8" fill="#88c0ff"/>
+  <text x="130" y="746" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">带数据的包</text>
+  <text x="196" y="747" fill="#ff8888" font-size="19" text-anchor="start" font-weight="bold" xml:space="preserve">10000</text>
+  <text x="257" y="746" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">个</text>
+  <text x="130" y="768" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">线上共 670000 字节，最大包 1 字节</text>
+  <text x="560" y="746" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">相邻两个包间隔的中位数</text>
+  <text x="698" y="747" fill="#ff8888" font-size="19" text-anchor="start" font-weight="bold" xml:space="preserve">0.10</text>
+  <text x="747.6" y="746" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">毫秒，等于写的间隔</text>
+  <text x="375" y="768" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">小方块是示意，数以字为准</text>
+  <text x="560" y="768" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">自动合并计数 TcpExtTCPAutoCorking 0</text>
+  <rect x="905" y="484" width="275" height="200" rx="12" fill="#ffffff" fill-opacity="0.035" stroke="#ffffff" stroke-opacity="0.2" stroke-width="1.2"/>
+  <text x="917" y="506" fill="#a8b3c2" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">七轮带数据的包数</text>
+  <text x="1168" y="506" fill="#8a95a5" font-size="11.5" text-anchor="end" xml:space="preserve">对数刻度</text>
+  <line x1="1049.0" y1="528" x2="1049.0" y2="676" stroke="#ffffff" stroke-opacity="0.12" stroke-dasharray="3,3"/>
+  <text x="1049" y="524" fill="#8a95a5" font-size="11.5" text-anchor="middle" xml:space="preserve">100</text>
+  <line x1="1089.0" y1="528" x2="1089.0" y2="676" stroke="#ffffff" stroke-opacity="0.12" stroke-dasharray="3,3"/>
+  <text x="1089" y="524" fill="#8a95a5" font-size="11.5" text-anchor="middle" xml:space="preserve">10000</text>
+  <rect x="910" y="526" width="265" height="19" rx="5" fill="#ffffff" fill-opacity="0.07"/>
+  <rect x="910" y="526" width="3" height="19" rx="1.5" fill="#c088ff"/>
+  <g opacity="1.0">
+  <text x="919" y="540" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">dflt</text>
+  <rect x="1009" y="530" width="80.0" height="11" rx="2.5" fill="#e05050" fill-opacity="0.9"/>
+  <text x="1095" y="540" fill="#ff8888" font-size="11.5" text-anchor="start" font-weight="bold" xml:space="preserve">10000</text>
+  </g>
+  <g opacity="1.0">
+  <text x="919" y="560" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">noac</text>
+  <rect x="1009" y="550" width="80.0" height="11" rx="2.5" fill="#e05050" fill-opacity="0.9"/>
+  <text x="1095" y="560" fill="#ff8888" font-size="11.5" text-anchor="start" font-weight="bold" xml:space="preserve">10000</text>
+  </g>
+  <g opacity="0.5">
+  <text x="919" y="580" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">nodelay</text>
+  <rect x="1009" y="570" width="80.0" height="11" rx="2.5" fill="#e05050" fill-opacity="0.9"/>
+  <text x="1095" y="580" fill="#ff8888" font-size="11.5" text-anchor="start" font-weight="bold" xml:space="preserve">10000</text>
+  </g>
+  <g opacity="0.5">
+  <text x="919" y="600" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">nodelay_noac</text>
+  <rect x="1009" y="590" width="80.0" height="11" rx="2.5" fill="#e05050" fill-opacity="0.9"/>
+  <text x="1095" y="600" fill="#ff8888" font-size="11.5" text-anchor="start" font-weight="bold" xml:space="preserve">10000</text>
+  </g>
+  <g opacity="1.0">
+  <text x="919" y="620" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">quickack</text>
+  <rect x="1009" y="610" width="80.0" height="11" rx="2.5" fill="#e05050" fill-opacity="0.9"/>
+  <text x="1095" y="620" fill="#ff8888" font-size="11.5" text-anchor="start" font-weight="bold" xml:space="preserve">10000</text>
+  </g>
+  <g opacity="1.0">
+  <text x="919" y="640" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">dack_hold</text>
+  <rect x="1009" y="630" width="80.0" height="11" rx="2.5" fill="#e05050" fill-opacity="0.9"/>
+  <text x="1095" y="640" fill="#ff8888" font-size="11.5" text-anchor="start" font-weight="bold" xml:space="preserve">10000</text>
+  </g>
+  <g opacity="0.5">
+  <text x="919" y="660" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">iw10</text>
+  <rect x="1009" y="650" width="79.3" height="11" rx="2.5" fill="#e05050" fill-opacity="0.9"/>
+  <text x="1094.26" y="660" fill="#ff8888" font-size="11.5" text-anchor="start" font-weight="bold" xml:space="preserve">9187（9206）</text>
+  </g>
+  <rect x="20" y="408" width="1160" height="58" rx="12" fill="#ffffff" fill-opacity="0.07" stroke="#ffffff" stroke-opacity="0.18"/>
+  <text x="38" y="442" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">两栏对比</text>
+  <text x="140" y="430" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">带数据的包</text>
+  <text x="140" y="454" fill="#c088ff" font-size="17" text-anchor="start" font-weight="bold" xml:space="preserve">46 到 48</text>
+  <text x="221.2" y="454" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">个</text>
+  <text x="236.2" y="454" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">对</text>
+  <text x="254.2" y="454" fill="#ff8888" font-size="17" text-anchor="start" font-weight="bold" xml:space="preserve">10000</text>
+  <text x="308.2" y="454" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">个</text>
+  <text x="450" y="430" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">线上字节（dflt 两遍）</text>
+  <text x="450" y="454" fill="#c088ff" font-size="17" text-anchor="start" font-weight="bold" xml:space="preserve">13168 / 13102</text>
+  <text x="585.6" y="454" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">对</text>
+  <text x="603.6" y="454" fill="#ff8888" font-size="17" text-anchor="start" font-weight="bold" xml:space="preserve">670000</text>
+  <text x="830" y="430" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">相邻包间隔的中位数</text>
+  <text x="830" y="454" fill="#c088ff" font-size="17" text-anchor="start" font-weight="bold" xml:space="preserve">约 22 到 24</text>
+  <text x="938.4" y="454" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">毫秒</text>
+  <text x="965.4" y="454" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">对</text>
+  <text x="983.4" y="454" fill="#ff8888" font-size="17" text-anchor="start" font-weight="bold" xml:space="preserve">0.10</text>
+  <text x="1027.2" y="454" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">毫秒</text>
+  <text x="40" y="822" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">没改的内核里，client 在等确认的时候攒数据；改过的内核里，每次 write 立刻一个包。</text>
+  <text x="40" y="848" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">条形图里 nodelay、nodelay_noac、iw10 三轮，client 设了 TCP_NODELAY，没改的内核上这个判断本来就是“不用等”，所以两边一样（调暗的几行）。</text>
+  <text x="40" y="866" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">iw10 的包数少于 10000 是拥塞窗口的作用：写到一半时拥塞窗口是 369（base-iw10.log）和 357（mod-iw10.log）。</text>
+  <text x="40" y="884" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">dack_hold 一轮 server 不 read：没改的内核包长是 16 个 200 字节、10 个 610 字节、另有 3 个零散的；改过的内核全是 1 字节。</text>
+  <text x="40" y="902" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">610 字节对应的约 61 毫秒是从包长算的，日志里没有逐个包的间隔。</text>
+  <text x="40" y="920" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">搭法是三个网络命名空间，来回约 20 毫秒，不能直接当成真实网络上的数；发包的都是正常的程序和连接，没有自己造包。</text>
+</svg>

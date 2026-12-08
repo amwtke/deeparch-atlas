@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1349" font-family="JetBrains Mono, Consolas, monospace" font-size="14">
+  <rect width="1200" height="1349" fill="#0a0c10"/>
+  <rect x="8" y="8" width="1184" height="1333" rx="10" fill="#0d1117" stroke="#30363d"/>
+  <path d="M8,42 L1192,42" stroke="#30363d"/>
+  <circle cx="30" cy="25" r="6" fill="#ff5f56"/><circle cx="50" cy="25" r="6" fill="#ffbd2e"/><circle cx="70" cy="25" r="6" fill="#27c93f"/>
+  <text x="600.0" y="30" text-anchor="middle" fill="#8892a0" font-size="13">Lima 虚拟机 tcp-lab · Ubuntu 26.04 · Linux 7.0.0-38 · root · H21-who-sends(2/3)</text>
+  <text x="28" y="64" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 跟踪脚本 h21-who-sends.bt 的输出。第 1 遍里每一类第一次出现时打印一次调用栈；bpf_ 开头的几行是跟踪工具自己的，去掉了，函数名后面的偏</text>
+  <text x="28" y="85" xml:space="preserve" style="white-space:pre" fill="#ffaa55">移也去掉了</text>
+  <text x="28" y="106" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">bpftrace -q h21-who-sends.bt 1 | grep -v bpf_ | sed -E &#x27;s/\+[0-9]+$//&#x27; | uniq</tspan></text>
+  <text x="28" y="127" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[程序自己的时间里：write 里当场发] 发出一块新数据，2896 字节。从下往上读：</text>
+  <text x="28" y="148" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">        tcp_event_new_data_sent</text>
+  <text x="28" y="169" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">        tcp_write_xmit</text>
+  <text x="28" y="190" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">        tcp_push_one</text>
+  <text x="28" y="211" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">        tcp_sendmsg_locked</text>
+  <text x="28" y="232" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">        tcp_sendmsg</text>
+  <text x="28" y="253" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">        inet_sendmsg</text>
+  <text x="28" y="274" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">        __sock_sendmsg</text>
+  <text x="28" y="295" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">        __sys_sendto</text>
+  <text x="28" y="316" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">        __arm64_sys_sendto</text>
+  <text x="28" y="337" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">        invoke_syscall.constprop.0</text>
+  <text x="28" y="358" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">        el0_svc_common.constprop.0</text>
+  <text x="28" y="379" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[软中断里：对方的确认到了] 发出一块新数据，2896 字节。从下往上读：</text>
+  <text x="28" y="400" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">        tcp_event_new_data_sent</text>
+  <text x="28" y="421" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">        tcp_write_xmit</text>
+  <text x="28" y="442" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">        __tcp_push_pending_frames</text>
+  <text x="28" y="463" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">        tcp_rcv_established</text>
+  <text x="28" y="484" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">        tcp_v4_do_rcv</text>
+  <text x="28" y="505" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">        tcp_v4_rcv</text>
+  <text x="28" y="526" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">        ip_protocol_deliver_rcu</text>
+  <text x="28" y="547" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">        ip_local_deliver_finish</text>
+  <text x="28" y="568" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">        ip_local_deliver</text>
+  <text x="28" y="589" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[这条连接正因为下面压得太多而停着] 下面取走了它的一个包，回头通知 TCP。从下往上读：</text>
+  <text x="28" y="610" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">        tcp_wfree</text>
+  <text x="28" y="631" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">        ip_rcv_core</text>
+  <text x="28" y="652" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">        ip_rcv</text>
+  <text x="28" y="673" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">        __netif_receive_skb_one_core</text>
+  <text x="28" y="694" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">        __netif_receive_skb</text>
+  <text x="28" y="715" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">        process_backlog</text>
+  <text x="28" y="736" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">        __napi_poll</text>
+  <text x="28" y="757" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">        net_rx_action</text>
+  <text x="28" y="778" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">        handle_softirqs</text>
+  <text x="28" y="799" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">        __do_softirq</text>
+  <text x="28" y="820" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">        ____do_softirq</text>
+  <text x="28" y="841" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[软中断里：下面排队的地方腾出来了] 发出一块新数据，2896 字节。从下往上读：</text>
+  <text x="28" y="862" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">        tcp_event_new_data_sent</text>
+  <text x="28" y="883" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">        tcp_write_xmit</text>
+  <text x="28" y="904" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">        tcp_tsq_write</text>
+  <text x="28" y="925" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">        tcp_tsq_handler</text>
+  <text x="28" y="946" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">        tcp_tsq_workfn</text>
+  <text x="28" y="967" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">        process_one_work</text>
+  <text x="28" y="988" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">        bh_worker</text>
+  <text x="28" y="1009" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">        workqueue_softirq_action</text>
+  <text x="28" y="1030" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">        tasklet_action</text>
+  <text x="28" y="1051" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">        handle_softirqs</text>
+  <text x="28" y="1072" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">---- 汇总 ----</text>
+  <text x="28" y="1093" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">新数据一共交给下面 129 块，3000000 字节。按&quot;是谁、因为什么发的&quot;分：</text>
+  <text x="28" y="1114" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">  程序自己的时间里，write 里当场发的：5 块，14480 字节</text>
+  <text x="28" y="1135" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">  软中断里，对方的确认到了接着发的：38 块，848528 字节</text>
+  <text x="28" y="1156" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">  软中断里，下面排队的地方腾出来了接着发的：86 块，2136992 字节</text>
+  <text x="28" y="1177" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">  软中断里，定时器到点发的：0 块，0 字节</text>
+  <text x="28" y="1198" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">  程序自己的时间里，补处理待办里的确认时发的：0 块，0 字节</text>
+  <text x="28" y="1219" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">  程序自己的时间里，放开记录时补做&quot;下面腾出来了&quot;那件事发的：0 块，0 字节</text>
+  <text x="28" y="1240" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">  认不出来的：软中断里 0 块 0 字节，程序自己的时间里 0 块 0 字节</text>
+  <text x="28" y="1261" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">这条连接因为下面压得太多而停着的时候，下面取走包并回头通知的次数：71 次</text>
+  <text x="28" y="1282" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">重发：0 次</text>
+  <text x="600.0" y="1327" text-anchor="middle" fill="#5c6675" font-size="11">实跑留档 2026-12-06 · 日志原文 src/logs/H21-who-sends.log(第 2/3 张) · 图中每一行都逐字取自日志</text>
+</svg>

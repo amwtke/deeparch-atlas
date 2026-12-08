@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" font-family="JetBrains Mono, Consolas, monospace" font-size="14">
+  <defs>
+    <marker id="aw" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 z" fill="#e0e6f0"/></marker>
+    <marker id="ao" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 z" fill="#c08040"/></marker>
+    <marker id="ag" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 z" fill="#40c060"/></marker>
+    <marker id="ar" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 z" fill="#c04040"/></marker>
+    <linearGradient id="g-blue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4080c0" stop-opacity="0.42"/><stop offset="1" stop-color="#1e3a5f" stop-opacity="0.95"/></linearGradient>
+    <linearGradient id="g-red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c04040" stop-opacity="0.42"/><stop offset="1" stop-color="#5f1e1e" stop-opacity="0.95"/></linearGradient>
+    <linearGradient id="g-green" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#40c060" stop-opacity="0.42"/><stop offset="1" stop-color="#1e5f3a" stop-opacity="0.95"/></linearGradient>
+    <linearGradient id="g-orange" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c08040" stop-opacity="0.42"/><stop offset="1" stop-color="#5f3a1e" stop-opacity="0.95"/></linearGradient>
+    <linearGradient id="g-purple" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8040c0" stop-opacity="0.42"/><stop offset="1" stop-color="#3a1e5f" stop-opacity="0.95"/></linearGradient>
+    <linearGradient id="g-grey" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5c6675" stop-opacity="0.35"/><stop offset="1" stop-color="#1a1f28" stop-opacity="0.95"/></linearGradient>
+    <filter id="sh" x="-10%" y="-10%" width="120%" height="140%"><feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#000" flood-opacity="0.55"/></filter>
+    <marker id="m-w" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#c4cedc"/></marker>
+    <marker id="m-d" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#5c6675"/></marker>
+    <marker id="m-blue" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#4080c0"/></marker>
+    <marker id="m-green" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#40c060"/></marker>
+    <marker id="m-orange" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#c08040"/></marker>
+    <marker id="m-red" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#c04040"/></marker>
+    <marker id="m-purple" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#8040c0"/></marker>
+  </defs>
+  <rect width="1200" height="640" fill="#0a0c10"/>
+  <text x="600.0" y="40" fill="#e0e6f0" font-size="21" text-anchor="middle" font-weight="bold" xml:space="preserve">H17 没被 accept 的连接：排队的是连接记录，数据在各自记录的接收队列里</text>
+  <text x="600.0" y="64" fill="#a8b3c2" font-size="13" text-anchor="middle" xml:space="preserve">服务端 listen 后先睡 3 秒不 accept；客户端连 3 个，各发 5 个字节</text>
+  <rect x="40" y="110" width="220" height="110" rx="11" fill="url(#g-blue)" stroke="#4080c0" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="56" y="140" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">服务端的程序</text>
+  <text x="56" y="163" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">睡着，还没 accept</text>
+  <text x="56" y="182" fill="#88c0ff" font-size="12" text-anchor="start" xml:space="preserve">手里只有 fd 3(listen 的)</text>
+  <path d="M 260 165 H 300" fill="none" stroke="#4080c0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-blue)"/>
+  <text x="280" y="156" fill="#88c0ff" font-size="11.5" text-anchor="middle" xml:space="preserve">fd 3</text>
+  <rect x="304" y="96" width="560" height="330" rx="14" fill="url(#g-purple)" stroke="#8040c0" stroke-width="1.6" filter="url(#sh)"/>
+  <text x="324" y="126" fill="#e0e6f0" font-size="15" text-anchor="start" font-weight="bold" xml:space="preserve">listen 的那份记录</text>
+  <text x="848" y="126" fill="#c088ff" font-size="12" text-anchor="end" xml:space="preserve">等 accept 的队列里有 3 个(Recv-Q 3)</text>
+  <rect x="324" y="144" width="520" height="78" rx="11" fill="url(#g-green)" stroke="#40c060" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="340" y="174" fill="#e0e6f0" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">连接记录 · 2432 字节 · 对方端口 33410</text>
+  <text x="340" y="202" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">它自己的接收队列：</text>
+  <rect x="458" y="190" width="15" height="15" rx="3" fill="#cfd8e6" fill-opacity="0.92"/>
+  <rect x="478" y="190" width="15" height="15" rx="3" fill="#ffffff" fill-opacity="0.07" stroke="#ffffff" stroke-opacity="0.22" stroke-width="1"/>
+  <rect x="498" y="190" width="15" height="15" rx="3" fill="#ffffff" fill-opacity="0.07" stroke="#ffffff" stroke-opacity="0.22" stroke-width="1"/>
+  <rect x="518" y="190" width="15" height="15" rx="3" fill="#ffffff" fill-opacity="0.07" stroke="#ffffff" stroke-opacity="0.22" stroke-width="1"/>
+  <rect x="538" y="190" width="15" height="15" rx="3" fill="#ffffff" fill-opacity="0.07" stroke="#ffffff" stroke-opacity="0.22" stroke-width="1"/>
+  <text x="566" y="202" fill="#88ff88" font-size="12" text-anchor="start" xml:space="preserve">5 个字节，收到了、没人读(Recv-Q 5)</text>
+  <rect x="920" y="150" width="240" height="66" rx="11" fill="url(#g-orange)" stroke="#c08040" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="936" y="180" fill="#e0e6f0" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">客户端 1</text>
+  <text x="936" y="203" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">connect 成功；5 字节已被确认</text>
+  <path d="M 916 183 H 848" fill="none" stroke="#c08040" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-orange)"/>
+  <rect x="324" y="236" width="520" height="78" rx="11" fill="url(#g-green)" stroke="#40c060" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="340" y="266" fill="#e0e6f0" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">连接记录 · 2432 字节 · 对方端口 33426</text>
+  <text x="340" y="294" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">它自己的接收队列：</text>
+  <rect x="458" y="282" width="15" height="15" rx="3" fill="#cfd8e6" fill-opacity="0.92"/>
+  <rect x="478" y="282" width="15" height="15" rx="3" fill="#ffffff" fill-opacity="0.07" stroke="#ffffff" stroke-opacity="0.22" stroke-width="1"/>
+  <rect x="498" y="282" width="15" height="15" rx="3" fill="#ffffff" fill-opacity="0.07" stroke="#ffffff" stroke-opacity="0.22" stroke-width="1"/>
+  <rect x="518" y="282" width="15" height="15" rx="3" fill="#ffffff" fill-opacity="0.07" stroke="#ffffff" stroke-opacity="0.22" stroke-width="1"/>
+  <rect x="538" y="282" width="15" height="15" rx="3" fill="#ffffff" fill-opacity="0.07" stroke="#ffffff" stroke-opacity="0.22" stroke-width="1"/>
+  <text x="566" y="294" fill="#88ff88" font-size="12" text-anchor="start" xml:space="preserve">5 个字节，收到了、没人读(Recv-Q 5)</text>
+  <rect x="920" y="242" width="240" height="66" rx="11" fill="url(#g-orange)" stroke="#c08040" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="936" y="272" fill="#e0e6f0" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">客户端 2</text>
+  <text x="936" y="295" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">connect 成功；5 字节已被确认</text>
+  <path d="M 916 275 H 848" fill="none" stroke="#c08040" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-orange)"/>
+  <rect x="324" y="328" width="520" height="78" rx="11" fill="url(#g-green)" stroke="#40c060" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="340" y="358" fill="#e0e6f0" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">连接记录 · 2432 字节 · 对方端口 33442</text>
+  <text x="340" y="386" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">它自己的接收队列：</text>
+  <rect x="458" y="374" width="15" height="15" rx="3" fill="#cfd8e6" fill-opacity="0.92"/>
+  <rect x="478" y="374" width="15" height="15" rx="3" fill="#ffffff" fill-opacity="0.07" stroke="#ffffff" stroke-opacity="0.22" stroke-width="1"/>
+  <rect x="498" y="374" width="15" height="15" rx="3" fill="#ffffff" fill-opacity="0.07" stroke="#ffffff" stroke-opacity="0.22" stroke-width="1"/>
+  <rect x="518" y="374" width="15" height="15" rx="3" fill="#ffffff" fill-opacity="0.07" stroke="#ffffff" stroke-opacity="0.22" stroke-width="1"/>
+  <rect x="538" y="374" width="15" height="15" rx="3" fill="#ffffff" fill-opacity="0.07" stroke="#ffffff" stroke-opacity="0.22" stroke-width="1"/>
+  <text x="566" y="386" fill="#88ff88" font-size="12" text-anchor="start" xml:space="preserve">5 个字节，收到了、没人读(Recv-Q 5)</text>
+  <rect x="920" y="334" width="240" height="66" rx="11" fill="url(#g-orange)" stroke="#c08040" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="936" y="364" fill="#e0e6f0" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">客户端 3</text>
+  <text x="936" y="387" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">connect 成功；5 字节已被确认</text>
+  <path d="M 916 367 H 848" fill="none" stroke="#c08040" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-orange)"/>
+  <text x="40" y="264" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">这时 3 条连接已经建好，</text>
+  <text x="40" y="284" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">数据已经收下并确认，</text>
+  <text x="40" y="304" fill="#ff8888" font-size="12" text-anchor="start" xml:space="preserve">程序还碰不到它们。</text>
+  <rect x="30" y="452" width="1140" height="160" rx="14" fill="#ffffff" fill-opacity="0.028"/>
+  <text x="46" y="476" fill="#5c6675" font-size="12.5" text-anchor="start" font-weight="bold" xml:space="preserve">3 秒后程序才开始 accept，每 accept 到一个就马上 read</text>
+  <rect x="48" y="488" width="356" height="62" rx="11" fill="url(#g-blue)" stroke="#4080c0" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="64" y="518" fill="#e0e6f0" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">第 1 次 accept：拿到端口 33410 的连接</text>
+  <text x="64" y="541" fill="#88c0ff" font-size="12" text-anchor="start" xml:space="preserve">accept 0.08 毫秒；read 0.01 毫秒，读到 5 字节</text>
+  <rect x="424" y="488" width="356" height="62" rx="11" fill="url(#g-blue)" stroke="#4080c0" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="440" y="518" fill="#e0e6f0" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">第 2 次 accept：拿到端口 33426 的连接</text>
+  <text x="440" y="541" fill="#88c0ff" font-size="12" text-anchor="start" xml:space="preserve">accept 0.08 毫秒；read 0.00 毫秒，读到 5 字节</text>
+  <rect x="800" y="488" width="356" height="62" rx="11" fill="url(#g-blue)" stroke="#4080c0" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="816" y="518" fill="#e0e6f0" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">第 3 次 accept：拿到端口 33442 的连接</text>
+  <text x="816" y="541" fill="#88c0ff" font-size="12" text-anchor="start" xml:space="preserve">accept 0.02 毫秒；read 0.00 毫秒，读到 5 字节</text>
+  <text x="48" y="584" fill="#e0e6f0" font-size="12" text-anchor="start" xml:space="preserve">数据早就在那里等着，read 不用睡。连接能收数据，靠的是那份记录，不是 fd。</text>
+</svg>

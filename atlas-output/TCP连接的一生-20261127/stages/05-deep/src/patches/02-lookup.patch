@@ -1,0 +1,13 @@
+--- a/net/ipv4/inet_hashtables.c
++++ b/net/ipv4/inet_hashtables.c
+@@ -35,6 +35,10 @@
+ 		 const __be16 fport)
+ {
+ 	net_get_random_once(&inet_ehash_secret, sizeof(inet_ehash_secret));
++
++	/* tcp-lab 02: 非初始网络命名空间里算格子只用本地端口，不再用四个数混出的值 */
++	if (!net_eq(net, &init_net))
++		return lport;
+ 
+ 	return lport + __inet_ehashfn(laddr, 0, faddr, fport,
+ 				      inet_ehash_secret + net_hash_mix(net));

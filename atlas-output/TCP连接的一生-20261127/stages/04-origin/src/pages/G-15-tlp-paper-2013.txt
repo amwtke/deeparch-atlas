@@ -1,0 +1,939 @@
+https://conferences.sigcomm.org/sigcomm/2013/papers/sigcomm/p159.pdf
+
+抓取日期：2026-12-07
+----
+     Reducing Web Latency: the Virtue of Gentle Aggression
+
+       Tobias Flach* , Nandita Dukkipati† , Andreas Terzis† , Barath Raghavan† , Neal Cardwell† ,
+      Yuchung Cheng† , Ankur Jain† , Shuai Hao* , Ethan Katz-Bassett* , and Ramesh Govindan*
+                                 *
+                                     Department of Computer Science, University of Southern California
+                                                                         †
+                                                                             Google Inc.
+
+
+ABSTRACT                                                                                cheap, Web latency is now the main impediment to improving user-
+To serve users quickly, Web service providers build infrastruc-                         perceived performance. Moreover, it is well known that Web la-
+ture closer to clients and use multi-stage transport connections.                       tency inversely correlates with revenue and profit. For instance,
+Although these changes reduce client-perceived round-trip times,                        Amazon estimates that every 100ms increase in latency cuts profits
+TCP’s current mechanisms fundamentally limit latency improve-                           by 1% [26].
+ments. We performed a measurement study of a large Web service                             In response to these factors, some large Web service providers
+provider and found that, while connections with no loss complete                        have made major structural changes to their service delivery in-
+close to the ideal latency of one round-trip time, TCP’s timeout-                       frastructure. These changes include a) expanding their backbones
+driven recovery causes transfers with loss to take five times longer                    and PoPs to achieve proximity to their clients and b) careful re-
+on average.                                                                             engineering of routing and DNS redirection. As such, these service
+   In this paper, we present the design of novel loss recovery mech-                    providers are able to ensure that clients quickly reach the nearest
+anisms for TCP that judiciously use redundant transmissions to                          ingress point, thereby minimizing the extent to which the client
+minimize timeout-driven recovery. Proactive, Reactive, and Cor-                         traffic traverses the public Internet, over which providers have lit-
+rective are three qualitatively-different, easily-deployable mecha-                     tle control. To improve latency, providers engineer the capacity of
+nisms that (1) proactively recover from losses, (2) recover from                        and traffic over their internal backbones. As a final latency opti-
+them as quickly as possible, and (3) reconstruct packets to mask                        mization, providers use multi-stage TCP connections to isolate in-
+loss. Crucially, the mechanisms are compatible both with mid-                           ternal access latency from the vagaries of the public Internet. Client
+dleboxes and with TCP’s existing congestion control and loss re-                        TCP connections are usually terminated at a frontend server at
+covery. Our large-scale experiments on Google’s production net-                         the ingress to the provider’s infrastructure. Separate backend TCP
+work that serves billions of flows demonstrate a 23% decrease in                        connections between frontend and backend servers complete Web
+the mean and 47% in 99th percentile latency over today’s TCP.                           transactions. Using persistent connections and request pipelining
+                                                                                        on both of these types of connections amortizes TCP connection
+                                                                                        setup and thereby reduces latency.
+Categories and Subject Descriptors                                                         Despite the gains such changes have yielded, improvements
+C.2.2 [Computer-Communication Networks]: Network Proto-                                 through structural re-engineering have reached the point of di-
+cols—TCP; C.2.6 [Computer-Communication Networks]: In-                                  minishing returns [24], and the latency due to TCP’s design now
+ternetworking—Standards; C.4 [Performance of Systems]: Mea-                             limits further improvement. Increasing deployment of broadband
+surement techniques, Performance attributes                                             access—the average connection bandwidth globally was 2.8Mbps
+                                                                                        in late 2012, more than 41% of clients had a bandwidth above
+Keywords                                                                                4Mbps, and 11% had more than 10Mbps [2]—has significantly re-
+                                                                                        duced transmission latency. Now, round-trip time (RTT) and the
+TCP; Congestion Control; Web Latency; Internet Measurements;                            number of round trips required between clients and servers largely
+Packet Loss; Redundancy; Recovery                                                       determine the overall latency of most Web transfers.
+                                                                                           TCP’s existing loss recovery mechanisms add RTTs, resulting in
+1.    INTRODUCTION                                                                      a highly-skewed client Web access latency distribution. In a mea-
+   Over the past few years, and especially with the mobile revo-                        surement of billions of TCP connections from clients to Google ser-
+lution, much economic and social activity has moved online. As                          vices, we found that nearly 10% of them incur at least one packet
+such, user-perceived Web performance is now the primary metric                          loss, and flows with loss take on average five times longer to com-
+for modern network services. Since bandwidth remains relatively                         plete than those without any loss (Section 2). Furthermore, 77%
+                                                                                        of these losses are repaired through expensive retransmission time-
+Permission to make digital or hard copies of all or part of this work for               outs (RTOs), often because packets at the tail of a burst were lost,
+personal or classroom use is granted without fee provided that copies are not           preventing fast recovery. Finally, about 35% of these losses were
+made or distributed for profit or commercial advantage and that copies bear             single packet losses in the tail. Taken together, these measurements
+this notice and the full citation on the first page. Copyrights for components          suggest that loss recovery dominates the Web latency.
+of this work owned by others than ACM must be honored. Abstracting with                    In this paper, we explore faster loss recovery methods that are
+credit is permitted. To copy otherwise, or republish, to post on servers or to
+                                                                                        informed by our measurements and that leverage the trend towards
+redistribute to lists, requires prior specific permission and/or a fee. Request
+permissions from permissions@acm.org.                                                   multi-stage Web service access. Given the immediate benefits that
+SIGCOMM’13, August 12–16, 2013, Hong Kong, China.                                       these solutions can provide, we focus on deployable, minimal en-
+Copyright 2013 ACM 978-1-4503-2056-6/13/08 ...$15.00.
+
+
+
+
+                                                                                  159
+hancements to TCP rather than a clean-slate design. Our mecha-                                    6000
+nisms are motivated by the following design ideal: to ensure that                                                   Ideal
+
+
+
+
+                                                                               TCP latency (ms)
+                                                                                                  5000       Without loss
+every loss is recovered within 1-RTT. While we do not achieve                                                   With loss
+this ideal, our paper conducts a principled exploration of three                                  4000
+qualitatively-different, deployable TCP mechanisms that progres-                                  3000
+sively take us closer to this ideal. The first mechanism, Reactive,
+                                                                                                  2000
+retransmits the last packet in a window, enabling TCP to trigger
+fast recovery when it otherwise might have had to incur an RTO.                                   1000
+Corrective additionally transmits a coded packet that enables re-                                    0
+covery without retransmission in cases where a single packet is lost                                     0      200      400      600     800   1000
+and Reactive might have triggered fast recovery. Proactive redun-                                                       RTT bucket (ms)
+dantly transmits each packet twice, avoiding retransmissions for
+                                                                               Figure 1: Mean TCP latency to transfer an HTTP response from Web
+most packets in a flow.                                                        server to a client. Measurements are bucketed by packet round-trip
+   Along other dimensions, too, these approaches are qualitatively             time between the frontend and the client.
+different. They each involve increasing levels of aggression: Reac-
+tive transmits one additional packet per window for a small fraction           Data Collection. We examine the efficacy of TCP’s loss recovery
+of flows, Corrective transmits one additional packet per window for            mechanisms through measurements of billions of Web transactions
+all flows, while Proactive duplicates the window for a small portion           from Google services excluding videos. We measure the types of
+of flows. Finally, each design leverages the multi-stage architec-             retransmissions in a large data center which primarily serves users
+ture in a qualitatively different way: Reactive requires only sender           from the U.S. East coast and South America. We selected this data
+side changes and can be deployed on frontend servers, Corrective               center because it has a mix of RTTs, user bandwidths, and loss
+requires both sender and receiver side changes, while Proactive                rates. In addition, about 30% of the traffic it served is for cellular
+is designed to allow service providers to selectively apply redun-             users. For ease of comparison, we also use the same data cen-
+dancy for Web flows, which often are a minuscule fraction of the               ter to experiment with our own changes to loss recovery described
+traffic relative to video on a backbone network. Despite the differ-           in later sections. We collected Linux TCP SNMP statistics from
+ences, these approaches face common design challenges: avoiding                Web servers and measured TCP latency to clients for one week in
+interference with TCP’s fast retransmit mechanism, ensuring accu-              December 2012 and January 2013. Observations described here
+rate congestion window adjustments, and co-existing with middle-               are consistent across several such sample sizes taken in different
+boxes.                                                                         weeks and months. In addition, we also study packet loss patterns
+   We have implemented all three mechanisms in the Linux kernel.               in transactions from two days of server-side TCP traces in 2012,
+We deployed Reactive on frontend servers for production traffic at             of billions of clients accessing latency-sensitive services such as
+Google and have used it on hundreds of billions of flows, and we               Web search from five frontend servers in two of our data centers.
+have experimented with Proactive for backend Web connections in                These measurements of actual client traffic allow us to understand
+a setting of interest for a month. In addition, we measured them ex-           the TCP-layer characteristics causing poor performance and to de-
+tensively. Our evaluations of Reactive and Proactive use traces of             sign our solutions to address them.
+several million flows and traffic to a wide variety of clients includ-
+                                                                               Loss makes Web latency 5 times slower. In our traces, 6.1% of
+ing mobile devices. We base the evaluation of Corrective on realis-
+tic loss emulation, as it requires both client and server changes and          HTTP replies saw loss, and 10% of TCP connections saw at least
+cannot be unilaterally deployed.                                               one loss.1 The average (server) retransmission rate was 2.5%.
+   Our large-scale experiment in production with Proactive at the                 Figure 1 depicts the TCP latency in the traces (the time between
+backend and Reactive at the frontend yielded a 23% improvement                 the first byte the server sent to its receipt of the lack ACK), sep-
+in the mean and 47% in 99th percentile latency over today’s TCP.               arating the transfers that experienced loss from those that did not
+Our emulation experiment with Corrective yielded 29% improve-                  experience loss. The figure buckets the transfers by measured RTT
+ment in 99th percentile latency for short flows with correlated                and depicts the mean transfer latency for each bucket. For compari-
+losses. The penalty for these benefits is the increase in traffic per          son, the figure also depicts the ideal transfer latency of one RTT. As
+connection by 0.5% for Reactive, 100% for Proactive, and 10% for               seen in the figure, transfers without loss generally take little more
+Corrective on average. Our experience with these mechanisms in-                than the ideal duration. However, transfers that experience loss take
+dicates that they can yield immediate benefits in a range of settings,         much longer to complete—5 times longer on average.
+and provide stepping stones towards the 1-RTT recovery ideal.                  Finding: Flows without loss complete in essentially optimal time,
+                                                                               but flows with loss are much slower. Design implication: TCP
+                                                                               requires improved loss recovery behavior.
+                                                                               77% losses are recovered by timeout, not fast recovery. As sug-
+2.    THE CASE FOR FASTER RECOVERY                                             gested by the tail transfer latency in our traces, the time to recover
+   In this section, we present measurements from Google’s fron-                from loss can dwarf the time to complete a lossless transfer.
+tend infrastructure that indicate a pressing need to improve TCP                  In our traces, frontend servers recover about 23% of losses via
+recovery behavior. Web latency is dominated by TCP’s startup                   fast retransmission—the other 77% require RTOs. This is because
+phase (the initial handshake and slow start) and by time spent de-             Web responses are small and tail drops are common. As a result,
+tecting and recovering from packet losses; measurements show                   there are not enough duplicate ACKs to trigger fast recovery.2
+about 90% of the connections on Web servers finish within the slow                Even worse, many timeouts are overly conservative compared to
+start phase, while the remaining experience long recovery latencies            the actual network RTT. The sender bases the length of its RTO
+[40]. Recent work has proposed to speed up the connection startup
+by enabling data exchange during handshake [32] and by increas-                1
+                                                                                A TCP connection can be reused to transmit multiple responses.
+ing TCP’s initial congestion window [16]. However, mechanisms                  2
+                                                                                Linux implements early retransmit that requires only one dupli-
+for faster loss recovery remain largely unexplored for short flows.            cate ACK to perform fast recovery.
+
+
+
+
+                                                                         160
+                                                                                   Relative number of losses
+         1                                                                                                     2.4
+                                                                                                                                                            3-burst
+                                                                                                               2.2                                          4-burst
+       0.8                                                                                                       2                                          6-burst
+                                                                                                               1.8                                         10-burst
+       0.6
+CDF
+                                                                                                               1.6
+       0.4                                                                                                     1.4
+                                                                                                               1.2
+       0.2                                                                                                       1
+                               RTO normalized by RTT                                                           0.8
+         0                                                                                                           1   2   3       4      5     6        7       8   9   10
+             1                10               100                                                                               Packet position in the burst
+                                RTO / RTT
+                                                                                 Figure 3: Relative probability of the x-th packet (in a burst) being lost
+      Figure 2: CDF of the measured RTOs normalized by RTT.                      compared to the probability of the first packet being lost (same burst).
+                                                                                 A line depicts the ratio for a fixed burst length derived from HTTP
+upon its estimate of the RTT and the variation in the RTT. In prac-              frontend-client traces.
+tice, this estimate can be quite large, meaning that the sender will
+not recover from loss quickly. In our traces we found that the me-                                              1
+                                                                                                                                                   p(#lost <= 2)
+dian RTO is six times larger than the RTT, and the 99th percentile                                             0.8                                  p(#lost = 1)
+RTO is a whopping 200 times larger than the actual RTT, as shown
+in Figure 2. These high timeout values likely result from high vari-                                           0.6
+                                                                                   p
+ance in RTT, caused by factors such as insufficient RTT samples                                                0.4
+early in a flow and varying queuing delays in routers with large
+buffers [42]. In such cases, an RTO causes a severe performance                                                0.2
+hit for the client. Note that simply reducing the length of the RTO                                             0
+does not address the latency problem for two reasons. First, it in-                                                  2   3       4       5      6      7       8       9   10
+creases the chances of spurious retransmissions. Based on TCP                                                                             Burst length
+DSACK [10], our traces report that about 40% of timeouts are spu-                Figure 4: Probability of one (bottom line) or at most two (top line)
+rious. More importantly, a spurious RTO reduces the congestion                   packet losses in a burst for lossy bursts, derived from HTTP frontend-
+window to one and forces a slow start, unnecessarily slowing the                 client traces.
+transfer of remaining data.
+Finding: Servers currently recover from most losses using slow                   fast recovery when it otherwise might have had to incur an RTO.
+RTOs. Design implication: RTOs should be converted into fast re-                 Corrective transmits a coded packet that enables recovery without
+transmissions or, even better, TCP should recover from loss without              retransmission when a single packet in the coded block is lost. Fi-
+requiring retransmission.                                                        nally, Proactive is 100% redundant: it transmits each data packet
+(Single) packet tail drop is very common. The duplicate ac-                      twice, avoiding retransmissions for almost all packets in a flow.
+knowledgments triggered by packets received after a loss can trig-                  Our measurements from Section 2 motivate not just a focus on
+ger fast retransmission to recover the missing packet(s). The preva-             the 1-RTT recovery ideal, but have also informed these mecha-
+lence of RTOs in our traces suggests that loss mostly occurs to-                 nisms. Proactive attempts to avoid loss recovery completely. Moti-
+wards the end of bursts. Figure 3 shows how likely a packet is to                vated by the finding that RTOs dominate loss recovery, Reactive ef-
+be lost, based on its position in the burst. We define a burst as a              fectively converts RTOs into fast retransmissions. Corrective is de-
+sequence of packets where the server sends each packet at most                   signed for the common case of a single packet loss. They were also
+500µs after the previous one. The figure shows that, with few ex-                designed as a progression towards the 1-RTT ideal: from fast re-
+ceptions, the later a packet occurs in a burst, the more likely it is to         covery through more frequent fast retransmits in Reactive, to packet
+be lost. The correlation between position in a burst and the prob-               correction in Corrective, to recovery avoidance in Proactive. This
+ability of loss may be due to the bursts themselves triggering con-              progression reflects an increase in the level of aggression from Re-
+gestive losses, with the later packets dropped by tail-drop buffers.             active to Proactive and the fact that each design is subsumed by the
+   Figure 4 indicates, for flows experiencing loss, the probability of           next: Corrective implicitly converts RTOs to fast retransmissions,
+having at most two packet losses. For bursts of at most 10 packets,              and Proactive corrects more losses than Corrective.
+∼35% experienced exactly one loss, and an additional 10% expe-                      Finally, these mechanisms were designed to be immediately de-
+rienced exactly two losses.                                                      ployable in a multi-stage Web service architecture, like that shown
+Finding: Many flows lose only one or two consecutive packets,                    in Figure 5. Each of them makes relatively small changes to TCP,
+commonly at the tail of a burst. Design implication: Minimizing                  but different designs apply to different stages, with each stage hav-
+the impact of small amounts of tail loss can significantly improve               ing distinct constraints. Reactive requires sender side changes and
+TCP performance.                                                                 can be deployed in the client-facing side of frontends to speed Web
+   These findings confirm not only that tail losses are commonplace              responses. Proactive requires both sender and receiver side changes
+in modern networks, but that they can cause poor end-to-end la-                  and can be selectively applied on backends. Prompt loss recovery
+tency. Next, we build upon these findings to develop mechanisms                  is relevant for backend connections because frontends deployed in
+that improve loss recovery performance.                                          remote, network-constrained locations can experience considerable
+                                                                                 loss: the average retransmission rate across all our backend connec-
+                                                                                 tions on a particular day was 0.6% (max=16.3%). While Proactive
+3.    TOWARDS 1-RTT RECOVERIES                                                   adds high overhead, Web service traffic is a small fraction of over-
+   In this paper, we explore three qualitatively different TCP mech-             all traffic, so Proactive’s aggression adds negligible overhead (in
+anisms, working towards the ideal of 1-RTT loss recovery. Reac-                  our measurements, latency critical Web traffic is less than 1% of
+tive re-sends the last packet in a window, enabling TCP to trigger               the overall video-dominated traffic). Finally, Corrective requires
+
+
+
+
+                                                                           161
+                                Proactive/Corrective                              trigger an unmodified client to respond to the server with appro-
+                                                                                  priate information so as to help plug tail losses using fast recovery,
+                                                               Backend            and b) how to avoid circumventing TCP’s congestion control. After
+                                                                Server            we describe the basic Reactive mechanism, we then outline an al-
+           Reactive/           Private
+           Corrective          Network
+                                                                                  gorithm to detect the cases in which Reactive plugs a hole. We will
+                                                                                  show that the algorithm makes the sender aware that a loss had oc-
+                                         Backend TCP
+                                         Connection                               curred so it performs the appropriate congestion window reduction.
+                                                                                  We then discuss how Reactive enables a TCP sender to recover any
+                          Frontend                                                degree of tail losses via fast recovery.
+ Client                    Server                                                 Reactive algorithm. The Reactive algorithm allows a sender to
+             Client TCP                                                           quickly detect tail losses without waiting for an RTO.3 The risk of a
+             Connection                                                           sender incurring a timeout is high when the sender has not received
+Figure 5: Proactive is applied selectively on certain transactions in the         any acknowledgments for some time but is unable to transmit any
+backend; Reactive can be deployed on client-facing side of frontends to           further data either because it is application-limited (out of new data
+speed Web responses; Corrective can apply equally to both client and              to send), receiver window-limited (rwnd), or congestion window-
+backend connections.                                                              limited (cwnd). In these circumstances, Reactive transmits probe
+                                                                                  segments to elicit additional ACKs from the receiver. Reactive is
+                                                                                  applicable only when the sender has thus far received in-sequence
+                                                                                  ACKs and is not already in any state of loss recovery. Further, it is
+                                                                                  designed for senders with Selective Acknowledgment (SACK) en-
+                                                                                  abled because the SACK feedback of the last packet allows senders
+                                                                                  to infer whether any tail segments were lost [11, 29].
+                                                                                     The Reactive algorithm triggers on a newly defined probe time-
+                                                                                  out (PTO), which is a timer event indicating that an ACK is over-
+                                                                                  due on a connection. The sender sets the PTO value to approx-
+                                                                                  imately twice the smoothed RTT and adjusts it to account for a
+                                                                                  delayed ACK when there is only one outstanding segment. The
+                                                                                  basic version of the Reactive algorithm transmits one probe seg-
+                                                                                  ment after a PTO if the connection has outstanding unacknowl-
+                                                                                  edged data but is otherwise idle, i.e. it is not receiving any ACKs
+                                                                                  or is cwnd/rwnd/application-limited. The transmitted segment—
+Figure 6: The design space of transport mechanisms that are of a dif-             the loss probe—can be either a new segment if available and the
+ferent aggressiveness than baseline.
+                                                                                  receive window permits, or a retransmission of the most recently
+                                                                                  sent segment, (i.e., the segment with the highest sequence num-
+sender and receiver side changes, and can apply equally to client or              ber). In the case of tail loss, the ACK for the probe triggers fast
+backend connections. These designs embed assumptions about the                    recovery. In the absence of loss, there is no change in the conges-
+characteristics of losses observed today and about the structure of               tion control or loss recovery state of the connection, apart from any
+multi-stage architectures. Section 9 discusses the implications of                state related to Reactive itself.
+these assumptions.
+                                                                                  Pseudocode and Example. Algorithm 1 gives pseudocode for the
+   Despite the differences between these approaches, they face sev-
+                                                                                  basic Reactive algorithm. FlightSize is the amount of in-network
+eral common challenges that arise in adding redundancy to TCP.
+                                                                                  outstanding data and WDT is the worst-case delayed ACK timer.
+First, a redundantly transmitted data packet might trigger additional
+                                                                                  The key part of the algorithm is the transmission of a probe packet
+ACKs and consequently fast retransmissions. Second, when a re-
+                                                                                  in Function handle_pto() to elicit an ACK without waiting for an
+dundantly transmitted data packet masks a loss, the congestion con-
+                                                                                  RTO. It retransmits the last segment (or new one if available), such
+trol algorithms must react to the loss. Finally, any changes to TCP
+                                                                                  that its ACK will carry SACK blocks and trigger either SACK-
+must co-exist with middleboxes [21]. In subsequent sections, we
+                                                                                  based [11] or Forward Acknowledgment (FACK)-based fast recov-
+present the design of each of our mechanisms and describe how
+                                                                                  ery [29] in the event of a tail loss.
+they address these challenges.
+                                                                                     Next we provide an example of how Reactive operates. Suppose
+   In the broader context (Figure 6) of other schemes that have at-
+                                                                                  a sender transmits ten segments, 1 through 10, after which there
+tempted to be more or less aggressive than TCP, our designs occupy
+                                                                                  is no more new data to transmit. A probe timeout is scheduled
+a unique niche: leveraging gentle aggression for loss recovery. As
+                                                                                  to fire two RTTs after the transmission of the tenth segment, han-
+our results show, this degree of aggression is sufficient to achieve
+                                                                                  dled by schedule_pto() in Algorithm 1. Now assume that ACKs
+latency reduction without introducing network instability (e.g., by
+                                                                                  for segments one through five arrive, but segments six through
+increasing loss rates).
+                                                                                  ten at the tail are lost and no ACKs are received. Note that the
+                                                                                  sender (re)schedules its probe timer relative to the last received
+4.    REACTIVE                                                                    ACK (Function handle_ack()), which is for segment five in this
+   In this section we present our Reactive algorithm, a technique                 case. When the probe timer fires, the sender retransmits segment
+to mitigate retransmission timeouts (RTOs) that occur due to tail                 ten (Function handle_pto())—this is the key part of the algorithm.
+losses. Reactive sends probe segments to trigger duplicate ACKs                   After an RTT, the sender receives an acknowledgement for this
+to attempt to spur fast recovery more quickly than an RTO at the
+end of a transaction. Reactive requires only sender-side changes                  3
+                                                                                   In the rest of the paper, we’ll use the term “tail loss” to generally
+and does not require any TCP options.                                             refer to either drops at the tail end of transactions or a loss of an
+   The design of Reactive presents two main challenges: a) how to                 entire window of data or acknowledgments.
+
+
+
+
+                                                                            162
+ Algorithm 1: Reactive.                                                              Pattern    Reactive scoreboard           Mechanism
+                                                                                      AAAL             AAAA              Reactive loss detection
+  % Called after transmission of new data in Open state.
+  Function schedule_pto():                                                            AALL             AALS                 Early retransmit
+     if F lightSize > 1 then P T O ← 2 × RT T ;                                       ALLL             ALLS                 Early retransmit
+     else if F lightSize == 1 then P T O ← 1.5 × RT T + W DT ;                        LLLL             LLLS               FACK fast recovery
+     P T O = min(P T O, RT O)                                                        >=5 L             ..LS               FACK fast recovery
+      Conditions:
+       (a) Connection is in open state                                          Table 1: Recovery behavior with Reactive packets for different tail loss
+       (b) Connection is cwnd- and/or application-limited                       scenarios (A = ACKed segment, L = lost segment, S = SACKed seg-
+       (c) Number of consecutive PTOs ≤ 2                                       ment). The TCP sender maintain the received SACK blocks informa-
+       (d) Connection is SACK-enabled                                           tion in a data structure called scoreboard. The Reactive scoreboard
+                                                                                shows the state for each segment after the Reactive packet was ACKed.
+      if all conditions hold then Arm timer with P T O;
+      else Rearm timer with RTO;
+                                                                                Implementation. We implemented Reactive in Linux kernels 2.6
+  Function handle_pto():
+     if previously unsent segment exists then                                   and 3.3. In line with our overarching goal of keeping our mecha-
+          Transmit new segment                                                  nisms simple, the basic Reactive algorithm is 110 lines of code and
+          F lightSize ← F lightSize + segment size                              the loss detection algorithm is 55 (∼0.7% of Linux TCP code).
+     else Retransmit last segment;                                                 Initially we designed Reactive to send a zero window probe
+     schedule_pto()                                                             (ZWP) with one byte of new or old data. The acknowledgment
+  Function handle_ack():                                                        from the ZWP would provide an additional opportunity for a SACK
+     Cancel existing P T O
+     schedule_pto()
+                                                                                block to detect loss without an RTO. Additional losses can be de-
+                                                                                tected subsequently and repaired with SACK-based fast recovery.
+                                                                                However, in practice sending a single byte of data turned out to be
+                                                                                problematic to implement in Linux TCP. Instead we opted to send
+packet that carries SACK information indicating the missing seg-                a full segment to probe at the expense of the slight complexity re-
+ments. The sender marks the missing segments as lost (here seg-                 quired to detect the probe itself masking losses.
+ments six through nine) and triggers FACK-based recovery. Fi-                      The Reactive algorithm allows the source to transmit one or two
+nally, the connection enters fast recovery and retransmits the re-              PTOs. However, one of the design choices we made in our imple-
+maining lost segments.                                                          mentation is to not use consecutive probe timeouts, since we ob-
+Detecting recovered losses. If the only loss was the last segment,              served that over 90% of the latency gains by Reactive are achieved
+there is the risk that the loss probe itself might repair the loss, ef-         with a single probe packet. Finally, the worst case delayed ACK
+fectively masking it from congestion control. Reactive includes a               timer we use is 200ms. This is the delayed ACK timer used in most
+loss detection mechanism that detects, by examining ACKs, when                  of the Windows clients served from our Web server.
+the retransmission probe might have masked a loss; Reactive then                   Reactive is also described in the IETF draft [15] and is on by
+enforces a congestion window reduction, thus complying with the                 default in mainline Linux kernels [14].
+mandatory congestion control.4                                                  Recovery of any N-degree tail loss. Reactive remedies disconti-
+   The basic idea of Reactive loss detection is as follows. Con-                nuity in today’s loss recovery algorithms wherein a single segment
+sider a Reactive retransmission “episode” where a sender retrans-               loss in the middle of a packet train can be recovered via fast recov-
+mits N consecutive Reactive packets, all for the same tail packet in            ery while a loss at the end of the train causes a retransmission time-
+a flight. Suppose that an episode ends when the sender receives an              out. With Reactive, a segment loss in the middle of a train as well
+acknowledgment above the SN D.N XT at the time of the episode.                  as at the tail triggers the same fast recovery mechanisms. When
+We want to make sure that before the episode ends the sender re-                combined with a variant of the early retransmit mechanism [4], Re-
+ceives N “Reactive dupacks”, indicating that all N Reactive probe               active enables fast recovery instead of an RTO for any degree of
+segments were unnecessary, so there was no hole that needed plug-               N-segment tail loss as shown in Table 1.5
+ging. If the sender gets less than N “Reactive dupacks” before
+the end of the episode, it is likely that the first Reactive packet to
+arrive at the receiver plugged a hole, and only the remaining Reac-             5. CORRECTIVE
+tive packets that arrived at the receiver generated dupacks. In the                Reactive recovers from tail loss without incurring (slow) RTOs,
+interest of space, we omit the pseudocode for this mechanism.                   and it does so without requiring client-side changes, but it does
+   Note that delayed ACKs complicate the picture since a delayed                not eliminate the need for recovery. Instead, it still requires the
+ACK implies that the sender will receive fewer ACKs than would                  sender to recognize packet loss and retransmit. Proactive achieves
+normally be expected. To mitigate this complication, before send-               0-RTT loss recovery, but it has limited applicability, since it dou-
+ing a loss probe retransmission, the sender should attempt to wait              bles bandwidth usage. Further, this level of redundancy may be
+long enough that the receiver has sent any delayed ACKs that it is              overkill in many settings–our measurements in Section 2 found that
+withholding. Our sender implementation features such a delay.                   many bursts lose only a single packet.
+   If there is ACK loss or a delayed ACK, then this algorithm is con-              In this section, we explore a middle way–a mechanism to achieve
+servative, because the sender will reduce cwnd when in fact there               0-RTT recovery in common loss scenarios. Our approach, Correc-
+was no packet loss. In practice this is acceptable, and potentially             tive, requires both sender and receiver changes (like Proactive, un-
+even desirable: if there is reverse path congestion then reducing               like Reactive) but has low overhead (like Reactive, unlike Proac-
+cwnd is prudent.                                                                tive). Instead of complete redundancy, we employ forward error
+4                                                                               5
+  Since we observed from our measurements that a significant frac-                The variant we propose is to allow an early retransmit in the
+tion of the hosts that support SACK do not support DSACK [10],                  case where there are three outstanding segments that have not been
+the Reactive algorithm for detecting such lost segments relies only             cumulatively acknowledged and one segment that has been fully
+on the support of basic SACK.                                                   SACKed.
+
+
+
+
+                                                                          163
+                                                                                MSS blocks, the receiver can then recover any single lost packet
+                                                                                by computing the XOR of the Corrective payload and the buffered
+                                                                                blocks in the encoding range. To obtain the encoding range, the
+                                                                                receiver combines the sequence number of the Corrective packet
+                                                                                (which is set to be the same as the sequence number of the first en-
+                                                                                coded byte) and the number of bytes encoded (which is part of the
+                                                                                Corrective TCP option).
+                                                                                   Corrective reception works as follows. Once the receiver estab-
+                                                                                lishes that the payload is encoded (by checking the ENC flag in
+                                                                                the Corrective option), it checks for holes in the encoded range. If
+                                                                                it received the whole sequence, the receiver drops the Corrective
+                                                                                packet. Otherwise, if it is missing at most MSS continuous bytes,
+                                                                                the receiver uses the Corrective packet to recover the subsequence
+                                                                                and forward it to the regular reception routine, allowing 0-RTT re-
+Figure 7: Timeline of a connection using Corrective. The flow shows re-         covery. If too much data is missing for the Corrective packet to
+gular (solid) and Corrective packets (dashed), sequence/ACK numbers,            recover, the receiver sends an explicit duplicate ACK. This ACK
+and Corrective option values (terms in brackets).
+                                                                                informs the sender that a recovery failed and denotes which byte
+correction (FEC) within TCP. The sender transmits extra FEC pack-               ranges were lost7 via an R_FAIL flag and value in the Corrective
+ets so that the receiver can repair a small number of losses.                   option. The sender marks the byte ranges as lost and triggers a fast
+   While the use of FEC for transport has been explored in the past,            retransmit. Thus, even when immediate recovery is not possible,
+for example in [9, 41, 43], to our knowledge we are the first to place          Corrective provides the same benefit as Reactive.
+FEC within TCP in a way that is incrementally deployable across                    If the receiver were to simply ACK a recovered packet, it would
+today’s networks. Our goal is to achieve an immediate decrease in               mask the loss and circumvent congestion control during a known
+Web latency, and thus enhancing native TCP with FEC is important.               loss episode. Since TCP connections may be reused for multiple
+However, this brings up significant challenges that we now discuss.             HTTP transactions, masking losses can hurt subsequent transfers.
+                                                                                To prevent this behavior, we devised a mechanism similar to ex-
+Corrective encoding. The sender and receiver negotiate whether
+                                                                                plicit congestion notification (ECN) [34]. Upon successful Correc-
+to use Corrective during TCP’s initial handshake. If both hosts
+                                                                                tive recovery, the receiver enables an R_SUCC flag in the Correc-
+support it, every packet in the flow will include a new TCP option,
+                                                                                tive option in each outgoing ACK, signaling a successful recovery.
+the Corrective option. We then group sequences of packets and
+                                                                                Once the sender sees this flag, it triggers a cwnd reduction. In
+place the XOR of their payloads into a single Corrective checksum
+                                                                                addition, it sets an R_ACK flag in the Corrective option of the next
+packet. Checksums have low CPU overhead relative to other cod-
+                                                                                packet sent to the receiver. Once the receiver observes R_ACK in an
+ing schemes like Reed-Solomon codes [35]; while such algorithms
+                                                                                incoming packet, indicating that the sender reduced the congestion
+provide higher recovery rates than checksums in general, our mea-
+                                                                                window, it disables R_SUCC for future packets. Figure 7 shows a
+surements indicated that many bursts experience only a single loss,
+                                                                                sample packet with a successful Corrective recovery.
+and so a checksum can recover many losses.
+   Corrective groups together all packets seen within a time win-               Implementation. We implemented our prototype in Linux kernel
+dow, up to a maximum of sixteen MSS bytes of packets. It aligns                 versions 2.6 and 3.2 in 1674 lines of code (∼7.3% of the Linux TCP
+the packets along MSS bytes boundaries to XOR them into a single                codebase). Our implementation is modularized and makes minimal
+Corrective payload. Because no regular packet carries a payload                 changes to the existing kernel. This separation has made it easy, for
+of more than MSS bytes, this encoding guarantees that the receiver              example, to port Corrective to the Linux stack for Android devices.
+can recover any single packet loss. Corrective delays transmitting              We plan to make our implementation publicly available.
+the encoded packet by RTT  4
+                               since our measurements indicate that
+this minimizes the probability of losing both, a regular packet and             6. PROACTIVE
+the XOR packet that encodes it.
+                                                                                   Proactive takes the aggressive stance of proactively transmitting
+   Incorporating loss correction into TCP adds a key challenge.
+                                                                                copies of each TCP segment. If at least one copy of the segment
+TCP uses a single sequence number space to provide an ordered
+                                                                                arrives at the receiver then the connection proceeds with no de-
+and reliable byte stream. Blocking on reliable delivery of Correc-
+                                                                                lay. The receiver can discard redundant segments. While sending
+tive packets is counter to our goal of reducing latency. For this rea-
+                                                                                duplicate segments can potentially increase congestion and con-
+son, a Corrective packet uses the same sequence number as the first
+                                                                                sequently decrease goodput and increase response time, Proactive
+packet it encodes. This prevents reliability for Corrective packets
+                                                                                is designed only for latency-sensitive services on networks where
+and avoids the overhead of encoding the index of the first encoded
+                                                                                these services occupy a small percentage of the total traffic. While
+byte in a separate header field. The Corrective packet sets a special
+                                                                                repeating packets is less efficient than sophisticated error correc-
+ENC flag in its Corrective option signaling that the payload is en-
+                                                                                tion coding schemes, we designed Proactive to keep the additional
+coded which allows the receiver to distinguish a Corrective packet
+                                                                                complexity of TCP implementation at a minimum while achieving
+from a regular retransmission (since they both have the same se-
+                                                                                significant latency improvements.
+quence number). The option also includes the number of bytes that
+                                                                                   While intuitively simple, the implementation of Proactive has
+the payload encodes.
+                                                                                some subtleties. A naive approach would be to send one copy of ev-
+Corrective recovery. To guarantee that the receiver can recover                 ery segment, or two instances of every segment.8 If the destination
+any lost packet, the Corrective module keeps the last 15 ACKed
+                                                                                7
+MSS blocks buffered, even if the application layer has already con-               We can say that the packets were lost with confidence since the
+sumed these blocks.6 Since a Corrective packet encodes at most 16               Corrective packet transmissions are delayed (as described earlier).
+                                                                                8
+                                                                                  We use the term copies to differentiate them from duplicate seg-
+6
+    Packets received out-of-order are already buffered by default.              ments that TCP sends during retransmission.
+
+
+
+
+                                                                          164
+                                                                                  retransmissions of previously sent packets or the next in-order seg-
+                                                                                  ment. Proactive uses reserved bits in the TCP header for copied
+                                                                                  segments which can trigger middleboxes that discard packets with
+                                                                                  non-compliant TCP flags. However, in our experience, possibly
+                                                                                  due to the widespread use of reserved bits and the position of fron-
+                                                                                  tend servers relative to middleboxes, we did not observe this effect
+                                                                                  in practice.
+                                                                                     Corrective introduces substantial changes to TCP which could
+                                                                                  lead to compatibility issues with middlebox implementations that
+                                                                                  are unaware of the Corrective functionality. Our goal is to ensure
+                                                                                  a graceful fallback to standard TCP in situations where Corrective
+                                                                                  is not usable. Even if hosts negotiate Corrective during the initial
+                                                                                  handshake, it is possible for a middlebox to strip the option from
+                                                                                  a later packet. To be robust to this, if either host receives a packet
+Figure 8: Timeline of a Proactive connection with TSO enabled that                without the option, it discards the packet and stops using Corrective
+loses a segment. While the Proactive copy recovers the loss, the sender           for the remainder of the connection, so hosts don’t confuse Correc-
+retransmits the segment due to three duplicate ACKs.                              tive packets with regular data packets. Some middleboxes trans-
+receives both data segments it will send two ACKs, since the recep-               late sequence numbers to a different range [21], and so Corrective
+tion of an out-of-order packet triggers an immediate ACK [6]. The                 uses only relative sequence numbers to convey metadata (such as
+second ACK will be a duplicate ACK (i.e., the value of the ACK                    the encoding range) between endpoints. We have also designed,
+field will be the same for both segments). Since modern Linux TCP                 but have not yet fully implemented, solutions for other middlebox
+stacks use duplicate SACKs (DSACK) to signal sequence ranges                      issues. Some devices rewrite the ACK number for a recovered se-
+which were received more than once, the second ACK will also                      quence since they have not seen this sequence before. To solve
+contain a (D)SACK block. This duplicate ACK does not falsely                      this problem, the sender would retransmit the recovered sequence,
+trigger fast recovery because it only acknowledges old data and                   even though it is not needed by the other endpoint anymore, to plug
+does not indicate a hole (i.e., missing segment).                                 this “sequence hole” in the state of the middlebox. Solutions to
+    However, many modern network interface controllers (NICs) use                 other issues include Corrective checksums to detect if a middlebox
+TCP Segmentation Offloading (TSO) [21]. This mechanism al-                        rewrites payloads for previously seen sequences, as well as intro-
+lows TCP to process segments which are larger than MSS, with                      ducing additional identifier information to the Corrective option to
+the NIC taking care of breaking them into MTU-sized frames.9                      cope with packet coalescing or splitting.
+For example, if the sender-side NIC splits a segment into K on-                      We could have avoided middlebox issues by implementing Cor-
+the-wire frames, the receiver will send back 2K ACKs . If K >                     rective above or below the transport layer. Integrating it into TCP
+dupthresh and SACKs are disabled or some segments are lost,                       made it easier to leverage TCP’s option negotiation (so connec-
+the sender will treat the duplicate ACKs as a sign of congestion and              tions can selectively use Corrective) and its RTT estimates (so that
+enter a recovery mode. This is clearly undesirable since it slows                 the Corrective packet transmission can be timed correctly). It also
+down the sender and offsets Proactive’s potential latency benefits.               eased buffer management, since Corrective can leverage TCP’s
+Figure 8 illustrates one such a spurious retransmission.                          socket buffers; this is especially important since buffer space is at a
+    To avoid spurious retransmissions we disable TSO for the flows                premium in production Web servers.
+that use Proactive and enlist the receiver to identify original/copied               Ideally, middlebox implementations would be extended to be
+segments reordered by or lost in the network.                                     aware of our modules. For Proactive, adding support for the
+    Specifically, the sender marks the copied segments by setting a               TCP flag used is sufficient. Corrective on the other hand requires
+flag in the header using one of the reserved but unused bits. Then,               new logic to distinguish between regular payloads and Corrective-
+a receiver processes incoming packets as follows. If the flag is set,             encoded payloads based on the Corrective option and flags used. In
+the packet is only processed if it was not received before (otherwise             particular, stateful middleboxes need this functionality to properly
+it is dropped). In this case an ACK is generated. If the flag is not set,         update the state kept for Corrective-enabled connections.
+the packet will be processed if it was not received before or if the
+previous packet carrying the same sequence did not have the flag set              8. EVALUATION
+either. These rules will prevent the generation of duplicate ACKs                    Next we evaluate the performance gains achieved by Reactive,
+due to copied segments while allowing duplicate ACKs that are due                 Corrective, and Proactive in our experiments. We begin with re-
+to retransmitted segments. In addition to copying data segments,                  sults from a combined experiment running Proactive for backend
+Proactive can be configured to copy SYN and pure ACK segments                     connections and Reactive for client connections. We then describe
+for an added level of resiliency.                                                 detailed experiments for each of the mechanisms in order of in-
+    We implemented Proactive in Linux kernels 2.6 and 3.3 with the                creasing aggressiveness. First, we describe our experimental setup.
+new module comprising 358 lines of code, or ∼1.6% of the Linux
+TCP codebase.                                                                     8.1 Experimental setup
+                                                                                     We performed all of our Web server experiments with Reactive
+7.    THE ROLE OF MIDDLEBOXES                                                     and Proactive in a production data center that serves live user traffic
+                                                                                  for a diverse set of Web applications. The Web servers run Linux
+  We aim to make our modules usable for most connections in to-
+                                                                                  2.6 using default settings, except that ECN is disabled. The servers
+day’s Internet, despite on-path middleboxes [21]. Reactive is fully
+                                                                                  terminate user TCP connections and are load balanced by steering
+compatible with middleboxes since all Reactive packets are either
+                                                                                  new connections to randomly selected Web servers based on the
+9                                                                                 server and client IP addresses and ports.
+  For now assume that each of these on-the-wire packets generates
+an ACK and that the network does not lose or reorder any messages.                   Calibration measurements over 24-hour periods show that
+
+
+
+
+                                                                            165
+SNMP and HTTP latency statistics agree within 0.5% between in-                                                       Quantile     Linux     Proactive + Reactive
+dividual servers. This property permits us to run N-way exper-                                                         25          362         -5        -1%
+iments concurrently by changing TCP configurations on groups                                                           50          487        -11        -2%
+of servers. A typical A/B experiment runs on four or six servers                                                       90          940       -173       -18%
+with half of them running the experimental algorithm while the                                                         99         5608      -2058       -37%
+rest serve as the baseline. Note that multiple simultaneous con-                                                      Mean         700        -99       -14%
+nections opened by a single client are likely to be served by Web                                                   Sample size   186K             243K
+servers with different A/B configurations. These experiments were               Table 2: RT comparison (in ms) for Linux baseline and Proactive com-
+performed over several months.                                                  bined with Reactive. The two rightmost columns show the relative la-
+   The primary latency metric that we measure is response time                  tency w.r.t the baseline. This experiment was enabled only for short
+(RT) which is the interval between the Web server receiving a                   Web transfers, due to its increased overhead.
+client’s request to the server receiving an ACK for the last packet
+of the response. We are also interested in retransmission statistics
+
+
+
+
+                                                                                     Latency improvement (%)
+                                                                                                               10
+and the overhead from each scheme. Linux is a fair baseline com-                                                      Verizon
+parison because it implements the latest loss recovery techniques                                               8     Movistar
+in TCP literature and IETF RFCs.10                                                                              6
+                                                                                                                4
+8.2 End-to-end evaluation
+                                                                                                                2
+   Since our overarching goal is to reduce latency for Web transfers
+in real networks, we first present our findings in experiments using                                            0
+                                                                                                                            Search        Images      Video
+both Reactive and Proactive in an end-to-end setting.
+   The end-to-end experiment involves multi-stage TCP flows as                  Figure 9: Average latency improvement (in %) of HTTP responses with
+illustrated in Figure 5. The backend server resides in the same                 Reactive vs. baseline Linux for two mobile carriers. Carriers and Web
+                                                                                applications are chosen because of their large sample size.
+data center described in Section 2, but user requests are directed
+to nearby frontend servers that then forward them to the backend
+server. The connections between the backend and frontend servers                rate on the performance of each of the schemes in the following
+use Proactive, while the connections between the end users and the              subsections.
+frontend nodes use Reactive.11 The baseline servers used standard
+TCP for both backend and client connections.
+                                                                                8.3 Reactive
+   We measure RT, which includes the communication between the                     Using our production experimental setup, we measured Reac-
+frontend and backend servers. Table 2 shows that, over a two-day                tive’s performance relative to the baseline in Web server experi-
+period, the experiment yielded a 14% reduction in average latency               ments spanning over half a year. The results reported below repre-
+and a substantial 37% improvement in the 99th percentile, We no-                sent a week-long snapshot. Both the experiment and baseline used
+ticed that the baseline retransmission rate over the backend connec-            the same kernels, which had an option to selectively enable Re-
+tions was 5.5% on Day 1 of the experiment and 0.25% on Day 2.                   active. Our experiments included the two flavors of Reactive dis-
+The redundancy added by Proactive effectively reduced the retrans-              cussed above, with and without loss detection support. The results
+mission rate to 0.02% for both days. Correspondingly, the mean                  reported here include the combined algorithm with loss detection.
+response time reduction on Day 1 was 21% (48% for the 99th per-                 All other algorithms such as early retransmit and FACK based re-
+centile) and 4% on Day 2 (9% for the 99th percentile). Results from             covery are present in both the experiment and baseline.
+another 15-day experiment between a different frontend-backend                     Table 3 shows the percentiles and average latency improvement
+server pair demonstrated a 23.1% decrease in mean response time                 of key Web applications, including responses without losses. The
+(46.7% for the 99th percentile). The sample sizes for the second ex-            varied improvements are due to different response-size distribu-
+periment were ∼2.6 million queries while the retransmission rates               tions and traffic patterns. For example, Reactive helps the most
+for the baseline and Proactive were 0.99% and 0.09%, respectively.              for Images, as these are served by multiple concurrent TCP connec-
+   Taken in perspective, such a latency reduction is significant: con-          tions which increase the chances of tail segment losses.12 There are
+sider that an increase in TCP’s initial congestion window to ten                two takeaways: the average response time improved up to 6% and
+segments—a change of much larger scope—improved the average                     the 99th percentile improved by 10%. Also, nearly all of the im-
+latency by 10% [16]. We did not measure the impact of 23% re-                   provement for Reactive is in the latency tail (post-90th percentile).
+sponse latency reduction on end-user experience. Emulations with                   Figure 9 shows the data for mobile clients, with an average im-
+Corrective in section 8.4.2, show the browser’s render start time               provement of 7.2% for Web search and 7.6% for images transferred
+metric. Ultimately, user latency depends not just on TCP but also               over Verizon.
+on how browsers use the data – including the order that clients                    The reason for Reactive’s latency improvement becomes ap-
+issue requests for style sheets, scripts and images, image scaling              parent when looking at the difference in retransmission statistics
+and compression level, browser caching, DNS lookups and so on.                  shown in Table 4—Reactive reduced the number of timeouts by
+TCP’s job is to deliver the bits as fast as possible to the browser.            14%. The largest reduction in timeouts is when the sender is in the
+   To understand where the improvements come from, we elabo-                    Open state in which it receives only in-sequence ACKs and no du-
+                                                                                plicate ACKs, likely because of tail losses. Correspondingly, RTO-
+                                                                                triggered retransmissions occurring in the slow start phase reduced
+10
+   This includes SACK, F-RTO, RFC 3517, limited-transmit, dy-                   by 46% relative to baseline. Reactive probes converted timeouts to
+ namic duplicate ACK threshold, reordering detection, early retrans-            fast recoveries, resulting in a 49% increase in fast recovery events.
+ mit algorithm, proportional rate reduction, FACK based threshold
+ recovery, and ECN.                                                             12
+                                                                                 It is common for browsers to use four to six connections per do-
+11
+   For practical reasons, we did not include Corrective in this experi-         main, and for Web sites to use multiple subdomains for certain Web
+ ment as it requires changes to client devices that we did not control.         applications.
+
+
+
+
+                                                                          166
+                                            Google Web Search                   Images                 Google Maps
+                             Quantile       Linux    Reactive        Linux           Reactive     Linux       Reactive
+                               25            344     -2    -1%          74           0              59       0
+                               50            503     -5    -1%         193          -2     -1%      155      0
+                               90            1467   -43 -3%            878         -65     -7%      487     -18    -3%
+                               99           14725 -760 -5%            5008        -508 -10%        2882    -290 -10%
+                              Mean           1145   -32 -3%            471         -29     -6%      305     -14    -4%
+                            Sample size     5.7M       5.7M          14.8M             14.8M      1.64M        1.64M
+     Table 3: Response time comparison (in ms) of baseline Linux vs. Reactive. The Reactive columns shows relative latency w.r.t. the baseline.
+
+
+     Retransmission type             Linux          Reactive                    lost. We chose these parameters to approximate the loss patterns
+     Total # of Retransmission      107.5M      -7.3M      -7%                  observed in the data collection described earlier (see Section 2).
+     Fast Recovery events            5.5M       +2.7M +49%                      We used netperf to evaluate the impact of Corrective on various
+     Fast Retransmissions            24.7M      +8.2M +33%                      types of connections. We ran each experiment 10,000 times with
+     Timeout Retrans.                69.3M      -9.4M -14%                      Corrective disabled (baseline) and 10,000 times with it enabled.
+     Timeout On Open                 32.4M      -8.3M -26%                      All percentiles shown in tables for this evaluation have margins of
+     Slow Start Retrans.             13.5M      -6.2M -46%                      error < 2% with 95% confidence.
+     cwnd undo events                6.1M       -3.7M -61%                      Corrective substantially reduces the latency for short bursts in
+Table 4: Retransmission statistics in Linux and the corresponding delta         lossy environments.        In Table 5a we show results for queries
+in the Reactive experiment. Reactive results in 14% fewer timeouts and          using 40 byte request and 5000 byte response messages, similar
+converts them to fast recovery.                                                 to search engine queries. These queries are isolated which means
+                                                                                that the hosts initiate a TCP connection, then the client sends a
+Also notable is a significant decrease in the number of spurious                request, and the server responds, after which the connection closes.
+timeouts, which explains why the experiment had 61% fewer cwnd                  Table 5b gives results for pre-established TCP connections; here we
+undo events. The Linux TCP sender [38] uses either DSACK or                     measure latency from when the client sends the request. Both tables
+timestamps to determine if retransmissions are spurious and em-                 show the relative latency improvement when using Corrective for
+ploys techniques for undoing cwnd reductions. We also note that                 correlated losses and for a fixed loss rate of 2%.
+the total number of retransmissions decreased 7% with Reactive                     When we include handshakes, Corrective reduces average la-
+because of the decrease in spurious retransmissions.                            tency by 4–10%, depending on the loss scenario, and reduces 90th
+   We also quantified the overhead of sending probe packets. The                percentile latency by 18–28%. Because hosts negotiate Corrective
+probes accounted for 0.48% of all outgoing segments. This is a                  as part of the TCP handshake, SYN losses are not corrected which
+reasonable overhead even when contrasted with the overall retrans-              can lead to slow queries if the SYN is lost. If we pre-establish con-
+mission rate of 3.2%. 10% of the probes are new segments and the                nections, as would happen when a server sends multiple responses
+rest are retransmissions, which is unsurprising given that short Web            over a single connection, Corrective packets cover the entire flow,
+responses often do not have new data to send [16]. We also found                and in general Corrective provides high latency reductions in the
+that, in about 33% of the cases, the probes themselves plugged the              99th percentile as well.
+only hole, and the loss detection algorithm reduced the congestion                 Existing work demonstrates that transmitting all SYN packets
+window. 37% of the probes were not necessary and resulted in a                  twice can reduce latency in cases of SYN loss [44].13 For our
+duplicate acknowledgment.                                                       correlated loss setting, on queries that included handshakes, we
+   A natural question that arises is a comparison of Reactive with a            found that adding redundant SYN transmissions to standard TCP
+shorter RTO such as 2 × RTT. We did not shorten the RTO on live                 reduces the 99th percentile latency by 8%. If we use redundant
+user tests because it induces too many spurious retransmissions that            SYN transmission with Corrective, the combined reduction reaches
+impact user experience. Tuning the RTO algorithm is extensively                 17%, since the two mechanisms are complementary.
+studied in literature and is complementary to Reactive. Our own                 Corrective provides less benefit over longer connections. Next,
+measurements show very little room exists in fine-tuning the RTO                using established connections, we evaluate Corrective’s perfor-
+estimation algorithm. The limitations are: 1) packet delay is be-               mance when transferring larger responses. While still reducing
+coming hard to model as the Internet is moving towards wireless                 90th percentile latency by 7% to 10% (Table 5c), Corrective pro-
+infrastructure, and 2) short flows often do not have enough samples             vides less benefit in the tail on these large responses than it did
+for models to work well.                                                        for small responses. The benefits diminish as the minimum num-
+                                                                                ber of RTTs necessary to complete the transaction increases (due
+8.4 Corrective                                                                  to the message size). As a result, the recovery of losses in the tail
+  In contrast to Reactive and Proactive, we have not yet deployed               no longer dominates the overall transmission time. Corrective is
+Corrective in our production servers since it requires both server              better suited for small transfers common to today’s Web [16].
+and client support. We evaluate Corrective in a lab environment.
+                                                                                 8.4.2 Web page replay
+8.4.1 Isolated flows
+                                                                                Experimental setup. In addition to the synthetic workloads, we
+Experimental setup. We directly connected two hosts that we                     used the Web-page-replay tool [1] and dummynet [13] to replay
+configured to use the Corrective module. We used the netem                      resource transfers for actual Web page downloads through con-
+module to emulate a 200 ms RTT between them and emulated both                   trolled, emulated network conditions. We ran separate tests for
+fixed loss rates and correlated loss. In correlated loss scenarios,
+each packet initially had a drop probability of 0.01 and we raised              13
+                                                                                 These redundant transmissions are similar to Proactive applied
+the loss probability to 0.5 if the previous packet in the burst was             only to the SYN packet.
+
+
+
+
+                                                                          167
+           Quantile     Random       Correlated           Quantile    Random            Correlated                     Quantile   Random        Correlated
+             50           0%            0%                  50          0%                 0%                            50        -13%            0%
+             90          -28%          -24%                 90         -37%                0%                            90        -10%            0%
+             99           0%           -15%                 99         -52%               -29%                           99         -5%           -9%
+            Mean          -8%           -4%                Mean        -13%                -7%                          Mean       -10%           -1%
+         (a) Short transmission with connection es-    (b) Short transmission without connection                   (c) Long transmission without connection
+         tablishment (Initial handshake, 40 byte re-   establishment (40 byte request, 5000 byte                   establishment (40 byte request, 50000 byte
+         quest, 5000 byte response)                    response)                                                   response)
+             Table 5: Latency reduction with Corrective for random and correlated loss patterns under varying connection properties.
+
+                 Quantile        Linux        Proactive                                               20
+
+
+
+
+                                                                                   RT Reduction (%)
+                   25             372        -9     -2%
+                   50             468       -19     -4%                                               15
+                   90             702       -76 -11%                                                  10
+                   99            1611      -737 -46%
+                  Mean            520       -65 -13%                                                   5
+                Sample size      260K           262K                                                   0
+                                                                                                           0.6   0.7      0.8     0.9       1        1.1        1.2
+Table 6: RT comparison (in ms) for Linux baseline and Proactive. The
+                                                                                                                   Baseline Retransmission rate (%)
+Proactive columns shows the relative latency vs. the baseline. Proactive
+was enabled only for short Web transfers, due to its increased overhead.         Figure 11: Reduction in response time achieved by Proactive as a func-
+                                                                                 tion of baseline retransmission rate.
+Web pages tailored for desktop and mobile clients. The tests for
+desktop clients emulated a cable connection with 5Mbit/s down-                   time to losses and consequently the benefit that Proactive brings by
+link and 1Mbit/s uplink bandwidth and an RTT of 28ms. The tests                  masking these losses. The performance difference between the two
+for mobile clients emulated a 3G mobile connection with 2Mbit/s                  days of the experiment in Section 8.2 hinted at this sensitivity. Here
+downlink and 1Mbit/s uplink bandwidth and an RTT of 150ms.14                     we report results across one week, allowing a more systematic eval-
+In all tests, we simulated correlated losses as described earlier.               uation of the relationship between baseline retransmission rate and
+   We tested a variety of popular Web sites, and Corrective sub-                 response time reduction. Figure 11 plots the reduction in response
+stantially reduced the latency distribution in all cases. For brevity,           time as a function of the baseline retransmission rate. Even though
+we limit our discussion to two representative desktop Web sites,                 the baseline retransmission rate increases only modestly across the
+a simple page with few resources (Craigslist, 5 resources across 5               graph, Proactive’s reduction of the average response time grows
+connections, 147KB total) and a content-rich page requiring many                 from 6% to 20%.
+resources from a variety of providers (New York Times, 167 re-
+sources across 47 connections, 1387KB total).
+   Figure 10 shows the cumulative latency distributions for these                9. DISCUSSION
+websites requested in a desktop environment. The graphs confirm                  The 1-RTT Recovery Ideal. Even if the mechanisms described in
+that Corrective can improve latency significantly in the last quar-              this paper do not achieve the ideal, they make significant progress
+tile. For example, the New York Times website takes 15% less                     towards the 1-RTT recovery ideal articulated in Section 1. We did
+time until the first objects are rendered on the screen in the 90th              not set out to conquer that ideal; over the years, many loss recovery
+percentile. Corrective also significantly improves performance in a              mechanisms have been developed for TCP, and yet, as our mea-
+lossy mobile environment as well. For example, fetching the mo-                  surements show, there was still significant room for improvement.
+bile version of the New York Times website takes 2793ms instead                  An open question is: is it possible to introduce enough redundancy
+of 3644ms (-23%) in the median, and 3819ms instead of 4813ms                     in TCP (or a clean-slate design) to achieve 1-RTT recovery without
+(-21%) in the 90th percentile.                                                   adding instability, in order to effectively scale the recovery mecha-
+                                                                                 nisms with growing bandwidths?
+8.5 Proactive                                                                    When should Gentle Aggression be used? A transport’s job is to
+   While Section 8.2 presented results when Reactive in the client               provide a fast pipe to the applications without exposing complexity.
+connection is used in conjunction with Proactive in the backend                  In that vein, the level of aggression that makes use of fine grained
+connection, in this section we report results using only Proactive               information like RTT or loss is best decided by TCP – examples are
+in the backend connections. We conducted the experiments in pro-                 Reactive and the fraction of extra Corrective packets. At a higher
+duction datacenters serving live user traffic, as described in Sec-              level, the application decides whether to enable Proactive or Cor-
+tion 8.1. Table 6 presents the reduction in response time that Proac-            rective, based on its knowledge of the traffic mix in the network.
+tive achieves for short Web transfers by masking many of the TCP                 Multi-stage connections. Our designs leverage multi-stage Web
+losses on the connection between the CDN node and the backend                    access to provide different levels of redundancy on client and back-
+server. Specifically, while the average retransmission rate for the              end connections. Some of our designs, like Proactive (but not Cor-
+baseline was 0.91%, the retransmission rate for Proactive was only               rective or Reactive), may become obsolete if Web accesses were
+0.13%. Even though the difference in retransmission rates may not                engineered differently in the future. We see this as an unlikely
+seem significant, especially since the baseline rate is already small,           event: we believe the relationship between user perceived latency
+Proactive reduces tail latency (99-th percentile) by 46%.                        and revenue is fundamental and becoming increasingly important
+   What is not obvious from Table 6 is the sensitivity of response               with the use of mobile devices, and so the large, popular Web ser-
+14                                                                               vice providers will always have incentive to build out backbones in
+ The connection parameters are similar to the ones used by
+http://www.webpagetest.org.                                                      order to engineer low latency.
+
+
+
+
+                                                                           168
+        1                                                          1                                                       1
+
+      0.95                                                       0.95                                                    0.95
+
+       0.9                                                        0.9                                                     0.9
+
+
+CDF   0.85                                                 CDF   0.85                                              CDF   0.85
+
+       0.8                                                        0.8                                                     0.8
+
+      0.75                                                       0.75                                                    0.75
+                                           Linux                                                  Linux                                                       Linux
+                                    w/ Corrective                                          w/ Corrective                                               w/ Corrective
+       0.7                                                        0.7                                                     0.7
+          322 500          1000            1500     2000            2559   4000     6000          8000     10000             737 1000      1500       2000       2500   3000
+                            Latency (ms)                                          Latency (ms)                                          Time to render latency (ms)
+
+             (a) Completion time for Craigslist                  (b) Completion time for New York Times                  (c) Render start time for New York Times
+  Figure 10: CDFs (y ≥ 0.7) for Web site downloads on a desktop client with a cable connection and a correlated loss pattern. The first label on each
+  x-axis describes the ideal latency observed in a no-loss scenario.
+
+  Loss patterns. We based the designs of our TCP enhancements                              improvements fall into several broad categories: better strategies
+  on loss patterns observed in today’s Internet. How likely is it that                     for managing the window during recovery [7, 20, 29], detecting and
+  these loss patterns will persist in the future? First, we note that at                   compensating for spurious retransmissions triggered by reorder-
+  least one early study pointed out that a significant number (56%)                        ing [10, 27], disambiguating loss and reordering at the end of a
+  of recoveries incurred RTOs [7], so at least one of our findings                         stream [39], and improving the retransmit timer estimation.
+  appears to have existed over a decade and a half ago. Second, net-                          TCP’s slow RTO recovery is known to be a bottleneck. For ex-
+  works that use network-based congestion management, flow isola-                          ample, Griwodz and Halvorsen showed that repeated long RTOs are
+  tion, Explicit Congestion Notification, and/or QoS can avoid most                        the main cause of game unresponsiveness [17]. Petlund et al. [31]
+  or all loss for latency critical traffic. Such networks exist but are                    propose to use a linear RTO, which has been incorporated in the
+  rare in the public Internet. In such environments, tail losses may be                    Linux kernel as a non-default socket option for “thin” streams. This
+  less common, making the mechanisms in this paper less useful. In                         approach still relies on receiving duplicate ACKs and does not ad-
+  these settings, Reactive is not detrimental since it responds only on                    dress RTOs resulting from tail losses. Mondal and Kuzmanovic
+  an impending timeout, and Corrective can also be adapted to have                         further argue that exponential RTO backoff should be removed be-
+  this property. So long as there is loss, these techniques help trim the                  cause it is not necessary for the stability of Internet [30]. In con-
+  tail of the latency distribution, and Proactive could still be used in                   trast, Reactive does not change the RTO timer calculation or expo-
+  targeted environments. Moreover, while such AQM deployments                              nential backoff and instead leaves the RTO conservative for stabil-
+  have been proposed over the decades, history suggests that we are                        ity but sends a few probes before concluding the network is badly
+  still many years away from a loss-free Internet.                                         congested. F-RTO reduces the number of spurious timeout retrans-
+  Coexistence with legacy TCP. In our large scale experiments with                         missions [37]. It is enabled by default in Linux, and we used it
+  Reactive and Proactive, clients were served with a mix of experi-                        in all our experiments. F-RTO has close to zero latency impact in
+  ment and baseline traffic. We monitored the baseline with and with-                      our end-user benchmarks, because it is rarely triggered. It relies on
+  out the experiment and observed no measurable difference between                         availability of new data to send on timeout, but typically tail losses
+  the two. This is not surprising: even though Proactive doubles the                       happen at the end of an HTTP or RPC-type response. Reactive does
+  traffic, it does so for a small fraction of traffic without creating in-                 not require new data and hence does not have this limitation. Early
+  stabilities. Likewise, the fraction of traffic increased by Reactive is                  Retransmit [4] reduces timeouts when a connection has received a
+  smaller than 0.5% – comparable to connection management con-                             certain number of duplicate ACKs. F-RTO and Early Retransmit
+  trol traffic. Both Reactive and Corrective, which we recommend                           are both complementary to Reactive.
+  using over the public Internet, are well-behaved in that they ap-                           In line with our approach, Vulimiri et al. [44] make a case for
+  propriately reduce the congestion window upon a loss event even                          the use of redundancy in the context of the wide-area Internet as
+  if the lost packet is recovered. Corrective increases traffic by an                      an effective way to convert a small amount of extra capacity into
+  additional 10%, similar to adding a new flow(s) on the link; since                       reduced latency. RPT introduces redundancy-based loss protection
+  emulation is unlikely to give an accurate assessment of the impact                       with low traffic overhead in content-aware networks [19]. Studies
+  of this overhead on legacy TCP, we plan to evaluate this in future                       targeting low-latency datacenters aim to reduce the long tail of flow
+  work using a large-scale deployment of Corrective.                                       completion times by reducing packet drops [46, 3]. However their
+                                                                                           design assumptions preclude their deployment in the Internet.
+                                                                                              Applying FEC to transport (at nearly every layer) is an old idea.
+  10. RELATED WORK                                                                         Sundararajan et al. [41] suggested placing network coding in TCP,
+     The study of TCP loss recovery in real networks is not new [7,                        and Kim et al. [23] extended this work by implementing a vari-
+  25, 36, 40]. Measurements from 1995 showed that 85% of time-                             ant over UDP while mimicking TCP capabilities to applications
+  outs were due to insufficient duplicate ACKs to trigger Fast Re-                         (mainly for high-loss wireless environments). Among others, Bal-
+  transmit [25], and 75% of retransmissions happened during time-                          dantoni et al. [9] and Tickoo et al. [43] explored extending TCP to
+  out recovery. A study of the 1996 Olympic Web servers estimated                          incorporate FEC. None of these, to our knowledge address the is-
+  that SACK might only eliminate 4% of timeouts [7]. The authors                           sues faced when building a real kernel implementation with today’s
+  invented limited transmit, which was standardized [5] and widely                         TCP stack, nor do they address middleboxes tampering with pack-
+  deployed. An analysis of the Coral CDN service identified loss                           ets. Finally, Maelstrom is an FEC variant for long-range commu-
+  recovery as one of the major performance bottlenecks [40].                               nication between data centers leveraging the benefits of combining
+     Similarly, improving loss recovery is a perennial goal, and such                      and encoding data from multiple sources into a single stream [8].
+
+
+
+
+                                                                                    169
+11. CONCLUSION                                                                  [19] D. Han, A. Anand, A. Akella, and S. Seshan. RPT: Re-architecting
+   Ideally packet loss recovery would take no more than one RTT.                     Loss Protection for Content-Aware Networks. In Proc. of NSDI,
+                                                                                     2012.
+We are far from this ideal with today’s TCP loss recovery. Reac-
+                                                                                [20] J. Hoe. Improving the start-up behavior of a congestion control
+tive, Corrective and Proactive are simple, practical, easily deploy-                 scheme for TCP. ACM Comput. Commun. Rev., August 1996.
+able, and immediately useful mechanisms that progressively move                 [21] M. Honda, Y. Nishida, C. Raiciu, A. Greenhalgh, M. Handley, and
+us closer to this ideal by judiciously adding redundancy. In some                    H. Tokuda. Is it still possible to extend TCP? In Proc. of IMC, 2011.
+cases, they can reduce 99th percentile latency by 35%. Reactive is              [22] A. Hughes, J. Touch, and J. Heidemann. Issues in TCP Slow-Start
+enabled by default in mainline Linux. Our plan is to also integrate                  Restart after Idle, December 2001. draft-hughes-restart-00.
+the remaining mechanisms in mainline operating systems such as                  [23] M. Kim, J. Cloud, A. ParandehGheibi, L. Urbina, K. Fouli, D. Leith,
+Linux, with the aim of making the Web faster.                                        and M. Medard. Network Coded TCP (CTCP). arXiv:1212.2291.
+                                                                                [24] R. Krishnan, H. V. Madhyastha, S. Jain, S. Srinivasan,
+Acknowledgments We thank our shepherd, Sachin Katti, and the                         A. Krishnamurthy, T. Anderson, and J. Gao. Moving Beyond
+reviewers for their helpful comments, Matt Mathis for his insight-                   End-to-End Path Information to Optimize CDN Performance. In
+ful discussions on TCP’s loss recovery as well as Brad Dux, Mario                    Proc. of IMC, 2009.
+Fanelli, Pavlos Papageorge, and Tina Wong for their help in de-                 [25] D. Lin and H. Kung. TCP fast recovery strategies: Analysis and
+ploying Proactive. Tobias Flach and Ethan Katz-Bassett performed                     improvements. In Proc. of INFOCOM, 1998.
+some of this work while employed temporarily at Google. This                    [26] G. Linden. Make Data Useful.
+work was funded in part by the National Science Foundation (NSF)                     http://sites.google.com/site/glinden/Home/
+                                                                                     StanfordDataMining.2006-11-28.ppt, 2006.
+under grant number 905596. Any opinions, findings and conclu-
+                                                                                [27] R. Ludwig and R. H. Katz. The Eifel Algorithm: Making TCP
+sions or recommendations expressed in this material are those of                     Robust Against Spurious Retransmissions. (ACM) Comp. Commun.
+the author(s) and do not necessarily reflect the views of the NSF.                   Rev., 30(1), January 2000.
+                                                                                [28] M. Mathis. Relentless Congestion Control, March 2009.
+                                                                                     draft-mathis-iccrg-relentless-tcp-00.txt.
+12. REFERENCES                                                                  [29] M. Mathis and J. Mahdavi. Forward acknowledgment: refining TCP
+ [1] Web Page Replay.                                                                congestion control. ACM Comput. Commun. Rev., 26(4), August
+     http://code.google.com/p/web-page-replay/.                                      1996.
+ [2] Akamai. The State of the Internet (3rd Quarter 2012), 2012.                [30] A. Mondal and A. Kuzmanovic. Removing exponential backoff from
+     http://www.akamai.com/stateoftheinternet/.                                      TCP. ACM Comput. Commun. Rev., 38(5), September 2008.
+ [3] M. Alizadeh, A. Greenberg, D. A. Maltz, J. Padhye, P. Patel,               [31] A. Petlund, K. Evensen, C. Griwodz, and P. Halvorsen. TCP
+     B. Prabhakar, S. Sengupta, and M. Sridharan. Data center TCP                    enhancements for interactive thin-stream applications. In Proc. of
+     (DCTCP). In Proc. of SIGCOMM, 2010.                                             NOSSDAV, 2008.
+ [4] M. Allman, K. Avrachenkov, U. Ayesta, J. Blanton, and P. Hurtig.           [32] S. Radhakrishnan, Y. Cheng, J. Chu, A. Jain, and B. Raghavan. TCP
+     Early retransmit for TCP and SCTP, May 2010. RFC 5827.                          Fast Open. In Proc. of CoNEXT, 2011.
+ [5] M. Allman, H. Balakrishnan, and S. Floyd. Enhancing TCP’s Loss             [33] B. Raghavan and A. Snoeren. Decongestion Control. In Proc. of
+     Recovery Using Limited Transmit, January 2001. RFC 3042.                        HotNets, 2006.
+ [6] M. Allman, V. Paxson, and E. Blanton. TCP congestion control,              [34] K. Ramakrishnan, S. Floyd, and D. Black. The Addition of Explicit
+     September 2009. RFC 5681.                                                       Congestion Notification (ECN) to IP, September 2001. RFC 3042.
+ [7] H. Balakrishnan, V. N. Padmanabhan, S. Seshan, M. Stemm, and               [35] I. Reed and G. Solomon. Polynomial Codes over Certain Finite
+     R. H. Katz. TCP Behavior of a Busy Internet Server: Analysis and                Fields. Journ. of the Soc. for Industr. and Appl. Math., 8(2), jun 1960.
+     Improvements. In Proc. of INFOCOM, 1998.                                   [36] S. Rewaskar, J. Kaur, and F. D. Smith. A performance study of loss
+ [8] M. Balakrishnan, T. Marian, K. P. Birman, H. Weatherspoon, and                  detection/recovery in real-world TCP implementations. Proc. of
+     L. Ganesh. Maelstrom: transparent error correction for                          ICNP, 2007.
+     communication between data centers. IEEE/ACM Trans. Netw.,                 [37] P. Sarolahti, M. Kojo, K. Yamamoto, and M. Hata. Forward
+     19(3), June 2011.                                                               RTO-Recovery (F-RTO): An Algorithm for Detecting Spurious
+ [9] L. Baldantoni, H. Lundqvist, and G. Karlsson. Adaptive end-to-end               Retransmission Timeouts with TCP, September 2009. RFC 5682.
+     FEC for improving TCP performance over wireless links. In Proc. of         [38] P. Sarolahti and A. Kuznetsov. Congestion Control in Linux TCP. In
+     Conf. on Commun., June 2004.                                                    Proc. of USENIX, 2002.
+[10] E. Blanton and M. Allman. Using TCP DSACKs and SCTP duplicate              [39] R. Scheffenegger. Improving SACK-based loss recovery for TCP,
+     TSNs to detect spurious retransmissions, February 2004. RFC 3708.               November 2010. draft-scheffenegger-tcpm-sack-loss-recovery-00.txt.
+[11] E. Blanton, M. Allman, L. Wang, I. Jarvinen, M. Kojo, and                  [40] P. Sun, M. Yu, M. J. Freedman, and J. Rexford. Identifying
+     Y. Nishida. A Conservative Loss Recovery Algorithm Based on                     Performance Bottlenecks in CDNs through TCP-Level Monitoring.
+     Selective Acknowledgment (SACK) for TCP, 2012. RFC 6675.                        In SIGCOMM Workshop on Meas. Up the Stack, August 2011.
+[12] L. Brakmo, S. O’Malley, and L. Peterson. TCP Vegas: End to End             [41] J. Sundararajan, D. Shah, M. Medard, S. Jakubczak,
+     Congestion Avoidance on a Global Internet. ACM Comput. Commun.                  M. Mitzenmacher, and J. Barros. Network Coding Meets TCP:
+     Rev., August 1996.                                                              Theory and Implementation. Proc. of the IEEE, 99(3), March 2011.
+[13] M. Carbone and L. Rizzo. Dummynet revisited. ACM Comput.                   [42] S. Sundaresan, W. de Donato, N. Feamster, R. Teixeira, S. Crawford,
+     Commun. Rev., 40(2), 2010.                                                      and A. Pescapè. Broadband Internet Performance: A View from the
+[14] N. Dukkipati. tcp: Tail Loss Probe (TLP).                                       Gateway. ACM Comput. Commun. Rev., 41(4), 2011.
+     http://lwn.net/Articles/542642/.                                           [43] O. Tickoo, V. Subramanian, S. Kalyanaraman, and K. Ramakrishnan.
+[15] N. Dukkipati, N. Cardwell, Y. Cheng, and M. Mathis. Tail Loss                   LT-TCP: End-to-End Framework to improve TCP Performance over
+     Probe (TLP): An Algorithm for Fast Recovery of Tail Losses,                     Networks with Lossy Channels. In Proc. of IWQoS, 2005.
+     Feburary 2013. draft-dukkipati-tcpm-tcp-loss-probe-01.                     [44] A. Vulimiri, O. Michel, P. B. Godfrey, and S. Shenker. More is less:
+[16] N. Dukkipati, T. Refice, Y. Cheng, J. Chu, T. Herbert, A. Agarwal,              reducing latency via redundancy. In Proc. of HotNets, 2012.
+     A. Jain, and N. Sutin. An Argument for Increasing TCP’s Initial            [45] M. Walfish, M. Vutukuru, H. Balakrishnan, D. Karger, and
+     Congestion Window. ACM Comput. Commun. Rev., 40, 2010.                          S. Shenker. DDoS defense by offense. In Proc. of SIGCOMM, 2006.
+[17] C. Griwodz and P. Halvorsen. The fun of using TCP for an                   [46] D. Zats, T. Das, P. Mohan, D. Borthakur, and R. Katz. DeTail:
+     MMORPG. In Proc. of NOSSDAV, 2006.                                              reducing the flow completion time tail in datacenter networks. In
+[18] S. Ha, I. Rhee, and L. Xu. CUBIC: a new TCP-friendly high-speed                 Proc. of SIGCOMM, 2012.
+     TCP variant. SIGOPS Oper. Syst. Rev., 42(5), July 2008.
+
+
+
+
+                                                                          170
+

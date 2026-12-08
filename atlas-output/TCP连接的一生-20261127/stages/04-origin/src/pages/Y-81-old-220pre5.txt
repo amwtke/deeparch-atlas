@@ -1,0 +1,49 @@
+https://git.kernel.org/pub/scm/linux/kernel/git/tglx/history.git/commit/?id=9fe12ccd7ecf2213d1440e8f6f2007ac061f5900
+
+抓取日期：2026-12-07
+----
+commit 9fe12ccd7ecf2213d1440e8f6f2007ac061f5900
+Author:     linus1 <torvalds@linuxfoundation.org>
+AuthorDate: Sat Jan 2 12:00:00 1999 -0600
+Commit:     Linus Torvalds <torvalds@linuxfoundation.org>
+CommitDate: Fri Nov 23 15:17:58 2007 -0500
+
+    Linux 2.2.0pre5
+    
+    Oh, well.. Based on what the arca-[678] patches did, there's now a pre-5
+    out there. Not very similar, but it should incorporate the basic idea:
+    namely much more aggressively asynchronous swap-outs from a process
+    context.
+    Comment away,
+                    Linus
+
+ CREDITS                                       |    4 +-
+ Documentation/Configure.help                  |   96 +-
+ Documentation/ide.txt                         |   51 +-
+ Documentation/kernel-docs.txt                 |    2 +-
+ Documentation/networking/ip-sysctl.txt        |    2 +-
+ Documentation/oops-tracing.txt                |    6 +-
+ Documentation/sound/AWE32                     |   61 +-
+ Documentation/sound/OPL3-SA2                  |   58 +-
+ MAINTAINERS                                   |    6 +-
+ Makefile                                      |    2 +-
+ arch/i386/config.in                           |    4 +-
+ arch/i386/kernel/ptrace.c                     |   29 +
+ arch/i386/kernel/smp.c                        |    4 +-
+ arch/m68k/Makefile                            |    2 +-
+ arch/m68k/config.in                           |    4 +-
+ arch/m68k/kernel/m68k_defs.h                  |    6 +-
+ arch/m68k/kernel/m68k_ksyms.c                 |    2 +
+ arch/m68k/kernel/process.c                    |    1 +
+ arch/m68k/kernel/ptrace.c                     |    4 +
+ arch/m68k/mac/config.c                        |    6 +-
+ arch/m68k/mac/debug.c                         |    4 +
+ arch/m68k/mac/macboing.c                      |  357 +++-
+ arch/m68k/mac/macints.c                       |  173 +-
+ arch/m68k/vmlinux.lds                         |    3 +
+ arch/mips/kernel/traps.c                      |  119 +-
+ arch/ppc/common_defconfig                     |   91 +-
+ arch/ppc/defconfig                            |    7 +-
+ arch/ppc/kernel/process.c                     |   13 +
+ arch/ppc/kernel/traps.c                       |    3 +
+ arch/ppc/mm/fault.c                           |    2 +

@@ -1,0 +1,22 @@
+https://git.kernel.org/pub/scm/linux/kernel/git/tglx/history.git/commit/?id=cf228cdc908ed78c54475aa3f91b775d1f1f7da1
+
+抓取日期：2026-12-07
+----
+commit cf228cdc908ed78c54475aa3f91b775d1f1f7da1
+Author:     Andrew Morton <akpm@digeo.com>
+AuthorDate: Tue Oct 29 23:31:37 2002 -0800
+Commit:     Linus Torvalds <torvalds@penguin.transmeta.com>
+CommitDate: Tue Oct 29 23:31:37 2002 -0800
+
+    [PATCH] percpu: convert timers
+    
+    Patch from Dipankar Sarma <dipankar@in.ibm.com>
+    
+    This patch changes the per-CPU data in timer management (tvec_bases)
+    to use per_cpu data area and makes it safe for cpu_possible allocation
+    by using CPU notifiers. End result - saving space.
+    
+    Depends on cpu_possible patch.
+
+ kernel/timer.c | 75 +++++++++++++++++++++++++++++++++++++++-------------------
+ 1 file changed, 51 insertions(+), 24 deletions(-)

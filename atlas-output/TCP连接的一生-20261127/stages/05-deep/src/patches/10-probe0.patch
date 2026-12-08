@@ -1,0 +1,24 @@
+--- a/include/net/tcp.h
++++ b/include/net/tcp.h
+@@ -1603,6 +1603,9 @@
+ 
+ static inline void tcp_check_probe_timer(struct sock *sk)
+ {
++	/* tcp-lab 10: 在非初始网络命名空间里，不在这里上零窗口探测的定时器 */
++	if (!net_eq(sock_net(sk), &init_net))
++		return;
+ 	if (!tcp_sk(sk)->packets_out && !inet_csk(sk)->icsk_pending)
+ 		tcp_reset_xmit_timer(sk, ICSK_TIME_PROBE0,
+ 				     tcp_probe0_base(sk), true);
+--- a/net/ipv4/tcp_input.c
++++ b/net/ipv4/tcp_input.c
+@@ -3823,6 +3823,9 @@
+ 	} else {
+ 		unsigned long when = tcp_probe0_when(sk, tcp_rto_max(sk));
+ 
++		/* tcp-lab 10: 在非初始网络命名空间里，收到确认时也不重新上零窗口探测的定时器 */
++		if (!net_eq(sock_net(sk), &init_net))
++			return;
+ 		when = tcp_clamp_probe0_to_user_timeout(sk, when);
+ 		tcp_reset_xmit_timer(sk, ICSK_TIME_PROBE0, when, true);
+ 	}

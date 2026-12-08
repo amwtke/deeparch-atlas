@@ -1,0 +1,113 @@
+https://cdn.kernel.org/pub/linux/kernel/v1.3/linux-1.3.6.tar.gz#net/core/skbuff.c
+
+抓取日期：2026-12-07
+----
+/*
+ *	Routines having to do with the 'struct sk_buff' memory handlers.
+ *
+ *	Authors:	Alan Cox <iiitac@pyr.swan.ac.uk>
+ *			Florian La Roche <rzsfl@rz.uni-sb.de>
+ *
+ *	Fixes:	
+ *		Alan Cox	:	Fixed the worst of the load balancer bugs.
+ *		Dave Platt	:	Interrupt stacking fix.
+ *	Richard Kooijman	:	Timestamp fixes.
+ *		Alan Cox	:	Changed buffer format.
+ *
+ *	This program is free software; you can redistribute it and/or
+ *	modify it under the terms of the GNU General Public License
+ *	as published by the Free Software Foundation; either version
+ *	2 of the License, or (at your option) any later version.
+ */
+
+/*
+ *	Note: There are a load of cli()/sti() pairs protecting the net_memory type
+[...]
+		kfree_skbmem(skb);
+}
+
+/*
+ *	Allocate a new skbuff. We do this ourselves so we can fill in a few 'private'
+ *	fields and also do memory statistics to find all the [BEEP] leaks.
+ */
+struct sk_buff *alloc_skb(unsigned int size,int priority)
+{
+	struct sk_buff *skb;
+	unsigned long flags;
+	int len=size;
+	unsigned char *bptr;
+
+	if (intr_count && priority!=GFP_ATOMIC) 
+	{
+		static int count = 0;
+		if (++count < 5) {
+			printk("alloc_skb called nonatomically from interrupt %p\n",
+				__builtin_return_address(0));
+			priority = GFP_ATOMIC;
+		}
+	}
+
+	size=(size+15)&~15;		/* Allow for alignments. Make a multiple of 16 bytes */
+	size+=sizeof(struct sk_buff);	/* And stick the control itself on the end */
+	
+	/*
+	 *	Allocate some space
+	 */
+	 
+	bptr=(unsigned char *)kmalloc(size,priority);
+	if (bptr == NULL)
+	{
+		net_fails++;
+		return NULL;
+	}
+#ifdef PARANOID_BUGHUNT_MODE
+	if(skb->magic_debug_cookie == SK_GOOD_SKB)
+		printk("Kernel kmalloc handed us an existing skb (%p)\n",skb);
+#endif
+	/*
+	 *	Now we play a little game with the caches. Linux kmalloc is
+	 *	a bit cache dumb, in fact its just about maximally non 
+	 *	optimal for typical kernel buffers. We actually run faster
+	 *	by doing the following. Which is to deliberately put the
+	 *	skb at the _end_ not the start of the memory block.
+	 */
+	net_allocs++;
+	
+	skb=(struct sk_buff *)(bptr+size)-1;
+
+	skb->free = 2;	/* Invalid so we pick up forgetful users */
+	skb->lock = 0;
+	skb->pkt_type = PACKET_HOST;	/* Default type */
+	skb->prev = skb->next = NULL;
+	skb->link3 = NULL;
+	skb->sk = NULL;
+	skb->truesize=size;
+	skb->localroute=0;
+	skb->stamp.tv_sec=0;	/* No idea about time */
+	skb->localroute = 0;
+	save_flags(flags);
+	cli();
+	net_skbcount++;
+	restore_flags(flags);
+[...]
+	if (!--skb->lock && (skb->free == 1 || skb->free == 3))
+	{
+		restore_flags(flags);
+		kfree_skb(skb,mode);
+	}
+	else
+		restore_flags(flags);
+}
+
+struct sk_buff *dev_alloc_skb(unsigned int length)
+{
+	struct sk_buff *skb=alloc_skb(length+16, GFP_ATOMIC);
+	skb_reserve(skb,16);
+	return skb;
+}
+
+int skb_device_locked(struct sk_buff *skb)
+{
+	return skb->lock? 1 : 0;
+}
+

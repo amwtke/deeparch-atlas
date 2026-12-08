@@ -1,0 +1,80 @@
+https://git.kernel.org/pub/scm/linux/kernel/git/history/history.git/commit/?id=49a5ead6f581d947f74bb0acab00edd2184f84a6
+
+抓取日期：2026-12-07
+----
+	       wake_up (sk->sleep);
+	     release_sock(sk);
+	     break;
+	     
+	    case TIME_WRITE: /* try to retransmit. */
+	     if (sk->send_head != NULL)
+	       {
+		  sk->retransmits ++;
+		  if (sk->retransmits > TCP_RETR1)
+		    {
+		       arp_destroy (sk->daddr);
+		       ip_route_check (sk->daddr);
+		    }
+
+		  if (sk->retransmits > TCP_RETR2)
+		    {
+		       sk->err = ETIMEDOUT;
+		       arp_destroy (sk->daddr);
+		       if (sk->state == TCP_FIN_WAIT1 ||
+			   sk->state == TCP_FIN_WAIT2 ||
+			   sk->state == TCP_LAST_ACK)
+			 {
+			    sk->state = TCP_TIME_WAIT;
+			    sk->timeout = TIME_CLOSE;
+			    sk->time_wait.len = TCP_TIMEWAIT_LEN;
+			    reset_timer ((struct timer *)&sk->time_wait);
+			    release_sock(sk);
+			    break;
+			 }
+		       else /* sk->state == ... */
+			 {
+			    sk->prot->close (sk,1);
+			    break;
+			 }
+		    }
+		  else /* sk->retransmites .. */
+		    {
+		       sk->prot->retransmit (sk, 1);
+		       release_sock (sk);
+		    }
+		  break;
+	       }
+	     /* if we have stuff which hasn't been written because the
+		window is too small, fall throught to TIME_KEEPOPEN */
+	     if (sk->wfront == NULL)
+	       {
+		  release_sock (sk);
+		  break;
+	       }
+
+	     /* this basically assumes tcp here. */
+	     /* exponential fall back. */
+	     sk->rtt *= 2;
+	     sk->time_wait.len = sk->rtt*2;
+	     sk->timeout = TIME_WRITE;
+	     reset_timer ((struct timer *)&sk->time_wait);
+
+	    case TIME_KEEPOPEN: /* send something to keep the
+				   connection open. */
+	     sk->retransmits ++;
+	     if (sk->retransmits > TCP_RETR1)
+	       {
+		  arp_destroy (sk->daddr);
+		  ip_route_check (sk->daddr);
+		  
+	       }
+	     if (sk->retransmits > TCP_RETR2)
+	       {
+		  arp_destroy (sk->daddr);
+		  sk->err = ETIMEDOUT;
+		  if (sk->state == TCP_FIN_WAIT1 ||
+		      sk->state == TCP_FIN_WAIT2)
+		    {
+		       sk->state = TCP_TIME_WAIT;
+		       if (!sk->dead)
+			 wake_up (sk->sleep);

@@ -1,0 +1,22 @@
+https://github.com/torvalds/linux/commit/75eefc6c59fd2c5f1ab95a3a113c217237d12a31
+
+抓取日期：2026-12-07
+----
+commit 75eefc6c59fd2c5f1ab95a3a113c217237d12a31
+Author:     Eric Dumazet <edumazet@google.com>
+AuthorDate: Sat Dec 3 11:14:54 2016 -0800
+Commit:     David S. Miller <davem@davemloft.net>
+CommitDate: Mon Dec 5 13:32:23 2016 -0500
+
+    tcp: tsq: add a shortcut in tcp_small_queue_check()
+    
+    Always allow the two first skbs in write queue to be sent,
+    regardless of sk_wmem_alloc/sk_pacing_rate values.
+    
+    This helps a lot in situations where TX completions are delayed either
+    because of driver latencies or softirq latencies.
+    
+    Test is done with no cache line misses.
+    
+    Signed-off-by: Eric Dumazet <edumazet@google.com>
+    Signed-off-by: David S. Miller <davem@davemloft.net>

@@ -1,0 +1,13 @@
+--- a/net/ipv4/tcp_ipv4.c
++++ b/net/ipv4/tcp_ipv4.c
+@@ -2096,6 +2096,10 @@
+ 	limit += 64 * 1024;
+ 
+ 	limit = min_t(u64, limit, UINT_MAX);
++
++	/* tcp-lab 05: 在非初始网络命名空间里，去掉待办队列的上限 */
++	if (!net_eq(sock_net(sk), &init_net))
++		limit = UINT_MAX;
+ 
+ 	err = sk_add_backlog(sk, skb, limit);
+ 	if (unlikely(err)) {

@@ -1,0 +1,213 @@
+https://cdn.kernel.org/pub/linux/kernel/Historic/old-versions/linux-0.96a.tar.gz#net/socket.c
+
+抓取日期：2026-12-07
+----
+	sock_select,	/* not in vfs yet */
+	sock_ioctl,
+	NULL,		/* no special open code... */
+	sock_close
+};
+
+#define SOCK_INODE(S) ((struct inode *)(S)->dummy)
+
+static struct socket sockets[NSOCKETS];
+#define last_socket (sockets + NSOCKETS - 1)
+static struct task_struct *socket_wait_free = NULL;
+
+-- excerpt break --
+/*
+ * obtains the first available file descriptor and sets it up for use
+ */
+static int
+get_fd(struct inode *inode)
+{
+	int fd, i;
+	struct file *file;
+
+	/*
+	 * find a file descriptor suitable for return to the user.
+	 */
+	for (fd = 0; fd < NR_OPEN; ++fd)
+		if (!current->filp[fd])
+			break;
+	if (fd == NR_OPEN)
+		return -1;
+	current->close_on_exec &= ~(1 << fd);
+	for (file = file_table, i = 0; i < NR_FILE; ++i, ++file)
+		if (!file->f_count)
+			break;
+	if (i == NR_FILE)
+		return -1;
+	current->filp[fd] = file;
+	file->f_op = &socket_file_ops;
+	file->f_mode = 3;
+	file->f_flags = 0;
+	file->f_count = 1;
+	file->f_inode = inode;
+	file->f_pos = 0;
+	return fd;
+}
+
+/*
+ * reverses the action of get_fd() by releasing the file. it closes the
+ * descriptor, but makes sure it does nothing more. called when an incomplete
+ * socket must be closed, along with sock_release().
+ */
+static inline void
+toss_fd(int fd)
+{
+	current->filp[fd]->f_inode = NULL;	/* safe from iput */
+	sys_close(fd);
+}
+
+static inline struct socket *
+socki_lookup(struct inode *inode)
+{
+	struct socket *sock;
+
+	for (sock = sockets; sock <= last_socket; ++sock)
+		if (sock->state != SS_FREE && SOCK_INODE(sock) == inode)
+			return sock;
+	return NULL;
+}
+
+static inline struct socket *
+sockfd_lookup(int fd, struct file **pfile)
+{
+	struct file *file;
+
+	if (fd < 0 || fd >= NR_OPEN || !(file = current->filp[fd]))
+		return NULL;
+	if (pfile)
+		*pfile = file;
+	return socki_lookup(file->f_inode);
+}
+
+static struct socket *
+sock_alloc(int wait)
+{
+	struct socket *sock;
+
+	while (1) {
+		cli();
+		for (sock = sockets; sock <= last_socket; ++sock)
+			if (sock->state == SS_FREE) {
+				sock->state = SS_UNCONNECTED;
+				sti();
+				sock->flags = 0;
+				sock->ops = NULL;
+				sock->data = NULL;
+				sock->conn = NULL;
+				sock->iconn = NULL;
+				/*
+				 * this really shouldn't be necessary, but
+				 * everything else depends on inodes, so we
+				 * grab it.
+				 * sleeps are also done on the i_wait member
+				 * of this inode.
+				 * the close system call will iput this inode
+				 * for us.
+				 */
+				if (!(SOCK_INODE(sock) = get_empty_inode())) {
+					printk("sock_alloc: no more inodes\n");
+					sock->state = SS_FREE;
+					return NULL;
+				}
+				SOCK_INODE(sock)->i_mode = S_IFSOCK;
+				sock->wait = &SOCK_INODE(sock)->i_wait;
+				PRINTK("sock_alloc: socket 0x%x, inode 0x%x\n",
+				       sock, SOCK_INODE(sock));
+				return sock;
+			}
+		sti();
+		if (!wait)
+			return NULL;
+		PRINTK("sock_alloc: no free sockets, sleeping...\n");
+		interruptible_sleep_on(&socket_wait_free);
+		if (current->signal & ~current->blocked) {
+			PRINTK("sock_alloc: sleep was interrupted\n");
+			return NULL;
+		}
+		PRINTK("sock_alloc: wakeup... trying again...\n");
+	}
+}
+
+-- excerpt break --
+ * perform the socket system call. we locate the appropriate family, then
+ * create a fresh socket.
+ */
+static int
+sock_socket(int family, int type, int protocol)
+{
+	int i, fd;
+	struct socket *sock;
+	struct proto_ops *ops;
+
+	PRINTK("sys_socket: family = %d (%s), type = %d, protocol = %d\n",
+	       family, family_name(family), type, protocol);
+
+	/*
+	 * locate the correct protocol family
+	 */
+	for (i = 0; i < NPROTO; ++i)
+		if (proto_table[i].family == family)
+			break;
+	if (i == NPROTO) {
+		PRINTK("sys_socket: family not found\n");
+		return -EINVAL;
+	}
+	ops = proto_table[i].ops;
+
+	/*
+	 * check that this is a type that we know how to manipulate and
+	 * the protocol makes sense here. the family can still reject the
+	 * protocol later.
+	 */
+	if ((type != SOCK_STREAM &&
+	     type != SOCK_DGRAM &&
+	     type != SOCK_SEQPACKET &&
+	     type != SOCK_RAW) ||
+	    protocol < 0)
+		return -EINVAL;
+
+	/*
+	 * allocate the socket and allow the family to set things up. if
+	 * the protocol is 0, the family is instructed to select an appropriate
+	 * default.
+	 */
+	if (!(sock = sock_alloc(1))) {
+		printk("sys_socket: no more sockets\n");
+		return -EAGAIN;
+	}
+	sock->type = type;
+	sock->ops = ops;
+	if ((i = sock->ops->create(sock, protocol)) < 0) {
+		sock_release(sock);
+		return i;
+	}
+
+	if ((fd = get_fd(SOCK_INODE(sock))) < 0) {
+		sock_release(sock);
+		return -EINVAL;
+	}
+
+	return fd;
+}
+-- excerpt break --
+}
+
+/*
+ * system call vectors. since i want to rewrite sockets as streams, we have
+ * this level of indirection. not a lot of overhead, since more of the work is
+ * done via read/write/select directly
+ */
+int
+sys_socketcall(int call, unsigned long *args)
+{
+	switch (call) {
+	case SYS_SOCKET:
+		verify_area(args, 3 * sizeof(long));
+		return sock_socket(get_fs_long(args+0),
+				   get_fs_long(args+1),
+				   get_fs_long(args+2));
+

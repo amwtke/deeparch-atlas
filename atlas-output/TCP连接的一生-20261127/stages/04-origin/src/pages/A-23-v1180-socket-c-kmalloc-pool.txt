@@ -1,0 +1,103 @@
+https://cdn.kernel.org/pub/linux/kernel/v1.1/linux-1.1.80.tar.gz#net/socket.c
+
+抓取日期：2026-12-07
+----
+/*
+ *	The protocol list. Each protocol is registered in here.
+ */
+static struct proto_ops *pops[NPROTO];
+/*      
+ *	Maximum number of sockets -- override-able on command-line.
+ */
+static int maxnsockets = NSOCKETS;
+/*
+ *	Number of sockets allocated
+ */
+static int nsockets = 0;
+/*
+ *	Statistics counters of the free/used lists
+ */
+static int sockets_in_use  = 0;
+-- excerpt break --
+static struct socket *sock_alloc(int wait)
+{
+	struct socket *sock;
+	int i;
+
+	while (1) 
+	{
+		if (freesockets == NULL)
+		{
+			/* Lets see if we can allocate some more */
+			cli();
+			/* Alloc them from same memory page, if possible.
+			   Nothing SHOULD prevent us from allocing one at
+			   the time.. */
+			for (i = 0; i < 16 && nsockets < maxnsockets; ++i)
+			{
+				sock = (struct socket*)kmalloc(sizeof(struct socket),GFP_KERNEL);
+				if (sock == NULL) break; /* Ah well.. */
+				sock->state = SS_FREE;
+				sock->nextsock = freesockets;
+				sock->prevsock = NULL;
+				freesockets = sock;
+				++sockets_in_free;
+				++nsockets;
+			}
+			sti();
+		}
+
+
+		cli();
+		sock = freesockets;
+		if (sock != NULL) /* Freelist, we pick
+				     the first -- or only */
+		{
+		/*
+		 * Move it to the `usedsockets' linked-list
+		 * at its FRONT (thus  ->prevsock = NULL)
+		 */
+			freesockets = sock->nextsock;
+			sock->nextsock = usedsockets;
+			sock->prevsock = NULL;
+			/* Is there something in there already ? */
+			if (usedsockets != NULL)
+			  /* Yes, attach the `previous' pointer */
+			  usedsockets->prevsock = sock;
+			usedsockets = sock;
+
+			--sockets_in_free;
+			++sockets_in_use;
+			sti();
+		/*
+		 *	Got one..
+		 */
+			sock->state = SS_UNCONNECTED;
+			sock->flags = 0;
+			sock->ops = NULL;
+			sock->data = NULL;
+			sock->conn = NULL;
+			sock->iconn = NULL;
+			sock->fasync_list = NULL;
+		/*
+		 * This really shouldn't be necessary, but everything
+		 * else depends on inodes, so we grab it.
+		 * Sleeps are also done on the i_wait member of this
+		 * inode.  The close system call will iput this inode
+		 * for us.
+		 */
+			if (!(SOCK_INODE(sock) = get_empty_inode())) 
+			{
+				printk("NET: sock_alloc: no more inodes\n");
+			/*
+			 * Roll-back the linkage
+			 */
+				cli();
+				/* Not the last ? */
+				if (sock->nextsock != NULL)
+				  sock->nextsock->prevsock = sock->prevsock;
+				/* Not the first ? */
+				if (sock->prevsock != NULL)
+				  sock->prevsock->nextsock = sock->nextsock;
+				else
+				  /* It is the first, update the head-handle */

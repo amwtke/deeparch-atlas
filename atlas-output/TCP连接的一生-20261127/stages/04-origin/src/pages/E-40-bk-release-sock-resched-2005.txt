@@ -1,0 +1,23 @@
+https://git.kernel.org/pub/scm/linux/kernel/git/tglx/history.git/commit/?id=4ca0fab5343bf76841d2eb715ff0ce46f0edda02
+
+抓取日期：2026-12-07
+----
+commit 4ca0fab5343bf76841d2eb715ff0ce46f0edda02
+Author:     Ingo Molnar <mingo@elte.hu>
+AuthorDate: Fri Jan 7 21:51:22 2005 -0800
+Commit:     Linus Torvalds <torvalds@evo.osdl.org>
+CommitDate: Fri Jan 7 21:51:22 2005 -0800
+
+    [PATCH] sched: net: fix scheduling latencies in __release_sock
+    
+    The attached patch fixes long scheduling latencies caused by backlog
+    triggered by __release_sock().  That code only executes in process context,
+    and we've made the backlog queue private already at this point so it is
+    safe to do a cond_resched_softirq().
+    
+    Signed-off-by: Ingo Molnar <mingo@elte.hu>
+    Signed-off-by: Andrew Morton <akpm@osdl.org>
+    Signed-off-by: Linus Torvalds <torvalds@osdl.org>
+
+ net/core/sock.c | 9 +++++++++
+ 1 file changed, 9 insertions(+)

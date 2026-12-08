@@ -1,0 +1,126 @@
+https://cdn.kernel.org/pub/linux/kernel/v1.0/linux-1.0.tar.gz#net/inet/tcp.c
+
+抓取日期：2026-12-07
+----
+/* linux-old a068026b4 net/inet/sock.h lines 70-96 */
+   * might as well say they all are.
+   */
+  volatile char                 inuse,
+				dead,
+				urginline,
+				intr,
+				blog,
+				done,
+				reuse,
+				keepopen,
+				linger,
+				delay_acks,
+				destroy,
+				ack_timed,
+				no_check,
+				zapped,	/* In ax25 & ipx means not linked */
+				broadcast,
+				nonagle;
+  unsigned long		        lingertime;
+  int				proc;
+  struct sock			*next;
+  struct sock			*pair;
+  struct sk_buff		*volatile send_tail;
+  struct sk_buff		*volatile send_head;
+  struct sk_buff		*volatile back_log;
+  struct sk_buff		*partial;
+  struct timer_list		partial_timer;
+
+/* linux-old a068026b4 net/inet/tcp.c lines 3185-3225 */
+	skb->saddr = daddr;
+	skb->daddr = saddr;
+
+	/* We may need to add it to the backlog here. */
+	cli();
+	if (sk->inuse) {
+		if (sk->back_log == NULL) {
+			sk->back_log = skb;
+			skb->next = skb;
+			skb->prev = skb;
+		} else {
+			skb->next = sk->back_log;
+			skb->prev = sk->back_log->prev;
+			skb->prev->next = skb;
+			skb->next->prev = skb;
+		}
+		sti();
+		return(0);
+	}
+	sk->inuse = 1;
+	sti();
+  } else {
+	if (!sk) {
+		DPRINTF((DBG_TCP, "tcp.c: tcp_rcv bug sk=NULL redo = 1\n"));
+		return(0);
+	}
+  }
+
+  if (!sk->prot) {
+	DPRINTF((DBG_TCP, "tcp.c: tcp_rcv sk->prot = NULL \n"));
+	return(0);
+  }
+
+  /* Charge the memory to the socket. */
+  if (sk->rmem_alloc + skb->mem_len >= sk->rcvbuf) {
+	skb->sk = NULL;
+	DPRINTF((DBG_TCP, "dropping packet due to lack of buffer space.\n"));
+	kfree_skb(skb, FREE_READ);
+	release_sock(sk);
+	return(0);
+  }
+
+/* linux-old a068026b4 net/inet/sock.c lines 1728-1775 */
+
+
+void release_sock(struct sock *sk)
+{
+  if (!sk) {
+	printk("sock.c: release_sock sk == NULL\n");
+	return;
+  }
+  if (!sk->prot) {
+/*	printk("sock.c: release_sock sk->prot == NULL\n"); */
+	return;
+  }
+
+  if (sk->blog) return;
+
+  /* See if we have any packets built up. */
+  cli();
+  sk->inuse = 1;
+  while(sk->back_log != NULL) {
+	struct sk_buff *skb;
+
+	sk->blog = 1;
+	skb =(struct sk_buff *)sk->back_log;
+	DPRINTF((DBG_INET, "release_sock: skb = %X:\n", skb));
+	if (skb->next != skb) {
+		sk->back_log = skb->next;
+		skb->prev->next = skb->next;
+		skb->next->prev = skb->prev;
+	} else {
+		sk->back_log = NULL;
+	}
+	sti();
+	DPRINTF((DBG_INET, "sk->back_log = %X\n", sk->back_log));
+	if (sk->prot->rcv) sk->prot->rcv(skb, skb->dev, sk->opt,
+					 skb->saddr, skb->len, skb->daddr, 1,
+
+	/* Only used for/by raw sockets. */
+	(struct inet_protocol *)sk->pair); 
+	cli();
+  }
+  sk->blog = 0;
+  sk->inuse = 0;
+  sti();
+  if (sk->dead && sk->state == TCP_CLOSE) {
+	/* Should be about 2 rtt's */
+	reset_timer(sk, TIME_DONE, min(sk->rtt * 2, TCP_DONE_TIME));
+  }
+}
+

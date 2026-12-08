@@ -1,0 +1,23 @@
+https://github.com/torvalds/linux/commit/018da8f44c066d5fc390011b8c953135f973b3a9
+
+抓取日期：2026-12-07
+----
+commit 018da8f44c066d5fc390011b8c953135f973b3a9
+Author:     Stephen Hemminger <shemminger@osdl.org>
+AuthorDate: Tue Dec 13 23:13:00 2005 -0800
+Commit:     David S. Miller <davem@sunset.davemloft.net>
+CommitDate: Tue Jan 3 13:10:26 2006 -0800
+
+    [TCP] BIC: remove low utilization code.
+    
+    The latest BICTCP patch at:
+    http://www.csc.ncsu.edu:8080/faculty/rhee/export/bitcp/index_files/Page546.htm
+    
+    disables the low_utilization feature of BICTCP because it doesn't work
+    in some cases. This patch removes it.
+    
+    Signed-off-by: Stephen Hemminger <shemminger@osdl.org>
+    Signed-off-by: David S. Miller <davem@davemloft.net>
+
+ net/ipv4/tcp_bic.c | 81 +-----------------------------------------------------
+ 1 file changed, 1 insertion(+), 80 deletions(-)

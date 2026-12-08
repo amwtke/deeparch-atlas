@@ -1,0 +1,28 @@
+https://github.com/torvalds/linux/commit/4d846f02392a710f9604892ac3329e628e60a230
+
+抓取日期：2026-12-07
+----
+commit 4d846f02392a710f9604892ac3329e628e60a230
+Author:     Eric Dumazet <edumazet@google.com>
+AuthorDate: Mon Apr 16 23:28:07 2012 +0000
+Commit:     David S. Miller <davem@davemloft.net>
+CommitDate: Tue Apr 17 22:32:00 2012 -0400
+
+    tcp: fix tcp_grow_window() for large incoming frames
+    
+    tcp_grow_window() has to grow rcv_ssthresh up to window_clamp, allowing
+    sender to increase its window.
+    
+    tcp_grow_window() still assumes a tcp frame is under MSS, but its no
+    longer true with LRO/GRO.
+    
+    This patch fixes one of the performance issue we noticed with GRO on.
+    
+    Signed-off-by: Eric Dumazet <edumazet@google.com>
+    Cc: Neal Cardwell <ncardwell@google.com>
+    Cc: Tom Herbert <therbert@google.com>
+    Acked-by: Neal Cardwell <ncardwell@google.com>
+    Signed-off-by: David S. Miller <davem@davemloft.net>
+
+ net/ipv4/tcp_input.c | 1 +
+ 1 file changed, 1 insertion(+)

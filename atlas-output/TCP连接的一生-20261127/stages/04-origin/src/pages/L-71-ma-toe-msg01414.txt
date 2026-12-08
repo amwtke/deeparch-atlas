@@ -1,0 +1,97 @@
+https://www.mail-archive.com/netdev@vger.kernel.org/msg01414.html
+
+抓取日期：2026-12-07
+----
+Re: [PATCH] TCP Offload (TOE) - Chelsio
+
+ Skip to site navigation (Press enter)
+
+ Re: [PATCH] TCP Offload (TOE) - Chelsio
+
+ David S. Miller Fri, 12 Aug 2005 11:31:33 -0700
+
+From: Dimitris Michailidis <[EMAIL PROTECTED]>
+Date: Fri, 12 Aug 2005 10:22:47 -0700
+
+> This is true.  There is nothing fundamentally preventing both passive
+> and active opens to check netfilter before OKing a connection.  Once a
+> connection is established, it's rather impractical to run each of its
+> packets through netfilter, this is 10G after all.  You'd probably not
+> lose much functionality that you could have otherwise used at these
+> speeds.
+
+People don't use netfilter just for state tracking and "filtering",
+they also use it to some extent for rate limiting, packet logging, and
+similar things.  And as busses and cpus get faster, your "this is
+10G after all" argument becomes null and void.
+
+Note that this TOE mess also makes the packet scheduler, queueing
+disciplines, and packet classifiers totally unusable as well.
+
+Essentially, half of the Linux networking stack's features are turned
+uncontrollably _OFF_ in the presence of TOE.
+
+It is this, along with many other reasons, why the Linux networking
+community, in general, are so against TOE.
+-
+To unsubscribe from this list: send the line "unsubscribe netdev" in
+the body of a message to [EMAIL PROTECTED]
+More majordomo info at  http://vger.kernel.org/majordomo-info.html
+
+Previous message
+
+View by thread
+
+View by date
+
+Next message
+
+Re: [PATCH] TCP Offload (TOE) - Chelsio David S. Miller
+
+Re: [PATCH] TCP Offload (TOE) - Chelsio David S. Miller
+
+Re: [PATCH] TCP Offload (TOE) - Chelsio Dimitris Michailidis
+
+Re: [PATCH] TCP Offload (TOE) - Chelsio Timur Tabi
+
+Re: [PATCH] TCP Offload (TOE) - Chelsio David S. Miller
+
+Re: [PATCH] TCP Offload (TOE) - Chelsio Christoph Lameter
+
+Re: [PATCH] TCP Offload (TOE) - Chel... David S. Miller
+
+Re: [PATCH] TCP Offload (TOE) -... Christoph Lameter
+
+Re: [PATCH] TCP Offload (TO... David S. Miller
+
+Re: [PATCH] TCP Offload... Christoph Lameter
+
+Re: [PATCH] TCP Offload... David S. Miller
+
+ Reply via email to
+
+  Search the site
+
+The Mail Archive home
+
+netdev - all messages
+
+netdev - about the list
+
+Expand
+
+Previous message
+
+Next message
+
+The Mail Archive home
+
+Add your mailing list
+
+FAQ
+
+Support
+
+Privacy
+
+[email protected]

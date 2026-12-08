@@ -1,0 +1,551 @@
+https://developers.google.com/speed/protocols/tcp_initcwnd_paper_ccr_final.pdf
+
+抓取日期：2026-12-07
+----
+       An Argument for Increasing TCP’s Initial Congestion
+                            Window
+
+     Nandita Dukkipati          Tiziana Refice Yuchung Cheng        Jerry Chu    Tom Herbert
+                            Amit Agarwal     Arvind Jain        Natalia Sutin
+                                            Google Inc.
+        {nanditad, tiziana, ycheng, hkchu, therbert, aagarwal, arvind, nsutin}@google.com
+
+ABSTRACT                                                         connection lifetime to grow the amount of data that may be
+TCP flows start with an initial congestion window of at most     outstanding at a given time. Slow start increases the conges-
+four segments or approximately 4KB of data. Because most         tion window by the number of data segments acknowledged
+Web transactions are short-lived, the initial congestion win-    for each received acknowledgment. Thus the congestion win-
+dow is a critical TCP parameter in determining how quickly       dow grows exponentially and increases in size until packet
+flows can finish. While the global network access speeds         loss occurs, typically because of router buffer overflow, at
+increased dramatically on average in the past decade, the        which point the maximum capacity of the connection has
+standard value of TCP’s initial congestion window has re-        been probed and the connection exits slow start to enter
+mained unchanged.                                                the congestion avoidance phase. The initial congestion win-
+   In this paper, we propose to increase TCP’s initial conges-   dow is at most four segments, but more typically is three
+tion window to at least ten segments (about 15KB). Through       segments (approximately 4KB) [5] for standard Ethernet
+large-scale Internet experiments, we quantify the latency        MTUs. The majority of connections on the Web are short-
+benefits and costs of using a larger window, as functions        lived and finish before exiting the slow start phase, making
+of network bandwidth, round-trip time (RTT), bandwidth-          TCP’s initial congestion window (init cwnd) a crucial pa-
+delay product (BDP), and nature of applications. We show         rameter in determining flow completion time. Our premise
+that the average latency of HTTP responses improved by           is that the initial congestion window should be increased to
+approximately 10% with the largest benefits being demon-         speed up short Web transactions while maintaining robust-
+strated in high RTT and BDP networks. The latency of low         ness.
+bandwidth networks also improved by a significant amount            While the global adoption of broadband is growing, TCP’s
+in our experiments. The average retransmission rate in-          init cwnd has remained unchanged since 2002. As per a
+creased by a modest 0.5%, with most of the increase com-         2009 study [4], the average connection bandwidth globally
+ing from applications that effectively circumvent TCP’s slow     is 1.7Mbps with more than 50% of clients having bandwidth
+start algorithm by using multiple concurrent connections.        above 2Mbps, while the usage of narrowband (<256Kbps)
+Based on the results from our experiments, we believe the        has shrunk to about 5% of clients. At the same time, appli-
+initial congestion window should be at least ten segments        cations devised their own mechanisms for faster download of
+and the same be investigated for standardization by the          Web pages. Popular Web browsers, including IE8 [2], Fire-
+IETF.                                                            fox 3 and Google’s Chrome, open up to six TCP connections
+                                                                 per domain, partly to increase parallelism and avoid head-of-
+                                                                 line blocking of independent HTTP requests/responses, but
+Categories and Subject Descriptors                               mostly to boost start-up performance when downloading a
+C.2.2 [Computer Communication Networks]: Network                 Web page.
+Protocols—TCP, HTTP ; C.2.6 [Computer Communica-                    In light of these trends, allowing TCP to start with a
+tion Networks]: Internetworking—Standards; C.4 [Perfor-          higher init cwnd offers the following advantages:
+mance of Systems]: Measurement techniques, Performance              (1) Reduce latency. Latency of a transfer completing in
+attributes                                                       slow start without losses [8], is:
+                                                                                     S(γ − 1)                  S
+General Terms                                                                !logγ (            + 1)# ∗ RT T +             (1)
+                                                                                    init cwnd                  C
+Measurement, Experimentation, Performance                        where S is transfer size, C is bottleneck link-rate, γ is 1.5
+                                                                 or 2 depending on whether acknowledgments are delayed
+Keywords                                                         or not, and S/init cwnd ≥ 1. As link speeds scale up,
+                                                                 TCP’s latency is dominated by the number of round-trip
+TCP, Congestion Control, Web Latency, Internet Measure-
+                                                                 times (RTT) in the slow start phase. Increasing init cwnd
+ments
+                                                                 enables transfers to finish in fewer RTTs.
+                                                                   (2) Keep up with growth in Web page sizes. The Inter-
+1.   INTRODUCTION AND MOTIVATION                                 net average Web page size is 384KB [14] including HTTP
+  We propose to increase TCP’s initial congestion window         headers and compressed resources. An average sized page
+to reduce Web latency during the slow start phase of a con-      requires multiple RTTs to download when using a single
+nection. TCP uses the slow start algorithm early in the          TCP connection with a small init cwnd. To improve page
+load times, Web browsers routinely open multiple concur-                              1
+rent TCP connections to the same server. Web sites also
+                                                                                     0.8
+spread content over multiple domains so browsers can open
+even more connections [7]. A study on the maximum num-                               0.6
+ber of parallel connections that browsers open to load a                                                                   Google Web search
+                                                                                                                                Top 500 sites
+page [16] showed Firefox 2.0 opened 24 connections and IE8                           0.4                                             All sites
+                                                                                                                                       Gmail
+opened 180 connections while still not reaching its limit.                           0.2                                        Google maps
+These techniques not only circumvent TCP’s congestion con-                                                                    Photos blogger
+                                                                                                                                Top 100 sites
+trol mechanisms [13], but are also inefficient as each new flow                       0
+                                                                                       100       1000             10000                100000
+independently probes for end-to-end bandwidth and incurs
+                                                                                                        Response size (Bytes)
+the slow start overhead. Increasing init cwnd will not only
+mitigate the need for multiple connections, but also allow
+                                                                  Figure 1: CDF of HTTP response sizes for top 100
+newer protocols such as SPDY [1] to operate efficiently when
+                                                                  sites, top 500 sites, all the Web, and for a few popu-
+downloading multiple Web objects over a single TCP con-
+                                                                  lar Google services. Vertical lines highlight response
+nection.
+                                                                  sizes of 3 and 10 segments.
+   (3) Allow short transfers to compete fairly with bulk data
+traffic. Internet traffic measurements indicate that most
+bytes in the network are in bulk data transfers (such as                              500
+                                                                                                                           Google Web search
+video), while the majority of connections are short-lived and                         495
+
+
+
+
+                                                                  TCP latency (ms)
+transfer small amounts of data. Statistically, on start-up,                           490
+a short-lived connection is already competing with connec-                            485
+tions that have a congestion window greater than three seg-                           480
+ments. Because short-lived connections, such as Web trans-                            475
+fers, don’t last long enough to achieve their fair-share rate,                        470
+a higher init cwnd gives them a better chance to compete                              465
+with bulk data traffic.                                                                      3      6        10        16         26        42
+                                                                                                               init_cwnd
+   (4) Allow faster recovery from losses. An initial win-
+dow larger than three segments increases the likelihood that
+losses can be recovered through Fast Retransmit rather than       Figure 2: TCP latency for Google search with dif-
+the longer initial retransmission timeout. Furthermore, in        ferent init cwnd values.
+the presence of congestion, the widespread deployment of
+Selective Acknowledgments (SACK) enables a TCP sender             to using three segments. We note that raising init cwnd to
+to recover multiple packet losses within a round-trip time.       16 improves latency further. However, much larger values,
+   We propose to increase TCP’s init cwnd to at least ten         such as 42, show a degradation in latency, likely due to in-
+segments (approximately 15KB).1 To that end, we quantify          creased packet losses. Larger scale experiments described in
+the latency benefits and costs, as measured in large scale        the rest of the paper demonstrate at length the benefits and
+experiments conducted via Google’s front-end infrastructure       potential costs of using an initial congestion window of ten
+serving users a diverse set of applications.                      segments.
+   Ideally, we want to pick an init cwnd satisfying each of          There are numerous studies in literature on speeding up
+the following properties: (i) minimize average Web page           short transfers over new TCP connections [9, 15]. These
+download time; (ii) minimize impact on tail latency due           techniques range from faster start-up mechanisms using cached
+to increased packet loss, and (iii) maintain fairness with        congestion windows such as in TCP Fast Start, to more com-
+competing flows. Raising the initial congestion window to         plex schemes requiring router support such as Quick Start.
+ten segments can reasonably satisfy these properties. It im-      These solutions are neither widely deployed, nor standard-
+proves average TCP latency, yet is sufficiently robust for        ized, and do not have practical reference implementations.
+use on the Internet. In the following, we articulate the per-     A recent measurements study [12] showed that up to 15.8%
+tinence of ten segments to TCP’s initial congestion window:       of Internet flows have an init cwnd larger than the standard
+   (1) Covers ≈90% of HTTP Web objects: 90% of HTTP re-           specification [5].
+sponses from the top 100 and 500 sites fit within 16KB [14],         The rest of the paper is arranged as follows: Section 2
+as shown in the response size distribution of Figure 1. The       describes the experiments’ setup and datasets. Section 3
+distribution also shows that about 90% of Google Web search,      presents an analysis of receiver advertised windows. Sec-
+Maps, and Gmail responses fit in about 15KB or ten seg-           tion 4 describes the experiment results with an initial con-
+ments; for applications with larger average size such as Pho-     gestion window of ten, quantifying its benefits and cost an-
+tos, about 20% more responses can fit within ten segments         alyzed by network properties (bandwidth, BDP, RTT), as
+as compared to three segments.                                    well as traffic characteristics. Section 5 concludes the paper
+   (2) Improves latency, while being robust: Figure 2 shows       with a discussion on future work.
+the average TCP latency for Google Web search as init cwnd
+is varied from 3 to 42 segments, in a small scale experiment      2. EXPERIMENT SETUP AND DATASETS
+conducted concurrently on six servers in the same data cen-
+                                                                     Our experiments consist of enabling a larger initial conges-
+ter (all offered similar traffic load and user base). Using
+                                                                  tion window on front-end servers in several data centers at
+ten segments improves the average TCP latency compared
+                                                                  geographically diverse locations. We compare the results us-
+1
+  We assume IP over Ethernet and a maximum segment size           ing the larger window against data from the same data cen-
+of 1430 bytes.                                                    ters using the standard initial congestion window as a base-
+     1
+              SlowDC
+               AvgDC
+    0.8
+
+    0.6
+
+    0.4
+
+    0.2
+
+     0
+          1            10        100        1000        10000      100000   1e+06
+                                       Bandwidth (Kbps)
+     1
+              SlowDC
+               AvgDC
+    0.8
+
+    0.6
+                                                                                    Figure 4:   Latency timeline of an HTTP re-
+    0.4
+                                                                                    quest/response.
+    0.2
+                                                                                     Dataset           # Subnets     # Response     Volume (TB)
+     0
+          1                 10              100                 1000        10000    AvgBaseData          1M            5.5B            39.3
+                                          RTT (ms)
+                                                                                     AvgExpData           1M            5.5B            39.4
+                                                                                     SlowBaseData        800K           1.6B            9.3
+ Figure 3: CDF of response bandwidth and RTT.                                        SlowExpData         800K           1.6B            9.1
+
+line. The front-end servers terminate TCP connections to                                 Table 1: Datasets presented in the paper.
+users on the Internet, and they may communicate with some
+number of internal back-end servers which compute and pro-                          transaction which are denoted by T∗ in Figure 4; of particu-
+vide response data for Google applications. The front-end                           lar interest are TRes1 , the time at which the server sends the
+servers run Linux with a reasonably standards compliant                             first byte of a response, and TACK , the time when the server
+TCP implementation [6] (the congestion control algorithm                            receives the last acknowledgment for the response. The TCP
+used is TCP CUBIC), and the initial congestion window is                            latency for a transaction, which we expect to be affected by
+configured using the initcwnd option in the ip route com-                           changing the initial congestion window, is TACK − TRes1 .
+mand. All front-end servers within a data center are config-                        Averaging this across all logged responses provides the av-
+ured with the same initial congestion window. The network                           erage latency for a test configuration in the experiment. The
+is set up such that users in the same /24 subnet of a routed                        latency impact between the experiment period and the base-
+prefix are served from the same data center, and if a service                       line period is AvgLatencyBase − AvgLatencyExp , and the
+requires multiple connections they are all served from the                          percentage difference is
+same data center; thus all connections to Google services                           (AvgLatencyBase − AvgLatencyExp ) ∗ 100/AvgLatencyBase .
+from a particular subnet (at a /24 level) on the Internet are                       We are also interested in the metric of retransmission rate,
+subject to the same initial congestion window on the server                         defined as the ratio of retransmitted bytes to the unique
+for the duration of the experiment.                                                 bytes transmitted.
+   We present data for two representative data centers de-                             Table 1 lists the data sets collected in AvgDC and SlowDC
+noted AvgDC and SlowDC. AvgDC serves subnets with av-                               with the number of /24 subnets, responses, and volume of
+erage connection bandwidths that are similar to the world-                          data served during the experiment period and the baseline
+wide average reported in [4], with a median bandwidth of                            period. Furthermore, the technical report at [10] shows that
+1.2Mbps, and about one third of the traffic to subnets with                         the distributions of client subnet bandwidth, response RTT,
+bandwidths >2Mbps. SlowDC serves subnets with a larger                              bandwidth-delay product, response size and mix of applica-
+proportion of lower connection bandwidths, with a median                            tions, compared over a four week period of the experiment
+bandwidth of 500Kbps, and nearly 20% of the traffic to sub-                         and baseline match very well.
+nets with bandwidths <100Kbps. The median RTT for traf-
+fic is approximately 70ms in both data centers. Figure 3                            3. CLIENT RECEIVE WINDOWS
+shows the distribution of bandwidth and RTT for traffic                               Since TCP can only send the minimum of the congestion
+served by AvgDC and SlowDC.
+   We collected data from each data center over two con-
+secutive weeks. During the first week, the front-end servers                                        rwnd of first HTTP request
+were configured with an initial congestion window of ten                                         OS           % > 15KB     Avg.
+(the experiment period). In the second week, the servers                                         FreeBSD          91%     58KB
+used the standard initial congestion window of three (the                                        iPhone           66%     87KB
+baseline period). The front-end servers logged information                                       Linux             6%     10KB
+for a sample percentage of HTTP transactions (requests and                                       Mac              93%     270KB
+corresponding responses). Each log entry records the client                                      Win 7            94%     41KB
+and server IP addresses, the minimum TCP RTT seen on                                             Win Vista        94%     35KB
+the connection, the number of unique bytes sent, the number                                      Win XP           88%     141KB
+of retransmitted bytes, and the Google application that pro-
+vided the response. Several timestamps are logged for each                          Table 2: Initial receive window sizes. The operating
+                                                                                    system is extracted from the HTTP User-Agent.
+                AvgDC                            SlowDC                                        [4.29] [24.55][48.36][13.81] [6.62] [1.58] [0.70] [0.08]
+                                                                                       10000                                                               50 %
+Qtls   Exp    Base    Diff [%]         Exp     Base     Diff [%]                                                  Absolute Improvement
+Avg    514     582   68 [11.7]         751      823     72 [8.7]                                                Percentage Improvement
+
+
+
+
+                                                                    Improvement (ms)
+                                                                                                                                                           40 %
+                                                                                       1000
+10.0   174     193   19 [9.84]         204      211     7 [3.32]
+                                                                                                                                                           30 %
+50.0   363     388   25 [6.44]         458      474     16 [3.38]                       100
+90.0   703     777   74 [9.52]        1067     1194   127 [10.64]                                                                                          20 %
+95.0   1001   1207  206 [17.07]       1689     1954   265 [13.56]                        10
+                                                                                                                                                           10 %
+99.0   2937   3696  759 [20.54]       5076     5986   910 [15.20]
+99.9   8463   10883 2420 [22.24]      16091    18661 2570 [13.77]                         1                                                                0%
+                                                                                                20        50      100    200 500 1000 3000 >3000
+                                                                                                                         RTT (msec)
+  Table 3: Latency quantiles (in ms) and improve-                                              [0.64] [3.13] [15.39][29.99][28.34][10.71] [9.79] [2.01]
+  ment for Web search. Experiment (init cwnd=10)                                       10000                                                               50 %
+                                                                                                                  Absolute Improvement
+  and baseline results are referred to as E xp and Base                                                         Percentage Improvement
+
+
+
+
+                                                                    Improvement (ms)
+                                                                                                                                                           40 %
+  respectively. Diff is the difference between baseline                                1000
+  and experiment.                                                                                                                                          30 %
+                                                                                        100
+  window and the client’s advertised receive window, the re-                                                                                               20 %
+  ceive window (rwnd) may limit the potential performance                                10
+                                                                                                                                                           10 %
+  improvement of increasing init cwnd. In other words, clients
+  need to advertise at least a 15KB receive window on a con-                              1                                                                0%
+                                                                                                56        256     512    1000 2000 3000 5000 >5000
+  nection to fully benefit.
+                                                                                                                      Bandwidth (Kbps)
+    To evaluate the extent of this issue, we inspected the
+                                                                                                 [0.76]    [16.37] [35.38] [45.38]       [1.41]   [0.69]
+  rwnd field in the TCP header of the first HTTP request                               10000                                                               50 %
+                                                                                                                  Absolute Improvement
+  of the clients’ connections to front-ends at geographically                                                   Percentage Improvement
+
+
+
+
+                                                                    Improvement (ms)
+  distributed locations for 24 hours. Table 2 shows that op-                                                                                               40 %
+                                                                                       1000
+  erating systems such as Windows, MacOS, and FreeBSD                                                                                                      30 %
+  specify large rwnds in the first HTTP request. The major                              100
+                                                                                                                                                           20 %
+  exception is Linux which mostly uses 8KB.2 Overall, more
+  than 90% of client connections have a large enough receive                             10
+                                                                                                                                                           10 %
+  window to fully benefit from using init cwnd=10 segments.
+                                                                                          1                                                                0%
+                                                                                                 1000          5000     10000   50000 100000 >100000
+  4.   EXPERIMENT RESULTS                                                                                                BDP (Bytes)
+
+     In this section we discuss the latency benefits and costs we
+  observed in our experiments with a larger initial congestion      Figure 5: Average response latency for Web search
+  window.                                                           bucketed by RTT, BW, and BDP at AvgDC. The
+     As most observations are common across the experiments,        left y-axis shows the absolute latency improvement
+  we first present results from AvgDC and where results mate-       (in ms), and the right y-axis shows the percentage
+  rially differ or deserve attention for low bandwidth subnets,     improvement. The buckets are represented in the
+  we discuss data of SlowDC. Similarly, we present data from        lower x-axis scale, while the numbers at the top of
+  Google Web search queries, but where necessary also discuss       the plot represent the percentage responses in each
+  the performance of applications with different characteris-       bucket. The buckets are named by the upper end of
+  tics, such as Google Maps that serves content via concurrent      RTT, BW, BDP.
+  TCP connections, and iGoogle or Blogger photos that have          width for each response is looked up from a central repos-
+  relatively large average response sizes as shown in Figure 1.     itory of bandwidth estimates to worldwide /24 subnets.3
+                                                                    RTT is the minimum recorded packet round-trip time by
+  4.1 Impact on Reducing TCP Latency                                each response, including that of SYN/SYN-ACK, and is the
+     The average latency improvement of Web search in AvgDC         closest estimate of path propagation delay. BDP is the prod-
+  is 11.7%(68ms) and in SlowDC 8.7% (72ms). Table 3 shows           uct of RTT and BW.
+  the improvement across quantiles from 10% to 99.9%. The              The average response latency improved across all buck-
+  higher quantiles show relatively larger improvements, likely      ets of subnet properties. As expected, the largest ben-
+  due to the benefits of a large init cwnd in high RTT net-         efits are for high RTT and high BDP networks, because
+  works, e.g., saving two RTTs over a 300ms network path            most responses can fit within the pipe, i.e. response size
+  improves latency by 600ms.                                        <= RT Thigh ∗ BW , and can finish within one RTT, as op-
+     In the following discussion, we present further analysis of    posed to lasting multiple RTT rounds in slow start. We note
+  the experimental data as functions of traffic characteristics     that in our sample set, high BDP is mostly a consequence
+  and subnet properties of bandwidth (BW), round-trip time          of high RTT paths.
+  (RTT), and bandwidth-delay product (BDP).                            Correspondingly, responses from low RTT paths experi-
+                                                                    ence the smallest improvements; not just in absolute num-
+  Impact on subnets of varying BW, RTT and BDP
+                                                                    bers, but also in terms of percentage. The percentage im-
+  Figure 5 compares the latency improvements across different       3
+  buckets of subnet BW, RTT, and BDP. The subnet band-                The central repository keeps track and computes running
+                                                                    averages of achieved throughput to user subnets using logs
+  2
+    A patch submitted to the Linux kernel allows users to con-      collected by all the Google servers, and is updated on a
+  figure initial rwnd.                                              monthly basis.
+                              [4.24] [17.31][12.70][18.15][33.76] [9.52] [3.80] [0.52]                                   [7.32] [3.98] [65.07] [15.06] [2.15] [6.07] [0.25] [0.11]
+                   10000                                                                 50 %                                                                                        30 %
+                                                Absolute Improvement                                                              Web Search Absolute Improvement
+                                              Percentage Improvement                                                                      Percentage Improvement                     25 %
+
+
+
+
+Improvement (ms)                                                                                Improvement (ms)
+                                                                                         40 %
+                   1000                                                                                            100
+                                                                                                                                                                                     20 %
+                                                                                         30 %
+                    100                                                                                                                                                              15 %
+                                                                                         20 %                      10                                                                10 %
+                     10
+                                                                                         10 %                                                                                        5%
+                      1                                                                  0%                         1                                                                0%
+                                  56    256     512 1000 2000 3000 5000 >5000                                              3      4      7      10     15      30     50     >50
+                                                   Bandwidth (Kbps)                                                                        Number of segments
+
+
+Figure 6: Average response latency for Web search                                               Figure 7: Average response latency at AvgDC for
+bucketed by BW at SlowDC.                                                                       Web search bucketed by number of segments. The
+                                                                                                left y-axis shows the absolute improvement (in ms),
+provement is smaller because a smaller fraction of responses                                    and the right y-axis shows the percentage improve-
+benefit in low RTT networks i.e., responses with size <=                                        ment. The buckets are represented in the lower x-
+RT Tlow ∗ BW . Those responses with size > RT Tlow ∗ BW                                         axis scale, while the numbers at the top of the plot
+need multiple RTTs regardless of the initial congestion win-                                    represent the percentage responses in each bucket.
+dow.
+   Figure 5 shows that latency also improves across the range                                   observe improved latency:
+of subnet bandwidths. At larger bandwidths ( ≥2Mbps) the                                           (i) Fewer slow start rounds: Unlike many large BW net-
+improvements in both absolute and percentage are about the                                      works, low BW subnets with dial-up modems and certain
+same. This is expected because TCP’s latency during slow                                        mobile networks [11] have inherently large RTTs, probably
+start in the absence of losses is given by:                                                     a consequence of coding techniques used at the link layer.
+                                                                                                In our measurements, the average of the minimum RTTs
+                                                                               size
+                    Slow start latency = NSlowstart ∗ RT T +                             (2)    for 0-56 and 56-256Kbps subnets is 343ms and 250ms at
+                                                                               BW               SlowDC. A larger initial window can save an RTT even on
+where NSlowstart is the number of round trips in slow start.                                    slow links; e.g., with an RTT of 500ms, an 8KB transfer with
+In high BW networks the transmission delay is a relatively                                      init cwnd=10 can complete within a round in slow start on a
+small component and the improvement is in the number of                                         128Kbps link, but would otherwise take at least two rounds.
+RTTs in the slow start phase, which is independent of BW.                                          (ii) Faster loss recovery: An init cwnd larger than three
+  We note that the percentage improvements shown in Fig-                                        segments increases the chances of a lost packet to be recov-
+ure 5 underestimate the attainable latency improvements.                                        ered through Fast Retransmit as opposed to being recov-
+For Google Web search, Equation 2 has an additional com-                                        ered by the longer initial retransmission timeout. The fast
+ponent of back-end latency (≈200ms) before the entire HTTP                                      retransmit algorithm requires three duplicate acknowledg-
+response can be made available at the front-end (at epoch                                       ments as an indication that a segment has been lost rather
+TResB2 in Figure 4). This is because of the latency involved                                    than reordered. A larger init cwnd allows a TCP sender
+at the back-end between sending an initial burst of three to                                    to receive better and faster feedback via more acknowledg-
+four packets consisting of the response headers, and deliver-                                   ments.
+ing the rest of the response body. The back-end processing                                         We conclude the discussion for low BWs with Table 4 that
+time manifests as idle time on the connection, lowering the                                     shows latency quantiles for traffic in 0-56Kbps for SlowDC.
+achievable percentage improvement.                                                              We note that latency improves not only in the median but
+                                                                                                also for higher quantiles.
+Low bandwidth subnets
+   Responses from low bandwidth subnets demonstrated sig-                                       Impact on traffic of varying sizes of responses
+nificant latency improvements as shown in the 0-56 and 56-                                      Figure 7 illustrates the improvement for responses of varying
+256Kbps buckets of Figure 5. This is also true in SlowDC, as                                    sizes for Web search traffic (average size: 10.5KB).
+shown in Figure 6, which has an even larger portion of traf-                                       Responses greater than three segments naturally demon-
+fic in low BW buckets – approximately 4% and 17% of Web                                         strate larger improvements, because they experience fewer
+search traffic in buckets 0-56Kbps and 56-256Kbps respec-                                       number of round-trips in slow start as compared to the base-
+tively. A large portion of this traffic is from dial-up modems                                  line. The RTT rounds saved, and therefore the improvement
+as well as low bandwidth mobile networks. We note that                                          in absolute latency, grows (up to a limit) with response
+the improvement in low BW buckets is also reflected in low                                      sizes.4 The number of round-trips which can be saved in
+BDP buckets. There are two reasons why low BW networks                                                                                           init cwnd
+                                                                                                slow start as computed from Equation 1 is !logγ ( init cwndhigh )#.
+                                                                                                                                                           low
+                                                                                                This yields a saving of up to three rounds for γ=1.5 (with
+                           Qtls         10     50      90       95        99                    delayed acks), init cwndhigh =10 and init cwndlow =3. In
+                           Exp         218     660    3023     5241      12328                  practice the savings can be up to four RTTs. The differ-
+                                                                                                ence arises from the fact that Equation 1 rounds up a frac-
+                           Base        261     774    3997     6724      14374
+                                                                                                tional increase in congestion window per RTT which does
+                           Diff         43     114    974      1483      2046
+                                                                                                not occur in practice. Because larger responses take longer
+Table 4: Latency quantiles (in ms) for Web search                                               4
+                                                                                                  Note that the last bucket (>50 segments) in Web search
+from subnets with bandwidth ≤56Kbps in SlowDC.                                                  latency has a small sample number.
+                  AvgDC                     SlowDC               they serve content using multiple concurrent TCP connec-
+    Qtls   Exp     Base Diff         Exp       Base   Diff       tions, such as Maps — browsers typically open four to six
+    10.0   301      317  16          299       302     3         connections per domain and Google’s Maps uses two do-
+    50.0   421      450  29          503       517    14         mains to download tiles, making up to twelve active con-
+    90.0   943     1060 117         1037       1161   124        current connections. Table 6 shows that latency improves
+    95.0   1433    1616 183         1451       1627   176        across the quantiles for applications with different charac-
+    99.0   3983    4402 419         3535       3979   444        teristics.
+    99.9   9903   11581 1678        10471     10775   304           Sec. 4.2 further discusses Maps behavior in the SlowDC.
+
+Table 5: Per-subnet average latency quantiles (in                Fairness among flows
+ms) for Web search at AvgDC and SlowDC.                          A key concern with a large init cwnd is the potential short
+ Qtls    Maps     iGoogle     News     Image Search              term unfairness it may pose to traffic operating with smaller
+ 10.0   1 [2.1]   35 [21.6]   2 [3.6]    20 [12.0]               congestion windows. To study the impact on fairness, we
+ 50.0   5 [2.2]   77 [20.3]  15 [6.2]     28 [7.3]               analyse the performance of short reponses with size ≤3 seg-
+ 90.0   26 [3.8] 187 [17.8] 113 [15.9]   163 [14.6]              ments (≈4KB for Ethernet MTUs). This constitutes traffic
+                                                                 not large enough to fill an initial window of ten but sharing
+ 95.0   36 [3.1] 339 [18.9] 184 [15.4]   514 [23.5]
+                                                                 network paths and bottlenecks with larger responses. Data
+ 99.0   95 [3.1] 854 [14.4] 589 [14.0]  2190 [26.3]
+                                                                 in the technical report at [10] shows the average latency of
+ 99.9 278 [3.6] 2231 [11.9] 1147 [7.9]  7102 [27.5]
+                                                                 short responses in the experiment is very close to those in
+                                                                 the baseline. This may be evidence that connections with
+Table 6: Latency improvement for Google Maps,
+                                                                 larger init cwnd are not detrimental to ones having smaller
+iGoogle, Google News, and Image Search in AvgDC.
+                                                                 congestion windows.
+The average response sizes for these services are
+6.4KB, 28KB, 28KB and 17KB, respectively. Each
+                                                                 4.2 Negative Impact
+entry represents the absolute improvement in ms
+and percentage improvement (in brackets).                           In previous sections, we have quantified the overall bene-
+                                                                 fits of using a higher init cwnd; in this section, we discuss its
+                                                                 costs, specifically cases where latency increases. Increase in
+to complete, the percentage improvement in completing the        latency primarily arises from packet losses caused by over-
+flow does not grow by the same factor as the absolute ben-       flowing bottleneck buffers, either at end-systems or at in-
+efits.                                                           termediate routers and switches. Losses prolong TCP flows
+                                                                 by adding extra RTTs required to recover lost packets, and
+Responses with size ≤3 segments                                  occasionally even resulting in retransmission timeouts.
+  Response sizes of three segments and smaller also demon-          Internet measurements and studies show that a critical
+strate small latency benefits (< 10ms). This can occur be-       bottleneck in the Internet lies in the last mile at the user’s
+cause a connection starting with init cwnd=10 is more likely     access link [3]. Thus, if there is a cost associated with
+to have a larger cwnd for subsequent responses in the same       init cwnd=10, it is likely that we will observe increased con-
+connection even after losses (upon a loss the congestion win-    gestion and packet losses in the experiment traffic. In this
+dow is reduced multiplicatively).                                section, we quantify this effect.
+Impact on per-subnet latency                                     The effect on retransmission rate
+We can statically break out subnets being served by 24-bit
+                                                                 TCP’s retransmission rate represents an upper bound for
+IPv4 address prefixes (/24 subnets). A /24 subnet is an
+                                                                 the percentage of packets lost due to congestion. In this
+approximation to a user base that is likely offered a similar
+                                                                 section, we quantify the impact of init cwnd=10 on the re-
+set of services by a common ISP. In this section, we discuss
+                                                                 transmission rate of different applications. The average re-
+how these subnets perform in terms of average latency.
+                                                                 transmission rate is defined as the ratio of retransmitted
+   From our experimental data, we averaged the latency of
+                                                                 bytes to that of unique bytes transmitted, expressed as a
+Web search responses per /24 subnet. Only the subnets
+observed in both the baseline and experiment are considered;
+these subnets accounted for >99% of the HTTP responses                                        AvgDC
+in our data sets. We then computed the distribution of per-                    All       Web search      Maps           Photos
+subnet latency averages.
+                                                                  Exp      2.29 [6.26]   1.73 [5.63] 4.17 [7.78]      2.64 [11.14]
+   Table 5 shows that average subnet latency improves across
+the different quantiles. Note that the absolute per-subnet la-    Base     1.98 [6.24]   1.55 [5.82] 3.27 [7.18]      2.25 [10.38]
+tencies for baseline and init cwnd=10 in each quantile are        Diff     0.31 [0.02]   0.18 [-0.20] 0.90 [0.60]     0.39 [0.76]
+higher than the corresponding quantile in Table 3; this is ex-                                SlowDC
+pected as there is usually greater traffic volume originating     Exp      4.21 [8.21]   3.50 [10.44] 5.79 [9.32]     6.10 [22.29]
+from subnets with higher bandwidths.                              Base     3.54 [8.04]   2.98 [10.17] 3.94 [7.36]     4.97 [19.99]
+                                                                  Diff     0.67 [0.17]   0.52 [0.26] 1.85 [1.97]      1.12 [2.30]
+Impact on applications with different characteristics
+So far we have discussed only Web search latency. Other          Table 7: Average retransmission percentage for ser-
+applications can generate traffic with different characteris-    vices in AvgDC and SlowDC. Each entry presents
+tics either because of relative larger response size, such as    percentage retransmission rate and the percentage
+iGoogle, Google News, and Google Image Search, or because        of the responses with >0 retransmissions (within
+                                                                 brackets).
+                             Maps                                useful in improving Web transfer latency.
+             Qtls     Exp     Base     Diff [%]                     In the longer term, a larger initial congestion window will
+             10.0      19      27      8 [29.6]                  also mitigate the need for applications to use multiple con-
+             50.0     170      176      6 [3.4]                  current connections to increase download speed. Based on
+             90.0     647      659     12 [1.8]                  our large scale experiments, we are pursuing efforts in the
+             95.0    1172     1176      4 [0.3]                  IETF to standardize TCP’s initial congestion window to
+             96.0    1401     1396     -5 [-0.4]                 at least ten segments. Preliminary experiments with even
+             97.0    1742     1719    -23 [-1.3]                 higher initial windows show indications of benefiting latency
+             99.0    3630     3550    -80 [-2.3]                 further while keeping any costs to a modest level. Future
+             99.9    10193    9800   -393 [-4.0]                 work should focus on eliminating the initial congestion win-
+                                                                 dow as a manifest constant to scale to even large network
+Table 8:    Latency quantiles (in ms) of Maps at                 speeds and Web page sizes.
+SlowDC.
+                                                                 6. ACKNOWLEDGMENTS
+percentage.                                                        We would like to thank John Reese for conducting, moni-
+   Table 7 summarizes the overall and per-service retrans-       toring and coordinating the many large scale experiments
+mission rate for AvgDC and SlowDC. The overall increase          over the past several months. We thank our colleagues
+with init cwnd=10 in AvgDC is <0.5% and in SlowDC is             Laurent Chavey, Mike Belshe, Roberto Peon and Matthew
+<1%. Naturally, the increase in retransmission is not uni-       Mathis for their insights and helpful discussions. We thank
+form across applications, but concentrated around applica-       Dr. Urs Hölzle for his encouragement and support of the
+tions serving content on multiple concurrent TCP connec-         project.
+tions, and/or having large average response sizes. In both
+cases, with a higher initial congestion window the effective
+burst size transmitted is larger, resulting in increased re-
+                                                                 7. REFERENCES
+                                                                  [1] SPDY: An experimental protocol for a faster web.
+transmission rates.                                                   http://dev.chromium.org/spdy, 2009.
+   We also note that overall in both AvgDC and SlowDC,            [2] AJAX - Connectivity Enhancements in Internet Explorer 8.
+the percentage of responses experiencing retransmissions has          http://msdn.microsoft.com/en-us/library/cc304129(VS.85),
+only increased by a small portion — an increase of 0.02% in           2010.
+                                                                  [3] Akamai. Internet Bottlenecks.
+AvgDC and 0.17% in SlowDC.
+                                                                      http://www.akamai.com/html/perspectives/
+                                                                      whitepapers content.html, 2000.
+Applications using concurrent TCP connections                     [4] Akamai. The State of the Internet. 3rd Quarter 2009.
+Traffic patterns from applications using multiple concurrent          http://www.akamai.com/stateoftheinternet, 2009.
+TCP connections with a large init cwnd represent one of           [5] M. Allman, S. Floyd, and C. Partridge. Increasing TCP’s
+the worst-case scenarios where latency can be adversely im-           Initial Window. RFC 3390, 2002.
+                                                                  [6] M. Allman, V. Paxson, and E. Blanton. TCP Congestion
+pacted by bottleneck buffer overflow. As an example, the
+                                                                      Control. RFC 5681, 2009.
+use of four to six connections by browsers per domain, cou-       [7] M. Belshe. A Client-Side Argument For Changing TCP
+pled with the common practice of Web sites using two sub-             Slow Start.
+domains makes the effective init cwnd between 80-120 seg-             http://sites.google.com/a/chromium.org/dev/spdy/, 2010.
+ments for certain applications such as Google Maps. Table 6       [8] N. Cardwell, S. Savage, and T. Anderson. Modeling TCP
+shows that this does not cause a noticeable degradation in            Latency. In Proceedings of IEEE Infocom, 2000.
+AvgDC.                                                            [9] D. Liu, M. Allman, S. Jin, and L. Wang. Congestion
+   In SlowDC, Table 8 shows that while Maps has improved              Control Without a Startup Phase. In PFLDnet, 2007.
+its median latency, latencies in higher quantiles such as 96th   [10] N. Dukkipati, T. Refice, Y. Cheng, J. Chu, T. Herbert, A.
+                                                                      Agarwal, A. Jain, and N. Sutin. An Argument for
+and above have experienced a degradation relative to the              Increasing TCPs Initial Congestion Window.
+baseline.                                                             http://code.google.com/speed/protocols, 2010.
+   There is no evidence from our measurements that this la-      [11] P. Benko and G. Malicsko and A. Veres. A large-scale,
+tency degradation is well correlated to low bandwidth sub-            passive analysis of end-to-end TCP performance over
+nets. We conjecture that such impact is not a consequence of          GPRS. 2004.
+low bandwidth alone, but other factors working in concert        [12] F. Qian, A. Gerber, Z. M. Mao, S. Sen, O. Spatscheck, and
+such as the amount of buffering at a bottleneck link, and             W. Willinger. TCP Revisited: a Fresh Look at TCP in the
+                                                                      Wild. In IMC, 2009.
+the offered load at the link i.e., the number of simultaneous
+                                                                 [13] S. Floyd, and K. Fall. Promoting the Use of End-to-End
+flows multiplexed and their usage patterns.                           Congestion Control in the Internet. In IEEE/ACM
+                                                                      Transactions on Networking, 1999.
+5.   CONCLUSIONS                                                 [14] S. Ramachandran, and A. Jain. Web page stats: size and
+                                                                      number of resources.
+  Increasing TCP’s initial congestion window is a small change        http://code.google.com/speed/articles/
+with a significant positive impact on Web transfer latency.           web-metrics.html, 2010.
+While the numerous studies in literature to speed up short       [15] M. Scharf. Performance Evaluation of Fast Startup
+transfers may be viable solutions in the future, none are             Congestion Control Schemes. In IFIP Networking, 2009.
+deployed or standardized today. In contrast, a far simpler       [16] S. Souders. Roundup on Parallel Connections.
+                                                                      http://www.stevesouders.com/blog/2008/03/20/roundup-
+solution of increasing TCP’s initial congestion window to a
+                                                                      on-parallel-connections/,
+value commensurate with current network speeds and Web                2008.
+page sizes is practical, easily deployable, and immediately
+

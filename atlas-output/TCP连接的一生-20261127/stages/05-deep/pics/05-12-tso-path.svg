@@ -1,0 +1,203 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 928" font-family="JetBrains Mono, Consolas, monospace" font-size="14">
+  <defs>
+    <linearGradient id="g-blue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4080c0" stop-opacity="0.42"/><stop offset="1" stop-color="#1e3a5f" stop-opacity="0.95"/></linearGradient>
+    <linearGradient id="g-red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c04040" stop-opacity="0.42"/><stop offset="1" stop-color="#5f1e1e" stop-opacity="0.95"/></linearGradient>
+    <linearGradient id="g-green" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#40c060" stop-opacity="0.42"/><stop offset="1" stop-color="#1e5f3a" stop-opacity="0.95"/></linearGradient>
+    <linearGradient id="g-orange" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c08040" stop-opacity="0.42"/><stop offset="1" stop-color="#5f3a1e" stop-opacity="0.95"/></linearGradient>
+    <linearGradient id="g-purple" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8040c0" stop-opacity="0.42"/><stop offset="1" stop-color="#3a1e5f" stop-opacity="0.95"/></linearGradient>
+    <linearGradient id="g-grey" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5c6675" stop-opacity="0.35"/><stop offset="1" stop-color="#1a1f28" stop-opacity="0.95"/></linearGradient>
+    <filter id="sh" x="-10%" y="-10%" width="120%" height="140%"><feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#000" flood-opacity="0.55"/></filter>
+    <marker id="m-w" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#c4cedc"/></marker>
+    <marker id="m-d" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#5c6675"/></marker>
+    <marker id="m-blue" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#4080c0"/></marker>
+    <marker id="m-green" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#40c060"/></marker>
+    <marker id="m-orange" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#c08040"/></marker>
+    <marker id="m-red" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#c04040"/></marker>
+    <marker id="m-purple" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#8040c0"/></marker>
+  </defs>
+  <rect width="1200" height="928" fill="#0a0c10"/>
+  <text x="600" y="40" fill="#e0e6f0" font-size="21" text-anchor="middle" font-weight="bold" xml:space="preserve">§16 一个大容器从攒出来到被拆开，走哪条路</text>
+  <text x="600" y="64" fill="#a8b3c2" font-size="13" text-anchor="middle" xml:space="preserve">上半从左到右是 TCP 一侧的三步（攒、发、切）和交给网卡口；下半是最后一步的两个分叉，红色的是这次改的那个数。</text>
+  <rect x="20" y="84" width="1160" height="530" rx="14" fill="#ffffff" fill-opacity="0.045"/>
+  <text x="36" y="108" fill="#5c6675" font-size="12.5" text-anchor="start" font-weight="bold" xml:space="preserve">发送方（client）：程序调用 write 以后，在系统调用里一路走到网卡口</text>
+  <rect x="770" y="90" width="261.0" height="24" rx="12" fill="#88c0ff" fill-opacity="0.14" stroke="#88c0ff" stroke-opacity="0.75"/>
+  <circle cx="786" cy="102" r="6" fill="none" stroke="#88c0ff" stroke-width="1.6"/>
+  <path d="M783,102 L789,102 M786,99 L789,102 L786,105" stroke="#88c0ff" stroke-width="1.4" fill="none"/>
+  <text x="800" y="106.5" fill="#88c0ff" font-size="12.5" text-anchor="start" xml:space="preserve">谁在动：程序，在 write 系统调用里</text>
+  <rect x="30" y="124" width="150" height="124" rx="11" fill="url(#g-blue)" stroke="#4080c0" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="42" y="152" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">程序写数据</text>
+  <text x="42" y="175" fill="#88c0ff" font-size="11.5" text-anchor="start" xml:space="preserve">write(fd, buf, n)</text>
+  <text x="42" y="191" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">系统调用</text>
+  <text x="42" y="211" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">一次写进来的数据</text>
+  <circle cx="36" cy="126" r="11" fill="#4080c0"/>
+  <text x="36" y="131" fill="#0a0c10" font-size="11.5" text-anchor="middle" font-weight="bold" xml:space="preserve">1</text>
+  <rect x="222" y="124" width="330" height="168" rx="11" fill="url(#g-blue)" stroke="#4080c0" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="234" y="152" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">攒大容器</text>
+  <text x="234" y="173" fill="#88c0ff" font-size="11.5" text-anchor="start" xml:space="preserve">tcp_sendmsg</text>
+  <text x="234" y="189" fill="#88c0ff" font-size="11.5" text-anchor="start" xml:space="preserve">tcp_xmit_size_goal</text>
+  <text x="234" y="205" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">net/ipv4/tcp.c:971</text>
+  <text x="234" y="225" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">每个容器最多装 sk_gso_max_size 字节</text>
+  <text x="234" y="243" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">实验里线上最大的一个是</text>
+  <text x="234" y="261" fill="#ffaa55" font-size="12" text-anchor="start" font-weight="bold" xml:space="preserve">65160 字节 = 45 乘 1448</text>
+  <circle cx="228" cy="126" r="11" fill="#4080c0"/>
+  <text x="228" y="131" fill="#0a0c10" font-size="11.5" text-anchor="middle" font-weight="bold" xml:space="preserve">2</text>
+  <rect x="226" y="306" width="156" height="40" rx="8" fill="url(#g-purple)" stroke="#8040c0" stroke-width="1.2"/>
+  <text x="235" y="323" fill="#c088ff" font-size="12" text-anchor="start" font-weight="bold" xml:space="preserve">sk_gso_max_size</text>
+  <text x="235" y="338" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">sock.h:518</text>
+  <rect x="392" y="306" width="156" height="40" rx="8" fill="url(#g-purple)" stroke="#8040c0" stroke-width="1.2"/>
+  <text x="401" y="323" fill="#c088ff" font-size="12" text-anchor="start" font-weight="bold" xml:space="preserve">sk_gso_max_segs</text>
+  <text x="401" y="338" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">sock.h:517</text>
+  <path d="M 304 305 V 294" fill="none" stroke="#8040c0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-purple)"/>
+  <text x="314" y="303" fill="#c088ff" font-size="11.5" text-anchor="start" xml:space="preserve">读</text>
+  <rect x="587" y="119" width="588" height="268" rx="14" fill="#e05050" fill-opacity="0.20"/>
+  <rect x="592" y="124" width="578" height="258" rx="11" fill="#5f1e1e" stroke="#e05050" stroke-width="3.2" filter="url(#sh)"/>
+  <rect x="1102.0" y="114" width="60.0" height="19" rx="9.5" fill="#5f1e1e" stroke="#c04040" stroke-width="1.2"/>
+  <text x="1132" y="127.5" fill="#ff8888" font-size="11.5" text-anchor="middle" font-weight="bold" xml:space="preserve">这次改的</text>
+  <circle cx="598" cy="126" r="11" fill="#c04040"/>
+  <text x="598" y="131" fill="#0a0c10" font-size="11.5" text-anchor="middle" font-weight="bold" xml:space="preserve">3</text>
+  <text x="608" y="154" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">发的时候，问一次：一个容器最多装几个包</text>
+  <text x="608" y="173" fill="#ffb0b0" font-size="11.5" text-anchor="start" xml:space="preserve">tcp_write_xmit  tcp_output.c:2966</text>
+  <text x="608" y="189" fill="#ffb0b0" font-size="11.5" text-anchor="start" xml:space="preserve">tcp_tso_segs    tcp_output.c:2255</text>
+  <text x="608" y="210" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">里面调 tcp_tso_autosize 算大小，四步：</text>
+  <rect x="606" y="220" width="290" height="36" rx="8" fill="#ffffff" fill-opacity="0.07" stroke="#e05050" stroke-opacity="0.55" stroke-width="1"/>
+  <circle cx="623" cy="238.0" r="9" fill="#e05050"/>
+  <text x="623" y="242.2" fill="#0a0c10" font-size="11.5" text-anchor="middle" font-weight="bold" xml:space="preserve">1</text>
+  <text x="640" y="235" fill="#e0e6f0" font-size="11.5" text-anchor="start" xml:space="preserve">发送速率 sk_pacing_rate 右移</text>
+  <text x="640" y="249" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">sk_pacing_shift 位（初值 10）</text>
+  <rect x="606" y="259" width="290" height="36" rx="8" fill="#ffffff" fill-opacity="0.07" stroke="#e05050" stroke-opacity="0.55" stroke-width="1"/>
+  <circle cx="623" cy="277.0" r="9" fill="#e05050"/>
+  <text x="623" y="281.2" fill="#0a0c10" font-size="11.5" text-anchor="middle" font-weight="bold" xml:space="preserve">2</text>
+  <text x="640" y="274" fill="#e0e6f0" font-size="11.5" text-anchor="start" xml:space="preserve">加最小往返时间项：小于 512 微秒时，</text>
+  <text x="640" y="288" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">整个 sk_gso_max_size 都加上</text>
+  <rect x="606" y="298" width="290" height="36" rx="8" fill="#ffffff" fill-opacity="0.07" stroke="#e05050" stroke-opacity="0.55" stroke-width="1"/>
+  <circle cx="623" cy="316.0" r="9" fill="#e05050"/>
+  <text x="623" y="320.2" fill="#0a0c10" font-size="11.5" text-anchor="middle" font-weight="bold" xml:space="preserve">3</text>
+  <text x="640" y="313" fill="#e0e6f0" font-size="11.5" text-anchor="start" xml:space="preserve">不超过 sk_gso_max_size、</text>
+  <text x="640" y="327" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">sk_gso_max_segs</text>
+  <rect x="606" y="337" width="290" height="36" rx="8" fill="#ffffff" fill-opacity="0.07" stroke="#e05050" stroke-opacity="0.55" stroke-width="1"/>
+  <circle cx="623" cy="355.0" r="9" fill="#e05050"/>
+  <text x="623" y="359.2" fill="#0a0c10" font-size="11.5" text-anchor="middle" font-weight="bold" xml:space="preserve">4</text>
+  <text x="640" y="352" fill="#e0e6f0" font-size="11.5" text-anchor="start" xml:space="preserve">除以 MSS</text>
+  <text x="640" y="366" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">最少 min_tso_segs 个</text>
+  <rect x="928" y="222" width="228" height="150" rx="10" fill="#000000" fill-opacity="0.28" stroke="#e05050" stroke-width="1.6"/>
+  <text x="940" y="244" fill="#e0e6f0" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">被改的是返回值</text>
+  <text x="940" y="264" fill="#ffffff" font-size="12" text-anchor="start" font-weight="bold" xml:space="preserve">非初始网络命名空间里</text>
+  <text x="940" y="282" fill="#ffffff" font-size="12" text-anchor="start" font-weight="bold" xml:space="preserve">一律返回 1</text>
+  <text x="940" y="299" fill="#ffb0b0" font-size="11.5" text-anchor="start" xml:space="preserve">补丁，tcp_output.c:2255 起</text>
+  <line x1="938" y1="308" x2="1146" y2="308" stroke="#e05050" stroke-opacity="0.5"/>
+  <text x="940" y="325" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">没改的内核</text>
+  <text x="1050" y="325" fill="#ffb0b0" font-size="11.5" text-anchor="start" font-weight="bold" xml:space="preserve">改过的内核</text>
+  <text x="940" y="343" fill="#e0e6f0" font-size="12" text-anchor="start" xml:space="preserve">调用 8243 次</text>
+  <text x="1050" y="343" fill="#e0e6f0" font-size="12" text-anchor="start" xml:space="preserve">调用 136815 次</text>
+  <text x="940" y="365" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">平均 </text>
+  <text x="971.2" y="365" fill="#88c0ff" font-size="20" text-anchor="start" font-weight="bold" xml:space="preserve">45</text>
+  <text x="1050" y="365" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">平均 </text>
+  <text x="1081.2" y="365" fill="#ffb0b0" font-size="22" text-anchor="start" font-weight="bold" xml:space="preserve">1</text>
+  <path d="M 898 355.0 H 926" fill="none" stroke="#c04040" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-red)"/>
+  <path d="M 549 326 H 585" fill="none" stroke="#8040c0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-purple)"/>
+  <text x="554" y="318" fill="#c088ff" font-size="11.5" text-anchor="start" xml:space="preserve">读</text>
+  <path d="M 181 186 H 220" fill="none" stroke="#4080c0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-blue)"/>
+  <path d="M 553 186 H 585" fill="none" stroke="#4080c0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-blue)"/>
+  <path d="M 742 388 V 398 H 230 V 421" fill="none" stroke="#4080c0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-blue)"/>
+  <text x="250" y="390" fill="#88c0ff" font-size="12" text-anchor="start" font-weight="bold" xml:space="preserve">容器比这一趟能带的长才切</text>
+  <rect x="30" y="424" width="400" height="176" rx="11" fill="url(#g-blue)" stroke="#4080c0" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="42" y="452" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">容器比这一趟能带的长，就切下前面一段先发</text>
+  <text x="42" y="473" fill="#88c0ff" font-size="11.5" text-anchor="start" xml:space="preserve">tso_fragment  tcp_output.c:2379</text>
+  <text x="42" y="489" fill="#88c0ff" font-size="11.5" text-anchor="start" xml:space="preserve">里面调 skb_split</text>
+  <text x="42" y="507" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">剩下的留在写队列，等下一圈</text>
+  <circle cx="36" cy="426" r="11" fill="#4080c0"/>
+  <text x="36" y="431" fill="#0a0c10" font-size="11.5" text-anchor="middle" font-weight="bold" xml:space="preserve">4</text>
+  <rect x="42" y="530" width="13" height="13" rx="3" fill="#88c0ff" fill-opacity="0.92"/>
+  <rect x="59" y="530" width="13" height="13" rx="3" fill="#88c0ff" fill-opacity="0.92"/>
+  <rect x="76" y="530" width="13" height="13" rx="3" fill="#88c0ff" fill-opacity="0.92"/>
+  <rect x="93" y="530" width="13" height="13" rx="3" fill="#c088ff" fill-opacity="0.92"/>
+  <rect x="110" y="530" width="13" height="13" rx="3" fill="#c088ff" fill-opacity="0.92"/>
+  <rect x="127" y="530" width="13" height="13" rx="3" fill="#c088ff" fill-opacity="0.92"/>
+  <rect x="144" y="530" width="13" height="13" rx="3" fill="#c088ff" fill-opacity="0.92"/>
+  <rect x="161" y="530" width="13" height="13" rx="3" fill="#c088ff" fill-opacity="0.92"/>
+  <text x="184" y="541" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">切下的先发 / 留在写队列</text>
+  <text x="42" y="566" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">skb_split 调用</text>
+  <text x="146" y="566" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">没改 </text>
+  <text x="175.9" y="566" fill="#88c0ff" font-size="17" text-anchor="start" font-weight="bold" xml:space="preserve">93</text>
+  <text x="196.3" y="566" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve"> 次</text>
+  <text x="226.7" y="566" fill="#ffb0b0" font-size="11.5" text-anchor="start" xml:space="preserve">改过 </text>
+  <text x="256.6" y="566" fill="#ffb0b0" font-size="17" text-anchor="start" font-weight="bold" xml:space="preserve">366025</text>
+  <text x="317.8" y="566" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve"> 次</text>
+  <text x="42" y="588" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">tso_fragment 被内联，数不到，用 skb_split 代替</text>
+  <rect x="470" y="424" width="330" height="176" rx="11" fill="url(#g-blue)" stroke="#4080c0" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="482" y="452" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">交给 IP 层，往网卡口走</text>
+  <text x="482" y="473" fill="#88c0ff" font-size="11.5" text-anchor="start" xml:space="preserve">__tcp_transmit_skb</text>
+  <text x="482" y="489" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">net/ipv4/tcp_output.c:1512</text>
+  <text x="482" y="509" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">交下去的容器（512 MiB 那一遍）：</text>
+  <circle cx="476" cy="426" r="11" fill="#4080c0"/>
+  <text x="476" y="431" fill="#0a0c10" font-size="11.5" text-anchor="middle" font-weight="bold" xml:space="preserve">5</text>
+  <text x="482" y="530" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">没改的内核 </text>
+  <text x="549.2" y="530" fill="#88c0ff" font-size="19" text-anchor="start" font-weight="bold" xml:space="preserve">8714</text>
+  <text x="594.8" y="530" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve"> 个</text>
+  <text x="482" y="564" fill="#ffb0b0" font-size="12" text-anchor="start" xml:space="preserve">改过的内核 </text>
+  <text x="549.2" y="564" fill="#ffb0b0" font-size="19" text-anchor="start" font-weight="bold" xml:space="preserve">371204</text>
+  <text x="617.6" y="564" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve"> 个</text>
+  <rect x="840" y="424" width="330" height="176" rx="11" fill="url(#g-green)" stroke="#40c060" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="852" y="452" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">网卡口接不接受大容器</text>
+  <text x="852" y="473" fill="#88ff88" font-size="11.5" text-anchor="start" xml:space="preserve">validate_xmit_skb</text>
+  <text x="852" y="489" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">net/core/dev.c:4019</text>
+  <text x="852" y="509" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">netif_needs_gso 看这个网卡口的功能位，接受就原</text>
+  <text x="852" y="527" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">样交给驱动，不接受就拆。</text>
+  <circle cx="846" cy="426" r="11" fill="#40c060"/>
+  <text x="846" y="431" fill="#0a0c10" font-size="11.5" text-anchor="middle" font-weight="bold" xml:space="preserve">6</text>
+  <text x="852" y="564" fill="#88ff88" font-size="12" text-anchor="start" xml:space="preserve">default（tso、gso 开）：接受</text>
+  <text x="852" y="584" fill="#ffaa55" font-size="12" text-anchor="start" xml:space="preserve">off（tso、gso 关）：不接受</text>
+  <path d="M 431 494 H 468" fill="none" stroke="#4080c0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-blue)"/>
+  <path d="M 801 494 H 838" fill="none" stroke="#c08040" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-orange)"/>
+  <path d="M 920 601 V 638 H 250 V 657" fill="none" stroke="#40c060" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-green)"/>
+  <text x="560" y="630" fill="#88ff88" font-size="13" text-anchor="middle" font-weight="bold" xml:space="preserve">接受：原样交给驱动</text>
+  <path d="M 1090 601 V 657" fill="none" stroke="#c08040" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-orange)"/>
+  <text x="1080" y="632" fill="#ffaa55" font-size="13" text-anchor="end" font-weight="bold" xml:space="preserve">不接受：内核在这里拆</text>
+  <rect x="30" y="660" width="440" height="184" rx="11" fill="url(#g-green)" stroke="#40c060" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="42" y="688" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">接受大容器：原样交给驱动</text>
+  <text x="42" y="709" fill="#88ff88" font-size="11.5" text-anchor="start" xml:space="preserve">veth_xmit  drivers/net/veth.c:347</text>
+  <text x="42" y="729" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">真网卡上，由网卡硬件拆成 1448 字节一个再上线。</text>
+  <text x="42" y="747" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">这台机器上没有真网卡，这一步没有测到。</text>
+  <text x="42" y="765" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">veth 直接把大容器送进对端的收包队列。</text>
+  <text x="42" y="796" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">client eth0 上抓到 </text>
+  <text x="171.6" y="796" fill="#88c0ff" font-size="19" text-anchor="start" font-weight="bold" xml:space="preserve">65160</text>
+  <text x="228.6" y="796" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve"> 字节</text>
+  <text x="42" y="814" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">（没改的内核，default 设置）</text>
+  <text x="42" y="834" fill="#e0e6f0" font-size="12.5" text-anchor="start" font-weight="bold" xml:space="preserve">这条路上没有任何东西拆它。</text>
+  <rect x="730" y="660" width="440" height="184" rx="11" fill="url(#g-green)" stroke="#c08040" stroke-width="2" filter="url(#sh)"/>
+  <text x="742" y="688" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">不接受大容器：内核用软件拆</text>
+  <text x="742" y="709" fill="#88ff88" font-size="11.5" text-anchor="start" xml:space="preserve">tcp_gso_segment  net/ipv4/tcp_offload.c:133</text>
+  <text x="742" y="729" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">由 skb_gso_segment 调到，一次切完整个容器。</text>
+  <text x="742" y="747" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">ethtool -K 把 tso、gso 关掉就走这条。</text>
+  <text x="742" y="780" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">没改的内核，off 设置：</text>
+  <text x="742" y="804" fill="#ffaa55" font-size="12" text-anchor="start" font-weight="bold" xml:space="preserve">tcp_gso_segment 调用 </text>
+  <text x="888.4" y="804" fill="#ffaa55" font-size="19" text-anchor="start" font-weight="bold" xml:space="preserve">8759</text>
+  <text x="934" y="804" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve"> 次</text>
+  <text x="742" y="830" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">线上变成 </text>
+  <text x="797.2" y="830" fill="#88c0ff" font-size="17" text-anchor="start" font-weight="bold" xml:space="preserve">1448</text>
+  <text x="838" y="830" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve"> 字节一个</text>
+  <rect x="490" y="660" width="220" height="184" rx="11" fill="#e05050" fill-opacity="0.07" stroke="#e05050" stroke-opacity="0.6" stroke-width="1.2" stroke-dasharray="6,4"/>
+  <text x="502" y="684" fill="#ffb0b0" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">改过的内核</text>
+  <text x="502" y="706" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">两种设置（default、off）都在</text>
+  <text x="502" y="722" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">tso_fragment 里切完。</text>
+  <text x="502" y="742" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">到这一步时已经是 1448 字节的包，</text>
+  <text x="502" y="758" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">tcp_gso_segment 没有被调用。</text>
+  <text x="502" y="778" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">（mod-default.log、</text>
+  <text x="502" y="794" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">mod-off.log 的 bpftrace 输出</text>
+  <text x="502" y="810" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">里没有这一项）</text>
+  <text x="30" y="868" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">不是八条硬条件里的哪一条，是机器变了（第四篇 §16.2）。</text>
+  <text x="1170" y="868" fill="#8a95a5" font-size="11.5" text-anchor="end" xml:space="preserve">C5·路上容量没人报：包做不大，只好把大块留到最后一步才拆。这是推断，实验没有测。</text>
+  <text x="30" y="896" fill="#a8b3c2" font-size="11.5" text-anchor="start" font-weight="bold" xml:space="preserve">箭头颜色</text>
+  <rect x="108" y="887" width="14" height="6" rx="3" fill="#4080c0"/>
+  <text x="128" y="894" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">蓝：程序一侧的调用</text>
+  <rect x="259.5" y="887" width="14" height="6" rx="3" fill="#c08040"/>
+  <text x="279.5" y="894" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">橙：包一侧的调用</text>
+  <rect x="399.5" y="887" width="14" height="6" rx="3" fill="#8040c0"/>
+  <text x="419.5" y="894" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">紫：读连接记录里的字段</text>
+  <rect x="574.0" y="887" width="14" height="6" rx="3" fill="#c04040"/>
+  <text x="594" y="894" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">红：这次改的</text>
+  <rect x="691.0" y="887" width="14" height="6" rx="3" fill="#40c060"/>
+  <text x="711" y="894" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">绿：网卡口和最后一步</text>
+  <line x1="854.0" y1="890" x2="870.0" y2="890" stroke="#5c6675" stroke-width="2" stroke-dasharray="4,3"/>
+  <text x="876" y="894" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">虚线框：改过的内核</text>
+</svg>

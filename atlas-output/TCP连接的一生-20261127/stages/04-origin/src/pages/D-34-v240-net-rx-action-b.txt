@@ -1,0 +1,60 @@
+https://cdn.kernel.org/pub/linux/kernel/v2.4/linux-2.4.0.tar.gz#net/core/dev.c
+
+抓取日期：2026-12-07
+----
+					pt_prev = ptype;
+				}
+			}
+
+			if (pt_prev) {
+				if (!pt_prev->data)
+					deliver_to_old_ones(pt_prev, skb, 1);
+				else
+					pt_prev->func(skb, skb->dev, pt_prev);
+			} else
+				kfree_skb(skb);
+		}
+
+		dev_put(rx_dev);
+
+		if (bugdet-- < 0 || jiffies - start_time > 1)
+			goto softnet_break;
+
+#ifdef CONFIG_NET_HW_FLOWCONTROL
+	if (queue->throttle && queue->input_pkt_queue.qlen < no_cong_thresh ) {
+		if (atomic_dec_and_test(&netdev_dropping)) {
+			queue->throttle = 0;
+			netdev_wakeup();
+			goto softnet_break;
+		}
+	}
+#endif
+
+	}
+	br_read_unlock(BR_NETPROTO_LOCK);
+
+	local_irq_disable();
+	if (queue->throttle) {
+		queue->throttle = 0;
+#ifdef CONFIG_NET_HW_FLOWCONTROL
+		if (atomic_dec_and_test(&netdev_dropping))
+			netdev_wakeup();
+#endif
+	}
+	local_irq_enable();
+
+	NET_PROFILE_LEAVE(softnet_process);
+	return;
+
+softnet_break:
+	br_read_unlock(BR_NETPROTO_LOCK);
+
+	local_irq_disable();
+	netdev_rx_stat[this_cpu].time_squeeze++;
+	__cpu_raise_softirq(this_cpu, NET_RX_SOFTIRQ);
+	local_irq_enable();
+
+	NET_PROFILE_LEAVE(softnet_process);
+	return;
+}
+

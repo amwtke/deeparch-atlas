@@ -1,0 +1,21 @@
+https://github.com/torvalds/linux/commit/05bb1fad1cde025a864a90cfeb98dcbefe78a44a
+
+抓取日期：2026-12-07
+----
+commit 05bb1fad1cde025a864a90cfeb98dcbefe78a44a
+Author:     David S. Miller <davem@sunset.davemloft.net>
+AuthorDate: Thu Aug 30 22:10:28 2007 -0700
+Commit:     David S. Miller <davem@sunset.davemloft.net>
+CommitDate: Thu Aug 30 22:10:28 2007 -0700
+
+    [TCP]: Allow minimum RTO to be configurable via routing metrics.
+    
+    Cell phone networks do link layer retransmissions and other
+    things that cause unnecessary timeout retransmits.  So allow
+    the minimum RTO to be inflated per-route to deal with this.
+    
+    Signed-off-by: David S. Miller <davem@davemloft.net>
+
+ include/linux/rtnetlink.h |  2 ++
+ net/ipv4/tcp_input.c      | 14 ++++++++++++--
+ 2 files changed, 14 insertions(+), 2 deletions(-)

@@ -1,0 +1,33 @@
+https://github.com/torvalds/linux/commit/7be2df451fa916f93e37763a58d33483feb0909f
+
+抓取日期：2026-12-07
+----
+commit 7be2df451fa916f93e37763a58d33483feb0909f
+Author:     Herbert Xu <herbert@gondor.apana.org.au>
+AuthorDate: Wed Jan 21 14:39:13 2009 -0800
+Commit:     David S. Miller <davem@davemloft.net>
+CommitDate: Wed Jan 21 14:39:13 2009 -0800
+
+    cxgb3: Replace LRO with GRO
+    
+    This patch makes cxgb3 invoke the GRO hooks instead of LRO.  As
+    GRO has a compatible external interface to LRO this is a very
+    straightforward replacement.
+    
+    I've kept the ioctl controls for per-queue LRO switches.  However,
+    we should not encourage anyone to use these.
+    
+    Because of that, I've also kept the skb construction code in
+    cxgb3.  Hopefully we can phase out those per-queue switches
+    and then kill this too.
+    
+    Signed-off-by: Herbert Xu <herbert@gondor.apana.org.au>
+    Acked-by: Divy Le Ray <divy@chelsio.com>
+    Signed-off-by: David S. Miller <davem@davemloft.net>
+
+ drivers/net/Kconfig              |   1 -
+ drivers/net/cxgb3/adapter.h      |  13 +----
+ drivers/net/cxgb3/cxgb3_main.c   |  42 ++------------
+ drivers/net/cxgb3/sge.c          | 119 ++++++---------------------------------
+ drivers/scsi/cxgb3i/cxgb3i_ddp.h |   2 +
+ 5 files changed, 24 insertions(+), 153 deletions(-)

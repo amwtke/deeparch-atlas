@@ -1,0 +1,34 @@
+https://github.com/torvalds/linux/commit/4a41f453bedfd5e9cd040bad509d9da49feb3e2c
+
+抓取日期：2026-12-07
+----
+commit 4a41f453bedfd5e9cd040bad509d9da49feb3e2c
+Author:     Wei Wang <weiwan@google.com>
+AuthorDate: Fri Jan 25 10:53:20 2019 -0800
+Commit:     David S. Miller <davem@davemloft.net>
+CommitDate: Sun Jan 27 13:29:43 2019 -0800
+
+    tcp: change pingpong threshold to 3
+    
+    In order to be more confident about an on-going interactive session, we
+    increment pingpong count by 1 for every interactive transaction and we
+    adjust TCP_PINGPONG_THRESH to 3.
+    This means, we only consider a session in pingpong mode after we see 3
+    interactive transactions, and start to activate delayed acks in quick
+    ack mode.
+    And in order to not over-count the credits, we only increase pingpong
+    count for the first packet sent in response for the previous received
+    packet.
+    This is mainly to prevent delaying the ack immediately after some
+    handshake protocol but no real interactive traffic pattern afterwards.
+    
+    Signed-off-by: Wei Wang <weiwan@google.com>
+    Signed-off-by: Yuchung Cheng <ycheng@google.com>
+    Signed-off-by: Eric Dumazet <edumazet@google.com>
+    Signed-off-by: David S. Miller <davem@davemloft.net>
+
+ include/net/inet_connection_sock.h | 10 +++++++++-
+ net/ipv4/tcp_output.c              | 15 +++++++++------
+ 2 files changed, 18 insertions(+), 7 deletions(-)
+
+describe --contains: v5.1-rc1~178^2~409^2

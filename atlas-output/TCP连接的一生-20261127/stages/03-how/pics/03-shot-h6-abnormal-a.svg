@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1034" font-family="JetBrains Mono, Consolas, monospace" font-size="14">
+  <rect width="1200" height="1034" fill="#0a0c10"/>
+  <rect x="8" y="8" width="1184" height="1018" rx="10" fill="#0d1117" stroke="#30363d"/>
+  <path d="M8,42 L1192,42" stroke="#30363d"/>
+  <circle cx="30" cy="25" r="6" fill="#ff5f56"/><circle cx="50" cy="25" r="6" fill="#ffbd2e"/><circle cx="70" cy="25" r="6" fill="#27c93f"/>
+  <text x="600.0" y="30" text-anchor="middle" fill="#8892a0" font-size="13">Lima 虚拟机 tcp-lab · Ubuntu 26.04 · Linux 7.0.0-38 · root · H6-abnormal(1/2)</text>
+  <text x="28" y="64" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 一、程序被 kill -9，它自己来不及 close</text>
+  <text x="28" y="85" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">kill -9 385488</tspan></text>
+  <text x="28" y="106" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">grep -E &#x27;echo_client&#x27; out/kill.txt | python3 burst.py /dev/stdin 1 | sed -E &#x27;s/inet_sock_set_state: /状态 /; s/saddr=[0-9.]+ daddr=[0</tspan></text>
+  <text x="28" y="127" xml:space="preserve" style="white-space:pre" fill="#e0e6f0">-9.]+ //&#x27; | cut -c1-128</text>
+  <text x="28" y="148" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">     echo_client-385488  [001] ..... +0.000ms: do_exit &lt;-do_group_exit</text>
+  <text x="28" y="169" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">     echo_client-385488  [001] ..... +0.120ms: sock_close &lt;-__fput</text>
+  <text x="28" y="190" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">     echo_client-385488  [001] ..... +0.121ms: inet_release &lt;-__sock_release</text>
+  <text x="28" y="211" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">     echo_client-385488  [001] ..... +0.121ms: tcp_close &lt;-inet_release</text>
+  <text x="28" y="232" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">     echo_client-385488  [001] ..... +0.123ms: 状态 sport=48932 dport=9000 oldstate=TCP_ESTABLISHED newstate=TCP_FIN_WAIT1</text>
+  <text x="28" y="253" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">     echo_client-385488  [001] ..... +0.124ms: tcp_send_fin &lt;-__tcp_close</text>
+  <text x="28" y="274" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 二、程序退出时，内核替它收下的数据它还没读</text>
+  <text x="28" y="295" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec client python3 tcptool.py noread 10.0.2.2 --sleep 0.5</tspan></text>
+  <text x="28" y="316" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[客户端] 连上后等了 0.5 秒，一个字节没读，现在直接退出</text>
+  <text x="28" y="337" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># router 上抓到的包(去掉 options)：最后一个包的标志是 R</text>
+  <text x="28" y="358" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">sed -E &#x27;s/, options \[[^]]*\]//&#x27; out/rst.txt | cut -c1-110</tspan></text>
+  <text x="28" y="379" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">17:31:45.815293 IP 10.0.1.2.48946 &gt; 10.0.2.2.9000: Flags [S], seq 4231968880, win 64240, length 0</text>
+  <text x="28" y="400" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">17:31:45.839668 IP 10.0.2.2.9000 &gt; 10.0.1.2.48946: Flags [S.], seq 701404854, ack 4231968881, win 65160, lengt</text>
+  <text x="28" y="421" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">17:31:45.839694 IP 10.0.1.2.48946 &gt; 10.0.2.2.9000: Flags [.], ack 1, win 126, length 0</text>
+  <text x="28" y="442" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">17:31:45.864549 IP 10.0.2.2.9000 &gt; 10.0.1.2.48946: Flags [P.], seq 1:101, ack 1, win 128, length 100</text>
+  <text x="28" y="463" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">17:31:45.864563 IP 10.0.1.2.48946 &gt; 10.0.2.2.9000: Flags [.], ack 101, win 126, length 0</text>
+  <text x="28" y="484" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">17:31:46.348526 IP 10.0.1.2.48946 &gt; 10.0.2.2.9000: Flags [R.], seq 1, ack 101, win 126, length 0</text>
+  <text x="28" y="505" xml:space="preserve" style="white-space:pre" fill="#a8b3c2"></text>
+  <text x="28" y="526" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 两边内核里的函数和状态(只留客户端 close 之后的)</text>
+  <text x="28" y="547" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">awk &#x27;/tcp_close/ {on = 1} on&#x27; out/rst-trace.txt | python3 burst.py /dev/stdin 1 2 | sed -E &#x27;s/inet_sock_set_state: /状态 /; s/saddr=[</tspan></text>
+  <text x="28" y="568" xml:space="preserve" style="white-space:pre" fill="#e0e6f0">0-9.]+ daddr=[0-9.]+ //; s/skbaddr=[^ ]+ skaddr=[^ ]+ //; s/family=AF_INET //; s/ saddr=[0-9.]+ daddr=[0-9.]+//; s/ sock_cookie=[0-9a-f</text>
+  <text x="28" y="589" xml:space="preserve" style="white-space:pre" fill="#e0e6f0">]+//&#x27; | cut -c1-150</text>
+  <text x="28" y="610" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">         python3-385504  [000] ..... +0.000ms: tcp_close &lt;-inet_release</text>
+  <text x="28" y="631" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">         python3-385504  [000] ..... +0.011ms: 状态 sport=48946 dport=9000 oldstate=TCP_ESTABLISHED newstate=TCP_CLOSE</text>
+  <text x="28" y="652" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">         python3-385504  [000] ..... +0.011ms: tcp_send_active_reset &lt;-__tcp_close</text>
+  <text x="28" y="673" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">         python3-385504  [000] ..... +0.066ms: tcp_send_reset: src=10.0.1.2:48946 dest=10.0.2.2:9000 state=TCP_CLOSE reason=TCP_ABORT_O</text>
+  <text x="28" y="694" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">N_CLOSE</text>
+  <text x="28" y="715" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">          &lt;idle&gt;-0       [000] ..s2. +10.193ms: tcp_reset &lt;-tcp_validate_incoming</text>
+  <text x="28" y="736" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">          &lt;idle&gt;-0       [000] ..s2. +10.195ms: tcp_receive_reset: sport=9000 dport=48946</text>
+  <text x="28" y="757" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">          &lt;idle&gt;-0       [000] ..s2. +10.198ms: 状态 sport=9000 dport=48946 oldstate=TCP_ESTABLISHED newstate=TCP_CLOSE</text>
+  <text x="28" y="778" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 服务端的程序看到的</text>
+  <text x="28" y="799" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">cat out/talker.txt</tspan></text>
+  <text x="28" y="820" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[服务端] accept 后发了 100 字节，现在 read 等对方</text>
+  <text x="28" y="841" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[服务端] read 报错：Connection reset by peer</text>
+  <text x="28" y="862" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 三、对方不见了：连接建好后把 router 的转发关掉，客户端再发一行，然后 read 等回音</text>
+  <text x="28" y="883" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 同一个包最多重发多少次由 tcp_retries2 定，默认 15，要等十几分钟。这里在 client 上调成 5</text>
+  <text x="28" y="904" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec client sysctl -w net.ipv4.tcp_retries2=5</tspan></text>
+  <text x="28" y="925" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">net.ipv4.tcp_retries2 = 5</text>
+  <text x="28" y="946" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec router sysctl -w net.ipv4.ip_forward=0</tspan></text>
+  <text x="28" y="967" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">net.ipv4.ip_forward = 0</text>
+  <text x="600.0" y="1012" text-anchor="middle" fill="#5c6675" font-size="11">实跑留档 2026-12-06 · 日志原文 src/logs/H6-abnormal.log(第 1/2 张) · 图中每一行都逐字取自日志</text>
+</svg>

@@ -1,0 +1,26 @@
+https://github.com/torvalds/linux/commit/b3de7559afbb7a8a35b4be975a6adf6c5e3cdca0
+
+抓取日期：2026-12-07
+----
+commit b3de7559afbb7a8a35b4be975a6adf6c5e3cdca0
+Author:     Yuchung Cheng <ycheng@google.com>
+AuthorDate: Fri Sep 24 13:22:06 2010 +0000
+Commit:     David S. Miller <davem@davemloft.net>
+CommitDate: Mon Sep 27 14:55:57 2010 -0700
+
+    tcp: fix TSO FACK loss marking in tcp_mark_head_lost
+    
+    When TCP uses FACK algorithm to mark lost packets in
+    tcp_mark_head_lost(), if the number of packets in the (TSO) skb is
+    greater than the number of packets that should be marked lost, TCP
+    incorrectly exits the loop and marks no packets lost in the skb. This
+    underestimates tp->lost_out and affects the recovery/retransmission.
+    This patch fargments the skb and marks the correct amount of packets
+    lost.
+    
+    Signed-off-by: Yuchung Cheng <ycheng@google.com>
+    Acked-by: Ilpo Järvinen <ilpo.jarvinen@helsinki.fi>
+    Signed-off-by: David S. Miller <davem@davemloft.net>
+
+ net/ipv4/tcp_input.c | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 467" font-family="JetBrains Mono, Consolas, monospace" font-size="14">
+  <rect width="1200" height="467" fill="#0a0c10"/>
+  <rect x="8" y="8" width="1184" height="451" rx="10" fill="#0d1117" stroke="#30363d"/>
+  <path d="M8,42 L1192,42" stroke="#30363d"/>
+  <circle cx="30" cy="25" r="6" fill="#ff5f56"/><circle cx="50" cy="25" r="6" fill="#ffbd2e"/><circle cx="70" cy="25" r="6" fill="#27c93f"/>
+  <text x="600.0" y="30" text-anchor="middle" fill="#8892a0" font-size="13">Lima 虚拟机 tcp-lab · Ubuntu 26.04 · Linux 7.0.0-38 · root · H5-close(2/2)</text>
+  <text x="28" y="64" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 关闭，第 4 阵</text>
+  <text x="28" y="85" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">python3 burst.py out/close.txt 4 | sed -E &#x27;s/inet_sock_set_state: /状态 /; s/saddr=[0-9.]+ daddr=[0-9.]+ //; s/sched_waking: /叫醒 /&#x27;</tspan></text>
+  <text x="28" y="106" xml:space="preserve" style="white-space:pre" fill="#e0e6f0"> | cut -c1-128</text>
+  <text x="28" y="127" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">          &lt;idle&gt;-0       [002] ..s1. +33.872ms: tcp_v4_rcv &lt;-ip_protocol_deliver_rcu</text>
+  <text x="28" y="148" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">          &lt;idle&gt;-0       [002] ..s2. +33.874ms: tcp_rcv_state_process &lt;-tcp_v4_do_rcv</text>
+  <text x="28" y="169" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">          &lt;idle&gt;-0       [002] ..s2. +33.878ms: tcp_done &lt;-tcp_rcv_state_process</text>
+  <text x="28" y="190" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">          &lt;idle&gt;-0       [002] ..s2. +33.880ms: 状态 sport=9000 dport=51382 oldstate=TCP_LAST_ACK newstate=TCP_CLOSE</text>
+  <text x="28" y="211" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">          &lt;idle&gt;-0       [002] ..s2. +33.880ms: inet_csk_destroy_sock &lt;-tcp_done</text>
+  <text x="28" y="232" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">          &lt;idle&gt;-0       [002] ..s2. +33.880ms: tcp_v4_destroy_sock &lt;-inet_csk_destroy_sock</text>
+  <text x="28" y="253" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 关完以后，先关的那一头(客户端)还留着什么。-o 让 ss 把定时器也打出来</text>
+  <text x="28" y="274" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec client ss -tano 2&gt;/dev/null | sed -n &#x27;2,3p&#x27; | tr -s &#x27; &#x27;</tspan></text>
+  <text x="28" y="295" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">TIME-WAIT 0 0 10.0.1.2:51382 10.0.2.2:9000 timer:(timewait,59sec,0)</text>
+  <text x="28" y="316" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec client sed -n 2p /proc/net/sockstat</tspan></text>
+  <text x="28" y="337" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">TCP: inuse 0 orphan 0 tw 1 alloc 5 mem 0</text>
+  <text x="28" y="358" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 后关的那一头(服务端)：只剩 listen 的那一个</text>
+  <text x="28" y="379" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec server ss -tan 2&gt;/dev/null | sed -n &#x27;2,4p&#x27; | tr -s &#x27; &#x27;</tspan></text>
+  <text x="28" y="400" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">LISTEN 0 16 0.0.0.0:9000 0.0.0.0:* </text>
+  <text x="600.0" y="445" text-anchor="middle" fill="#5c6675" font-size="11">实跑留档 2026-12-06 · 日志原文 src/logs/H5-close.log(第 2/2 张) · 图中每一行都逐字取自日志</text>
+</svg>

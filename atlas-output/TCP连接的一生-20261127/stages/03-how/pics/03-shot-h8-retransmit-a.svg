@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 635" font-family="JetBrains Mono, Consolas, monospace" font-size="14">
+  <rect width="1200" height="635" fill="#0a0c10"/>
+  <rect x="8" y="8" width="1184" height="619" rx="10" fill="#0d1117" stroke="#30363d"/>
+  <path d="M8,42 L1192,42" stroke="#30363d"/>
+  <circle cx="30" cy="25" r="6" fill="#ff5f56"/><circle cx="50" cy="25" r="6" fill="#ffbd2e"/><circle cx="70" cy="25" r="6" fill="#27c93f"/>
+  <text x="600.0" y="30" text-anchor="middle" fill="#8892a0" font-size="13">Lima 虚拟机 tcp-lab · Ubuntu 26.04 · Linux 7.0.0-38 · root · H8-retransmit(1/2)</text>
+  <text x="28" y="64" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 一、等超时的那条路。连接建好后把 router 的转发关 3 秒，这期间客户端发一行</text>
+  <text x="28" y="85" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec router sysctl -w net.ipv4.ip_forward=0</tspan></text>
+  <text x="28" y="106" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">net.ipv4.ip_forward = 0</text>
+  <text x="28" y="127" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 断着的时候，客户端这条连接的状态(ss -oi 里挑几项)</text>
+  <text x="28" y="148" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec client ss -tnoi 2&gt;/dev/null | tr -s &#x27; &#x27; | grep -o -E &#x27;timer:[^ ]+| rto:[0-9]+| backoff:[0-9]+| cwnd:[0-9]+| ssthresh:[0</tspan></text>
+  <text x="28" y="169" xml:space="preserve" style="white-space:pre" fill="#e0e6f0">-9]+| unacked:[0-9]+&#x27; | tr -d &#x27;\n&#x27;; echo</text>
+  <text x="28" y="190" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">timer:(on,594ms,2) rto:888 backoff:2 cwnd:1 ssthresh:7 unacked:1</text>
+  <text x="28" y="211" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec router sysctl -w net.ipv4.ip_forward=1</tspan></text>
+  <text x="28" y="232" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">net.ipv4.ip_forward = 1</text>
+  <text x="28" y="253" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 每次重发的那一刻，内核是从哪里一路调用过来的(从下往上读)，冒号后面是次数</text>
+  <text x="28" y="274" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">bpftrace -q -e &#x27;kprobe:__tcp_retransmit_skb /是客户端这条连接/ { @[kstack(5)] = count(); }&#x27;</tspan></text>
+  <text x="28" y="295" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">@[</text>
+  <text x="28" y="316" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">        __tcp_retransmit_skb+0</text>
+  <text x="28" y="337" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">        tcp_write_timer_handler+276</text>
+  <text x="28" y="358" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">        tcp_write_timer+384</text>
+  <text x="28" y="379" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">        call_timer_fn+60</text>
+  <text x="28" y="400" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">        __run_timers+680</text>
+  <text x="28" y="421" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">]: 1</text>
+  <text x="28" y="442" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">@[</text>
+  <text x="28" y="463" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">        __tcp_retransmit_skb+0</text>
+  <text x="28" y="484" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">        tcp_retransmit_timer+1096</text>
+  <text x="28" y="505" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">        tcp_write_timer_handler+296</text>
+  <text x="28" y="526" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">        tcp_write_timer+384</text>
+  <text x="28" y="547" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">        call_timer_fn+60</text>
+  <text x="28" y="568" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">]: 4</text>
+  <text x="600.0" y="613" text-anchor="middle" fill="#5c6675" font-size="11">实跑留档 2026-12-06 · 日志原文 src/logs/H8-retransmit.log(第 1/2 张) · 图中每一行都逐字取自日志</text>
+</svg>

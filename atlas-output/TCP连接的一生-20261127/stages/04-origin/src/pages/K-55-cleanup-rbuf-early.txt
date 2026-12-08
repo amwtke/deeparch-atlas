@@ -1,0 +1,110 @@
+https://cdn.kernel.org/pub/linux/kernel/Historic/v0.99/linux-0.99.10.tar.gz#net/inet/tcp.c
+
+抓取日期：2026-12-07
+----
+### net/inet/tcp.c (Linux 0.99.10, 1993-06-07 per commit title), cleanup_rbuf
+/*
+ * FIXME:
+ * This routine frees used buffers.
+ * It should consider sending an ACK to let the
+ * other end know we now have a bigger window.
+ */
+static void
+cleanup_rbuf(struct sock *sk)
+{
+  int left;
+
+  DPRINTF((DBG_TCP, "cleaning rbuf for sk=%X\n", sk));
+  left = sk->prot->rspace(sk);
+
+  /*
+   * We have to loop through all the buffer headers,
+   * and try to free up all the space we can.
+   */
+  while(sk->rqueue != NULL ) {
+	struct sk_buff *skb;
+
+	skb =(struct sk_buff *)sk->rqueue->next;
+	if (!skb->used) break;
+	if (sk->rqueue == skb) {
+		sk->rqueue = NULL;
+	} else {
+		skb->next->prev = skb->prev;
+		skb->prev->next = skb->next;
+	}
+	skb->sk = sk;
+	kfree_skb(skb, FREE_READ);
+  }
+
+  /*
+   * FIXME:
+   * At this point we should send an ack if the difference
+   * in the window, and the amount of space is bigger than
+   * TCP_WINDOW_DIFF.
+   */
+  DPRINTF((DBG_TCP, "sk->window left = %d, sk->prot->rspace(sk)=%d\n",
+			sk->window - sk->bytes_rcv, sk->prot->rspace(sk)));
+
+  if (sk->prot->rspace(sk) != left) {
+	/*
+	 * This area has caused the most trouble.  The current strategy
+	 * is to simply do nothing if the other end has room to send at
+	 * least 3 full packets, because the ack from those will auto-
+	 * matically update the window.  If the other end doesn't think
+	 * we have much space left, but we have room for atleast 1 more
+	 * complete packet than it thinks we do, we will send an ack
+	 * immediatedly.  Otherwise we will wait up to .5 seconds in case
+	 * the user reads some more.
+	 */
+	sk->ack_backlog++;
+	if ((sk->prot->rspace(sk) > (sk->window - sk->bytes_rcv + sk->mtu))) {
+		/* Send an ack right now. */
+		tcp_read_wakeup(sk);
+	} else {
+		/* Force it to send an ack soon. */
+		if (before(jiffies + TCP_ACK_TIME, sk->time_wait.when)) {
+			sk->time_wait.len = TCP_ACK_TIME;
+			sk->timeout = TIME_WRITE;
+			reset_timer((struct timer *) &sk->time_wait);
+		}
+	}
+  }
+} 
+
+
+/* Handle reading urgent data. */
+static int
+tcp_read_urg(struct sock * sk, int nonblock,
+	     unsigned char *to, int len, unsigned flags)
+{
+  int copied = 0;
+  struct sk_buff *skb;
+
+### net/ipv4/tcp.c (Linux 1.3.87), cleanup_rbuf
+/*
+ *	FIXME:
+ *	This routine frees used buffers.
+ *	It should consider sending an ACK to let the
+ *	other end know we now have a bigger window.
+ */
+
+static void cleanup_rbuf(struct sock *sk)
+{
+	/*
+	 * NOTE! The socket must be locked, so that we don't get
+	 * a messed-up receive queue.
+	 */
+	while (!skb_queue_empty(&sk->receive_queue)) {
+		struct sk_buff *skb = sk->receive_queue.next;
+		if (!skb->used || skb->users)
+			break;
+		tcp_eat_skb(sk, skb);
+	}
+
+	/*
+	 * Tell the world if we raised the window.
+	 */
+	if (tcp_raise_window(sk))
+		tcp_send_ack(sk);
+}
+

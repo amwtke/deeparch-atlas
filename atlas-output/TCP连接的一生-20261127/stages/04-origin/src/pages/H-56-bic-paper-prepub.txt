@@ -1,0 +1,1010 @@
+https://www.cs.emory.edu/~cheung/Courses/558/Syllabus/Papers/bitcp.pdf
+
+抓取日期：2026-12-07
+----
+                                                                                                                                       1
+
+
+
+             Binary Increase Congestion Control for Fast,
+                      Long Distance Networks
+                                          Lisong Xu, Khaled Harfoush, and Injong Rhee1
+
+    Abstract—High-speed networks with large delays present a                satellite, radars, and echocardiography. These
+unique environment where TCP may have a problem utilizing the               applications require not only high bandwidth, but also real
+full bandwidth. Several congestion control proposals have been
+suggested to remedy this problem. The protocols consider mainly
+                                                                            time predictable, low latency data transfer.
+two properties: TCP friendliness and bandwidth scalability. That               TCP has been widely adopted as a data transfer
+is, a protocol should not take away too much bandwidth from TCP             protocol for these networks. However, it is reported [1, 2,
+while utilizing the full bandwidth of high-speed networks. This             4, 7] that TCP substantially underutilizes network
+paper presents another important constraint, namely, RTT (round             bandwidth over high-speed connections. TCP increases
+trip time) unfairness where competing flows with different RTTs
+may consume vastly unfair bandwidth shares. Existing schemes                its congestion window by one at every round trip time
+have a severe RTT unfairness problem because the window                     (RTT) and reduces it by half at a loss event. In order for
+increase rate gets larger as window grows – ironically the very             TCP to increase its window for full utilization of 10Gbps
+reason that makes them more scalable. RTT unfairness for high               with 1500-byte packets, it requires over 83,333 RTTs.
+speed networks occurs distinctly with drop tail routers where               With 100ms RTT, it takes approximately 1.5 hours, and
+packet loss can be highly synchronized. After recognizing the RTT
+unfairness problem of existing protocols, this paper presents a new         for full utilization in steady state, the loss rate cannot be
+congestion control protocol that ensures linear RTT fairness                more than 1 loss event per 5,000,000,000 packets which is
+under large windows while offering both scalability and                     less than the theoretical limit of the network’s bit error
+TCP-friendliness. The protocol combines two schemes called                  rates.
+additive increase and binary search increase. When the congestion
+                                                                               Fine-tuning TCP parameters such as receiver windows
+window is large, additive increase with a large increment ensures
+linear RTT fairness as well as good scalability. Under small                and network interface buffers [9, 10, 11, 12] may mitigate
+congestion windows, binary search increase is designed to provide           this problem. One straightforward solution is to increase
+TCP friendliness. The paper presents a performance study of the             the packet size by using the Jumbo packet option (up to
+new protocol.                                                               8KB) and use multiple TCP connections [13, 14, 15].
+                                                                            Although these approaches enhance utilization, they do
+   Key words – Congestion control, High speed networks, RTT not ensure TCP friendliness when running in the TCP’s
+fairness, TCP friendliness, Scalability, Simulation, Protocol
+                                                                            “well-behaving” operating range (between loss rates of
+Design.
+                                                                            10-2 to 10-4) because the window increase rate is fixed to
+     I. INTRODUCTION                                                        be always larger than TCP. Guaranteeing both TCP
+                                                                            friendliness and bandwidth scalability with one fixed
+T    he Internet is evolving. The networks, such as Abilene increase rate of window is challenging. It calls for
+     and ESNet, provisioned with a large amount of adaptive schemes that vary the window growth rate
+bandwidth ranging from 1 to 10Gbps are now sprawling to depending on network conditions.
+connect many research organizations around the world. As                       After recognizing TCP’s limitation, the networking
+these networks run over a long distance, their round trip research community responded quickly. Several
+delays can rise beyond 200ms.                                               promising new protocols have been put forward: High
+   The deployment of high-speed networks has helped Speed TCP (HSTCP) [1, 2, 3], Scalable TCP (STCP) [4],
+push the frontiers of high performance computing that FAST [7], XCP [5], and SABUL [6]. Except XCP (a
+requires access to a vast amount of data as well as high router assisted protocol), these protocols adaptively adjust
+computing power. Applications like scientific their increase rates based on the current window size. So
+collaboration, telemedicine, and real-time environment the larger the congestion window is, the faster it grows.
+monitoring benefit from this deployment. Typically they These protocols are claimed to be TCP friendly under
+require transmission of high-bandwidth real time data, high loss rate environments as well as highly scalable
+images, and video captured from remote sensors such as under low loss environments.
+                                                                               In this paper, we evaluate some of these protocols, in
+   1
+     Authors are with the Department of Computer Science, North Carolina particular, window-based, self-clocking protocols known
+State University, Raleigh, NC 27699 (email: lxu2@cs.ncsu.edu,
+Harfoush@cs.ncsu.edu, rhee@cs.ncsu.edu). The work reported in this paper is
+                                                                            for safer incremental deployment [16]. We don’t consider
+sponsored in part by NSF CAREER ANI-9875651, NSF ANI- 0074012               SABUL because it is a rate-based protocol. Further, since
+                                                                                                                                         2
+
+the detailed description of FAST is not yet available, we             window regime where synchronized loss can occur more
+consider only HSTCP and STCP in this paper.                           frequently; and is TCP friendly for higher loss rates
+   Our study reveals that notwithstanding their scalability           (between 10-1 to 10-3). For instance, while AIMD can
+and TCP friendliness properties, HSTCP and STCP have                  scale its bandwidth share by increasing its additive
+a serious RTT unfairness problem when multiple flows                  increase factor, and also provide linear RTT fairness, it is
+with different RTT delays are competing for the same                  not TCP friendly. HSTCP and STCP are extremely
+bottleneck bandwidth. We define the RTT unfairness of                 scalable under low loss rates and TCP friendly under high
+two competing flows to be the ratio of windows in terms               loss rates. But they are not RTT fair.
+of their RTT ratio.2 Under a completely synchronized loss                 In this paper, we consider a new protocol that may
+model, STCP does not even find a convergence point such               satisfy all these criteria, called Binary Increase TCP
+that shorter RTT flows eventually starve off longer RTT               (BI-TCP). BI-TCP has the following features:
+flows. We also find that in HSTCP, two flows with RTT1
+and RTT2 has RTT unfairness in proportion                                1.   Scalability: it can scale its bandwidth share to 10
+to (RTT2 RTT1 ) . This problem commonly appears                               Gbps around 3.5e-8 loss rates (comparable to
+                    4.56
+
+                                                                              HSTCP which reaches 10Gbps at 1e-7).
+for drop tail routers while the severity reduces for RED,
+                                                                              RTT fairness: for large windows, its RTT
+                                                                                  2.
+and therefore, greatly impairs the ability to incrementally
+                                                                              unfairness is proportional to the RTT ratio as in
+deploy the protocols, without adequate support from
+                                                                              AIMD.
+active queue management (such as RED and XCP).
+                                                                              TCP friendliness: it achieves a bounded TCP
+                                                                                  3.
+    RTT unfairness stems from the adaptability of these
+                                                                              fairness for all window sizes. Around high loss
+protocols – ironically the very reason that makes them
+                                                                              rates where TCP performs well, its TCP
+more scalable to large bandwidth; in these protocols, a
+                                                                              friendliness is comparable to STCP’s.
+larger window increases faster than a smaller window.
+                                                                              Fairness and convergence: compared to HSTCP
+                                                                                  4.
+Compounded with a delay difference, RTT unfairness
+                                                                              and STCP, it achieves better bandwidth fairness
+gets worse as the window of a shorter RTT flow grows
+                                                                              over various time scales and faster convergence to
+faster than that of a longer RTT flow.
+                                                                              a fair share.
+    Another source of the problem is synchronized loss
+where packet loss occurs across multiple competing flows
+                                                                                  This paper reports a performance study of BI-TCP. The
+simultaneously. When the congestion window gets larger,
+                                                                               paper organized as follows: Section II describes our
+the probability that a window loses at least one packet (i.e.,
+                                                                               simulation setup and Section III discusses evidence for
+loss event) increases exponentially. Assuming uniform
+                                                                               synchronized loss. In Sections IV and V, we discuss the
+distribution of random loss probability p, the probability
+                                                                               behavior of HSTCP and STCP. In Section VI, we describe
+of a loss event is (1- (1- p ) w ) . Even a small packet loss BI-TCP and its properties. Section VII gives details on
+rate at a router can cause loss events across multiple flows simulation results. Related work and conclusion can be
+of large windows. Although a long-term packet loss rate found in Sections VIII and IX.
+could be low in high-speed connections, a short-term loss
+rate during the period when packet loss occurs (due to II. SIMULATION SETUP
+buffer overflow) can be high.
+    Synchronized loss encourages RTT unfairness; since
+                                                                                                                                     D1
+loss events are more uniform across different window                                 S1
+sizes if the size is larger than a certain limit, large                                                    forward         X2 ms
+                                                                                     S2        x1 ms                                  D2
+windows with a short RTT can always grow faster than
+small windows with a long RTT. Furthermore,                                                            N1    x ms       N2
+                                                                                     S3                                               D3
+synchronization can prolong convergence and cause a
+long-term oscillation of data rates, thereby hurting                                                         backward
+fairness in short-term scales. In our simulation, we                                 Sn                   Bottleneck Link
+observe the short-term unfairness of STCP and HSTCP                                                                                   Dn
+over both drop-tail and RED routers.
+                                                                                             Fig. 1. Simulation network topology
+    It is challenging to design a protocol that can scale up to
+                                                                        -7
+10Gbps in a reasonable range of loss rates (from 10 to Fig. 1 shows the NS simulation setup that we use
+10-8); at the same time, can be RTT fair for the large throughout the paper. Various bottleneck capacity and
+                                                                               delays are tested. The buffer space at the bottleneck router
+    2
+      RTT unfairness is often defined in terms of the ratio of throughout. The is set to 100% of the bandwidth and delay products of the
+window ratio can be converted into throughput ratio by multiplying one RTT
+ratio to the window ratio.
+                                                                               bottleneck link. Every traffic passes through the
+                                                                                                                                                                                       3
+
+bottleneck link; each link is configured to have different                         then add the number of epochs that have the same number
+RTTs and different starting times and end times to reduce                          of flows.
+the phase effect [17]. A significant amount of web traffic                            Figure 2 shows the accumulative percentage of loss
+(20% up to 50% of bottleneck bandwidth when no other                               epochs that contain at the minimum a given number of
+flows are present) is generated both for both directions to                        high-speed flows. In drop tail, the percentage of loss
+remove synchronization in feedback. 25 small TCP flows                             epochs that involve more than half of the total high-speed
+with their congestion window size limited to be under 64                           flows (20 in this experiment) is around 70%. This implies
+are added in both directions whose starting and finishing                          that whenever a flow has a loss event in the drop tail router,
+times are set randomly. Two to four long-lived TCP flows                           the probability that at least half of the total flows
+are created for both directions. The background traffic                            experience loss events at the same time is around 70%. On
+(long-lived TCP, small TCP flows, and web traffic)                                 the other hand, RED does not incur as much synchronized
+consumes at the minimum 20% of the backward                                        loss. However, there still exists some amount of
+bandwidth.                                                                         synchronization; the probability that more than a quarter
+   The simulation topology does not deviate too much                               of the total flows have synchronized loss events is around
+from that of the real high-speed networks. High-speed                              30%.
+networks of our interest are different from the general
+Internet where a majority of bottlenecks are located at the                                            100
+
+                                                                                                                90
+edges. In the high-speed networks, edges can still be                                                           80
+                                                                                                                                                                      DROP TAIL
+high-speed and the bottleneck could be at the locations                                                         70
+                                                                                                                                                                      RED
+
+
+
+
+                                                                                     Percentage of loss epoch
+where much high-speed traffic meets such as Startlight in                                                       60
+
+Chicago that connects CERN (Geneva) and Abilene.                                                                50
+
+   We make no claim about how realistic our background                                                          40
+
+traffic is. However, we believe that the amount of                                                              30
+
+                                                                                                                20
+background traffic in both directions, and randomized                                                           10
+RTTs and starting and finishing times are sufficient to                                                         0
+reduce the phase effect and synchronized feedback. We                                                                1         4         7        10
+                                                                                                                                               Number of flows
+                                                                                                                                                                 13      16       19
+
+also paced TCP packets so that no more than two packets                                                                  Fig. 2: Accumulative percentage of loss epoch containing at
+are sent in burst. A random delay between packet                                                                                    least a given number of unique flows.
+transmissions is inserted to avoid the phase effect
+(overhead = 0.000008).We test both RED and drop tail
+routers at the bottleneck link. For RED, we use adaptive        The result implies that the number of synchronized loss
+RED with the bottom of max_p set to 0.001.3                  can be quite substantial in drop tail. Although it requires
+                                                             real network tests to confirm this finding, we believe that
+III. SYNCHRONIZED PACKET LOSS                                our simulation result is not difficult to recreate in real
+                                                             networks. We leave that to future study. Synchronized
+In this paper, we use a synchronized loss model for the loss has several detrimental effects such as RTT
+analysis of RTT fairness. Before delving into the analysis, unfairness, slower convergence, under-utilization, and
+we provide some evidence that synchronized loss can degraded fairness.
+happen quite frequently in high speed networks.
+   To measure the extent of synchronization, we run a IV. RTT FAIRNESS OF HSTCP AND STCP
+simulation experiment involving 20 high-speed
+connections of HSTCP with RTTs varying from 40ms to In this section, we analyze the effect of synchronized loss
+150ms. The bottleneck bandwidth is 2.5Gbps. on the RTT fairness of HSTCP and STCP. We use a
+Background traffic takes about 7% of the forward path synchronized loss model where all high-speed flows
+bandwidth and about 35% of the backward path competing on a bottleneck link experience loss events at
+bandwidth. The reason why the forward path background the same time. By no means, we claim that this model
+traffic takes less bandwidth is that the forward path characterizes all the aspects of high-speed networks. We
+high-speed connections steal the bandwidth from the TCP use this model to study the effect of synchronized loss on
+connections. We define a loss epoch to be one-second RTT unfairness and to gain insight to RTT unfairness we
+period that contains at least one loss event by a high-speed observe in our simulation experiment.
+flow. We count the number of unique high-speed flows            Let wi and RTTi denote the window size just before a
+that have at least one loss event in the same epoch, and loss event and the RTT of flow i (i=1, 2) respectively. Let
+                                                             t denote the interval between two consecutive loss events
+                                                             during steady state.
+    3
+      It is recommended by [1] to reduce synchronized loss – normally this value
+is set to 0.01.
+                                                                                                                                                                           4
+
+   HSTCP employs an additive increase and                          occurrence of synchronized loss is substantially low.
+multiplicative decrease window control protocol, but their         Long RTT flows continue to reduce their windows up to a
+increase and decrease factors α and β are functions of             limit where synchronized loss does not occur much. Thus,
+window size.                                                       the window ratio does not get worse.
+                                                 t                   Figure 3 shows a sample simulation run with ten STCP
+              w1 = w1 (1 − β ( w1 )) + α ( w1 ) RTT               flows in drop tail. All flows are started at different times.
+                                                   1
+                                                                  Eight flows have 80 ms RTT, and two flows have 160 ms
+              w = w (1 − β ( w )) + α ( w ) t                     RTT. It exhibits a typical case of RTT unfairness. The two
+              2      2         2           2
+                                                  RTT2             longer RTT flows slowly reduce their window down to
+                                                                   almost zero while the other flows merge into a single point.
+                         2 w2 β ( w) p ( w)              0.15
+By substituting α ( w) =                    , and w =              Note that STCP does not converge in a completely
+                            2 − β ( w)                 p ( w) 0.82 synchronized model because of MIMD window control
+which is given by [1], we get                                      [20]. However, in this simulation, 8 flows with the same
+                                                 4.56
+               w1  2 − β ( w2 ) RTT2                             RTT do converge (despite high oscillation). This indicates
+                   =                                           that there exists enough asynchrony in packet loss to make
+               w2  2 − β ( w1 ) RTT1 
+                                                                   the same RTT flows converge, but not enough to correct
+STCP uses multiplicative increase and multiplicative RTT unfairness.
+decrease (MIMD) with factors α and β.                                 20000
+                                                                                                                                                         STCP0
+                                            t
+                                                                                             18000
+                                                                                                                                                         STCP1
+                                                                                                                                                         STCP2
+
+                  1
+                   w = w1 (1 − β )(1 + α ) RTT1                                                                                                          STCP3
+                                                                                                                                                         STCP4
+
+                 
+                                                                                             16000                                                       STCP5
+                                                                                                                                                         STCP6
+                                               t
+
+
+
+
+                                                                Window Size (packets/RTT))
+                 
+                                                                                             14000                                                       STCP7
+                                                                                                                                                         STCP8
+                   w
+                  2 = w 2 (1 − β )(1 + α ) RTT2
+                                                                                             12000
+                                                                                                                                                         STCP9
+
+
+
+    The above equations do not have a solution. That is,                                     10000
+
+
+there is no convergence point for STCP. The shorter RTT                                      8000
+
+
+flow consumes all the bandwidth while the longer RTT                                         6000
+
+
+flow drops down to zero.                                                                     4000
+
+
+    Table 1 presents a simulation result that shows the                                      2000
+
+
+bandwidth shares of two high-speed flows with different                                          0
+                                                                                                     0      50    100     150    200      250   300    350     400   450
+ratios of RTTs running in drop tail (RED does not show                                                                            Time (sec)
+
+                                                                                                         Fig. 3: 10 scalable TCP flows; 2.4 Gbps, Drop tail.
+significant RTT unfairness). The ratio of RTTs is varied to
+be 1 to 6 with base RTT 40ms.
+                                                                V. RESPONSE FUNCTION
+RTT Ratio      1               3                   6
+AIMD           1.05            6.56                22.55        The response function of a congestion control protocol is
+                                                                its sending rate in a function of packet loss rate. It can give
+HSTCP          0.99            47.42               131.03
+                                                                much information about the protocol, especially, its TCP
+STCP           0.92            140.52              300.32
+                                                                friendliness, RTT fairness, convergence, and scalability.
+                                                                Figure 4 draws the response functions of HSTCP, STCP,
+  Table 1: The throughput ratio of two high speed flows
+over various RTT ratios in 2.5Gbps networks.                    AIMD, and TCP in a log-log scale. AIMD uses the
+                                                                increase factor 32 and the decrease factor 0.125.
+   AIMD shows a quadratic increase in the throughput                 It can be shown that for a protocol with a response
+ratio as the RTT ratio increases (i.e., linear RTT              function c / p d where c and d are constants, and p is a loss
+unfairness). STCP shows over 300 times throughput ratio         event rate, RTT unfairness is roughly proportional to
+for RTT ratio 6. HSTCP shows about 131 times
+                                                                 ( RTT2 / RTT1 )d /(1− d ) [8]. The values for TCP, AIMD,
+throughput ratio for RTT ratio 6. Clearly the results
+indicate extremely unfair use of bandwidth by a short           HSTCP, and STCP are 0.5, 0.5, 0.82, and 1, respectively.
+RTT flow in drop tail.                                          As d increases, the slope of the response function and
+   The result shows better RTT unfairness than predicted        RTT unfairness increase. A slope of a response function in
+by the analysis. This is because while the analysis is based    a log-log scale determines its RTT unfairness. Since TCP
+                                                                and AIMD have the same slope, the RTT unfairness of
+on a completely synchronized loss model, the simulation
+                                                                AIMD is the same as TCP – linear RTT unfairness. The
+may involve loss events that are not synchronized. Also
+                                                                RTT unfairness of STCP is infinite while that of HSTCP
+when the window size becomes less than 500, the
+                                                                                                                                       5
+
+falls somewhere between TCP’s and STCP’s. Any slope Binary Increase TCP (BI-TCP). BI-TCP consists of two
+higher than STCP would get infinite RTT unfairness.                         parts: binary search increase and additive increase.
+     The TCP friendliness of a protocol can be inferred by                      Binary search increase: We view congestion control
+the point where the response function of the protocol as a searching problem in which the system can give
+crosses that of TCP. HSTCP and STCP work the same as yes/no feedback through packet loss as to whether the
+the normal TCP operation below the point where their current sending rate (or window) is larger than the
+response functions cross TCP’s. Since TCP does not network capacity. The current minimum window can be
+consume all the bandwidth at lower loss rates, a scalable estimated as the window size at which the flow does not
+protocol does not have to follow TCP over lower loss rates. see any packet loss. If the maximum window size is
+Above the point, HSTCP and STCP run their own known, we can apply a binary search technique to set the
+“scalable” protocols, ideally consuming what’s left by target window size to the midpoint of the maximum and
+TCP flows. Under this strategy, it becomes more TCP minimum. As increasing to the target, if it gives any
+friendly if a protocol crosses TCP as low a loss rate as packet loss, the current window can be treated as a new
+possible (to the left of the X axis) since the protocol maximum and the reduced window size after the packet
+follows TCP below that point. However, moving the cross loss can be the new minimum. The midpoint between
+point to the left increases the slope of the response these new values becomes a new target.
+function if scalability has to be maintained at the same                       The rationale for this approach is that since the network
+time, hurting RTT fairness.                                                 incurs loss around the new maximum but did not do so
+                                                                            around the new minimum, the target window size must be
+   1e+6
+                                                          Regular TCP
+                                                                            in the middle of the two values. After reaching the target
+                                                               HSTCP
+                                                         Scalable TCP       and if it gives no packet loss, then the current window size
+                                                                            becomes a new minimum, and a new target is calculated.
+                                                       AIMD(32, 0.125)
+
+
+                                                                            This process is repeated with the updated minimum and
+   1e+5
+                  More Scalable
+                                                                            maximum until the difference between the maximum and
+
+
+
+Sending Rate R (Packet/RTT)
+   1e+4                                                                     the minimum falls below a preset threshold, called the
+                                                                            minimum increment (Smin). We call this technique binary
+                                                                            search increase.
+   1e+3
+                                                                               Binary search increase allows bandwidth probing to be
+                                                                            more aggressive initially when the difference from the
+   1e+2                                                                     current window size to the target window size is large, and
+                                   More TCP Friendly                        become less aggressive as the current window size gets
+                                                                            closer to the target window size. A unique feature of the
+   1e+1
+      1e-7         1e-6         1e-5              1e-4     1e-3        1e-2 protocol is that its increase function is logarithmic; it
+                                Loss Event Rate Pevent
+                                                                            reduces its increase rate as the window size gets closer to
+           Fig. 4: Response Functions of various protocols.                 the saturation point. The other scalable protocols tend to
+                                                                            increase its rates so that the increment at the saturation
+     An ideal protocol would be that (1) its response
+                                                                            point is the maximum in the current epoch (defined to be a
+function crosses TCP’s as low a rate as possible, and at the
+                                                                            period between two consecutive loss events). Typically,
+same time (2) under lower loss rates, its slope is as close as
+                                                                            the number of lost packets is proportional to the size of the
+that of AIMD. Note that the function need not be a
+                                                                            last increment before the loss. Thus binary search increase
+straight line, i.e., the slope can vary depending on loss
+                                                                            can reduce packet loss. As we shall see, the main benefit
+rates. But its slope at any loss rates should not exceed that
+                                                                            of binary search is that it gives a concave response
+of STCP although it can be much more forgiving under a
+                                                                            function, which meshes well with that of additive increase
+high loss rate where window size is small enough to avoid
+                                                                            described below. We discuss the response function of
+frequent synchronized loss.
+                                                                            BI-TCP in Section VI-B.
+VI. BINARY INCREASE CONGESTION CONTROL.                                         Additive Increase: In order to ensure faster
+                                                                            convergence and RTT-fairness, we combine binary search
+It is challenging to design a protocol that can satisfy all increase with an additive increase strategy. When the
+three criteria: RTT fairness, TCP friendliness, and distance to the midpoint from the current minimum is too
+scalability. As noted in Section V, these criteria may not large, increasing the window size directly to that midpoint
+be satisfied simultaneously for all loss rates. A protocol might add too much stress to the network. When the
+should adapt its window control depending on the size of distance from the current window size to the target in
+windows. Below, we present such a protocol, called binary search increase is larger than a prescribed
+                                                                            maximum step, called the maximum increment (Smax)
+                                                                                                                                              6
+
+instead of increasing window directly to that midpoint in a downward trend (so likely to have a window larger than
+the next RTT, we increase it by Smax until the distance the fair share). Then, we readjust the new maximum to be
+becomes less than Smax, at which time window increases the same as the new target window (i.e.,
+directly to the target. Thus, after a large window reduction, max_wini=(max_wini-min_wini)/2), and then readjust the
+the strategy initially increases the window linearly, and target. After then we apply the normal binary increase.
+then increases logarithmically. We call this combination We call this strategy fast convergence.
+of binary search increase and additive increase binary              Suppose that flow 1 has a window twice as large as
+increase.                                                        flow 2. Since the window increases in a log step,
+   Combined with a multiplicative decrease strategy, convergent search (reducing the maximum of the larger
+binary increase becomes close to pure additive increase window by half) allows the two flows to reach their
+under large windows. This is because a larger window maxima approximately at the same time; after passing
+results in a larger reduction by multiplicative decrease, their maxima, both flows go into slow start and then
+and therefore, a longer additive increase period. When the additive increase, during which their increase rates are the
+window size is small, it becomes close to pure binary same and they equally share bandwidth of
+search increase – a shorter additive increase period.            max_win1-(max_win1-min_win1)/2. This allows the two
+    Slow Start: After the window grows past the current flows to converge faster than pure binary increase.
+maximum, the maximum is unknown. At this time, binary               Figure 5 shows a sample run of two BI-TCP flows.
+search sets its maximum to be a default maximum (a large Their operating modes are marked by circles and arrows.
+constant) and the current window size to be the minimum.                                        Binary Increase, Drop Tail
+
+So the target midpoint can be very far. According to                   700
+                                                                                                                                      BI-TCP0
+binary increase, if the target midpoint is very large, it                                                   Binary Search Increase    BI-TCP1
+                                                                       600
+increases linearly by the maximum increment. Instead, we
+run a “slow start” strategy to probe for a new maximum up              500
+
+
+
+
+                                                                             Window (packets/RTT)
+to Smax. So if cwnd is the current window and the
+maximum increment is Smax, then it increases in each RTT               400
+
+round in steps cwnd+1, cwnd+2, cwnd+4,…, cwnd+Smax.
+The rationale is that since it is likely to be at the saturation       300
+
+point and also the maximum is unknown, it probes for                   200
+                                                                                                   Fast convergence
+available bandwidth in a “slow start” until it is safe to                                Additive
+increase the window by Smax. After slow start, it switches             100
+                                                                                         Increase
+
+to binary increase.                                                                                                                Slow start
+    Fast convergence: It can be shown that under a                       0
+                                                                           0     10        20            30            40          50         60
+completely synchronized loss model, binary search                                                       Time (sec)
+
+increase combined with multiplicative decrease converges                                      Fig. 5: BI-TCP in working.
+to a fair share [8]. Suppose there are two flows with
+different window sizes, but with the same RTT. Since the A. Protocol Implementation
+larger window reduces more in multiplicative decrease
+                                                                 Below, we present the pseudo-code of BI-TCP
+(with a fixed factor β), the time to reach the target is
+                                                                 implemented in TCP-SACK.
+longer for a larger window. However, its convergence
+time can be very long. In binary search increase, it takes          The following preset parameters are used:
+log(d)-log(Smin) RTT rounds to reach the maximum                    low_window: if the window size is larger than this
+window after a window reduction of d. Since the window                              threshold, BI-TCP engages; otherwise
+increases in a log step, the larger window and smaller                              normal TCP increase/decrease.
+window can reach back to their respective maxima very                          Smax: the maximum increment.
+fast almost at the same time (although the smaller window                      Smin: the minimum increment.
+flow gets to its maximum slightly faster). Thus, the                             β: multiplicative window decrease factor.
+smaller window flow ends up taking away only a small                default_max_win: default maximum (a large integer)
+amount of bandwidth from the larger flow before the next
+window reduction. To remedy this behavior, we modify                The following variables are used:
+the binary search increase as follows.                                  max_win: the maximum window size; initially default
+   In binary search increase, after a window reduction,          maximum.
+new maximum and minimum are set. Suppose these                         min_win: the minimum window size
+values are max_wini and min_wini for flow i (i=1, 2). If the         prev_win:    the maximum window just before the current
+                                                                                     maximum is set.
+new maximum is less than the previous, this window is in
+                                                                                                                               7
+
+ target_win: the midpoint between maximum and                 1) Response function of BI-TCP
+                minimum
+       cwnd: congestion window size;                          In this section, we present a deterministic analysis on the
+ is_BITCP_ss: Boolean indicating whether the protocol is      response function of BI-TCP.
+             in the slow start. Initially false.                We assume that a loss event happens at every 1/p
+    ss_cwnd: a variable to keep track of cwnd increase        packets. We define a congestion epoch to be the time
+               during the BI-TCP slow start.
+                                                              period between two consecutive loss events. Let Wmax
+  ss_target: the value of cwnd after one RTT in BI-TCP
+                                                              denote the window size just before a loss event. After a
+             slow start.
+                                                              loss event, the window size decreases to Wmax(1-β).
+  When entering faster recovery:                                BI-TCP switches from additive increase to binary
+  if (low_window <= cwnd){                                    search increase when the distance from the current
+     prev_max = max_win;                                      window size to the target window is less than Smax. Since
+     max_win = cwnd;                                          the target window is the midpoint between Wmax and the
+     cwnd = cwnd * (1-β);                                     current window size, it can be said that BI-TCP switches
+     min_win = cwnd;                                          between those two increases when the distance from the
+     if (prev_max > max_win) //Fast. Conv.                    current window size to Wmax is less than 2Smax. Let N1 and
+        max_win = (max_win + min_win)/2;
+     target_win = (max_win + min_win)/2;
+                                                              N2 be the numbers of RTT rounds of additive increase and
+  } else {                                                    binary search increase, respectively. We have
+     cwnd = cwnd *0.5; // normal TCP                                                     W β 
+  }                                                                            N1 = max(  max  − 2, 0)
+                                                                                          S max 
+  When not in fast recovery and an acknowledgment for a new     Then the total amount of window increase during
+packet arrives:                                               binary search increase can be expressed as Wmaxβ-N1Smax.
+   if (low_window > cwnd){                                    Assuming that this quantity is divisible by Smin, then N2
+      cwnd = cwnd + 1/cwnd; // normal TCP
+      return                                                  can be obtained as follows.
+   }                                                                                      W β − N1S max 
+   if (is_BITCP_ss is false){// bin. increase                               N 2 = log 2  max            + 2
+      if (target_win – cwnd < Smax)// bin.                                                    S min      
+search                                                          During additive increase, the window grows linearly
+           cwnd += (target_win-cwnd)/cwnd;                    with slope 1/Smax. So, the total number of packets during
+      else
+                                                              additive increase, Y1, can be obtained as follows.
+           cwnd += Smax/cwnd; // additive incre.
+      if (max_win > cwnd){                                            1
+                                                                 Y1 = (Wmax (1 − β ) + Wmax (1 − β ) + ( N1 − 1) S max ) N1 (1.1)
+           min_win = cwnd;                                            2
+           target_win =(max_win+min_win)/2;
+      } else {
+                                                                During binary search increase, the window grows
+           is_BITCP_ss = true;                                logarithmically. So, the total number of packets during
+           ss_cwnd = 1;                                       binary search increase, Y2, can be expressed as follows.
+           ss_target = cwnd+1;
+           max_win = default_max_win;                                 Y2 = Wmax N 2 − 2(Wmax β − N1 S max ) + S min       (1.2)
+       }
+   } else { // slow start                                       The total number of RTTs in an epoch is N = N1 + N2,
+        cwnd = cwnd + ss_cwnd/cwnd;                           and the total number of packets in an epoch is Y = Y1 + Y2.
+        if(cwnd >= ss_target){                                Since a loss event happens at every 1/p packets, Y can be
+            ss_cwnd = 2*ss_cwnd;                              expressed as follows: Y = 1/p. Solving it using Eqns. (1.1)
+            ss_target = cwnd+ss_cwnd;
+        }                                                     and (1.2), we may express Wmax as a function of p. Below,
+        if(ss_cwnd >= Smax)                                   we give the closed-form expression of Wmax for two
+            is_BITCP_ss = false;                              special cases.
+   }                                                            First, we assume that Wmaxβ > 2Smax, and Wmaxβ is
+B. Characteristics of BI-TCP                                  divisible by Smax. Then N1= Wmaxβ/Smax -2. Now we can get
+In this section, we analyze the response function and RTT                                        1
+fairness of BI-TCP. An analysis on the convergence and                    −b + b 2 + 4 a ( c +       )
+                                                                                                 p
+smoothness of the protocol can be found in [8].                  Wmax =
+                                                                                     2a
+                                                                                                                                          8
+
+
+  where a = β (2-β)/(2Smax), b = log2(Smax/Smin)+(2-β)/2,     In summary, the sending rate of BI-TCP is proportional
+and c = Smax - Smin. The average sending rate, R, is then  to 1/pd, with 1/2 < d <1. As the window size increases, d
+given as follows.                                          decreases from 1 to 1/2. For a fixed β, when the window
+                                   1                       size is small, the sending rate is a function of Smin and,
+                          (2 − β )                         when the window size is large, a function of Smax. Our
+       Y                           p
+   R=      =                                         (1.3) objective is that when window is small, the protocol is
+       N                  1               β (2 − β )       TCP-friendly, and when the window is large, it is more
+              b + 4a (c + ) + (1 − β )b +
+                2
+
+                          p                   2            RTT fair and gives a higher sending rate than TCP. We
+                                                           can now achieve this objective by adjusting Smin and Smax.
+  In case that Wmaxβ >> 2Smax, for a fixed Smin, N1>>N2.
+                                                           Before we give details on how to set these parameters, let
+Therefore, the sending rate of BI-TCP mainly depends on
+                                                           us examine the RTT fairness of BI-TCP.
+the linear increase part, and for small values of p, the
+sending rate can be approximated as follows:
+                                                           2) RTT fairness of BI-TCP
+               S max 2 − β 1
+         R≈                  when Wmaxβ >> Smax (1.4)
+                 2     β p                                 As in Section IV, we consider the RTT fairness of a
+                                                           protocol under the synchronized loss model. Suppose
+                                                           RTTi be the RTT of flow i (i=1,2). Let wi denote Wmax of
+  Note that for a very large window, the sending rate
+                                                           flow i, and ni denote the number of RTT rounds in a
+becomes independent of Smin. Eqn. (1.4) is very similar to
+                                                           congestion epoch of flow i. As described in the previous
+the response function of AIMD [18] denoted as follows.
+                                                           section, ni is a function of wi. Let t denote the length of an
+                              α 2−β 1                      epoch  during steady state. Since both flows have the same
+                     RAIMD ≈
+                               2 β p                       epoch,  we have
+                                                                                                 n1 RTT1 = t
+  For a very large window, the sending rate of BI-TCP is                                         
+                                                                                                 n2 RTT2 = t
+close to the sending rate of AIMD with increase parameter
+                                                                    Solving the above equations, we can express w1/w2 as a
+α = Smax
+                                                                    function of RTT2/RTT1. As before, we consider special
+  Next, we consider the case when Wmaxβ ≤ 2Smax, then
+                                                                    cases to get a closed-form expression.
+N1=0, Assuming 1/p>>Smin, we get Wmax as follows.
+                                                                      First, when Wmaxβ > 2Smax, we can obtain w1/w2 as
+                                      1
+              Wmax ≈                                                follows.
+                             Wmax β                                            1   1       S
+                      log 2          + 2(1 − β )  p                               − log 2 ( max )
+                             S min                                   w1       RTT1 t       S min           RTT2
+                                                                              =                            ≈           when t is large.
+  By solving the above equation using function                           w2        1      1        S max       RTT1
+LambertW(y) [21], which is the only real solution of                                  − log 2 (       )
+                                                                                  RTT2 t        S min
+x ⋅ e x = y , we can get a closed-form expression for Wmax.
+                                                                      Next, when Wmaxβ ≤ 2Smax, w1/w2 can be expressed as
+                                ln(2)                               follows.
+          Wmax =
+                              4 ln(2) β e −2 ln( 2) β                                       w1   (    −
+                                                                                                           1    1
+                                                                                                             ) t ln( 2 )
+                   LambertW                           p                                            RTT RTT
+                                                                                                 =e 1 2
+                                    pS min                                                  w2
+then,                                                                 Note that t increases with the total bandwidth.
+                    1                                             Therefore, as the total bandwidth increases, the ratio first
+     Y
+                                             2β
+                                                                   exponentially increases reaching its peak when Wmaxβ =
+                  p
+  R=   =                    ≈ Wmax  1 −                           2Smax, and then becomes roughly linearly proportional to
+     N          Wmax β                   Wmax β  
+         log 2         +2         log 2  S  + 2               RTT2/RTT1. This exponential RTT fairness can be
+                S min                    min                  problematic under larger windows. However, since under
+                                                                    small windows, synchronized loss is less frequent, we
+  When 2β <<log(Wmaxβ / Smin)+2,                                    believe that this unfairness can be managed to be low. We
+                                                                    verify this in Section VII.
+                        R ≈ Wmax                            (1.5)
+                                                                    3) Setting the parameters
+  Note that when Wmaxβ ≤ 2Smax, the sending rate becomes
+independent of Smax.
+                                                                                                                                                                                           9
+
+In this section, we discuss a guideline to determine the
+preset parameters of BI-TCP: β, Smin, Smax and                                                                               BI-TCP Smin=0.01 beta=0.125
+                                                                                              1e+7
+low_window in Section VI-A.                                                                                                                                         Regular TCP
+                                                                                                                                                             BI-TCP with Smax=8
+    From Eqns.(1.4) and (1.5), we observe that reducing β                                     1e+6
+                                                                                                                                                            BI-TCP with Smax=16
+                                                                                                                                                            BI-TCP with Smax=32
+                                                                                                                                                            BI-TCP with Smax=64
+increases the sending rate. Reducing β also improves                                                                      Linear Growth
+utilization. However it hurts convergence since larger                                        1e+5
+
+
+
+
+                                                                Sending Rate R (Packet/RTT)
+window flows give up their bandwidth slowly. From the
+equations, we can infer that β has a much less impact on
+                                                                                              1e+4
+                                                                                                                   Smax                                  Logarithmic Growth
+the sending rate than Smax. So it is easier to fix β and then                                 1e+3
+
+adjust Smin and Smax. We choose 0.125 for β . Under steady
+state, this can give approximately 94% utilization of the                                     1e+2
+
+network. STCP chooses the same value for β .
+   For a fixed β = 0.125, we plot the response function as
+                                                                                              1e+1
+
+
+we vary Smax and Smin. Figure 6 shows the response                                               1
+function for different values of Smax. As Smax increases, the                                    1e-8       1e-7      1e-6        1e-5        1e-4
+                                                                                                                                  Loss Event Rate P
+                                                                                                                                                              1e-3          1e-2    1e-1
+
+
+sending rate increases only for low loss rates using 1e-4 as                                         Fig. 6: Response functions of BI-TCP for different values of Smax.
+a pivot. Smax allows us to control the scalability of BI-TCP
+for large windows. We cannot increase Smax arbitrarily
+high since it effectively increases the area of RTT               For a fixed β = 0.125, we plot the response function of
+unfairness (the area where the slope is larger than TCP’s).     BI-TCP with Smax = 32 and Smin = 0.01 in Figure 8. For
+Recall that when Wmaxβ ≤ 2Smax, the protocol is less RTT        comparison, we plot those of AIMD (α = 32, β = 0.125),
+fair. This area needs to be kept small to reduce the RTT        HSTCP, STCP, and TCP. We observe that BI-TCP
+unfairness of the protocol.                                     crosses TCP around p = 1e-2 and it also meets AIMD
+    Figure 7 plots the response function for various values     around p=1e-5 and stays with AIMD. Clearly, BI-TCP
+of Smin. As we reduce Smin, the sending rate reduces around     sets an upper bounds on TCP friendliness since the
+high loss rates (i.e., small windows) and the cross point       response functions of BI-TCP and TCP run in parallel
+between TCP and BI-TCP moves toward a lower loss rate.          after some point (at p=1e-5). BI-TCP’s TCP-friendliness
+Since we can set low_window to the window size at the           under high loss rates is comparable to STCP’s, but less
+point where the protocol switches from TCP to BI-TCP,           than HSTCP’s. BI-TCP crosses TCP at the window size of
+reducing Smin improves TCP friendliness. However, we            14 (lower than STCP and HSTCP). The sending rate of
+cannot reduce Smin arbitrarily low because it makes the         BI-TCP over extremely low loss rates (1e-8) is less than
+slope of the response function steeper before merging into      that of STCP and HSTCP.
+the linear growth area, worsening RTT unfairness.                                                                            BI-TCP Smax=32 beta=0.125
+
+HSTCP crosses TCP at window size of 31, and STCP at                                           1e+7
+                                                                                                                                                                    Regular TCP
+                                                                                                                                                              BI-TCP with Smin=1
+16.                                                                                                                                                         BI-TCP with Smin=0.1
+                                                                                                                                                          BI-TCP with Smin=0.01
+                                                                                              1e+6
+                                                                                                                                                         BI-TCP with Smin=0.001
+
+
+                                                                                              1e+5
+
+
+
+
+                                                                Sending Rate R (Packet/RTT)
+                                                                                              1e+4
+
+
+
+                                                                                              1e+3                                                                   Smin
+
+                                                                                              1e+2
+
+
+
+                                                                                              1e+1
+
+
+
+                                                                                                 1
+                                                                                                 1e-8       1e-7      1e-6       1e-5         1e-4          1e-3          1e-2     1e-1
+                                                                                                                                 Loss Event Rate P
+
+
+                                                                                                        Fig 7: Response functions of BI-TCP for different values of Smin.
+                                                                                                                         10
+
+                              1e+6
+                                                  Regular TCP  analysis in Section VI, around small window sizes,
+                                                               BI-TCP shows the worst RTT unfairness. BI-TCP has
+                                                       HSTCP
+                                                 Scalable TCP
+                                              AIMD(32, 0.125)
+
+   1e+5
+                                        BI-TCP(32, 0.125, 0.01)
+                                                               window sizes about 7000 (loss rate 0.0003) for 2.5Gbps
+                                                               and 300 (loss rate 0.006) for 100Mbps. We show only the
+                                                               results of drop tail. The RTT unfairness under RED is
+
+
+Sending Rate R (Packet/RTT)
+   1e+4
+                                                               close to the inverse of RTT ratio for every protocol. We
+                                                               omit the RED figure.
+   1e+3
+                                                                   Tables 2 and 3 show the results for the runs in 2.5Gbps
+                                                               and 100Mbps respectively. It can be seen that the RTT
+                                                               unfairness of BI-TCP is relatively comparable to AIMD.
+   1e+2
+                                                               This result verifies our analysis in Section VI. In Table 3,
+                                                               the performance of BI-TCP does not deteriorate much
+   1e+1                                                        while HSTCP and STCP have improved RTT unfairness.
+                                                               This is because in 100 Mbps, the window size of all the
+      1e-7      1e-6        1e-5               1e-4 1e-3  1e-2
+                             Loss Event Rate Pevent
+
+                                                               flows is much smaller than in 2.5Gbps run. Therefore, the
+                         Fig. 8: Response function             degree of synchronized loss is very low. Although the
+                                                               RTT unfairness of BI-TCP gets worse around this window
+                                                               size, it gets compensated by lack of synchronized loss so
+                                                               that it did not have much performance degradation.
+VII.       EXPERIMENTAL STUDY
+                                                               Nonetheless, its RTT unfairness is much better than
+                                                               HSTCP and STCP. HSTCP and STCP tend to starve long
+In this section, we compare the performance of BI-TCP RTT flows under high bandwidth environments.
+using simulation with that of HSTCP, STCP, and AIMD.
+                                                                 RTT Ratio 1                    3                6
+Every experiment uses the same simulation setup
+described in Section II. Unless explicitly stated, the same AIMD                 0.99           7.31             26.12
+amount of background traffic is used for all the                 BI-TCP          0.94           13.06            33.81
+experimental runs. In order to remove noise in data HSTCP                        1.13           10.42            51.09
+sampling, we take measurement only in the second half of         STCP            1.12           27.84            72.74
+each run. We evaluate BI-TCP, AIMD, HSTCP, and
+STCP for the following properties: bandwidth utilization,          Table 3: The throughput ratio of protocols under 100 Mbps
+TCP friendliness, RTT unfairness, and convergence to
+fairness. For BI-TCP, we use Smax=32, Smin =0.01, and RTT Ratio 1                              3                6
+β = 0.125, and for AIMD, α = 32 and β = 0.125.
+                                                                 AIMD            1.05          6.56             22.55
+    Utilization: In order to determine whether a
+high-speed protocol uses available bandwidth effectively BI-TCP                  0.96          9.18             35.76
+under high-bandwidth environments, we measure                    HSTCP           0.99          47.42            131.03
+bandwidth utilization for 2.5Gbps bottleneck. Each test STCP                     0.92          140.52           300.32
+consists of two high-speed flows of the same type and two
+long-lived TCP flows. In each test, we measure the total           Table 2: The throughput ratio of protocols under 2.5Gbps
+utilization of all the flows including background traffic. In
+drop tail, all protocols give approximately 100%                   TCP-friendliness: We run four groups of tests, each
+utilization, and in RED, AIMD and BI-TCP consume               with  different bottleneck bandwidth. Each group consists
+about 99% of the total bandwidth while HSTCP and               of  four   independent runs of simulation, each with a
+STCP consume about 96%. The drop tail experiment               different  type of high speed flows. In every run, the same
+consumes more bandwidth because drop tail allows flows         number    of network flows (including background) is used.
+to fill up the network buffers.                                    Figure 9 shows the percentage of bandwidth share by
+    RTT Fairness: In this experiment, two high-speed each flow type under drop tail. (RED gives approximately
+flows with a different RTT share the bottleneck. The RTT similar results as drop tail.) Three flow types are present:
+of flow 1 is 40ms. We vary the RTT of flow 2 among background (web traffic and small TCP flows), long-lived
+40ms, 120ms, and 240ms. The bottleneck link delay is TCP flows, and high-speed flows.
+10ms. We run two groups of simulation, each with                   Under bandwidth below 500Mbps, the TCP
+different bottleneck bandwidth: 2.5Gbps, and 100Mbps.          friendliness   of BI-TCP is comparable to that of STCP. At
+This setup allows the protocols to be tested for RTT           20Mbps,      TCP     consumes approximately the same
+fairness for different window sizes. According to our          bandwidth     in the runs involving HSTCP and STCP. In
+                                                                                                                                                                                                                                 11
+
+BI-TCP run, TCP uses slightly less bandwidth than other                                                                                   bandwidth share. In this experiment, we run 4 high-speed
+runs with HSTC and STCP. However, in HSTCP and                                                                                            flows with RTT 100ms. Two flows start randomly in
+STCP simulation, the unused bandwidth is almost twice as                                                                                  [0:20] seconds, and the other two start randomly in
+much as in AIMD and BI-TCP. The main reason for this                                                                                      [50:70] seconds. Drop tail is used, and the bottleneck link
+interesting phenomenon is that BI-TCP and AIMD have a                                                                                     bandwidth is 2.5Gbps. For this experiment, we measured
+smaller β than HSTCP under low bandwidth. Thus, as                                                                                        the fairness index [20] at various time scales. In each time
+noted earlier, a smaller β contributes to higher utilization.                                                                             scale, we rank fairness index samples by values and use
+Although STCP has the same β as BI-TCP, it also has a                                                                                     only 20% of samples that show the worst case fairness
+higher value of low_window so its algorithm engages                                                                                       indices. We take samples only after 300 seconds; the total
+when the window size is larger. So under this bandwidth,                                                                                  run time is 600 seconds. This result gives an indication on
+it operates in the normal TCP mode (which has β = 0.5).                                                                                   (1) how fast it converges to a fair share, and (2) even after
+This can be verified in the run of 100Mbps where STCP’s                                                                                   convergence to a fair share, how much it oscillates around
+window is larger than low_window, its utilization is on par                                                                               the fair share. Figure 10 shows the result.
+with BI-TCP. HSTCP still has a higher β under 100Mbps.                                                                                        BI-TCP and AIMD give the best results; their fairness
+                                                                                                                                          indices for all time scales are close to one. STCP’s indices
+  TCP-Friendliness, Drop Tail                             Long-lived TCP                                 High-speed                       are always below 0.8 for all scales due to its slow
+                                                          Background                                     Unused
+                                                                                                                                          convergence to fairness. HSTCP gives much better
+    100%
+                           20Mbps                100Mbps                         500Mbps                          2.5Gbps
+                                                                                                                                          convergence than STCP, but it is still worse than BI-TCP.
+     90%
+                                                                                                                                              We run the same test again, but under RED this time.
+     80%
+                                                                                                                                          We observed much better convergence for HSTCP and
+     70%
+
+     60%
+                                                                                                                                          STCP than in drop tail. Since all converge fast to fairness,
+     50%                                                                                                                                  we use 1% of worst case samples. Figure 11 shows the
+     40%                                                                                                                                  result. Over short-term scales, HSTCP and STCP show
+     30%                                                                                                                                  much deviation from index 1. This is because after they
+     20%
+                                                                                                                                          get fast convergence, they oscillate around the fairness
+     10%
+                                                                                                                                          line even at 25 second intervals. As shown in Section III,
+      0%
+                                                                                                                                          RED still has some amount of synchronized loss
+                  BI-TCP                         BI-TCP                          BI-TCP                           BI-TCP
+           AIMD                    STCP   AIMD                     STCP   AIMD                    STCP     AIMD                    STCP
+                           HSTCP                           HSTCP                          HSTCP                            HSTCP
+                                                                                                                                          (although much less than drop tail). This causes HSTCP
+                                                                                                                                          and STCP to oscillate over a long-term time scale.
+                                                                                                                                                           1
+
+
+
+  Fig 9: TCP friendliness for various bandwidth networks                                                                                                 0.95
+                       (DROPTAIL)
+                                                                                                                                                          0.9
+    At 20Mbps, the increase in BI-TCP bandwidth shares
+
+                                                                                                                                          80% Fairness
+can be accounted by the reduction in unused bandwidth.                                                                                                   0.85
+That is, while BI-TCP consumes more bandwidth than
+TCP, it does not take much bandwidth from TCP, but                                                                                                        0.8
+instead from the unused bandwidth – a nice feature of
+BI-TCP.                                                                                                                                                  0.75
+
+    For 500Mbps and 2.5Gbps, the amount of shares by                                                                                                                                                                    AIMD
+                                                                                                                                                                                                                       BI-TCP
+                                                                                                                                                                                                                       HSTCP
+background and long-lived TCP flows substantially                                                                                                         0.7
+                                                                                                                                                                                                                        STCP
+                                                                                                                                                                0                 100                            200            300
+reduce due to TCP’s limitation to scale its bandwidth                                                                                                                               Measurement Interval (seconds)
+
+usage in high-bandwidth. Under 500Mbps, STCP,
+BI-TCP, and AIMD use approximately the same share of                                                                                                                Fig. 10: Fairness index over various time scales
+                                                                                                                                                                    (DROP TAIL)
+bandwidth. Under 2.5Gbps, the bandwidth share of
+background traffic is very small. STCP becomes most
+aggressive, followed by HSTCP. BI-TCP becomes
+friendlier to TCP.
+    To sum up, BI-TCP gives good TCP friendliness
+relatively to STCP for all bandwidth while consuming
+bandwidth left unused by TCP flows. The result closely
+follows our analysis in Section VI-B.
+    Fairness: Synchronized loss has impact also on
+bandwidth fairness and convergence time to the fair
+                                                                                                                                                                  12
+
+
+                 1
+                                                                                         presents a new protocol that can support RTT fairness,
+                                                                                         TCP friendliness, and scalability. Our performance study
+                                                                                         indicates that it gives good performance on all three
+               0.95                                                                      metrics.
+                                                                                             We note that the response function of BI-TCP may not
+                                                                                         be the only one that can satisfy the three constraints. It is
+99% Fairness
+                0.9                                                                      possible that there exists a better function that utilizes the
+                                                                                         tradeoff among the three conditions in a better way. This
+                                                                                         is an area where we can use more research. Another point
+               0.85
+                                                                                         of discussion is that high-speed networks can greatly
+                                                                           AIMD          benefit from the deployment of AQM. Our work supports
+                                                                          BI-TCP
+                                                                          HSTCP
+                                                                           STCP          this case since a well designed AQM can relieve the
+                0.8
+                      1                5                             25
+                                        Measurement Interval (seconds)
+                                                                                   125   protocol from the burden of various fairness constraints
+                          Fig. 11: Fairness index over various time scale                caused by synchronized loss.
+                          (RED)                                                              One possible limitation of BI-TCP is that as the loss
+                                                                                         rate reduces further below 1e-8, its sending rate does not
+                                                                                         grow as fast as HSTCP and STCP. This is because of the
+VIII. RELATED WORK                                                                       lower slope of its response function. Hence, it may seem
+As HSTCP and STCP have been discussed in detail in this                                  that there is a fundamental tradeoff between RTT fairness
+paper, we examine other high-speed protocols that are not                                and scalability. We argue it is not the case. Under such a
+covered by this paper.                                                                   low loss rate, most of loss is due to signal or
+    Recent experiment [9] indicates that TCP can provide                                 “self-inflicted”, i.e., loss is created because of the
+good utilization even under 10Gbps when the network is                                   aggressiveness of the protocol. As a protocol gets more
+provisioned with a large buffer and drop tail. However,                                  aggressive, it creates more loss and thus, needs to send at a
+the queue size of high-speed routers is very expensive and                               higher rate for a given loss rate. The utilization of the
+often limited to less than 20% of the bandwidth and delay                                network capacity is more important under such low loss
+products. Thus, generally, TCP is not suitable for                                       rates, which is determined mostly by the decrease factor
+applications requiring high bandwidth. FAST [7]                                          of congestion control. For TCP, the utilization is 75% and
+modifies TCP-Vegas to provide a stable protocol for                                      for STCP and BI-TCP, around 94% (these numbers are
+high-speed networks. It was proven that TCP can be                                       determined from β). In addition, we believe that by the
+instable as delay and network bandwidth increase. Using                                  time that much higher bandwidth (in the order of
+delay as an additional cue to adjust the window, the                                     100Gbps) becomes available, the network must have
+protocol is shown to give very high utilization of network                               more advanced AQM schemes deployed so that we can
+bandwidth and stability. It fairness property is still under                             use a higher slope response function.
+investigation. XCP [5] is a router-assisted protocol. It                                     A less aggressive (i.e., lower slope) protocol, however,
+gives excellent fairness, responsiveness, and high                                       is less responsive to available bandwidth; so short file
+utilization. However, since it requires XCP routers to be                                transfers will suffer. We believe that fast convergence to
+deployed, it cannot be incrementally deployed. Lakshman                                  efficiency requires a separate mechanism that detects the
+and Madhow[19] study RTT unfairness of TCP in                                            availability of unused bandwidth which has been an active
+networks with high bandwidth delay products. It was                                      research area lately ( [22, 23]). We foresee that advance in
+reported that under a FIFO queue (i.e., drop tail) that TCP                              this field greatly benefits the congestion control research.
+throughput is inversely proportional to RTT a where
+                                                             REFERENCES
+1 ≤ a ≤ 2 . This paper extends the work by investigating
+                                                             [1] S. Floyd, S. Ratnasamy, and S. Shenker, “Modifying TCP’s Congestyion
+RTT fairness for new high-speed protocols.                       Control for High Speeds”, http://www.icir.org/floyd/hstcp.html, May
+                                                                                               2002
+IX. CONCLUSION                                                                           [2]   S. Floyd, “HighSpeed TCP for Large Congestion Windows”, IETF,
+                                                                                               INTERNET DRAFT, draft-floyd-tcp-highspeed-02.txt, 2002
+The significance of this paper is twofold. First, it presents                            [3]   S. Floyd, “Limited Slow-Start for TCP with Large Congestion Windows”,
+RTT fairness as an important safety condition for                                              IETF, INTERNET DRAFT, draft-floyd-tcp-slowstart-01.txt, 2001
+                                                                                         [4]   T. Kelly, “Scalable TCP: Improving Performance in Highspeed Wide
+high-speed congestion control and raise an issue that                                          Area Networks”, Submitted for publication, December 2002
+existing protocols may have a severe problem in                                          [5]   Dina Katabi, M. Handley, and C. Rohrs, "Internet Congestion Control for
+                                                                                               High Bandwidth-Delay Product Networks." ACM SIGCOMM 2002,
+deployment due to lack of RTT fairness under drop tail.                                        Pittsburgh, August, 2002
+RTT fairness has been largely ignored in designing                                       [6]   Y. Gu, X. Hong, M. Mazzucco, and R. L. Grossman, “SABUL: A High
+high-speed congestion control. Second, this paper                                              Performance Data Transport Protocol”, Submitted for publication, 2002
+                                                                                  13
+
+[7]  C. Jin, D. Wei, S. H. Low, G. Buhrmaster, J. Bunn, D. H. Choe, R. L. A.
+     Cottrell, J. C. Doyle, H. Newman, F. Paganini, S. Ravot, and S. Singh,
+     "FAST Kernel: Background Theory and Experimental Results",
+     Presented at the First International Workshop on Protocols for Fast
+     Long-Distance Networks (PFLDnet 2003), February 3-4, 2003, CERN,
+     Geneva, Switzerland
+[8] L. Xu, K. Harfoush, and I. Rhee, “Binary Increase Congestion Control for
+     Fast, Long Distance Networks”, Tech. Report, Computer Science
+     Department, NC State University, 2003
+[9] S. Ravot, "TCP transfers over high latency/bandwidth networks & Grid
+     DT", Presented at First International Workshop on Protocols for Fast
+     Long-Distance Networks (PFLDnet 2003), February 3-4, 2003, CERN,
+     Geneva, Switzerland
+[10] T. Dunigan, M. Mathis, and B. Tierney, “A TCP Tuning Daemon”, in
+     Proceedings of SuperComputing: High-Performance Networking and
+     Computing, Nov. 2002
+[11] M. Jain, R. Prasad, C. Dovrolis, “Socket Buffer Auto-Sizing for Maximum
+     TCP Throughput”, Submitted for publication, 2003
+[12] J. Semke, J. Madhavi, and M. Mathis, “Automatic TCP Buffer Tuning”, in
+     Proceedings of ACM SIGCOMM, Aug. 1998
+[13] W. Allcock, J. Bester, J. Bresnahan, A. Chervenak, L. Liming, S. Meder, S.
+     Tuecke., “GridFTP Protocol Specification”. GGF GridFTP Working
+     Group Document, September 2002.
+[14] PFTP : http://www.indiana.edu/~rats/research/hsi/index.shtml
+[15] H. Sivakumar, S. Bailey, and R. L. Grossman, “PSockets: The Case for
+     Application-level Network Striping for Data Intensive Applications using
+     High Speed Wide Area Networks”, in Proceedings of SuperComputing:
+     High-Performance Networking and Computing, Nov 2000
+[16] D. Bansal, H. Balakrishnan, S. Floyd, and S. Shenker, "Dynamic Behavior
+     of Slowly Responsive Congestion Controls", In Proceedings of
+     SIGCOMM 2001, San Diego, California.
+[17] S. Floyd, and E. Kohler, “Internet Research Needs Better Models”,
+     http://www.icir.org/models/bettermodels.html, October, 2002
+[18] S. Floyd, M. Handley, and J. Padhye, “A Comparison of Equation-Based
+     and AIMD Congestion Control”, http://www.icir.org/tfrc/, May 2000
+[19] T. V. Lakshman, and U. Madhow, “The performance of TCP/IP for
+     networks with high bandwidth-delay products and random loss”,
+     IEEE/ACM Transactions on Networking, vol. 5 no 3, pp. 336-350, July
+     1997
+[20] D. Chiu, and R. Jain, “Analysis of the Increase and Decrease Algorithms
+     for Congestion Avoidance in Computer Networks”, Journal of Computer
+     Networks and ISDN, Vol. 17, No. 1, June 1989, pp. 1-14
+[21] R. M. Corless, G. H. Gonnet, D.E.G. Hare, D. J. Jeffrey, and Knuth, "On
+     the LambertW Function", Advances in Computational Mathematics
+     5(4):329-359, 1996
+[22] C. Dovrolis, and M.Jain, ``End-to-End Available Bandwidth:
+     Measurement methodology, Dynamics, and Relation with TCP
+     Throughput''. In Proceedings of ACM SIGCOMM 2002, August 2002.
+[23] K. Harfoush, A. Bestavros, and J. Byers, "Measuring Bottleneck
+     Bandwidth of Targeted Path Segments", In Proceedings of IEEE
+     INFOCOM '03, April 2003.
+

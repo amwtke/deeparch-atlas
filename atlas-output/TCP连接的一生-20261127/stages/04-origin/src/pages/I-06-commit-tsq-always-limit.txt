@@ -1,0 +1,33 @@
+https://github.com/torvalds/linux/commit/c4221a8cc3a719a3926a330c4fe15e2b15abe662
+
+抓取日期：2026-12-07
+----
+commit c4221a8cc3a719a3926a330c4fe15e2b15abe662
+Author:     Eric Dumazet <edumazet@google.com>
+AuthorDate: Tue May 13 19:39:18 2025 +0000
+Commit:     Jakub Kicinski <kuba@kernel.org>
+CommitDate: Thu May 15 11:30:09 2025 -0700
+
+    tcp: always use tcp_limit_output_bytes limitation
+    
+    This partially reverts commit c73e5807e4f6 ("tcp: tsq: no longer use
+    limit_output_bytes for paced flows")
+    
+    Overriding the tcp_limit_output_bytes sysctl value
+    for FQ enabled flows has the following problem:
+    
+    It allows TCP to queue around 2 ms worth of data per flow,
+    defeating tcp_rcv_rtt_update() accuracy on the receiver,
+    forcing it to increase sk->sk_rcvbuf even if the real
+    RTT is around 100 us.
+    
+    After this change, we keep enough packets in flight to fill
+    the pipe, and let receive queues small enough to get
+    good cache behavior (cpu caches and/or NIC driver page pools).
+    
+    Signed-off-by: Eric Dumazet <edumazet@google.com>
+    Link: https://patch.msgid.link/20250513193919.1089692-11-edumazet@google.com
+    Signed-off-by: Jakub Kicinski <kuba@kernel.org>
+
+ net/ipv4/tcp_output.c | 5 ++---
+ 1 file changed, 2 insertions(+), 3 deletions(-)

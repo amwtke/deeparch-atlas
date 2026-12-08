@@ -1,0 +1,22 @@
+https://github.com/torvalds/linux/commit/b66e91ccbc34ebd5a2f90f9e1bc1597e2924a500
+
+抓取日期：2026-12-07
+----
+commit b66e91ccbc34ebd5a2f90f9e1bc1597e2924a500
+Author:     Eric Dumazet <edumazet@google.com>
+AuthorDate: Fri May 15 12:39:30 2015 -0700
+Commit:     David S. Miller <davem@davemloft.net>
+CommitDate: Sun May 17 22:45:49 2015 -0400
+
+    tcp: halves tcp_mem[] limits
+    
+    Allowing tcp to use ~19% of physical memory is way too much,
+    and allowed bugs to be hidden. Add to this that some drivers use a full
+    page per incoming frame, so real cost can be twice the advertized one.
+    
+    Reduce tcp_mem by 50 % as a first step to sanity.
+    
+    tcp_mem[0,1,2] defaults are now 4.68%, 6.25%, 9.37% of physical memory.
+    
+    Signed-off-by: Eric Dumazet <edumazet@google.com>
+    Signed-off-by: David S. Miller <davem@davemloft.net>

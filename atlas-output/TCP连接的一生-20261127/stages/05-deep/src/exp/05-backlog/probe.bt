@@ -1,0 +1,84 @@
+/* probe.bt：只看 server 端口 9000 这条连接的 tcp_add_backlog。
+ * 读 sk_backlog.len、sk_rmem_alloc、sk_rcvbuf、sk_sndbuf；返回值非 0 表示丢了。
+ * state: 0=卡住的 recv 还没开始（正常读的阶段），1=recv 正卡在缺页上，2=已放手。
+ * 统计分两套：all_* 是整个过程，hold_* 只算 state==1 的这一段。 */
+BEGIN { @state = 0; @drops = 0; @hdrops = 0; printf("probe ready\n"); }
+
+kprobe:handle_userfault
+/comm == "stuck_reader" && @state == 0/
+{
+  @state = 1;
+  @hold_t0 = elapsed;
+  printf("STUCK_BEGIN t=%dms\n", elapsed / 1000000);
+}
+
+kretprobe:handle_userfault
+/comm == "stuck_reader" && @state == 1/
+{
+  @state = 2;
+  printf("STUCK_END t=%dms\n", elapsed / 1000000);
+}
+
+kprobe:tcp_add_backlog
+{
+  $sk = (struct sock *)arg0;
+  if ($sk->__sk_common.skc_num == 9000) {
+    @sk[tid] = arg0;
+    @ts[tid] = ((struct sk_buff *)arg1)->truesize;
+    @len[tid] = $sk->sk_backlog.len;
+  }
+}
+
+kretprobe:tcp_add_backlog
+/@sk[tid] != 0/
+{
+  $sk = (struct sock *)@sk[tid];
+  $len = @len[tid];
+  $rcv = $sk->sk_rcvbuf;
+  $snd = $sk->sk_sndbuf;
+  $rm = $sk->sk_backlog.rmem_alloc.counter;
+  $limit = (((uint64)$rcv) << 1) + (((uint32)$snd) >> 1) + 65536;
+  $after = $sk->sk_backlog.len;
+  @calls++;
+  if (retval != 0) { @drops++; }
+  if (@state == 1) {
+    @hcalls++;
+    if (retval != 0) { @hdrops++; }
+    if ($after > @hmaxlen) { @hmaxlen = $after; }
+    if ($rm > @hmaxrmem) { @hmaxrmem = $rm; }
+    @hlimit = $limit; @hrcv = $rcv; @hsnd = $snd;
+    if (@hcalls == 1) {
+      printf("FIRSTCALL t=%dms len=%d rmem=%d rcvbuf=%d sndbuf=%d limit=%d\n", elapsed / 1000000, $len, $rm, $rcv, $snd, $limit);
+    }
+    if ((uint64)@hcalls % 10 == 0) {
+      printf("S t=%dms hold_calls=%d len=%d rmem=%d len+rmem=%d limit=%d ret=%d\n", elapsed / 1000000, @hcalls, $len, $rm, $len + $rm, $limit, retval);
+    }
+    if (retval != 0 && @hdrops == 1) {
+      printf("FIRSTDROP t=%dms hold_call_no=%d len=%d rmem=%d len+rmem=%d truesize=%d rcvbuf=%d sndbuf=%d limit=%d\n", elapsed / 1000000, @hcalls, $len, $rm, $len + $rm, @ts[tid], $rcv, $snd, $limit);
+    }
+  }
+  $x = delete(@sk[tid]); $x = delete(@ts[tid]); $x = delete(@len[tid]);
+}
+
+kprobe:__release_sock
+{
+  $sk = (struct sock *)arg0;
+  if ($sk->__sk_common.skc_num == 9000 && $sk->sk_backlog.len > 0 && @state >= 1 && @nrel < 3) {
+    @rs[tid] = nsecs;
+    @rslen[tid] = $sk->sk_backlog.len;
+  }
+}
+
+kretprobe:__release_sock
+/@rs[tid] != 0/
+{
+  @nrel++;
+  printf("RELEASE t=%dms backlog_len_at_entry=%d duration_us=%d\n", elapsed / 1000000, @rslen[tid], (nsecs - @rs[tid]) / 1000);
+  $x = delete(@rs[tid]); $x = delete(@rslen[tid]);
+}
+
+END
+{
+  printf("RESULT all_calls=%d all_drops=%d hold_calls=%d hold_drops=%d hold_maxlen=%d hold_maxrmem=%d hold_rcvbuf=%d hold_sndbuf=%d hold_limit=%d\n", @calls, @drops, @hcalls, @hdrops, @hmaxlen, @hmaxrmem, @hrcv, @hsnd, @hlimit);
+  clear(@sk); clear(@ts); clear(@len); clear(@rs); clear(@rslen);
+}

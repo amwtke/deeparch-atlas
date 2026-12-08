@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 782" font-family="JetBrains Mono, Consolas, monospace" font-size="14">
+  <rect width="1200" height="782" fill="#0a0c10"/>
+  <rect x="8" y="8" width="1184" height="766" rx="10" fill="#0d1117" stroke="#30363d"/>
+  <path d="M8,42 L1192,42" stroke="#30363d"/>
+  <circle cx="30" cy="25" r="6" fill="#ff5f56"/><circle cx="50" cy="25" r="6" fill="#ffbd2e"/><circle cx="70" cy="25" r="6" fill="#27c93f"/>
+  <text x="600.0" y="30" text-anchor="middle" fill="#8892a0" font-size="13">Lima 虚拟机 tcp-lab · Ubuntu 26.04 · Linux 7.0.0-38 · root</text>
+  <text x="28" y="64" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">uname -r</tspan></text>
+  <text x="28" y="85" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">7.0.0-38-generic</text>
+  <text x="28" y="106" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 链路：client —— router —— server，每段加了 10 毫秒延迟。先起服务端，再起客户端并连上</text>
+  <text x="28" y="127" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 程序手里有什么：客户端进程打开的 fd</text>
+  <text x="28" y="148" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ls -l /proc/386496/fd | awk &#x27;NR &gt; 1 {print $9, $10, $11}&#x27;</tspan></text>
+  <text x="28" y="169" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">0 -&gt; /lab/how/out/in.fifo</text>
+  <text x="28" y="190" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">1 -&gt; /lab/how/out/client.out</text>
+  <text x="28" y="211" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">2 -&gt; /lab/how/out/client.out</text>
+  <text x="28" y="232" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">3 -&gt; socket:[1036341]</text>
+  <text x="28" y="253" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># ss 里同一条连接：ino 就是上面 socket:[...] 方括号里的号</text>
+  <text x="28" y="274" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec client ss -tne 2&gt;/dev/null | sed -n 2p | tr -s &#x27; &#x27; | sed -E &#x27;s/ cgroup:[^ ]+//&#x27;</tspan></text>
+  <text x="28" y="295" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">ESTAB 0 0 10.0.1.2:53766 10.0.2.2:9000 ino:1036341 sk:3204 &lt;-&gt;</text>
+  <text x="28" y="316" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 用 bpftrace 在内核函数 tcp_sendmsg 入口停一下，把一路上几个对象的地址打出来。然后让客户端发一行</text>
+  <text x="28" y="337" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">bpftrace -q -e &#x27;fentry:tcp_sendmsg /comm == &quot;echo_client&quot;/ { ...打印 file / socket / sock 的地址和连接记录里的几个数... }&#x27;</tspan></text>
+  <text x="28" y="358" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">file   在 0xffff0000ca83ba80   (它记着的 inode 号 = 1036341)</text>
+  <text x="28" y="379" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">socket 在 0xffff0000c34d7740   (file 的 private_data 指着它)</text>
+  <text x="28" y="400" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">sock   在 0xffff0000ca959c80   (socket 的 sk 指着它；sock 的 sk_socket 指回 0xffff0000c34d7740)</text>
+  <text x="28" y="421" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">连接记录里的几个数：下一个要发的编号 snd_nxt=2757061583，最早没确认的 snd_una=2757061583，下一个该收的 rcv_nxt=3102572645</text>
+  <text x="28" y="442" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">                    自己试的 snd_cwnd=10 个包，对方报的 snd_wnd=65160 字节，我报给对方的 rcv_wnd=64512 字节</text>
+  <text x="28" y="463" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 这几种对象各占多少字节(内核给每种对象单开一个池子，/proc/slabinfo 里第 4 栏是每个对象的大小)</text>
+  <text x="28" y="484" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">awk &#x27;$1 ~ /^(filp|sock_inode_cache|TCP|request_sock_TCP|tw_sock_TCP|skbuff_head_cache)$/ {printf &quot;%-20s 每个 %5d 字节\n&quot;, $1, $4}&#x27; /p</tspan></text>
+  <text x="28" y="505" xml:space="preserve" style="white-space:pre" fill="#e0e6f0">roc/slabinfo</text>
+  <text x="28" y="526" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">tw_sock_TCP          每个   280 字节</text>
+  <text x="28" y="547" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">request_sock_TCP     每个   328 字节</text>
+  <text x="28" y="568" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">TCP                  每个  2432 字节</text>
+  <text x="28" y="589" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">sock_inode_cache     每个   832 字节</text>
+  <text x="28" y="610" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">skbuff_head_cache    每个   256 字节</text>
+  <text x="28" y="631" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">filp                 每个   192 字节</text>
+  <text x="28" y="652" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 内核按&quot;两端的地址和端口&quot;找连接用的那张表有多大(开机时定的)</text>
+  <text x="28" y="673" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">journalctl -k -b --no-pager | grep -E &#x27;TCP established hash table&#x27; | sed -E &#x27;s/.*kernel: //&#x27;; sysctl net.ipv4.tcp_ehash_entries</tspan></text>
+  <text x="28" y="694" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">TCP established hash table entries: 32768 (order: 6, 262144 bytes, linear)</text>
+  <text x="28" y="715" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">net.ipv4.tcp_ehash_entries = 32768</text>
+  <text x="600.0" y="760" text-anchor="middle" fill="#5c6675" font-size="11">实跑留档 2026-12-06 · 日志原文 src/logs/H1-objects.log · 图中每一行都逐字取自日志</text>
+</svg>

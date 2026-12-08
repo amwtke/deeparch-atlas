@@ -1,0 +1,889 @@
+https://www.usenix.org/legacy/publications/library/proceedings/usenix02/tech/freenix/full_papers/sarolahti/sarolahti.pdf
+
+抓取日期：2026-12-07
+----
+                                            USENIX Association
+
+
+
+
+                          Proceedings of the
+                          FREENIX Track:
+                    2002 USENIX Annual Technical
+                             Conference
+
+                                       Monterey, California, USA
+                                          June 10-15, 2002
+
+
+
+
+                                                     THE ADVANCED COMPUTING SYSTEMS ASSOCIATION
+
+
+
+
+© 2002 by The USENIX Association                All Rights Reserved             For more information about the USENIX Association:
+Phone: 1 510 528 8649            FAX: 1 510 548 5738              Email: office@usenix.org              WWW: http://www.usenix.org
+                                Rights to individual papers remain with the author or the author's employer.
+                  Permission is granted for noncommercial reproduction of the work for educational or research purposes.
+              This copyright notice must be included in the reproduced paper. USENIX acknowledges all trademarks herein.
+                                Congestion Control in Linux TCP
+
+                                             Pasi Sarolahti
+                        University of Helsinki, Department of Computer Science
+                                            pasi.sarolahti@cs.helsinki.fi
+                                               Alexey Kuznetsov
+                                  Institute of Nuclear Research at Moscow
+                                                kuznet@ms2.inr.ac.ru
+
+
+Abstract                                                    1 Introduction
+
+
+The TCP protocol is used by the majority of the net-        The Transmission Control Protocol (TCP) [Pos81b,
+work applications on the Internet. TCP performance          Ste95] has evolved for over 20 years, being the most
+is strongly influenced by its congestion control algo-      commonly used transport protocol on the Internet to-
+rithms that limit the amount of transmitted traffic based   day. An important characteristic feature of TCP are its
+on the estimated network capacity and utilization. Be-      congestion control algorithms, which are essential for
+cause the freely available Linux operating system has       preserving network stability when the network load in-
+gained popularity especially in the network servers, its    creases. The TCP congestion control principles require
+TCP implementation affects many of the network inter-       that if the TCP sender detects a packet loss, it should re-
+actions carried out today. We describe the fundamentals     duce its transmission rate, because the packet was prob-
+of the Linux TCP design, concentrating on the conges-       ably dropped by a congested router.
+tion control algorithms. The Linux TCP implementation
+supports SACK, TCP timestamps, Explicit Congestion          Linux is a freely available Unix-like operating system
+Notification, and techniques to undo congestion window      that has gained popularity in the last years. The Linux
+adjustments after incorrect congestion notifications.       source code is publicly available1 , which makes Linux
+                                                            an attractive tool for the computer science researchers
+In addition to features specified by IETF, Linux has        in various research areas. Therefore, a large number of
+implementation details beyond the specifications aimed      people have contributed to Linux development during its
+to further improve its performance. We discuss these,       lifetime. However, many people find it tedious to study
+and finally show the performance effects of Quick ac-       the different aspects of the Linux behavior just by read-
+knowledgements, Rate-halving, and the algorithms for        ing the source code. Therefore, in this work we describe
+correcting incorrect congestion window adjustments by       the design solutions selected in the TCP implementation
+comparing the performance of Linux TCP implementing         of the Linux kernel version 2.4. The Linux TCP im-
+these features to the performance achieved with an im-      plementation contains features that differ from the other
+plementation that does not use the algorithms in ques-      TCP implementations used today, and we believe that
+tion.                                                       the protocol designers working with TCP find these fea-
+                                                            tures interesting considering their work.
+
+                                                            The Internet protocols are standardized by the Internet
+                                                            Engineering Task Force (IETF) in documents called Re-
+                                                            quest For Comments (RFC). Currently there are thou-
+                                                            sands of RFCs, of which tens are related to the TCP pro-
+                                                            tocol. In addition to the mandatory TCP specifications,
+                                                            there are a number of experimental and informational
+                                                            specifications of TCP enhancements for improving the
+                                                            performance under certain conditions, which can be im-
+                                                               1 TheLinux kernel source       can   be   obtained   from
+                                                            http://www.kernel.org/.
+plemented optionally.                                       enhancements for the TCP algorithms have been sug-
+                                                            gested. We describe here the ones considered most im-
+Building up a single consistent protocol implementation     portant. Finally, we point out a few details considered
+which conforms to the different RFCs is not a straight-     problematic in the current TCP specifications by IETF
+forward task. For example, the TCP congestion con-          as a motivation for the Linux TCP approach.
+trol specification [APS99] gives a detailed description
+of the basic congestion control algorithm, making it eas-
+ier for the implementor to apply it. However, if the        2.1   Congestion control
+TCP implementation supports SACK TCP [MMFR96],
+it needs to follow congestion control specifications that
+use a partially different set of concepts and variables     The TCP protocol basics are specified in
+than those given in the standard congestion control         RFC 793 [Pos81b]. In order to avoid the network
+RFC [FF96, BAF01]. Therefore, strictly following the        congestion that became a serious problem as the number
+algorithms used in the specifications makes an imple-       of network hosts increased dramatically, the basic
+mentation unnecessarily complicated, as usually both al-    algorithms for performing congestion control were
+gorithms need to be included in the TCP implementation      given by Jacobson [Jac88]. Later, the congestion control
+at the same time.                                           algorithms have been included in the standards track
+                                                            TCP specification by the IETF [APS99].
+In this work we present the approach taken in Linux TCP
+for implementing the congestion control algorithms.         The TCP sender uses a congestion window (cwnd) in
+Linux TCP implements many of the RFC specifications         regulating its transmission rate based on the feedback
+in a single congestion control engine, using the common     it gets from the network. The congestion window is the
+code for supporting both SACK TCP and NewReno TCP           TCP sender’s estimate of how much data can be out-
+without SACK information. In addition, Linux TCP re-        standing in the network without packets being lost. Af-
+fines many of the specifications in order to improve the    ter initializing cwnd to one or two segments, the TCP
+TCP efficiency. We describe the Linux-specific protocol     sender is allowed to increase the congestion window ei-
+enhancements in this paper. Additionally, our goal is to    ther according to a slow start algorithm, that is, by one
+point out the details where Linux TCP behavior differs      segment for each incoming acknowledgement (ACK),
+from the conventional TCP implementations or the RFC        or according to congestion avoidance, at a rate of one
+specifications.                                             segment in a round-trip time. The slow start threshold
+                                                            (ssthresh) is used to determine whether to use slow start
+This paper is organized as follows. In Section 2 we         or congestion avoidance algorithm. The TCP sender
+first describe the TCP protocol and its congestion con-     starts with the slow start algorithm and moves to con-
+trol algorithms in more detail. In Section 3 we introduce   gestion avoidance when cwnd reaches the ssthresh.
+the main concepts of the Linux TCP congestion control
+engine and describe the main algorithms governing the       The TCP sender detects packet losses from incoming du-
+packet retransmission logic. In Section 4 we describe a     plicate acknowledgements, which are generated by the
+number of Linux-specific features, for example concern-     receiver when it receives out-of-order segments. After
+ing the retransmission timer calculation. In Section 5 we   three successive duplicate ACKs, the sender retransmits
+discuss how Linux TCP conforms to the IETF specifica-       a segment and sets ssthresh to half of the amount of
+tions related to TCP congestion control, and in Section 6   currently outstanding data. cwnd is set to the value of
+we illustrate the performance effects of selected Linux-    ssthresh plus three segments, accounting for the seg-
+specific design solutions. In Section 7 we conclude our     ments that have already left the network according to the
+work.                                                       arrived duplicate ACKs. In effect the sender halves its
+                                                            transmission rate from what it was before the loss event.
+                                                            This is done because the packet loss is taken as an indi-
+                                                            cation of congestion, and the sender needs to reduce its
+2 TCP Basics                                                transmission rate to alleviate the network congestion.
+
+                                                            The retransmission due to incoming duplicate ACKs is
+We now briefly describe the TCP congestion control          called fast retransmit. After fast retransmit the TCP
+algorithms that are referred to throughout this paper.      sender follows the fast recovery algorithm until all seg-
+Because the congestion control algorithms play an im-       ments in the last window have been acknowledged. Dur-
+portant role in TCP performance, a number of further        ing fast recovery the TCP sender maintains the number
+of outstanding segments by sending a new segment for          acknowledge scattered blocks of incoming data instead
+each incoming acknowledgement, if the congestion win-         of a single cumulative acknowledgement, allowing the
+dow allows. The TCP congestion control specification          TCP sender to make more than one retransmission in a
+temporarily increases the congestion window for each          round-trip time. SACK can be used only if both ends of
+incoming duplicate ACK to allow forward transmission          the TCP connection support it.
+of a segment, and deflates it back to the value at the be-
+ginning of the fast recovery when the fast recovery is        Availability of the SACK information allows the TCP
+over.                                                         sender to perform congestion control more accurately.
+                                                              Instead of temporarily adjusting the congestion window,
+Two variants of the fast recovery algorithm have been         the sender can keep track of the amount of outstanding
+suggested by the IETF. The standard variant exits the         data and compare it against the congestion window when
+fast recovery when the first acknowledgement advanc-          deciding whether it can transmit new segments [BAF01].
+ing the window arrives at the sender. However, if there       However, the unacknowledged segments can be treated
+is more than one segment dropped in the same win-             in different ways when accounting for outstanding data.
+dow, the standard fast retransmit does not perform effi-      The conservative approach promoted by IETF is to con-
+ciently. Therefore, an alternative called NewReno was         sider all unacknowledged data to be outstanding in the
+suggested [FH99] to improve the TCP performance.              network. The Forward Acknowledgements (FACK) al-
+NewReno TCP exits the fast recovery only after all seg-       gorithm [MM96] takes a more aggressive approach and
+ments in the last window have been successfully ac-           considers the unacknowledged holes between the SACK
+knowledged.                                                   blocks as lost packets. Although this approach often re-
+                                                              sults in better TCP performance than the conservative
+Retransmissions may also be triggered by the retrans-         approach, it is overly aggressive if packets have been
+mission timer, which expires at the TCP sender when no        reordered in the network, because the holes between
+new data is acknowledged for a while. Retransmission          SACK blocks do not indicate lost packets in this case.
+timeout (RTO) is taken as a loss indication, and it trig-
+gers retransmission of the unacknowledged segments. In        The SACK blocks can also be used for reporting spu-
+addition, when RTO occurs, the sender resets the con-         rious retransmissions. The Duplicate-SACK (D-SACK)
+gestion window to one segment, since the RTO may in-          enhancement [FMMP00] allows the TCP receiver to re-
+dicate that the network load has changed dramatically.        port any duplicate segments it gets by using the SACK
+                                                              blocks. Having this information the TCP sender can
+The TCP sender estimates packet round-trip                    conclude in certain circumstances whether it has unnec-
+times (RTT) and uses the estimator in determin-               essarily reduced its congestion control parameters, and
+ing the RTO value. When a segment arrives at                  thus revert the parameters to the values preceding the
+the TCP sender, the IETF specifications instruct              retransmission. For example, packet reordering is a po-
+it to adjust the RTO value as follows [PA00]:                 tential reason for unnecessary retransmissions, because
+                                                              out-of-order segments trigger duplicate ACKs at the re-
+RTTVAR <- 34  RT T V AR + 41  jS RT T Rj                    ceiver.
+SRTT <- 78  S RT T + 81  R
+RTO <- max(S RT T + 4  RT T V AR; 1s:)                       The TCP Timestamp option [BBJ92] was suggested to
+                                                              allow more accurate round-trip time measurements, es-
+                                                              pecially on network paths with high bandwidth-delay
+where R is the measured round-trip time, RTTVAR is
+                                                              product. A timestamp is attached to each TCP seg-
+variation of the recent round-trip times, and SRTT is the
+                                                              ment, which is then echoed back in the acknowledge-
+smoothed mean round-trip time based on the recent mea-
+                                                              ment for the segment. From the echoed timestamp the
+surements.
+                                                              TCP sender can measure exact round-trip times for the
+                                                              segments and use the measurement for deriving the re-
+2.2   Enhancements                                            transmission timeout estimator. In addition to the more
+                                                              exact round-trip time measurement, use of TCP times-
+                                                              tamps allows algorithms for protecting against old seg-
+Recovery from the packet losses is inefficient in the stan-   ments from the previous incarnations of the TCP con-
+dard TCP because the cumulative acknowledgements al-          nection.
+low only one retransmission in a round-trip time. There-
+fore, Selective Acknowledgements (SACK) [MMFR96]              The timestamp option also allows detection of unneces-
+were suggested to make it possible for the receiver to        sary retransmissions. The Eifel Algorithm [LK00] sug-
+gests that if an acknowledgement for a retransmitted seg-      implementation of the congestion control algorithms, it
+ment echoes a timestamp earlier than the timestamp of          is desirable to have common variables and routines both
+the retransmission stored at the sender, the original seg-     for SACK TCP and for the TCP variant to use when the
+ment has arrived at the receiver, and the retransmission       other end does not support SACK.
+was unnecessarily made. In such a case, the TCP sender
+can continue by sending new data and revert the recent         Finally, the details of the RTO algorithm presented
+changes made to the congestion control parameters.             above have been questioned. Since many networks have
+                                                               round-trip delays of a few tens of milliseconds or less,
+Instead of inferring congestion from the lost packets, Ex-     the RTO algorithm details may not have a significant ef-
+plicit Congestion Notification (ECN) [RFB01] was sug-          fect on TCP performance, since the minimum RTO value
+gested for routers to explicitly mark packets when they        is limited to one second. However, there are high-delay
+arrive to a congested point in the network. When the           networks for which the effectiveness of the RTO calcu-
+TCP sender receives an echoed ECN notification from            lation is important. It has been pointed out that the RTO
+the receiver, it should reduce its transmission rate to mit-   estimator results in overly large values due to the weight
+igate the congestion in the network. ECN allows the            given for the variance of the round-trip time, when the
+TCP senders to be congestion-aware without necessar-           round-trip time suddenly drops for some reason. On the
+ily suffering from packet losses.                              other hand, when the congestion window size increases
+                                                               at a steady pace during the slow start, it is possible that
+                                                               the RTO estimator is not increased fast enough due to
+2.3   Criticism                                                small variance in the round-trip times. This may result in
+                                                               spurious retransmission timeouts. Alternative RTO esti-
+                                                               mators, such as the Eifel Retransmission Timer [LS00],
+Some details in IETF specifications are problematic in         have been suggested to overcome the potential problems
+practice. Although many of the RFCs suggest a gen-             in the standard RTO algorithm. However, although the
+eral algorithm that could be applied to an implementa-         Eifel Retransmission Timer is efficient in avoiding the
+tion, combining the algorithms from several RFCs may           problems of the standard RTO algorithm, it introduces
+be inconvenient. For example, combining the congestion         a rather complex set of equations compared to the stan-
+control requirements for SACK TCP and NewReno TCP              dard RTO. Therefore, evaluating the possible side effects
+turns out to be problematic due to different variables and     of different network scenarios on Eifel RTT dynamics is
+algorithms used in the specifications.                         difficult.
+
+The TCP congestion control specifications artificially in-
+crease the congestion window during the fast recovery in
+order to allow forward transmissions to keep the number        3 Linux Approach
+of outstanding segments stable. Therefore, the conges-
+tion window size does not actually reflect the number
+of segments allowed to be outstanding during the fast          Although Linux conforms to the TCP congestion con-
+recovery. When fast recovery is over, the congestion           trol principles, it takes a different approach in carrying
+window is deflated back to a proper size. This proce-          out the congestion control. Instead of comparing the
+dure is needed because the congestion window is tradi-         congestion window to the difference of SND.NXT and
+tionally evaluated against the difference of the highest       SND.UNA, the Linux TCP sender determines the num-
+data segment transmitted (SND.NXT) and the first un-           ber of packets currently outstanding in the network. The
+acknowledged segment (SND.UNA). By taking a more               Linux TCP sender then compares the number of out-
+flexible method for evaluating the number of outstand-         standing segments to the congestion window when mak-
+ing segments, the congestion window size can be con-           ing decisions on how much to transmit. Linux tracks the
+stantly maintained at a proper level corresponding to the      number of outstanding segments in units of full-sized
+network capacity.                                              packets, whereas the TCP specifications and some im-
+                                                               plementations compare cwnd to the number of trans-
+Adjusting the congestion window consistently becomes           mitted octets. This results in different behavior if small
+an issue especially when SACK information can be used          segments are used: if the implementation uses a byte-
+by the TCP sender. By using the selective acknowl-             based congestion window, it allows several small seg-
+edgements, the sender can derive the number of pack-           ments to be injected in the network for each full-sized
+ets with a better accuracy than by just using the cumu-        segment in the congestion window. Linux, on the other
+lative acknowledgements. In order to make a coherent           hand, allows only one packet to be transmitted for each
+segment in the congestion window, regardless of its size.   of the segment. The segment can be marked as outstand-
+Therefore, Linux is more conservative compared to the       ing, acknowledged, retransmitted, or lost. Combinations
+byte-based approach when the TCP payload consists of        of these bits are also possible. For example, a segment
+small segments.                                             can be declared lost and retransmitted, in which case
+                                                            the sender is expecting to get an acknowledgement for
+The Linux TCP sender uses the same set of concepts          the retransmission. Using this information the Linux
+and functions for determining the number of outstand-       sender knows which segments need to be retransmit-
+ing packets with the NewReno recovery and with the two      ted, and how to adjust the counters used for determin-
+flavors of SACK recovery supported. When the SACK           ing in flight when a new acknowledgement arrives.
+information can be used, the sender can either follow the   The scoreboard also plays an important role when deter-
+Forward Acknowledgements (FACK) [MM96] approach             mining whether a segment has been incorrectly assumed
+considering the holes between the SACK blocks as lost       lost, for example due to packet reordering.
+segments, or a more conservative approach similar to the
+ongoing work under IETF [BAF01]. In the latter al-          The scoreboard markings and the counters used for de-
+ternative the unacknowledged segments are considered        termining the in flight variable should be in con-
+outstanding in the network. As a basis for all recovery     sistent state at all times. Markings for outstanding, ac-
+methods the Linux TCP sender uses the equations:            knowledged and retransmitted segments are straightfor-
+                                                            ward to maintain, but when to place a lost mark depends
+                                                            on the recovery method used. With NewReno recov-
+left_out <- sacked_out + lost_out                           ery, the first unacknowledged packet is marked lost when
+in_flight <- packets_out -                                  the sender enters the fast recovery. In effect, this corre-
+             left_out + retrans_out
+                                                            sponds to the fast retransmit of the IETF congestion con-
+                                                            trol specifications. Furthermore, when a partial ACK not
+in defining the number of segments outstanding in the       acknowledging all the data outstanding at the beginning
+network. In the equation above, packets out is              of the fast recovery arrives, the first unacknowledged
+the number of originally transmitted segments above         segment is marked lost. This results in retransmission
+SND.UNA, sacked out is the number of segments               of the next unacknowledged segment, as the NewReno
+acknowledged by SACK blocks, lost out is an esti-           specification requires.
+mation of the number of segments lost in the network,
+and retrans out is the number of retransmitted seg-         When SACK is used, more than one segment can be
+ments. Determining the lost out parameter depends           marked lost at a time. With the conservative approach,
+on the selected recovery method. For example, when          the TCP sender does not count the holes between the ac-
+FACK is in use, all unacknowledged segments between         knowledged blocks in lost out, but when FACK is
+the highest SACK block and the cumulative acknowl-          enabled, the sender marks the holes between the SACK
+edgement are counted in lost out. The selected ap-          blocks lost as soon as they appear. The lost out
+proach makes it easy to add new heuristics for evaluating   counter is adjusted appropriately.
+which segments are lost.
+                                                            The Linux TCP sender is governed by a state machine
+In the absence of SACK information, the Linux TCP           that determines the sender actions when acknowledge-
+sender increases sacked out by one for each incom-          ments arrive. The states are as follows:
+ing duplicate acknowledgement. This is in conformance
+with the TCP congestion control specification, and the
+resulting behavior is similar to the NewReno algorithm
+                                                               Open. This is the normal state in which the TCP
+                                                                 sender follows the fast path of execution optimized
+with its forward transmissions. The design chosen in             for the common case in processing incoming ac-
+Linux does not require arbitrary adjusting of the conges-        knowledgements. When an acknowledgement ar-
+tion window, but cwnd holds the valid number of seg-             rives, the sender increases the congestion window
+ments allowed to be outstanding in the network through-          according to either slow start or congestion avoid-
+out the fast recovery.                                           ance, depending on whether the congestion window
+                                                                 is smaller or larger than the slow start threshold, re-
+The counters used for tracking the number of outstand-           spectively.
+ing, acknowledged, lost, or retransmitted packets re-
+quire additional data structures for supporting them. The      Disorder. When the sender detects duplicate ACKs
+Linux sender maintains the state of each outstanding             or selective acknowledgements, it moves to the Dis-
+segment in a scoreboard, where it marks the known state          order state. In this state the congestion window
+  is not adjusted, but each incoming packet triggers            creased after the sender has reset it to one segment,
+  transmission of a new segment. Therefore, the                 but in the Recovery state the congestion window
+  TCP sender follows the packet conservation prin-              size can only be reduced. The Loss state cannot be
+  ciple [Jac88], which states that a new packet is not          interrupted by any other state, thus the sender ex-
+  sent out until an old packet has left the network. In         its to the Open state only after all data outstanding
+  practice the behavior in this state is similar to the         when the Loss state began have successfully been
+  limited transmit proposal by IETF [ABF01], which              acknowledged. For example, fast retransmit can-
+  was suggested to allow more efficient recovery by             not be triggered during the Loss state, which is in
+  using fast retransmit when congestion window is               conformance with the NewReno specification.
+  small, or when a large number of segments are lost
+  in the last window of transmission.
+
+ CWR. The TCP sender may receive congestion no-           Linux TCP avoids explicit calls to transmit a packet in
+                                                           any of the above mentioned states, for example, regard-
+  tifications either by Explicit Congestion Notifica-
+                                                           ing the fast retransmit. The current congestion control
+  tion, ICMP source quench [Pos81a], or from a local
+  device. When receiving a congestion notification,        state determines how the congestion window is adjusted,
+                                                           and whether the sender considers the unacknowledged
+  the Linux sender does not reduce the congestion
+                                                           segments lost. After the TCP sender has processed an
+  window at once, but by one segment for every sec-
+                                                           incoming acknowledgement according to the state it is
+  ond incoming ACK until the window size is halved.
+                                                           in presently, it transmits segments while in flight is
+  When the sender is in process of reducing the con-
+                                                           smaller than cwnd. The sender either retransmits earlier
+  gestion window size and it does not have outstand-
+                                                           segments marked lost and not yet retransmitted, or new
+  ing retransmissions, it is in CWR (Congestion Win-
+                                                           data segments if there are no lost segments waiting for
+  dow Reduced) state. CWR state can be interrupted
+  by Recovery or Loss states described below.              retransmission.
+
+ Recovery. After a sufficient amount of successive        There are occasions where the number of outstanding
+  duplicate ACKs arrive at the sender, it retransmits      packets decreases suddenly by several segments. For
+  the first unacknowledged segment and enters the          example, a retransmitted segment and the following for-
+  Recovery state. By default, the threshold for enter-     ward transmissions can be acknowledged with a single
+  ing Recovery is three successive duplicate ACKs, a       cumulative ACK. These situations would cause bursts of
+  value recommended by the TCP congestion control          data to be transmitted into the network, unless they are
+  specification. During the Recovery state, the con-       taken into account in the TCP sender implementation.
+  gestion window size is reduced by one segment for        The Linux TCP sender avoids the bursts by limiting the
+  every second incoming acknowledgement, similar           congestion window to allow at most three segments to be
+  to the CWR state. The window reduction ends when         transmitted for an incoming ACK. Since burst avoidance
+  the congestion window size is equal to ssthresh, i.e.    may reduce the congestion window size below the slow
+  half of the window size when entering the Recov-         start threshold, it is possible for the sender to enter slow
+  ery state. The congestion window is not increased        start after several segments have been acknowledged by
+  during the recovery state, and the sender either re-     a single ACK.
+  transmits the segments marked lost, or makes for-
+  ward transmissions on new data according to the          When a TCP connection is established, many of the TCP
+  packet conservation principle. The sender stays in       variables need to be initialized with some fixed values.
+  the Recovery state until all of the segments out-        However, in order to improve the communication ef-
+  standing when the Recovery state was entered are         ficiency at the beginning of the connection, the Linux
+  successfully acknowledged. After this the sender         TCP sender stores in its destination cache the slow start
+  goes back to the Open state. A retransmission time-      threshold, the variables used for the RTO estimator, and
+  out can also interrupt the Recovery state.               an estimator measuring the likeliness of reordering after
+                                                           each TCP connection. If another connection is estab-
+ Loss. When an RTO expires, the sender enters the         lished to the same destination IP address that is found
+  Loss state. All outstanding segments are marked          in the cache, the cached values can be used to get ad-
+  lost, and the congestion window is set to one seg-       equate initial values for the new TCP connection. If
+  ment, hence the sender starts increasing the conges-     the network conditions between the sender and the re-
+  tion window using the slow start algorithm. A ma-        ceiver change for some reason, the values in the desti-
+  jor difference between the Loss and Recovery states      nation cache could get momentarily outdated. However,
+  is that in the Loss state the congestion window is in-   we consider this a minor disadvantage.
+4 Features                                                   (MDEV) when the measured RTT decreases significantly
+                                                             below the smoothed average. The reduced weight given
+                                                             for the MDEV sample is based on the multipliers used in
+We now list selected Linux TCP features that differ          the standard RTO algorithm. First, the MDEV sample is
+from a typical TCP implementation. Linux implements          weighed by 18 , corresponding to the multiplier used for
+a number of TCP enhancements proposed recently by            the recent RTT measurement in the SRTT equation given
+IETF, such as Explicit Congestion Notification [RFB01]       in Section 2. Second, MDEV is further multiplied by 14
+and D-SACK [FMMP00]. To our knowledge, these fea-            corresponding to the weight of 4 given for the RTTVAR
+tures are not yet widely deployed in TCP implementa-         in the standard RTO algorithm. Therefore, choosing the
+tions, but are likely to be in the future because they are   weight of 321 for the current MDEV neutralizes the effect
+promoted by the IETF.                                        of the sudden change of the measured RTT on the RTO
+                                                             estimator, and assures that RTO holds a steady value
+                                                             when the measured RTT drops suddenly. This avoids the
+4.1   Retransmission timer calculation                       unwanted peak in the RTO estimator value, while main-
+                                                             taining a conservative behavior. If the round-trip times
+                                                             stay at the reduced level for the next measurements, the
+Some TCP implementations use a coarse-grained re-            RTO estimator starts to decrease slowly to a lower value.
+transmission timer, having granularities up to 500 ms.       In summary, the equation for calculating the MDEV is as
+The round-trip time samples are often measured once          follows:
+in a round-trip time. In addition, the present retrans-
+mission timer specification requires that the RTO timer      if (R < SRTT and |SRTT - R| > MDEV) f
+                                                                  MDEV <- 31               1
+                                                                           32  M DE V + 32  jS RT T Rj
+should not be less than one second. Considering that
+most of the present networks provide round-trip times        g else f
+of less than 500 ms, studying the feasibility of the tra-         MDEV <- 34  M DE V + 41  jS RT T Rj
+ditional retransmission timer algorithm standardized by
+IETF has not excited much interest.
+                                                             g
+
+Linux TCP has a retransmission timer granularity of          where R is the recent round-trip time measurement, and
+10 ms and the sender takes a round-trip time sample          SRTT is the smoothed average round-trip time. Linux
+for each segment. Therefore it is capable of achieving       does not directly modify the RTTVAR variable, but
+more accurate estimations for the retransmission timer,      makes the adjustments first on the MDEV variable which
+if the assumptions in the timer algorithm are correct.       is used in adjusting the RTTVAR which determines the
+Linux TCP deviates from the IETF specification by al-        RTO. The SRTT and RTO estimator variables are set ac-
+lowing a minimum limit of 200 ms for the RTO. Because        cording to the standard specification.
+of the finer timer granularity and the smaller minimum
+limit for the RTO timer, the correctness of the algorithm    A separate MDEV variable is needed, because the Linux
+for determining the RTO is more important than with a        TCP sender allows decreasing the RTTVAR variable
+coarse-grain timer. The traditional algorithm for retrans-   only once in a round-trip time. However, RTTVAR is
+mission timeout computation has been found to be prob-       increased immediately when MDEV gives a higher esti-
+lematic in some networking environments [LS00]. This         mate, thus RTTVAR is the maximum of the MDEV esti-
+is especially true if a fine-grained timer is used and the   mates during the last round-trip time. The purpose of
+round-trip time samples are taken for each segment.          this solution is to avoid the problem of underestimated
+                                                             RTOs due to low round-trip time variance, which was
+In Section 2 we described two problems regarding the         the second of the problems described earlier.
+standard RTO algorithm. First, when the round-trip time
+decreases suddenly, RTT variance increases momentar-         Linux TCP supports the TCP Timestamp option that al-
+ily and causes the RTO value to be overestimated. Sec-       lows accurate round-trip time measurement also for re-
+ond, the RTT variance can decay to a small value when        transmitted segments, which is not possible without us-
+RTT samples are taken for every segment while the win-       ing timestamps. Having a proper algorithm for RTO cal-
+dow is large. This increases the risk for spurious RTOs      culation is even more important with the timestamp op-
+that result in unnecessary retransmissions.                  tion. According to our experiments, the algorithm pro-
+                                                             posed above gives reasonable RTO estimates also with
+The Linux RTO estimator attacks the first problem by         TCP timestamps, and avoids the pitfalls of the standard
+giving less weight for the measured mean deviance            algorithm.
+The RTO timer is reset every time an acknowledgement        the Loss state, i.e. it is retransmitting after an RTO
+advancing the window arrives at the sender. The RTO         which was triggered unnecessarily, the lost mark is re-
+timer is also reset when the sender enters the Recovery     moved from all segments in the scoreboard, causing the
+state and retransmits the first segment. During the rest    sender to continue with transmitting new data instead of
+of the Recovery state the RTO timer is not reset, but a     retransmissions. In addition, cwnd is set to the maxi-
+packet is marked lost, if more than RTO’s worth of time     mum of its present value and ssthresh * 2, and the
+has passed from the first transmission of the same seg-     ssthresh is set to its prior value stored earlier. Since
+ment. This allows more efficient retransmission of pack-    ssthresh was set to the half of the number of out-
+ets during the Recovery state even though the informa-      standing segments when the packet loss is detected, the
+tion from acknowledgements is not sufficient enough to      effect is to continue in congestion avoidance at a similar
+declare the packet lost. However, this method can only      rate as when the Loss state was entered.
+be used for segments not yet retransmitted.
+                                                            Unnecessary retransmission can also be detected by the
+                                                            TCP timestamps while the sender is in the Recovery
+4.2   Undoing congestion window adjustments                 state. In this case the Recovery state is finished nor-
+                                                            mally, with the exception that the congestion window
+                                                            is increased to the maximum of its present value and
+Because the currently used mechanisms on the Inter-         ssthresh * 2, and ssthresh is set to its prior value.
+net do not provide explicit loss information to the TCP     In addition, when a partial ACK for the unnecessary re-
+sender, it needs to speculate when keeping track of         transmission arrives, the sender does not mark the next
+which packets are lost in the network. For example, re-     unacknowledged segment lost, but continues according
+ordering is often a problem for the TCP sender because it   to present scoreboard markings, possibly transmitting
+cannot distinguish whether the missing ACKs are caused      new data.
+by a packet loss or by a delayed packet that will arrive
+later. The Linux TCP sender can, however, detect unnec-     In order to use D-SACK for undoing the congestion con-
+essary congestion window adjustments afterwards, and        trol parameters, the TCP sender tracks the number of
+do the necessary corrections in the congestion control      retransmissions that have to be declared unnecessary be-
+parameters. For this purpose, when entering the Recov-      fore reverting the congestion control parameters. When
+ery or Loss states, the Linux TCP sender stores the old     the sender detects a D-SACK block, it reduces the num-
+ssthresh value prior to adjusting it.                       ber of revertable outstanding retransmissions by one. If
+                                                            the D-SACK blocks eventually acknowledge every re-
+A delayed segment can trigger an unnecessary retrans-       transmission in the last window as unnecessarily made
+mission, either due to spurious retransmission timeout      and the retransmission counter falls to zero due to D-
+or due to packet reordering. The Linux TCP sender has       SACKs, the sender increases the congestion window and
+mainly two methods for detecting afterwards that it un-     reverts the last modification to ssthresh similarly to
+necessarily retransmitted the segment. Firstly, the re-     what was described above.
+ceiver can inform by a Duplicate-SACK (D-SACK) that
+the incoming segment was already received. If all seg-      While handling the unnecessary retransmissions, the
+ments retransmitted during the last recovery period are     Linux TCP sender maintains a metric measuring the ob-
+acknowledged by D-SACK, the sender knows that the           served reordering in the network in variable reorder-
+recovery period was unnecessarily triggered. Secondly,      ing. This variable is also stored in the destination cache
+the Linux TCP sender can detect unnecessary retrans-        after the connection is finished. reordering is up-
+missions by using the TCP timestamp option attached to      dated when the Linux sender detects unnecessary re-
+each TCP header. When this option is in use, the TCP        transmission during the Recovery state by TCP times-
+receiver echoes the timestamp of the segment that trig-     tamps or D-SACK, or when an incoming acknowledge-
+gered the acknowledgement back to the sender, allowing      ment is for an unacknowledged hole in the sequence
+the TCP sender to conclude whether the ACK was trig-        number space below selectively acknowledged sequence
+gered by the original or by the retransmitted segment.      numbers. In these cases reordering is set to the num-
+The Eifel algorithm uses a similar method for detecting     ber of segments between the highest segment acknowl-
+spurious retransmissions.                                   edged and the currently acknowledged segment, in other
+                                                            words, it corresponds to the maximum distance of re-
+When an unnecessary retransmission is detected by us-       ordering in segments detected in the network. Addition-
+ing TCP timestamps, the logic for undoing the conges-       ally, if FACK was in use when reordering was detected,
+tion window adjustments is simple. If the sender is in      the sender switches to use the conservative variant of
+SACK, which is not too aggressive in a network involv-      may have an invalid estimate of the present network con-
+ing reordering.                                             ditions. Therefore, a network-friendly sender should re-
+                                                            duce the congestion window as a precaution.
+
+4.3   Delayed acknowledgements                              When the Congestion Window Validation is triggered,
+                                                            the TCP sender decreases the congestion window to half
+                                                            way between the actually used window and the present
+The TCP specifications state that the TCP receiver          congestion window. Before doing this, ssthresh is
+should delay the acknowledgements for a maximum             set to the maximum of its current value and 34 of the
+time of 500 ms in order to avoid the Silly Window Syn-      congestion window, as suggested in RFC 2861.
+drome [Cla82]. The specifications do not mandate any
+specific delay time, but many implementations use a
+static delay of 200 ms for this purpose. However, a         4.5   Explicit Congestion Notification
+fixed delay time may not be adequate in all network-
+ing environments with different properties. Thus, the
+Linux TCP receiver adjusts the timer for delaying ac-       Linux implements Explicit Congestion Notification
+knowledgements dynamically to estimate the doubled          (ECN) to allow the ECN-capable congested routers to
+packet interarrival time, while sending acknowledge-        report congestion before dropping packets. A congested
+ments for at least every second incoming segment. A         router can mark a bit in the IP header, which is then
+similar approach was also suggested in an early RFC by      echoed to the TCP sender by an ECN-capable receiver.
+Clark [Cla82]. However, the maximum delay for send-         When the TCP sender gets the congestion signal, it en-
+ing an acknowledgement is limited to 200 ms.                ters the CWR state, in which it gradually decreases the
+                                                            congestion window to half of its current size at the rate
+Using delayed ACKs slows down the TCP sender, be-           of one segment for two incoming acknowledgements.
+cause it increases the congestion window size based on      Besides making it possible for the TCP sender to avoid
+the rate of incoming acknowledgements. In order to          some of the congestion losses, ECN is expected to im-
+speed up the transmission in the beginning of the slow      prove the network performance when it is more widely
+start, the Linux TCP receiver refrains from delaying the    deployed to the Internet routers.
+acknowledgements for the first incoming segments at the
+beginning of the connection. This is called quick ac-
+knowledgements.
+                                                            5 Conformance to IETF Specifications
+The number of quick acknowledgements sent by the
+Linux TCP receiver is at most half of the number of seg-
+ments required to reach the receiver’s advertised win-      Since Linux combines the features specified in different
+dow limit. Therefore, using quick acknowledgements          IETF specifications following certain design principles
+does not open the opportunity for the Silly Window Syn-     described earlier, some IETF specifications are not fully
+drome to occur. In addition, the Linux receiver monitors    implemented according to the algorithms given in the
+whether the traffic appears to be bidirectional, in which   RFCs. Table 1 shows our view of which RFC specifica-
+case it disables the quick acknowledgements mecha-          tions related to TCP congestion control are implemented
+nism. This is done to avoid transmitting pure acknowl-      in Linux. Some of the features shown in the table can be
+edgements unnecessarily when they can be piggybacked        found in Linux, but they do not fully follow the given
+with data segments.                                         specification in all details. These features are marked
+                                                            with an asterisk in the table, and we will explain the dif-
+                                                            ferences between Linux and the corresponding RFC in
+4.4   Congestion Window Validation                          more detail below.
+
+                                                            Linux fast recovery does not fully follow the behavior
+The Linux sender reduces the congestion window size if      given in RFC 2582. First, the sender adjusts the thresh-
+it has not been fully used for one RTO estimate’s worth     old for triggering fast retransmit dynamically, based on
+of time. This scheme is similar to the Congestion Win-      the observed reordering in the network. Therefore, it
+dow Validation suggested by the IETF [HPF00]. The           is possible that the third duplicate ACK does not trig-
+motivation for Congestion Window Validation is that if      ger a fast retransmit in all situations. Second, the Linux
+the congestion window is not fully used, the TCP sender     sender does not artificially adjust the congestion win-
+                                                            currently has a work in progress draft defining a conges-
+Table 1: TCP congestion control related IETF specifi-
+                                                            tion control algorithm to be used with SACK [BAF01],
+cations implemented in Linux. + = implemented, * =
+                                                            which is similar to the conservative SACK alternative in
+implemented, but details differ from specification.
+                                                            Linux. Furthermore, Linux follows the D-SACK basics
+        Specification                   Status              given in RFC 2883.
+        RFC 1323 (Perf. Extensions)     +
+        RFC 2018 (SACK)                 +                   Linux implements RFC 1323, which defines the TCP
+        RFC 2140 (Ctrl block sharing)   +                   timestamp and window scaling options, and the limited
+        RFC 2581 (Congestion control)   *                   transmit enhancement defined in RFC 3042, which is
+        RFC 2582 (NewReno)              *                   taken care of by the Disorder state of the Linux TCP
+        RFC 2861 (Cwnd validation)      +                   state machine. However, if the reordering estima-
+        RFC 2883 (D-SACK)               +                   tor has been increased from the default of three seg-
+        RFC 2988 (RTO)                  *                   ments, the Linux TCP sender transmits a new segment
+        RFC 3042 (Lim. xmit)            +                   for each incoming acknowledgement, not only for the
+        RFC 3168 (ECN)                  *                   two first ACKs. Finally, the Linux destination cache
+                                                            provides functionality similar to the RFC 2140 that pro-
+                                                            poses Control Block Interdependence between the TCP
+dow during fast recovery, but maintains its size while      connections.
+adjusting the in flight estimator based on incom-
+ing acknowledgements. The different approach alone
+would not cause significant effect on TCP performance,
+but when entering the fast recovery, the Linux sender       6 Performance Issues
+does not reduce the congestion window size at once, as
+RFC 2582 suggests. Instead, the sender decreases the
+                                                            Before concluding our work, we illustrate the perfor-
+congestion window size gradually, by one segment per
+                                                            mance implications of using quick acknowledgements,
+two incoming acknowledgements, until the congestion
+                                                            rate-halving, and congestion window reverting. We do
+window meets half of its original value. This approach
+                                                            this by disabling these features, and comparing the time-
+was originally suggested by Hoe [Hoe95], and later it
+                                                            sequence diagrams of a pure Linux TCP implementa-
+was named Rate-halving according to an expired Inter-
+                                                            tion and an implementation with the corresponding fea-
+net Draft by Mathis, et. al. Rate-halving avoids pauses
+                                                            ture disabled. We use Linux hosts as connection end-
+in transmission, but is slightly too aggressive after the
+                                                            points communicating over a 256 Kbps link with MTU
+congestion notification, until the congestion window has
+                                                            of 1500 bytes. Between the sender and the 256 Kbps
+reached a proper size.
+                                                            link there is a tail-drop router with buffer space for seven
+                                                            packets, connected to the sender with a high-bandwidth
+As described in Section 4, the round-trip time estima-
+                                                            link with small latency. The test setup is illustrated in
+tor and RTO calculation in Linux differs from the Pro-
+                                                            Figure 1. In addition to the low bandwidth, the link
+posed Standard specification by the IETF. Linux follows
+                                                            between the router and TCP receiver has a fairly high
+the basic patterns given in RFC 2988, but the imple-
+                                                            propagation delay of 200 ms. The slow link and the
+mentation differs from the specification in adjusting the
+                                                            router are emulated using a real-time network emula-
+                                                            tor [KGM+ 01]. With the network emulator we can
+RTTVAR. A significant difference between RFC 2988
+and Linux implementation is that Linux uses the mini-
+                                                            control the link and the network parameters and collect
+mum RTO limit of 200 ms instead of 1000 ms given in
+                                                            statistics and log about the network behavior to help the
+RFC 2988.
+                                                            analysis.
+RFC 2018 defines the format and basic usage of the            TCP sink                 Router                TCP sender
+SACK blocks, but does not give detailed specification                      256 Kbps               100 Mbps
+of the congestion control algorithm that should be used                     200 ms                 1 ms
+with SACK. Therefore, applying the FACK congestion
+control algorithm, as Linux does by default, does not                         Figure 1: Test setup.
+violate the current IETF specifications. However, since
+FACK results in overly aggressive behavior when pack-
+ets have been reordered in the network, the Linux sender    We first illustrate the effect of quick acknowledgements
+changes from FACK to a more conservative congestion         on TCP throughput. Figure 2(a) shows the slow start
+control algorithm when it detects reordering. The IETF      performance of unmodified Linux implementing quick
+                                          4                                                                                                  4
+                                      x 10                                                                                               x 10
+                                 5                                                                                                  5
+
+
+                                4.5                                                                                                4.5
+
+
+                                 4                                                                                                  4
+
+
+                                3.5                                                                                                3.5
+
+
+
+
+       Sequence number, bytes                                                                             Sequence number, bytes
+                                 3                                                                                                  3
+
+
+                                2.5                                                                                                2.5
+
+
+                                 2                                                                                                  2
+
+
+                                1.5                                                                                                1.5
+
+
+                                 1                                                                                                  1
+
+
+                                0.5                                                                                                0.5
+                                                                                          data sent                                                                                       data sent
+                                                                                          ack rcvd                                                                                        ack rcvd
+                                 0                                                                                                  0
+                                      0       0.5      1        1.5      2          2.5               3                                  0       0.5       1        1.5     2       2.5               3
+                                                              Time, s                                                                                             Time, s
+
+
+
+
+                                              (a) Quick acknowledgements enabled.                                                                (b) Quick acknowledgements disabled.
+
+
+                                                    Figure 2: Effect of quick acknowledgements on slow start performance.
+
+
+
+acknowledgements, and Figure 2(b) shows the perfor-                                                                                also illustrate the receiver’s advertised window (the up-
+mance of an implementation with the quick acknowl-                                                                                 permost line), since it limits the fast recovery in our ex-
+edgements mechanism disabled. The latter implementa-                                                                               ample.
+tion applies a static delay of 200 ms for every acknowl-
+edgement, but transmits an acknowledgement immedi-                                                                                 The scenario is the same in both figures: the router buffer
+ately if more than one full-sized segment’s worth of un-                                                                           is filled up, and several packets are dropped due to con-
+acknowledged data has arrived. One can see that when                                                                               gestion before the feedback of the first packet loss ar-
+the link has a high bandwidth-delay product, such as                                                                               rives at the sender. The packet losses at the bottleneck
+our link does, the benefit of quick acknowledgements                                                                               link due to initial slow start is called slow start over-
+is noticeable. The unmodified Linux sender has trans-                                                                              shooting. The figures show that after 12 seconds both
+mitted 50 KB in 2 seconds, but when the quick ac-                                                                                  TCP variants have transmitted 160 KB. However, the be-
+knowledgments are disabled, it takes 2.5 seconds for                                                                               havior of the unmodified Linux TCP is different from the
+the sender to transmit 50 KB. In our example, the un-                                                                              TCP with rate-halving disabled. With the conventional
+modified Linux receiver with quick acknowledgements                                                                                fast recovery, the TCP sender stops sending new data un-
+enabled sent 109 ACK packets, and the implementation                                                                               til the number of outstanding segments has dropped to
+without quick acknowledgements sent 95 ACK packets.                                                                                half of the original amount, but the sender with the rate-
+Because quick acknowledgements cause more ACKs to                                                                                  halving algorithm lets the number of outstanding seg-
+be generated in the network than when using the con-                                                                               ments reduce steadily, with the rate of one segment for
+ventional delayed ACKs, the sender’s congestion win-                                                                               two incoming acknowledgements. Both variants suffer
+dow increases slightly faster. Although this improves the                                                                          from the advertised window limitation, which does not
+TCP performance, it makes the network slightly more                                                                                allow the sender to transmit new data, even though the
+prone to congestion.                                                                                                               congestion window would.
+
+Rate-halving is expected to result in a similar average                                                                            Finally, we show how the timestamp-based undoing af-
+transmission rate as the conventional TCP fast recovery,                                                                           fects TCP performance. We generated a three-second
+but it paces the transmission of segments smoothly by                                                                              delay, which is long enough to trigger a retransmission
+making the TCP sender reduce its congestion window                                                                                 timeout at the TCP sender. Figure 4(a) shows a TCP im-
+steadily instead of making a sudden adjustment. Fig-                                                                               plementation with the TCP timestamp option enabled,
+ure 3(a) illustrates the performance of an unmodified                                                                              and Figure 4(b) shows the same scenario with times-
+Linux TCP implementing rate-halving, and Figure 3(b)                                                                               tamps disabled. The acknowledgements arrive at the
+illustrates the performance of an implementation with                                                                              sender in a burst, because during the delay packets queue
+the conventional fast recovery behavior. These figures                                                                             up in the emulated link receive buffers and are all re-
+                                             5                                                                                                 5
+                                         x 10                                                                                              x 10
+                                    2                                                                                                 2
+
+
+
+
+                                   1.5                                                                                               1.5
+
+
+
+
+          Sequence number, bytes                                                                            Sequence number, bytes
+
+
+                                    1                                                                                                 1
+
+
+
+
+                                                                                           data sent                                                                                          data sent
+                                                                                           ack rcvd                                                                                           ack rcvd
+                                                                                           win                                                                                                win
+                                   0.5                                                                                               0.5
+                                         2       3   4     5    6      7      8   9   10   11          12                                  2       3   4     5    6      7       8   9   10   11          12
+                                                                    Time, s                                                                                            Time, s
+
+
+
+
+                                                         (a) Rate-halving enabled.                                                                         (b) Rate-halving disabled.
+
+
+                                                                    Figure 3: Effect of Rate-halving on TCP performance.
+
+
+
+leased when the delay is over2.                                                                                                      and congestion window reverting has received acknowl-
+                                                                                                                                     edgements for 175 KB of data. The Linux TCP sender
+The timestamps improve the TCP performance consid-                                                                                   having TCP timestamps enabled retransmitted 22.6 KB
+erably, because the TCP sender detects that the acknowl-                                                                             in 16 packets, but the Linux TCP sender without times-
+edgement following the retransmission was for the orig-                                                                              tamps retransmitted 37.1 KB in 26 packets in the test
+inal transmission of the segment. Therefore the sender                                                                               case transmitting 200 KB. The link scenario was the
+can revert the ssthresh to its previous value and in-                                                                                same in both test runs, having a 3-second delay in the
+crease congestion window. Moreover, the Linux TCP                                                                                    middle of transmission. When TCP timestamps were
+sender avoids unnecessary retransmissions of the seg-                                                                                not used, the TCP sender retransmitted 11 packets un-
+ments in the last window. The ACK burst injected by                                                                                  necessarily.
+the receiver after the delay causes 19 new segments to
+be transmitted by the sender within a short time interval.
+However, the sender follows the slow start correctly as
+clocked by the incoming acknowledgements, and none                                                                                   7 Conclusion
+of the segments are transmitted unnecessarily.
+
+A conventional TCP sender not implementing conges-                                                                                   We presented the basic ideas of the Linux TCP imple-
+tion window reverting retransmits the last window after                                                                              mentation, and gave a description of the details that dif-
+the first delayed segment unnecessarily. Not only does                                                                               fer from a typical TCP implementation. Linux imple-
+this waste the available bandwidth, but the retransmit-                                                                              ments many of the recent TCP enhancements suggested
+ted segments appearing as out-of-order data at the re-                                                                               by the IETF, some of which are still at a draft state.
+ceiver trigger several duplicate acknowledgments. How-                                                                               Therefore Linux provides a platform for testing the in-
+ever, since the TCP sender is still in the Loss state, the                                                                           teroperability of the recent enhancements in an actual
+duplicate ACKs do not cause further retransmissions.                                                                                 network. The current design also makes it easy to imple-
+One can see that, the conventional TCP sender without                                                                                ment and study alternative congestion control policies.
+timestamps has received acknowledgements for 165 KB
+of data in the 10 seconds after the transmission begun,                                                                              The Linux TCP behavior is strongly governed by the
+while the Linux sender implementing TCP timestamps                                                                                   packet conservation principle and the sender’s estimate
+                                                                                                                                     of which packets are still in the network, which are ac-
+    2 The delay stands for emulated events on the link layer, for example
+                                                                                                                                     knowledged, and which are declared lost. Whether to
+representing persistent retransmissions of erroneous link layer frames.
+The link receive buffer holds the successfully received packets until
+                                                                                                                                     retransmit or transmit new data depends on the markings
+the period of retransmissions is over to be able to deliver them in order                                                            made in the TCP scoreboard. In most of the cases none
+for the receiver.                                                                                                                    of the requirements given by the IETF are violated, al-
+                                          5                                                                                                      5
+                                      x 10                                                                                                   x 10
+                                1.8                                                                                                    1.8
+
+
+
+                                1.7                                                                                                    1.7
+
+
+
+                                1.6                                                                                                    1.6
+
+
+
+
+       Sequence number, bytes                                                                                 Sequence number, bytes
+                                1.5                                                                                                    1.5
+
+
+
+                                1.4                                                                                                    1.4
+
+
+
+                                1.3                                                                                                    1.3
+
+
+
+                                1.2                                                                                                    1.2
+
+
+
+                                1.1                                                                                                    1.1
+
+                                                                                             data sent                                                                                              data sent
+                                                                                             ack rcvd                                                                                               ack rcvd
+                                 1                                                                                                      1
+                                      5       5.5   6      6.5   7     7.5     8   8.5   9   9.5         10                                  5       5.5   6      6.5   7     7.5     8   8.5   9   9.5         10
+                                                                     Time, s                                                                                                Time, s
+
+
+
+
+                                                        (a) TCP timestamps enabled.                                                                            (b) TCP timestamps disabled.
+
+
+                                                          Figure 4: Effect of congestion window undoing on TCP performance.
+
+
+
+though in marginal scenarios the detailed behavior may                                                                                 [APS99]                  M. Allman, V. Paxson, and W. Stevens.
+be different from what is given in the IETF specifica-                                                                                                          TCP Congestion Control. RFC 2581, April
+tions. However, the TCP essentials, in particular the                                                                                                           1999.
+congestion control principles and conservation of pack-
+ets, are maintained in all cases.                                                                                                      [BAF01]                  E. Blanton, M. Allman, and K. Fall. A
+                                                                                                                                                                Conservative SACK-based Loss Recovery
+The selected approach can also be problematic when im-                                                                                                          Algorithm for TCP. Internet draft “draft-
+plementing some features. Because Linux combines the                                                                                                            allman-tcp-sack-08.txt”, November 2001.
+features in different IETF specifications under the same                                                                                                        Work in progress.
+congestion control engine, an uncareful implementation                                                                                 [BBJ92]                  D. Borman, R. Braden, and V. Jacobson.
+may break some parts of the retransmission logic. For                                                                                                           TCP Extensions for High Performance.
+example, if the balance between congestion window and                                                                                                           RFC 1323, May 1992.
+in flight variable is broken, fast recovery algorithm
+may not work correctly in all situations.                                                                                              [Cla82]                  D. D. Clark. Window and Acknowledge-
+                                                                                                                                                                ment Strategy in TCP. RFC 813, July 1982.
+
+                                                                                                                                       [FF96]                   K. Fall and S. Floyd. Simulation-based
+                                                                                                                                                                Comparisons of Tahoe, Reno, and SACK
+Acknowledgements
+                                                                                                                                                                TCP. ACM Computer Communication Re-
+                                                                                                                                                                view, 26(3), July 1996.
+We would like to thank Markku Kojo and Craig Metz                                                                                      [FH99]                   S. Floyd and T. Henderson. The NewReno
+for the useful feedback given during preparation of this                                                                                                        Modification to TCP’s Fast Recovery Algo-
+paper.                                                                                                                                                          rithm. RFC 2582, April 1999.
+
+                                                                                                                                       [FMMP00] S. Floyd, J. Mahdavi, M. Mathis, and
+                                                                                                                                                M. Podolsky. An Extension to the Selec-
+References                                                                                                                                      tive Acknowledgment (SACK) Option for
+                                                                                                                                                TCP. RFC 2883, July 2000.
+
+[ABF01]                                      M. Allman, H. Balakrishnan, and S. Floyd.                                                 [Hoe95]                  J. Hoe. Start-up Dynamics of TCP’s Con-
+                                             Enhancing TCP’s Loss Recovery Using                                                                                gestion Control and Avoidance Schemes.
+                                             Limited Transmit. RFC 3042, January                                                                                Master’s thesis, Massachusetts Institute of
+                                             2001.                                                                                                              Technology, June 1995.
+[HPF00]     M. Handley, J. Padhye, and S. Floyd. TCP
+            Congestion Window Validation. RFC 2861,
+            June 2000.
+[Jac88]     V. Jacobson. Congestion Avoidance and
+            Control. In Proceedings of ACM SIG-
+            COMM ’88, pages 314–329, August 1988.
+[KGM+ 01] M. Kojo, A. Gurtov, J. Manner, P. Sarolahti,
+          T. Alanko, and K. Raatikainen. Seawind: a
+          Wireless Network Emulator. In Proceed-
+          ings of 11th GI/ITG Conference on Mea-
+          suring, Modelling and Evaluation of Com-
+          puter and Communication Systems, pages
+          151–166, Aachen, Germany, September
+          2001. VDE Verlag.
+[LK00]      R. Ludwig and R. H. Katz. The Eifel
+            Algorithm: Making TCP Robust Against
+            Spurious Retransmissions. ACM Com-
+            puter Communication Review, 30(1), Jan-
+            uary 2000.
+[LS00]      R. Ludwig and K. Sklower. The Eifel Re-
+            transmission Timer. ACM Computer Com-
+            munication Review, 30(3), July 2000.
+[MM96]      M. Mathis and J. Mahdavi. Forward ac-
+            knowledgement: Refining TCP Congestion
+            Control. In Proceedings of ACM SIG-
+            COMM ’96, October 1996.
+[MMFR96] M. Mathis, J. Mahdavi, S. Floyd, and
+         A. Romanow. TCP Selective Acknowl-
+         edgement Options. RFC 2018, October
+         1996.
+[PA00]      V. Paxson and M. Allman. Computing
+            TCP’s Retransmission Timer. RFC 2988,
+            November 2000.
+[Pos81a]    J. Postel. Internet Control Message Proto-
+            col. RFC 792, September 1981.
+[Pos81b]    J. Postel. Transmission Control Protocol.
+            RFC 793, September 1981.
+[RFB01]     K. Ramakrishnan, S. Floyd, and D. Black.
+            The Addition of Explicit Congestion Noti-
+            fication (ECN) to IP. RFC 3168, September
+            2001.
+[Ste95]     W. Stevens. TCP/IP Illustrated, Volume 1;
+            The Protocols. Addison Wesley, 1995.
+

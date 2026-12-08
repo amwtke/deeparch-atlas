@@ -1,0 +1,25 @@
+https://git.kernel.org/pub/scm/linux/kernel/git/tglx/history.git/commit/?id=16a76bdbafd6c681dd15419183308bba1dd58063
+
+抓取日期：2026-12-07
+----
+commit 16a76bdbafd6c681dd15419183308bba1dd58063
+Author:     David S. Miller <davem@nuts.davemloft.net>
+AuthorDate: Wed Apr 21 09:10:52 2004 -0700
+Commit:     David S. Miller <davem@nuts.davemloft.net>
+CommitDate: Wed Apr 21 09:10:52 2004 -0700
+
+    [TCP]: Add vegas congestion avoidance support.
+    
+    A forward port of an old 2.3.x kernel hack done
+    years ago.  I (DaveM) did the first rough port,
+    Stephen Hemminger actually cleaned it up and
+    made it usable.
+
+ include/linux/sysctl.h     |   4 +
+ include/linux/tcp.h        |  12 ++
+ include/net/tcp.h          |  52 ++++++++
+ net/ipv4/sysctl_net_ipv4.c |  33 ++++-
+ net/ipv4/tcp_input.c       | 298 +++++++++++++++++++++++++++++++++++++++++++--
+ net/ipv4/tcp_minisocks.c   |   1 +
+ net/ipv4/tcp_output.c      |  18 +++
+ 7 files changed, 408 insertions(+), 10 deletions(-)

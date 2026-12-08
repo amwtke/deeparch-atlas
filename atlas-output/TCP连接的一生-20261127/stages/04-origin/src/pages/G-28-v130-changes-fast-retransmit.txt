@@ -1,0 +1,30 @@
+https://cdn.kernel.org/pub/linux/kernel/v1.3/linux-1.3.0.tar.gz#net/Changes
+
+抓取日期：2026-12-07
+----
+
+Possible projects for victim^H^H^H^H^Holunteers
+
+
+1.	Verifying the correctness of implementation against RFC1122 and
+making a list of violations (BSD is sufficiently screwed up you can't
+implement all of RFC1122 and talk to it usefully).
+
+2.	Verifying all the error returns match the BSD ones (grotty job I
+wouldn't wish on anyone).
+
+3.	'Fast Retransmit'. This is a TCP algorithm extension BSD uses. If
+you see about 3 acks in a row that are for the same 'old' value. You resend
+the frame following the ack. (The assumption being that the acks are
+because a single frame in the data stream has been lost). Given a 
+mathematician with some queue theory you can show this allows you to 
+lose one frame per window full of data without measurable speed loss.
+
+4.	RFC1323 and RFC1191. These are the extensions for very fast nets
+and for 'path MTU discovery' - a way of finding the best packetsize to use.
+RFC1323 will be useful for Linux talking to systems over 100Mb/sec
+ethernet and over ATM as it allows large windows and protects from some
+potential high speed TCP problems.
+
+5.	Fixing the IP fragment handling so that the total space allocated to
+fragments is limited and old fragments are deleted to make room for new ones

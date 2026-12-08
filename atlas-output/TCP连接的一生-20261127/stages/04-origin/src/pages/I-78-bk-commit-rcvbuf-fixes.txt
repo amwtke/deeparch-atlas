@@ -1,0 +1,17 @@
+https://git.kernel.org/pub/scm/linux/kernel/git/tglx/history.git/commit/?id=65cfd02740fa2081c27ba778ff0bfabdbebb1b89
+
+抓取日期：2026-12-07
+----
+commit 65cfd02740fa2081c27ba778ff0bfabdbebb1b89
+Author:     David S. Miller <davem@nuts.davemloft.net>
+AuthorDate: Thu Jun 10 07:53:15 2004 -0700
+Commit:     David S. Miller <davem@nuts.davemloft.net>
+CommitDate: Thu Jun 10 07:53:15 2004 -0700
+
+    [TCP]: Receive buffer moderation fixes.
+    
+    1) Make window clamp follow receive buffer growth so it
+       does not limit window advertisements.  Noticed by John
+       Heffner and Stephen Hemminger.
+    2) Fix rcvmem calculation such that tcp_adv_win_scale is
+       taken into account.

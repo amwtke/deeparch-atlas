@@ -1,0 +1,993 @@
+https://studfile.net/preview/12334519/
+
+抓取日期：2026-12-07
+----
+Introduction
+                              К документу
+
+ Меню
+
+Вузы
+
+Предметы
+
+Пользователи
+
+Добавить файлы
+
+Помощь
+
+Обратная связь
+
+Вопросы и предложения
+
+Пользовательское соглашение
+
+Политика конфиденциальности
+
+  Тема оформления:
+
+           StudFiles
+
+Вузы
+
+Предметы
+
+Пользователи
+
+Добавить файлы
+
+Реферат AI
+
+Заказать работу
+
+  Войти
+
+ МГУ
+
+ [НЕСОРТИРОВАННОЕ]
+
+NDIS_RSS.doc
+
+  Скачать163 Кб   В избранное   Содержание Список файлов   1 / 8
+
+ doc
+
+NDIS_RSS.doc
+
+Документ Word · 163 Кб · 8 страниц
+
+Вуз
+
+Московский государственный университет им. М.В. Ломоносова
+
+Предмет
+
+[НЕСОРТИРОВАННОЕ]
+
+Добавил
+
+Upload
+
+Добавлен
+
+01.05.2025
+
+Скачиваний
+
+0
+
+Материал нарушает ваши авторские права? Сообщите нам
+
+ Scalable Networking: Eliminating the Receive Processing Bottleneck—Introducing RSS - 17
+
+Scalable Networking: Eliminating the Receive Processing Bottleneck—Introducing RSS
+
+WinHEC 2004 Version – April 14, 2004
+
+Abstract
+
+This paper provides information about a new Network Driver Interface Specification (NDIS) 6.0 technology called Receive-Side Scaling (RSS). RSS enables packet receive-processing to scale with the number of available computer processors. This paper provides an overview of RSS for NDIS driver developers and also discusses the implications of RSS for driver development.
+
+The information in this paper applies to the next client version of the Microsoft® Windows® operating system, codenamed “Longhorn.” This preview information is covered more fully in the Longhorn Driver Development Kit. Please see the section “Networking Devices and Protocols: Preliminary Network Documentation: NDIS 6.0”
+
+The current version of this paper is maintained on the Web at: http://www.microsoft.com/whdc/
+
+Contents
+
+ NDIS 5.1 Packet Receive-Processing Deficiencies 3
+
+NDIS 6.0 RSS Advantages 4
+
+Receive-Side Scaling (RSS) Algorithm 4
+
+NDIS 6.0 RSS vs. Current Receive Processing 4
+
+RSS Initialization 6
+
+Selection of the Default RSS Hash Function 7
+
+Toeplitz Hash Function Specification 8
+
+Mapping Packets to Processors 9
+
+RSS Data Reception 10
+
+RSS Implementation 10
+
+RSS Implementation Options 11
+
+Launching Interrupts and DPCs 13
+
+Examining Option 1a in More Detail 14
+
+Handling Insufficient Hardware Resources 15
+
+RSS Limitations 16
+
+Next Steps and Resources 16
+
+Disclaimer
+
+This is a preliminary document and may be changed substantially prior to final commercial release of the software described herein.
+
+The information contained in this document represents the current view of Microsoft Corporation on the issues discussed as of the date of publication. Because Microsoft must respond to changing market conditions, it should not be interpreted to be a commitment on the part of Microsoft, and Microsoft cannot guarantee the accuracy of any information presented after the date of publication.
+
+This White Paper is for informational purposes only. MICROSOFT MAKES NO WARRANTIES, EXPRESS, IMPLIED OR STATUTORY, AS TO THE INFORMATION IN THIS DOCUMENT.
+
+Complying with all applicable copyright laws is the responsibility of the user. Without limiting the rights under copyright, no part of this document may be reproduced, stored in or introduced into a retrieval system, or transmitted in any form or by any means (electronic, mechanical, photocopying, recording, or otherwise), or for any purpose, without the express written permission of Microsoft Corporation.
+
+Microsoft may have patents, patent applications, trademarks, copyrights, or other intellectual property rights covering subject matter in this document. Except as expressly provided in any written license agreement from Microsoft, the furnishing of this document does not give you any license to these patents, trademarks, copyrights, or other intellectual property.
+
+© 2004 Microsoft Corporation. All rights reserved.
+
+Microsoft, Windows, and Windows NT are either registered trademarks or trademarks of Microsoft Corporation in the United States and/or other countries.
+
+The names of actual companies and products mentioned herein may be the trademarks of their respective owners.
+
+Introduction
+
+In the current world of high-speed networking, where multiple CPUs reside within a single system, the ability of the networking protocol stack of the Microsoft® Windows® operating system to scale well on a multi-CPU system is inhibited because the architecture of Network Driver Interface Specification (NDIS) 5.1 and earlier versions limits receive protocol processing to a single CPU. Receive-Side Scaling (RSS) resolves this issue by allowing the network load from a network adapter to be balanced across multiple CPUs.
+
+This paper is for the technical community that wants to have a deeper insight into how RSS operates. It provides specific insights into implementation issues for independent hardware vendors (IHVs), as well as for advanced system administrators who want to understand how the technology works.
+
+NDIS 5.1 allows a single deferred procedure call (DPC) for each network adapter. NDIS 6.0, utilizing RSS, enables multiple DPCs on different CPUs for each instance of a network adapter miniport driver, while preserving in-order delivery of messages on a per-stream basis. RSS also supports dynamic load balancing, a secure hashing mechanism, parallel interrupts, and parallel DPCs.
+
+The information in this paper applies to the next client version of the Microsoft Windows operating system, codenamed “Longhorn.” The RSS implementation options that are presented in this paper are only examples intended to help IHVs understand various RSS implementation issues. Additional implementation options are also possible.
+
+RSS is a result of Microsoft’s Scalable Networking initiative, which will introduce a family of architectural innovations in future releases of the Windows family of operating systems. For an overview of the technologies involved, see the white paper “”Microsoft Windows Scalable Networking Initiative.” In addition to RSS, the Scalable Networking white paper introduces the chimney architecture, including the following specific chimneys:
+
+TCP Chimney. Offloading the TCP/IP protocol stack. For detailed technical information, see the white paper “Scalable Networking: Network Protocol Offload—Introducing TCP Chimney.”
+
+RDMA Chimney. Offloading Remote Direct Memory Access (RDMA) protocols to the miniport driver (requires TCP Chimney).
+
+IPsec Chimney. Offloading Internet Protocol Security to the miniport driver.
+
+Ndis 5.1 Packet Receive-Processing Deficiencies
+
+NDIS 5.1 and earlier versions do not allow multiple processors to simultaneously process receive indications from a single-network adapter. An NDIS 5.1 packet received from the network on a particular network adapter manifests itself as an interrupt to the host processor from the specific network adapter and eventually causes a deferred procedure call (DPC) to be queued on one of the system processors. The DPC will run to completion, typically on the processor that hosted the interrupt, and additional interrupts from the network adapter are disabled until the DPC completes its cycle.
+
+Many scenarios, such as large file transmissions, require the host protocol stack to perform significant work in the context of receive interrupt processing (for example, sending new data out). In these scenarios, a lack of parallelism in NDIS 5.1 packet receive processing results in an overall lack of scaling.
+
+In addition, current Intel Pentium 4 and Itanium-based systems route all interrupts from a single device to one specific processor, which results in a similar lack of parallelism. Consequently, scaling issues will increase because one CPU handles all device interrupts.
+
+  Первая Назад
+
+1
+
+2
+
+3
+
+4
+
+5
+
+6
+
+7
+
+8
+
+ Дальше Последняя
+
+[НЕСОРТИРОВАННОЕ]
+
+Имя
+
+Добавлен
+
+Размер
+
+Скачиваний
+
+ Navchalny_posibnik_Zakharchin.doc
+
+01.07.2025
+
+1 Мб
+
+4
+
+ Navigatsia.docx
+
+01.05.2025
+
+20 Кб
+
+0
+
+ Navyki_organizatorsko_raboty.doc
+
+24.04.2019
+
+54 Кб
+
+6
+
+ Nazovite_formy_obyazatelnogo_obuchenia_i_povysh...doc
+
+01.07.2025
+
+181 Кб
+
+5
+
+ ND_TZI_2_7-010-09_Metodichni_vkazivki_z_otsinyu...doc
+
+01.07.2025
+
+2 Мб
+
+2
+
+ NDIS_RSS.doc
+
+01.05.2025
+
+163 Кб
+
+0
+
+ ne_mos_3.doc
+
+16.11.2018
+
+71 Кб
+
+12
+
+ ne_nn_1.doc
+
+14.07.2019
+
+49 Кб
+
+5
+
+ Nedonoshennye.docx
+
+01.07.2025
+
+6 Мб
+
+2
+
+ nef_beg_file_tests_03.doc
+
+01.05.2025
+
+98 Кб
+
+1
+
+ nef_preint_filetest_2b.docx
+
+01.07.2025
+
+37 Кб
+
+0
+
+Содержание
+
+Страница 1
+
+Introduction
+
+Ndis 5.1 Packet Receive-Processing Deficiencies
+
+Страница 2
+
+Ndis 6.0 rss Advantages
+
+Receive-Side Scaling (rss) Algorithm
+
+Ndis 6.0 rss vs. Current Receive Processing
+
+Страница 3
+
+Rss Initialization
+
+Страница 4
+
+Selection of the Default rss Hash Function
+
+Toeplitz Hash Function Specification
+
+Страница 5
+
+Rss Implementation
+
+Rss Implementation Options
+
+Rss Data Reception
+
+Страница 6
+
+Launching Interrupts and dpCs
+
+Examining Option 1a in More Detail
+
+Страница 7
+
+Handling Insufficient Hardware Resources
+
+Rss Limitations
+
+Страница 8
+
+Next Steps and Resources
+
+Список файлов
+
+ Upload
+
+ 85_minorskiy
+
+ attachments_24-10-2012_21-31-48
+
+ Topografiia_s_osnovami_geodezii_1986
+
+ билеты.история
+
+ КРОСВОРДЫ
+
+ ли
+
+ Ответы
+
+ Ответы 2
+
+ Происхождение славян (Славянская филология)
+
+ Статья А.А. Зализняк
+
+ Тренинги
+
+   2 семинар 3 вопрос.docx
+
+   T-с_10.doc
+
+   T-с_11.doc
+
+   T-с_3.doc
+
+   Алгебра_высказываний.doc
+
+   Операционные системы.docx
+
+   Опис програми Wheel of Time 2.0 SP1.doc
+
+   уголовно исполнительное право.doc
+
+  ^Пояснительная записка.docx
+
+  _____ Book 2 Listening 2.doc
+
+  __Progr_antlit5.doc
+
+  __леу-у-жа__а сил-с.doc
+
+  __Методичка сокр ОИБГ для заочников 2012.doc
+
+  __орша__ан орта мен экология.docx
+
+  _(__)D~1.DOC
+
+  _2011_ochnaya_.docx
+
+  _bilety_po_kursu_russkaya_literatura_18_veka.doc
+
+  _chas_Energosberezhenie_0.doc
+
+  _doc_programma2-11.doc
+
+  _download_rasskazat_o_biznese.doc
+
+  _Elastic.doc
+
+  _file_135_Регистры ремесел и торговли города Па...doc
+
+  _files_images_RAY-SPORT_kikboxing_lub.doc
+
+  _i_menedzhment_smi.doc
+
+  _informacionnye_voiny_vidy_celi_metody.doc
+
+  _isl_rabota_CEL_PREZENTACII_MYLO1.doc
+
+  _joomla_images_iga2012_sd2.doc
+
+  _Katal_Katal_zadah_Kat_nalogi.doc
+
+  _knigi_Net_bojestva_krome_Allaha.doc
+
+  _learning_romekpsihoterapijaUMK.doc
+
+  _Legal_aspects_of_self-defence.doc
+
+  _literatura._19_vek._1_tret._prohorova..doc
+
+  _obshchie_otvety_100_final.doc
+
+  _Okhrana_truda (1).docx
+
+  _ruska_prawda__wi.docx
+
+  _sharkov_f_i_vystavochnyy_kommunikacionnyy_mene....doc
+
+  _usr_people_admin_page_1062_._ТКД_metodichka ту...doc
+
+  _zaschity_ot_omp.doc
+
+  _Алпатов А.А, Я - Бог, живущий на Земле.doc
+
+  _Американский.doc
+
+  _Бычков В.В., Эстетика отцов церкви.doc
+
+  _все_лр_часть_1.doc
+
+  _все_лр_часть_2.doc
+
+  _Геронтология.doc
+
+  _Кунье 2 2015 А4 в Киев.doc
+
+  _лекции совр худ культ.doc
+
+  _Методические указания_курсовые работы2011_.doc
+
+  _Пензенский вариант.doc
+
+  _Славянская хроника_ Гельмолд.doc
+
+  _Смирнова О.Е., Диагностика психического развития детей от рождения до 3-х лет.docx
+
+  _Спиваковская А. С., Фрагменты беатотерапии.doc
+
+  _стор_я українського в_йська. Дашкевич Я..doc
+
+  _Шпенглер Освальд, Закат Европы. Образ и действ....doc
+
+  _шпори_Соц2.doc
+
+  _экономика_зачёт_2к.doc
+
+  - Алгебра.doc
+
+  - теория лит-ры (билеты + ответы).docx
+
+  -+налоги и налогообложение финансы.docx
+
+  -1064196155.doc
+
+  -1290492377.doc
+
+  -1384235027.docx
+
+  -1715836447.doc
+
+  -313698734.docx
+
+  -488928308.doc
+
+  -621606291.docx
+
+  -67516778.docx
+
+  -755901812.doc
+
+  -817963319.docx
+
+  -900927145р.docx
+
+  -ASEU-TEACHERFILE-WEB-4805856314666929654.docx_1489421070.docx
+
+  -ASEU-TEACHERFILE-WEB-5859918624292560387.docx_1489421097.docx
+
+  -ASEU-TEACHERFILE-WEB-9548444293657247442.docx_1489421065.docx
+
+  -old-files-radina-otchet-itog1.doc
+
+  -zachet.rtf
+
+  -гл.1 Morrison+ Введение Гусейнова.docx
+
+  -гл.7 Morrison+Брифинг команды Соловьева.docx
+
+  -глава 2 - практика.docx
+
+  -лекции по специальной психологии.docx
+
+  -Метод.ук.по разд.ГО дипл.VI курс =Судовождение.docx
+
+  -о выпускных квалификационных работах.doc
+
+  -пояснилка по сварке.docx
+
+  -УК _ студентам (8 сем.).docx
+
+  ,fyrjdcrjt ghfdj.docx
+
+  ,билеты по обществу.docx
+
+  ,Докладная версия.docx
+
+  ,фрагмент 9.doc
+
+  : ПОЛЯРИЗАЦИЯ : МАКРОКИНЕТИКА_62_ULTRA.doc
+
+  ! HAЧАЛО (10 март 2012).doc
+
+  ! Билеты и ответы Есина.doc
+
+  ! Временный детский коллектив_ Казакова.doc
+
+  ! от Кардасевича Железнодорожная статистика.doc
+
+  ! рабочая тетрадь по кашам обучающимся.doc
+
+  !!! Лекции по физической и коллоидной химии.doc
+
+  !!! Пособие по истории.doc
+
+  !!! Практическое задание. Выявление и решение п...docx
+
+  !!! ПРИМЕРЫ ЗАДАЧ.doc
+
+  !!! Эксплуатация локомотива.doc
+
+  !!!_3.6_Гидравлика. КР. ПЗ. Титул.docx
+
+  !!!_C1_C2_tasks.doc
+
+  !!!! Ответы Фотокомпозиция экзамен 2-4.docx
+
+  !!!!! Состояние Теории и Методологии проектирования ИУС ... .doc
+
+  !!!!!!!ДИПЛОМНАЯ РАБОТА.docx
+
+  !!!!!!!Ответы на экзаменационные вопросы по мат...docx
+
+  !!!!!!Положение о курсовой работ.docx
+
+  !!!!!ВопФИЛ11-12-5сем.doc
+
+  !!!!!Лекция по ТП!!!!!!!.DOCX
+
+  !!!!Бухучет в бюджетных учр.Сахарцева.doc
+
+  !!!!ГОТОВЫЕ ШПОРЫ!!!!.docx
+
+  !!!k praktikumu modifistirovannoe-obsthenie1-3.doc
+
+  !!!Билеты по географии все.doc
+
+  !!!Вопросы к экзамену по менеджменту с эталонам....doc
+
+  !!!дипломная работа веселковой.doc
+
+  !!!Итог - реферат !!!.docx
+
+  !!!кусок лекций для студентов.docx
+
+  !!!УМК для очного отд. Адвокат в УП.doc
+
+  !!Практична №3 Навчання, інструктаж і перевірка...doc
+
+  !1. Главный.doc
+
+  !Otvety_bakalavriat_menedzhment.docx
+
+  !Programmy_po_logopedii_6_-_9_kl.doc
+
+  !билеты Запад.docx
+
+  !билеты ОР2вариант за год!.doc
+
+  !Бух. анализ - мой вариантз.docx
+
+  !задачи по инфе. улучшеные и дополненые.doc
+
+  !Лекции! МП.doc
+
+  !Лекция 5-6 микозы.doc
+
+  !осн файл.doc
+
+  !Тест_Логика высказываний.doc
+
+  ?????? 11-13.doc
+
+  ???????? - ?? ?????????????? ? ??????????????.docx
+
+  ?????????? ??????. ???????? -2015 ????? ?.?.docx
+
+  . Комплексное задание День рождения.docx
+
+  .__13__.doc
+
+  .....ДИПЛОМ ТЕОРИЯ.docx
+
+  .....ДИПЛОМ ТЕОРИЯ1.docx
+
+  .102c469d3720aac1d71df95a114d67ff.4438.rtf
+
+  .Пониматко В.П. Пособие по практике устной и письменной речи (2ой ин.яз. ,исп.) для студентов 3 курса ФМБК(часть 1).docx
+
+  .Реферат на тему назначение номеров.docx
+
+  ''Готика''.docx
+
+  'rj.docx
+
+  "Каурова" Организация сферы туризма.doc
+
+  "Озеро Средний Кабан"Проект планировки территории муниципального образования г.Казани Утвержден Постановлением Кабинета Мини...doc
+
+  "Русская инструментальная музыка фольклорной тр....doc
+
+  «XIXйөз татар әдәбияты» курсының .docx
+
+  «Биомедицинская этика».docx
+
+  «Гигиена получения продуктов животноводства».docx
+
+  «Деятельность медицинской сестры в организации сестринского ухода за пациентами с катарактой».docx
+
+  «Значення бігу як оздоровчого засобу».rtf
+
+  «Кейс-технология на уроках русского языка»..doc
+
+  «Музыка в формировании духовной культуры челове....doc
+
+  «О стратегических направлениях развития индустр...doc
+
+  «Организация сестринского ухода, при заболеваниях грудной полости и её органов».docx
+
+  «Охрана труда медицинской сестры при работе в радиологическом отделении».doc
+
+  «Оценка перспектив дайвинг-туризма на О. Байкал...docx
+
+  «Равновесие и лазание в рамках «Физическая кул...doc
+
+  «Роль медицинской сестры в организации лечебно – охранительного режима терапевтического отделения и его значение для пациент...docx
+
+  «Роль медицинской сестры в организации ухода за пациентом с сахарным диабетом II типа».docx
+
+  «Роль медицинской сестры при осуществлении сестринского процесса в реабилитации пациентов перенесших острый инфаркт миокарда»...docx
+
+  «Строим отель». Глава VI. Требования и рекоменд...doc
+
+  «Теория литературы и практика читательской деятельности».doc
+
+  «Украшения восточных славян в X-XV веках».doc
+
+  «Цитология».docx
+
+  «Экологические основы природопользования»..docx
+
+  «Электронный учебник по дисциплине «Автомобили»...docx
+
+  ((((((((курс ВЕРОНИКА)))))))).doc
+
+  (((аппликация дайындық әдістемесі.DOCX
+
+  (((Сынып жетекшіге қажетті .docx
+
+  ((Әдебиеттік оқу 2 сынып нұсқаулық 1 бөлім.docx
+
+  (2) горные породы - методичка по геологии.DOC
+
+  (2) рим.docx
+
+  (2)_ЗАЧЕТ.doc
+
+  (3) phisics.doc
+
+  (3) Билеты 3 матан.doc
+
+  (4) Маленькая шпорка2.doc
+
+  (4) подземные воды - методичка по геологии.doc
+
+  (доп) ПОВЕДЕНИЕ ПРОИЗВОДИТЕЛЯ В РЫНОЧНОЙ ЭКОНОМ...doc
+
+  (История) Планы семинаров-2012.doc
+
+  (методичка) конституц право.docx
+
+  (ОАО Гермес).docx
+
+  (ОиФ ЭВМ) Занятие 3. Системы счисления.doc
+
+  (ООП).Лаб_2_1_1 Консольные приложения.doc
+
+  (ООП).Лаб_3_3_1 Розробка віконних текстових інтерфейсів на C#..doc
+
+  (ООП).Лаб_3_5_1 Проектування взаємодії об'єктів через події.doc
+
+  (отчет) Геологическая характеристика меторожден...doc
+
+  (ППО) Лабораторная работа №1.docx
+
+  (приложение 6) режимы резания.doc
+
+  (ПУК).doc
+
+  (с инета) Расчет потока швейного производства п...docx
+
+  (С инета)Проектирование швейного цеха по изгото...docx
+
+  (ССБА - весна2012) лаб1 выч парам АММ v1.1.doc
+
+  (танцы для детей) gorwkova.doc
+
+  (ФФФФФ) Курсовая ММЭ Донгузов.docx
+
+  )Фоменко, Носовский.docx
+
+  []_Dominique_Renaud._Le_secret_du_professeur_Mi...doc
+
+  [1902] Гавликовский.doc
+
+  [3] mironov_in_brief_by_Ded.rtf
+
+  [C7] Теория к экзамену 1-8, 17.docx
+
+  [G - I] Торговля Гайд.docx
+
+  [Lapin_N.I.]_YEmpiricheskaya_sociologiya_v_Zapa....doc
+
+  [medforo.ru]_Ответы на экзамен по хирургии.doc
+
+  [Pankruhin_A.P.]_Marketing_obrazovatelnueh_uslu....doc
+
+  [Popov_V.L.]_Sudebno-medicinskaya_kazuistika.doc
+
+  [Sechenov_I._M.]_YElementue_muesli(BookFi.org).doc
+
+  [UAReferats.com]_C30N22949.doc
+
+  [UAReferats.com]_C30N23664.doc
+
+  [Viktorov_S.V.,_Remezova_G.L.]_Indikacionnaya_g...rtf
+
+  [Zaicev_D.V.]_Doshkolnaya_korrekcionnaya_pedago....doc
+
+  [Zilber_A.P.]_KROVOPOTERYA_I_GEMOTRANSFUZIYA._Prin(BookFi.org).doc
+
+  [АиС] Все лекции.doc
+
+  [ККР Філософія, релігієзнавство].doc
+
+  [МИ] Виды и методы маркетинговых исследований.docx
+
+  [Право-Темы] Тема_1_Право_понятие_основные признаки_место и роль в жизни общ-ва.doc
+
+  [Системы счисления].docx
+
+  [ТМ] Анализ внешней и внутренней среды организации.rtf
+
+  [Физ.химия] Лаб. работы ФБЭ, ЭС.doc
+
+  @IRBIS_10_SILL_istoria_Tlegenova_myrajai_isi.doc
+
+  @IRBIS_10_SILL_istoria_Zhymabekov_Koshpelilerdi...doc
+
+  *2 курс* КПз/к - Тема Конст. - правовой статус...doc
+
+  &quot;Достижение результатов&quot; редактировано.docx
+
+  #02 Учебное пособие СДО МТИ(ВТУ).doc
+
+  #hramada_by .doc
+
+  #лекции_введение в профессию.docx
+
+  %2B%2B%2BМР по СР по ЭО.doc
+
+  %80ном языке и культуре речи.doc
+
+  %D0%90%D0%B2%D1%82%D0%BE%D1%80%D0%B5%D1%84%20%D...doc
+
+  %D0%91%D0%B0%D0%BA%D0%B0%D0%BB%D0%B0%D0%B2-1.doc
+
+  + Глава 11 СЭВ.doc
+
+  + Девиантное поведение.doc
+
+  + Редакц.о Программе2109.doc
+
+  + Хафизова Научка ТСП (текст).doc
+
+  +++++Экономика жне менеджмент пні бойынша емтихан сратары..doc
+
+  +++ТАНЦЕВАЛЬНЫЕ ПОРТРЕТЫ - 4 КЛАСС.doc
+
+  ++5 курс Практика ПМ.02.doc
+
+  ++К экзамену по СО В.Ворошилов.doc
+
+  ++Методичка курсовая БУ на 2017_2018.doc
+
+  ++Уголовное право РК.doc
+
+  +4 курс+ АПП - Тези лекцій.doc
+
+  +416 Бикбаева С.В. Учебная практика.doc
+
+  +А5 СД в терапии, пульмо рабочая тетрадь.doc
+
+  +Автореферат Бурулевой.doc
+
+  +Афанасьева Н.Г.Имидж делового человека.doc
+
+  +б.у. имущества 2 курсы.docx
+
+  +Барлық билеттің жауабы.doc
+
+  +БЖД метод посібник.doc
+
+  +Гл.13 Зикеев Саша ПР Выборки.doc
+
+  +гл.18 Daymon и Holloway Анализ и интерпр данных Щербинина.docx
+
+  +гл.3 Morrison+ Этногр методы Батурина.docx
+
+  +гл.4 Morrison+ Слушание потребителей Александрова.docx
+
+  +гл.5 Morrison+ Проективные техники Гоголадзе.doc
+
+  +Дип. ИНТЕРПОЛ - 2010.doc
+
+  +Е.А. Касаткина Тенол. орган. сопр. туристов.doc
+
+  +задержки при стрельбе.уход за пм,хранение.осмо...doc
+
+  +Касаткина Е.А. Учет в туристической деятельнос...doc
+
+  +Конспект занятие №2.doc
+
+  +КР 2 КиВХ-291 ПМ.01. Тема 1.4.Электричесике цепи и апараты вагонов.doc
+
+  +КР 1 КиВХ-391 ПМ.03. Тема1.1,1.2.Тех.документация.doc
+
+  +құқық негіздері для всех спец 2016.doc
+
+  +Лабораторная№13 .doc
+
+  +лабораторные работы П2.docx
+
+  +МЕТ. РЕК. к КУРСОВОЙ Экономика.docx
+
+  +Методические указания по написанию ВКР.doc
+
+  +Операции при реставрации.doc
+
+  +ОСПП ФФ 3 курс .doc
+
+  +программа Экономика труда для МБ.docx
+
+  +работа(1).docx
+
+  +Русжур-Щедрин_Швецова.docx
+
+  +Русская журналистика Даша.doc
+
+  +Русская журналистика.doc
+
+  +Сегментирование рынка.doc
+
+  +СИЛЛАБУС Қаржы математика 2016.doc
+
+  +Сухов_КУРСОВАЯ_new.doc
+
+  +ТРУДОВЫЕ ресурсы К.doc
+
+  +Франция - Ответы по заржуру.doc
+
+  = Учебный материал- Потребление.doc
+
+  ~WRL0002.tmp.doc
+
+  ~WRL2692.tmp.docx
+
+  ~WRL4101.tmp.doc
+
+  ● Диплом ●.docx
+
+  0_Kursoviy_proekt.docx
+
+  0_ЭА_ЛЕКЦИИ_Тукачёва.doc
+
+  0-12-Менеджент и маркетинг. Часть 1- Менеджмент-Белова.doc
+
+  0-Бил ПБ 4 раз КРС.docx
+
+  0.11.94.5-3 инфузии испр 10 г.doc
+
+  0.5. Etap 5 1569 1795 I Rzeczpospolitej Obojga...docx
+
+  0.вступ,1,2 разделы.doc
+
+  0.Методика ПР-РФ,16.09.15 ВЕД.doc
+
+  00_ДРЕВНЕРУССКИЙ СЛОВАРЬ мир2050.doc
+
+  00_Руководство по подготовке и проведению игры FRESH_VIZION.doc
+
+  00.04.ODN.doc
+
+  000_Кровеносная система_2013.04.14.doc
+
+Все файлы папки…
+
+ Nemo_Nemorino
+
+ rika
+
+ sambuka
+
+ qqqqaaatiii
+
+ Freesia
+
+ ILM
+
+ sergey_petrov1984
+
+ nikolayi__3___
+
+ Lomanec
+
+ suv_2001
+
+ Boris
+
+ EasyTraceGroup
+
+ gego7101831
+
+Скачать файл
+
+ doc
+NDIS_RSS.doc163 Кб
+
+Подтвердите, что вы не робот.
+
+ Скачать Отмена
+
+ StudFiles — файловый архив студентов · 1332 вуза · 5524 предмета
+
+Помощь
+
+Обратная связь
+
+Вопросы и предложения
+
+Пользовательское соглашение
+
+Политика конфиденциальности

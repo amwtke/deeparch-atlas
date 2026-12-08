@@ -1,0 +1,306 @@
+https://lwn.net/Articles/358910/
+
+抓取日期：2026-12-07
+----
+JLS2009: Generic receive offload [LWN.net]
+
+  LWN
+.net News from the source
+
+Content
+
+Weekly Edition
+
+Archives
+
+Search
+
+Kernel
+
+Security
+
+Events calendar
+
+Unread comments
+
+LWN FAQ
+
+Write for us
+
+Edition
+
+Return to the Kernel page
+
+ User:  Password:
+ |
+
+ |
+
+ Log in / Subscribe / Register
+
+JLS2009: Generic receive offload
+
+ This article brought to you by LWN subscribers
+ Subscribers to LWN.net made this article — and everything that surrounds it — possible. If you appreciate our content, please buy a subscription and make the next set of articles possible.
+
+ By Jonathan Corbet
+October 27, 2009
+ Your editor still remembers installing his first Ethernet adapter. Through the expenditure of massive engineering resources, DEC was able to squeeze this device onto a linked pair of UNIBUS boards - the better part of a square meter of board space in total - so that a VAX system could be put onto a modern network. Supporting 10Mb/sec was a bit of a challenge in those days. In the intervening years, leading-edge network adaptors have sped up to 10Gb/sec - a full three orders of magnitude. Supporting them is still a challenge, though for different reasons. At the 2009 Japan Linux Symposium, Herbert Xu discussed those challenges and how Linux has evolved to meet them.
+ Part of the problem is that 10G Ethernet is still Ethernet underneath. There is value in that; it minimizes the changes required in other parts of the system. But it's an old technology which brings some heavy baggage with it, with the heaviest bag of all being the 1500-byte maximum transfer unit (MTU) limit. With packet size capped at 1500 bytes, a 10G network link running at full speed will be transferring over 800,000 packets per second. Again, that's an increase of three orders of magnitude from the 10Mb days, but CPUs have not kept pace. So the amount of CPU time available to process a single Ethernet packet is less than it was in the early days. Needless to say, that is putting some pressure on the networking subsystem; the amount of CPU time required to process each packet must be squeezed wherever possible.
+ (Some may quibble that, while individual CPU speeds have not kept pace, the number of cores has grown to make up the difference. That is true, but the focus of Herbert's talk was single-CPU performance for a couple of reasons: any performance work must benefit uniprocessor systems, and distributing a single adapter's work across multiple CPUs has its own challenges.)
+ Given the importance of per-packet overhead, one might well ask whether it makes sense to raise the MTU. That can be done; the "jumbo frames" mechanism can handle packets up to 9KB in size. The problem, according to Herbert, is that "the Internet happened." Most connections of interest go across the Internet, and those are all bound by the lowest MTU in the  entire path. Sometimes that MTU is even less than 1500 bytes. Protocol-based mechanisms for finding out what that MTU is exist, but they don't work well on the Internet; in particular, a lot of firewall setups break it. So, while jumbo frames might work well for local networks, the sad fact is that we're stuck with 1500 bytes on the wider Internet.
+ If we can't use a larger MTU, we can go for the next-best thing: pretend that we're using a larger MTU. For a few years now Linux has supported network adapters which perform "TCP segmentation offload," or TSO. With a TSO-capable adapter, the kernel can prepare much larger packets (64KB, say) for outgoing data; the adapter will then re-segment the data into smaller packets as the data hits the wire. That cuts the kernel's per-packet overhead by a factor of 40. TSO is well supported in Linux; for systems which are engaged mainly in the sending of data, it's sufficient to make 10GB work at full speed.
+ The kernel actually has a generic segmentation offload mechanism (called GSO) which is not limited to TCP. It turns out that performance improves even if the feature is emulated in the driver. But GSO only works for data transmission, not reception. That limitation is entirely fine for broad classes of users; sites providing content to the net, for example, send far more data than they receive. But other sites have different workloads, and, for them, packet reception overhead is just as important as transmission overhead.
+ Solutions on the receive side have been a little slower in coming, and not just because the first users were more interested in transmission performance. Optimizing the receive side is harder because packet reception is, in general, harder. When it is transmitting data, the kernel is in complete control and able to throttle sending processes if necessary. But incoming packets are entirely asynchronous events, under somebody else's control, and the kernel just has to cope with what it gets.
+ Still, a solution has emerged in the form of "large receive offload" (LRO), which takes a very similar approach: incoming packets are merged at reception time so that the operating system sees far fewer of them. This merging can be done either in the driver or in the hardware; even LRO emulation in the driver has performance benefits. LRO is widely supported by 10G drivers under Linux.
+ But LRO is a bit of a flawed solution, according to Herbert; the real problem is that it "merges everything in sight." This transformation is lossy; if there are important differences between the headers in incoming packets, those differences will be lost. And that breaks things. If a system is serving as a router, it really should not be changing the headers on packets as they pass through. LRO can totally break satellite-based connections, where some very strange header tricks are done by providers to make the whole thing work. And bridging breaks, which is a serious problem: most virtualization setups use a virtual network bridge between the host and its clients. One might simply avoid using LRO in such situations, but these also tend to be the workloads that one really wants to optimize. Virtualized networking, in particular, is already slower; any possible optimization in this area is much needed.
+ The solution is generic receive offload (GRO). In GRO, the criteria for which packets can be merged is greatly restricted; the MAC headers must be identical and only a few TCP or IP headers can differ. In fact, the set of headers which can differ is severely restricted: checksums are necessarily different, and the IP ID field is allowed to increment. Even the TCP timestamps must be identical, which is less of a restriction than it may seem; the timestamp is a relatively low-resolution field, so it's not uncommon for lots of packets to have the same timestamp. As a result of these restrictions, merged packets can be resegmented losslessly; as an added benefit, the GSO code can be used to perform resegmentation.
+ One other nice thing about GRO is that, unlike LRO, it is not limited to TCP/IPv4.
+ The GRO code was merged for 2.6.29, and it is supported by a number of 10G drivers. The conversion of drivers to GRO is quite simple. The biggest problem, perhaps, is with new drivers which are written to use the LRO API instead. To head this off, the LRO API may eventually be removed, once the networking developers are convinced that GRO is fully functional with no remaining performance regressions.
+ In response to questions, Herbert said that there has not been a lot of effort toward using LRO in 1G drivers. In general, current CPUs can keep up with a 1G data stream without too much trouble. There might be a benefit, though, in embedded systems which typically have slower processors. How does the kernel decide how long to wait for incoming packets before merging them? It turns out that there is no real need for any special waiting code: the NAPI API already has the driver polling for new packets occasionally and processing them in batches. GRO can simply be performed at NAPI poll time.
+ The next step may be toward "generic flow-based merging"; it may also be possible to start merging unrelated packets headed to the same destination to make larger routing units. UDP merging is on the list of things to do. There may even be a benefit in merging TCP ACK packets. Those packets are small, but there are a lot of them - typically one for every two data packets going the other direction. This technology may go in surprising directions, but one thing is clear: the networking developers are not short of ideas for enabling Linux to keep up with ever-faster hardware.
+
+Index entries for this article
+
+Kernel
+
+Networking
+
+   to post comments
+
+How creaky is Ethernet the spec?
+
+ Posted Oct 29, 2009 3:58 UTC (Thu) by felixfix (subscriber, #242) [Link] (10 responses)
+
+ Back when Token Ring and Ethernet were battling it out, I was amazed at the sloppiness of the Ethernet protocol with collision detection at its heart. It seemed so clunky, and some reports said Ethernet collisions with even a few nodes slowed it down to Token RIng's 4Mbps. I never quite understood why Token Ring lost out ... but I didn't envision the big networks that came down the pike where Token Ring would have been lost. Switches made a huge difference compared to hubs, too.
+
+ Have there been any attempts to replace Ethernet that have actually gone anywhere? I suppose if there had been, I wouldn't be asking. But the idea of looking for collisions on so many dinky packets seems even clunkier to me now. What kind of real thruput do 10Gbps networks actually achieve today?
+
+How creaky is Ethernet the spec?
+
+ Posted Oct 29, 2009 4:11 UTC (Thu) by agrover (guest, #55381) [Link] (8 responses)
+
+ All 1Gb and above Ethernet is full duplex, point to point, no hubs (only switches) and therefore collisions are not an issue. 10Gbps networks can hit wire speed, taking header overhead and interframe gap into account. Like the article says, the big problem really is that the Ethernet packet has not scaled with the enormous throughput increase.
+
+How creaky is Ethernet the spec?
+
+ Posted Oct 29, 2009 4:57 UTC (Thu) by felixfix (subscriber, #242) [Link]
+
+ Makes sense ... hadn't thought of it that way. If there are no more collisions, is there any reason to keep collision detection in the spec? I seem to recall the packet preamble had to be long enough to cover the collision detection. Would it add anything to get rid of that?
+
+ It's funny how the old cable strung from one node to the next has stuck in my mind even tho I haven't seen that kind of install in ages.
+
+How creaky is Ethernet the spec?
+
+ Posted Oct 29, 2009 11:08 UTC (Thu) by epa (subscriber, #39769) [Link] (3 responses)
+
+All 1Gb and above Ethernet is full duplex, point to point, no hubs (only switches) and therefore collisions are not an issue.
+So it doesn't really make sense to call it Ethernet any more; mostly just a marketing name.
+
+How creaky is Ethernet the spec?
+
+ Posted Oct 29, 2009 14:01 UTC (Thu) by SEJeff (guest, #51588) [Link] (2 responses)
+
+ Doesn't make sense to call it CSMACD if there won't ever be collisions at the
+ very least.
+
+How creaky is Ethernet the spec?
+
+ Posted Oct 30, 2009 15:47 UTC (Fri) by giraffedata (guest, #1954) [Link] (1 responses)
+
+ There appears to be interoperability that justifies calling the new protocol Ethernet. You can replace one link of an existing Ethernet network with a 10G one and it all still works -- and not by simply negotiating down to the old protocol.
+ My understanding is that is what makes the 1500 byte MTU a constraint on 10GE.
+ Also: Can you replace a 1G ethernet card in a computer with a 10G and now talk at full speed (to a 10G peer) without replacing the device driver or anything else in the computer?
+
+How creaky is Ethernet the spec?
+
+ Posted Oct 30, 2009 20:59 UTC (Fri) by nix (subscriber, #2304) [Link]
+
+ There are lots of 10G cards that also do 1G, but I don't think you'll find
+ any device drivers for 1G-only cards that work with the quite different
+ hardware that does 10G :))
+
+ Fundamentally though most of the hardware (as in the physical components
+ on the 10G board) that does 10G is also used to do 1G; and most of the
+ hardware that does 1G is also used to do 100M. The protocols could be
+ considered distinct, but they're so similar at heart that giving them the
+ same name seems sensible to me.
+
+How creaky is Ethernet the spec?
+
+ Posted Oct 29, 2009 16:50 UTC (Thu) by Shewmaker (guest, #1126) [Link]
+
+  Collisions are not an issue ... data is not lost immediately, but contention at a transmit port of a switch is a problem. When that happens, one packet gets transmitted while the other is placed on a queue. That queue may be in memory shared by all ports, a subset of ports (a blade in the switch, for instance), and some switches allow you to set aside dedicated memory for a port's queue.
+ I've got a simple illustration in this presentation.
+ Packet loss occurs when the queue overflows, and TCP uses that as a signal to slow down. It has worked remarkably well over the years, but switches have been making it work partly be increasing the amount of memory for the queues. Large queues cause large variations in delay and mean that TCP will have increasingly more packets in flight before it knows that it needs to slow down.
+ Infiniband has a reliable (connected) mode that allows packets with an MTU of 64k, which is quite nice for high performance storage networks and parallel file systems that are IP based.
+ There are new Ethernet standards coming out that have equivalents to Infiniband's features, but I don't know how much longer until products are out. Data Center Ethernet and Converged Enhanced Ethernet
+ Incidentally, my research is focused on providing performance guarantees even on current inexpensive Ethernet hardware (LAN, not WAN). I expect it will also be beneficial on the reliable (i.e. lossless) network technologies as it allows arbitrary guarantees (unfairness) that are more flexible than priority based QoS schemes.
+
+How creaky is Ethernet the spec?
+
+ Posted Oct 29, 2009 19:41 UTC (Thu) by mebrown (subscriber, #7960) [Link] (1 responses)
+
+ "All 1Gb and above Ethernet is full duplex, point to point"
+
+ Actually not true. When 1Gb Ethernet first came out, you could buy actual hubs which had actual collisions and the wonderful-ness (or lack thereof) that entailed (meaning half-duplex-only). They were very quickly obsolete when almost all vendors switched to using switches exclusively and I dont think you could actually buy a hub anymore.
+
+How creaky is Ethernet the spec?
+
+ Posted Oct 30, 2009 2:46 UTC (Fri) by smoogen (subscriber, #97) [Link]
+
+ I was told that if you sent a flood of ICMP traffic to certain 1GB switches they would 'fail' into a hub-like mode.
+
+ The collision detection is still needed because they are still possible on a pure switch.. usually they happen with certain traffic patterns or if the network gets saturated. However they occur a LOT less than they did on hubs.
+
+How creaky is Ethernet the spec?
+
+ Posted Oct 29, 2009 20:03 UTC (Thu) by bronson (subscriber, #4806) [Link]
+
+ From my perspective, it was the star topology that brought Ethernet's big win.
+
+ I remember trying to wrestle thick cable around corners without causing network issues and fighting endlessly with vampire taps (and SCSI terminators, but that's unrelated). Token ring was definitely better than this mess.
+
+ Then thin cable brought Ethernet competitive with token ring. Now the biggest problem with both systems was employees rolling their chairs over the cable under their desks and bringing the entire network down. And the occasional NIC that loses its mind and goes into a retransmit flood. And sometimes terminators. But, overall, it was OK.
+
+ Then 10baseT and cheap switches came along and allowed Ethernet to use an inexpensive star topology. This is what absoulutely murdered token ring. Twisted-pair star setups were so much faster to set up and more reliable to keep working that nobody looked back.
+
+ Funny how admins at the time would look at the neck-thick bundle of wires slamming into 80-port switches in the server closet and think, "Good lord, I'd never want to try to keep all that mess working." It didn't take them much time adminning a twisted pair ethernet network for them to grow to love it though.
+
+ Fun times.
+
+JLS2009: Generic receive offload
+
+ Posted Oct 29, 2009 17:25 UTC (Thu) by sgros (guest, #36440) [Link] (4 responses)
+
+ Herbert says that jumbograms are problem on the Internet, but this is not a rock solid argument. How many access points allow for 10Gb/s, and more importantly, how many of them communicate at full speed? Namely, if you have 10Gb/s link between two points that goes over the Internet, then I think that you also have control over what is between those two points.
+
+JLS2009: Generic receive offload
+
+ Posted Oct 29, 2009 20:20 UTC (Thu) by iabervon (subscriber, #722) [Link] (3 responses)
+
+ The issue is that you'd actually like to receive 1Mb/s each from 10000 different points across the public internet all past the same router. You want to speak at 10Gb/s, and you're limited to the MTUs on each of the remote networks.
+
+JLS2009: Generic receive offload
+
+ Posted Oct 29, 2009 21:22 UTC (Thu) by bangert (subscriber, #28342) [Link] (1 responses)
+
+ At OpenSourceDays last weekend here in Copenhagen Jacob Brouer presented his work on
+ getting 10 Gbit routing going on Linux. His point of departure was a full-duplex 2 port solution.
+
+ The result was that routing 40Gbit/s with a packetsize of 1500 is doable. Reducing the average
+ packet size to the internet average the performance would drop off obviously, but things are
+ getting quite close.
+
+ As far as i understood, his company is looking at this ~6000 dollar setup as a alternative to 60000
+ dollar equipment.
+
+ http://opensourcedays.org/CommunityDay2009/print/133
+ Slides and video forthcoming.
+
+JLS2009: Generic receive offload
+
+ Posted Oct 29, 2009 22:53 UTC (Thu) by Shewmaker (guest, #1126) [Link]
+
+  Jesper's slides from LinuxCon2009.
+
+JLS2009: Generic receive offload
+
+ Posted Oct 30, 2009 16:55 UTC (Fri) by sgros (guest, #36440) [Link]
+
+ In that case we are speaking of some content provider that has >=10Gb/s link(s) (heavy loaded) that uses linux as:
+
+ a) router, or
+ b) application server (or something similar)
+
+ in case of a), no hardware offloading is allowed. In case of b) I somehow doubt that you'll put extreme load on your server(s), i.e. you'll do load balancing.
+
+ Of course, there could be some other use scenario I'm not aware of, but the point is that I'm still not convinced. BTW, it doesn't mean I'm against achieving something like this that Herbert is trying to do. If nothing else, it would be definitely cool to say linux can do it, others can't. :)
+
+UDP merging vs VoIP
+
+ Posted Oct 31, 2009 18:31 UTC (Sat) by NAR (subscriber, #1313) [Link] (3 responses)
+
+ Is this a good idea to wait for UDP packets to be merged if these packets contain voice data? It could create noticable jitter...
+
+UDP merging vs VoIP
+
+ Posted Nov 1, 2009 1:02 UTC (Sun) by intgr (subscriber, #39733) [Link] (2 responses)
+
+ > to wait for UDP packets to be merged
+
+ The article partly answers your question:
+ > How does the kernel decide how long to wait for incoming packets before
+ > merging them? It turns out that there is no real need for any special
+ > waiting code: the NAPI API already has the driver polling for new packets
+ > occasionally and processing them in batches. GRO can simply be performed
+ > at NAPI poll time.
+
+ In a low-throughput setting, the kernel uses the normal interrupt-driven networking mode. Individual packets are processed as quickly as they come in over the wire.
+
+ Only when the CPU is too pegged to keep up with the interrupt load, does NAPI revert to the polling mode. At this point, without NAPI, the CPU would already be thrashing -- spending time to receive packets that it has no time to process. GRO merely increases the throughput that can be handled in polling mode.
+
+ How many packets are grabbed in each polling cycle can be changed with /proc/sys/net/core/netdev_budget (the default 300 is quite modest IMHO)
+
+UDP merging vs VoIP
+
+ Posted Nov 1, 2009 11:00 UTC (Sun) by NAR (subscriber, #1313) [Link] (1 responses)
+
+ I think VoIP doesn't mind if a couple of packets is lost (that's why it uses UDP in the first place), the jitter is more problematic. Buffering doesn't really help, because in a phone conversation one might want to interrupt what the other says and seconds of buffering kind of breaks this.
+
+ I'm not quite sure where this merging could be done. Only at the endpoints or in routers between?
+
+UDP merging vs VoIP
+
+ Posted Nov 1, 2009 16:58 UTC (Sun) by intgr (subscriber, #39733) [Link]
+
+ From the article:
+ > If a system is serving as a router, it really should not be changing the
+ > headers on packets as they pass through.
+
+ Also, VOIP uses UDP simply because TCP would add additional delay when it attempts to retransmit packets that already missed their deadline.
+
+ But VOIP is still affected by packet loss. A UDP packet that missed its deadline is never way any worse than a UDP packet that got dropped.
+
+JLS2009: Generic receive offload
+
+ Posted Nov 1, 2009 0:22 UTC (Sun) by intgr (subscriber, #39733) [Link]
+
+ From the article:
+ > sending of data, it's sufficient to make 10GB work at full speed
+
+ Correction, I think that should be "10Gb". Even current memory controllers have a hard time coping with 10 Gbytes/s. :)
+
+JLS2009: Generic receive offload
+
+ Posted Nov 5, 2009 8:13 UTC (Thu) by RamiRosen (guest, #37330) [Link] (1 responses)
+
+ >With packet size capped at 1500 bytes, a 10G network link running at full >speed will be transferring over 800,000 packets per second.
+
+ Is it accurate ?
+
+ a simple calculation :
+ 1000000000/1500=
+ 666,666
+
+ Rami Rosen
+
+JLS2009: Generic receive offload
+
+ Posted Nov 6, 2009 19:33 UTC (Fri) by ollibolli (guest, #61845) [Link]
+
+ One 1500 byte packet: 64 bits preamble + 14*8 bits Ethernet header + 1500*8 bits payload + 32 bits FCS + 96 bits interframe gap = 12304 bits
+ 10Gbit/s = 10000000000bits/s
+ 10000000000bits/s / 12304bits/pkt = 812743 pkt/s
+ Data bits might not translate one-to-one into bits on the media so the actual packet rate might be slightly smaller.
+
+JLS2009: Generic receive offload
+
+ Posted Apr 21, 2021 12:58 UTC (Wed) by samplelin (guest, #151768) [Link]
+
+ Q: If GRO will create the packet latency in RX path? How to sure that the latency is not impacted? Depended on user?
+
+  Copyright © 2009, Eklektix, Inc.
+ This article may be redistributed under the terms of the Creative Commons CC BY-SA 4.0 license
+ Comments and public postings are copyrighted by their creators.
+ Linux is a registered trademark of Linus Torvalds

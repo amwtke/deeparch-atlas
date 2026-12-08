@@ -1,0 +1,29 @@
+https://cdn.kernel.org/pub/linux/kernel/v2.3/linux-2.3.41.tar.gz#net/ipv4/tcp_output.c
+
+抓取日期：2026-12-07
+----
+### net/ipv4/tcp_output.c (2.3.41pre2), lines 82-105
+static __inline__ void tcp_event_data_sent(struct tcp_opt *tp, struct sk_buff *skb)
+{
+	/* If we had a reply for ato after last received
+	 * packet, enter pingpong mode.
+	 */
+	if ((u32)(tp->lsndtime - tp->ack.lrcvtime) < tp->ack.ato)
+		tp->ack.pingpong = 1;
+
+	tp->lsndtime = tcp_time_stamp;
+}
+
+static __inline__ void tcp_event_ack_sent(struct sock *sk)
+{
+	struct tcp_opt *tp = &(sk->tp_pinfo.af_tcp);
+
+	tp->last_ack_sent = tp->rcv_nxt;
+	tcp_dec_quickack_mode(tp);
+	tp->ack.pending = 0;
+	tcp_clear_xmit_timer(sk, TCP_TIME_DACK);
+}
+
+/* This routine actually transmits TCP packets queued in by
+ * tcp_do_sendmsg().  This is used by both the initial
+ * transmission and possible later retransmissions.

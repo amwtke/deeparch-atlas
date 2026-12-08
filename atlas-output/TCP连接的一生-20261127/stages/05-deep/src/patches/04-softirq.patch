@@ -1,0 +1,26 @@
+--- a/net/core/dev.c
++++ b/net/core/dev.c
+@@ -7921,6 +7921,11 @@
+ 					goto start;
+ 				if (!sd_has_rps_ipi_waiting(sd))
+ 					goto end;
++			}
++			/* tcp-lab 04: 一轮用满额度的收包点不等下一次软中断，放回队列，在这一次调用里接着收 */
++			if (!list_empty(&repoll)) {
++				list_splice_init(&repoll, &list);
++				continue;
+ 			}
+ 			break;
+ 		}
+@@ -7932,8 +7937,9 @@
+ 		 * Allow this to run for 2 jiffies since which will allow
+ 		 * an average latency of 1.5/HZ.
+ 		 */
+-		if (unlikely(budget <= 0 ||
+-			     time_after_eq(jiffies, time_limit))) {
++		/* tcp-lab 04: 300 个包 / 2 个滴答的上限永远不触发 */
++		if (0 && unlikely(budget <= 0 ||
++				  time_after_eq(jiffies, time_limit))) {
+ 			/* Pairs with READ_ONCE() in softnet_seq_show() */
+ 			WRITE_ONCE(sd->time_squeeze, sd->time_squeeze + 1);
+ 			break;

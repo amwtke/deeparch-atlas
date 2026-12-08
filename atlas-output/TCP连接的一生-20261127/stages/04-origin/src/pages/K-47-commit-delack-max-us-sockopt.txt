@@ -1,0 +1,34 @@
+https://github.com/torvalds/linux/commit/9552f90835ef3552d0af327e48dc360717777d62
+
+抓取日期：2026-12-07
+----
+commit 9552f90835ef3552d0af327e48dc360717777d62
+Author:     Jason Xing <kerneljasonxing@gmail.com>
+AuthorDate: Mon Mar 17 20:03:14 2025 +0800
+Commit:     Jakub Kicinski <kuba@kernel.org>
+CommitDate: Tue Mar 25 04:27:20 2025 -0700
+
+    tcp: support TCP_DELACK_MAX_US for set/getsockopt use
+    
+    Support adjusting/reading delayed ack max for socket level by using
+    set/getsockopt().
+    
+    This option aligns with TCP_BPF_DELACK_MAX usage. Considering that bpf
+    option was implemented before this patch, so we need to use a standalone
+    new option for pure tcp set/getsockopt() use.
+    
+    Add WRITE_ONCE/READ_ONCE() to prevent data-race if setsockopt()
+    happens to write one value to icsk_delack_max while icsk_delack_max is
+    being read.
+    
+    Signed-off-by: Jason Xing <kerneljasonxing@gmail.com>
+    Reviewed-by: Eric Dumazet <edumazet@google.com>
+    Link: https://patch.msgid.link/20250317120314.41404-3-kerneljasonxing@gmail.com
+    Signed-off-by: Jakub Kicinski <kuba@kernel.org>
+
+ include/uapi/linux/tcp.h |  1 +
+ net/ipv4/tcp.c           | 13 ++++++++++++-
+ net/ipv4/tcp_output.c    |  2 +-
+ 3 files changed, 14 insertions(+), 2 deletions(-)
+
+describe --contains: v6.15-rc1~160^2~36^2

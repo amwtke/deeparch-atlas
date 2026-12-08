@@ -1,0 +1,41 @@
+https://github.com/torvalds/linux/commit/e7942d0633c47c791ece6afa038be9cf977226de
+
+抓取日期：2026-12-07
+----
+commit e7942d0633c47c791ece6afa038be9cf977226de
+Author:     Florian Westphal <fw@strlen.de>
+AuthorDate: Sun Jul 30 03:57:18 2017 +0200
+Commit:     David S. Miller <davem@davemloft.net>
+CommitDate: Mon Jul 31 14:37:49 2017 -0700
+
+    tcp: remove prequeue support
+    
+    prequeue is a tcp receive optimization that moves part of rx processing
+    from bh to process context.
+    
+    This only works if the socket being processed belongs to a process that
+    is blocked in recv on that socket.
+    
+    In practice, this doesn't happen anymore that often because nowadays
+    servers tend to use an event driven (epoll) model.
+    
+    Even normal client applications (web browsers) commonly use many tcp
+    connections in parallel.
+    
+    This has measureable impact only in netperf (which uses plain recv and
+    thus allows prequeue use) from host to locally running vm (~4%), however,
+    there were no changes when using netperf between two physical hosts with
+    ixgbe interfaces.
+    
+    Signed-off-by: Florian Westphal <fw@strlen.de>
+    Signed-off-by: David S. Miller <davem@davemloft.net>
+
+ include/linux/tcp.h      |   9 ----
+ include/net/tcp.h        |  11 -----
+ net/ipv4/tcp.c           | 105 -----------------------------------------------
+ net/ipv4/tcp_input.c     |  62 ----------------------------
+ net/ipv4/tcp_ipv4.c      |  61 +--------------------------
+ net/ipv4/tcp_minisocks.c |   1 -
+ net/ipv4/tcp_timer.c     |  12 ------
+ net/ipv6/tcp_ipv6.c      |   3 +-
+ 8 files changed, 2 insertions(+), 262 deletions(-)

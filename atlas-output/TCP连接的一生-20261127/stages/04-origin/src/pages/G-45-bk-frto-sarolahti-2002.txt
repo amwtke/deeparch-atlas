@@ -1,0 +1,32 @@
+https://git.kernel.org/pub/scm/linux/kernel/git/tglx/history.git/commit/?id=074d9880da564d09159d50649e870ac4dacf6d4f
+
+抓取日期：2026-12-07
+----
+commit 074d9880da564d09159d50649e870ac4dacf6d4f
+Author:     Pasi Sarolahti <sarolaht@cs.helsinki.fi>
+AuthorDate: Wed Oct 9 02:04:19 2002 -0700
+Commit:     David S. Miller <davem@nuts.ninka.net>
+CommitDate: Wed Oct 9 02:04:19 2002 -0700
+
+    [TCP]: Add F-RTO support.
+    
+    Motivation for this modification is that especially on some wireless
+    network technologies there are delay spikes that trigger RTO even though
+    no packets are lost. F-RTO sender continues by sending new data after RTO
+    retransmission in order to avoid unnecessary retransmissions in that case.
+    If the sender sees any duplicate acks after the RTO retransmission, it
+    reverts to traditional slow start retransmissions. If new acks arrive
+    after forward transmissions, they very likely indicate that the RTO was
+    indeed spurious and the sender can continue sending new data (because
+    only one segment was retransmitted).
+
+ include/linux/sysctl.h     |   3 +-
+ include/linux/tcp.h        |   3 ++
+ include/net/tcp.h          |  14 +++++
+ net/ipv4/sysctl_net_ipv4.c |   2 +
+ net/ipv4/tcp_input.c       | 126 ++++++++++++++++++++++++++++++++++++++++++++-
+ net/ipv4/tcp_ipv4.c        |   3 ++
+ net/ipv4/tcp_minisocks.c   |   3 ++
+ net/ipv4/tcp_timer.c       |   6 ++-
+ net/ipv6/tcp_ipv6.c        |   3 ++
+ 9 files changed, 160 insertions(+), 3 deletions(-)

@@ -1,0 +1,8 @@
+// 数 >= 4096 字节的 kmalloc 分配：按调用点(ksym)分组，记次数、申请字节、实际给的字节
+tracepoint:kmem:kmalloc
+/args->bytes_alloc >= 4096/
+{
+	@n[ksym(args->call_site)] = count();
+	@req[ksym(args->call_site)] = sum(args->bytes_req);
+	@got[ksym(args->call_site)] = sum(args->bytes_alloc);
+}

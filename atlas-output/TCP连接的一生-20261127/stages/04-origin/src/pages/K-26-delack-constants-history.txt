@@ -1,0 +1,41 @@
+https://cdn.kernel.org/pub/linux/kernel/v2.4/old-test-kernels/linux-2.4.0-test12.tar.gz#include/net/tcp.h
+
+抓取日期：2026-12-07
+----
+- Linus: more PageDirty / swapcache handling
+- Neil Brown: raid and md init fixes
+- David Brownell: pci hotplug sanitization.
+- Kanoj Sarcar: mips64 update
+- Kai Germaschewski: ISDN sync
+- Andreas Bombe: ieee1394 cleanups and fixes
+- Johannes Erdfelt: USB update
+- David Miller: Sparc and net update
+- Trond Myklebust: RPC layer SMP fixes
+- Thomas Sailer: mixed sound driver fixes
+- Tigran Aivazian: use atomic_dec_and_lock() for free_uid()
+
+### Makefile: SUBLEVEL = 0 EXTRAVERSION = -test12 
+### include/net/tcp.h (2.4.0-test12 pre-patch), delack constants
+				  */
+
+#define TCP_DELACK_MAX	(HZ/5)	/* maximal time to delay before sending an ACK */
+#if HZ >= 100
+#define TCP_DELACK_MIN	(HZ/25)	/* minimal time to delay before sending an ACK */
+#define TCP_ATO_MIN	(HZ/25)
+#else
+#define TCP_DELACK_MIN	4
+#define TCP_ATO_MIN	4
+#endif
+#define TCP_RTO_MAX	(120*HZ)
+### include/net/tcp.h (2.3.43pre5)
+				  * to combine FIN-WAIT-2 timeout with
+				  * TIME-WAIT timer.
+				  */
+
+#define TCP_DELACK_MAX	(HZ/5)	/* maximal time to delay before sending an ACK */
+#define TCP_DELACK_MIN	(2)	/* minimal time to delay before sending an ACK,
+				 * 2 scheduler ticks, not depending on HZ. */
+#define TCP_ATO_MAX	(HZ/2)	/* Clamp ATO estimator at his value. */
+#define TCP_ATO_MIN	2
+#define TCP_RTO_MAX	(120*HZ)
+#define TCP_RTO_MIN	(HZ/5)

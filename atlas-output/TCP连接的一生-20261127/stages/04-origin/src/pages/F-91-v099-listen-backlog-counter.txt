@@ -1,0 +1,94 @@
+https://github.com/mpe/linux-fullhistory/tree/fe6f294c8 （Linux-0.99，December 13, 1992；同一份源码在 https://cdn.kernel.org/pub/linux/kernel/Historic/linux-0.99.tar.gz）
+
+抓取日期：2026-12-07
+----
+[net/tcp/sock.c 第 808 到 833 行：listen 的实现，把 backlog 记到 max_ack_backlog]
+static int
+ip_proto_listen(struct socket *sock, int backlog)
+{
+  volatile struct sock *sk;
+  sk = sock->data;
+   if (sk == NULL)
+     {
+	printk ("Warning: sock->data = NULL: %d\n" ,__LINE__);
+	return (0);
+     }
+
+  /* we may need to bind the socket. */
+  if (sk->num == 0)
+    {
+      sk->num = get_new_socknum (sk->prot, 0);
+      if (sk->num == 0) return (-EAGAIN);
+      put_sock (sk->num, sk);
+      sk->dummy_th.source = net16(sk->num);
+    }
+
+  /* we might as well re use these. */ 
+  sk->max_ack_backlog = backlog;
+  sk->ack_backlog = 0;
+  sk->state = TCP_LISTEN;
+  return (0);
+}
+
+[net/tcp/tcp.c 第 1461 到 1466 行、第 1480 到 1496 行：处理握手第一个包的函数，新建记录之前先比个数]
+tcp_conn_request(volatile struct sock *sk, struct sk_buff *skb,
+		 unsigned long daddr,
+		 unsigned long saddr, struct options *opt, struct device *dev)
+{
+  struct sk_buff *buff;
+  struct tcp_header *t1;
+...
+       wake_up(sk->sleep);
+    }
+  else
+    {
+       PRINTK ("tcp_conn_request on dead socket\n");
+       tcp_reset (daddr, saddr, th, sk->prot, opt, dev);
+       kfree_skb (skb, FREE_READ);
+       return;
+    }
+
+  /* make sure we can accept more.  This will prevent a flurry of
+     syns from eating up all our memory. */
+  if (sk->ack_backlog >= sk->max_ack_backlog)
+    {
+       kfree_skb (skb, FREE_READ);
+       return;
+    }
+
+[net/tcp/tcp.c 第 1660 到 1674 行：同一个函数的末尾，回了第二个包以后计数加 1]
+      skb->prev = skb;
+      sk->rqueue = skb;
+    }
+  else
+    {
+      skb->next = sk->rqueue;
+      skb->prev = sk->rqueue->prev;
+      sk->rqueue->prev = skb;
+      skb->prev->next = skb;
+    }
+  sk->ack_backlog++;
+  release_sock (newsk);
+}
+
+static  void
+
+[net/tcp/tcp.c 第 2496 到 2500 行、第 2534 到 2546 行：accept 取走一个时计数减 1]
+tcp_accept (volatile struct sock *sk, int flags)
+{
+  volatile struct sock *newsk;
+  struct sk_buff *skb;
+  
+...
+      sk->inuse = 1;
+    }
+  sti();
+
+  /* now all we need to do is return skb->sk. */
+  newsk = skb->sk;
+
+  kfree_skb (skb, FREE_READ);
+  sk->ack_backlog--;
+  release_sock (sk);
+  return (newsk);
+}

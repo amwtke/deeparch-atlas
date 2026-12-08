@@ -1,0 +1,35 @@
+https://git.kernel.org/pub/scm/linux/kernel/git/history/history.git/commit/?id=adc5f0ec25463ac8e6b504ec01032306a236074c#net/inet/tcp.c
+
+抓取日期：2026-12-07
+----
+}
+
+/*
+ *	A timer event has trigger a tcp retransmit timeout. The
+ *	socket xmit queue is ready and set up to send. Because
+ *	the ack receive code keeps the queue straight we do
+ *	nothing clever here.
+ */
+
+static void
+tcp_retransmit(struct sock *sk, int all)
+{
+  if (all) {
+	ip_retransmit(sk, all);
+	return;
+  }
+
+  sk->ssthresh = sk->cong_window >> 1; /* remember window where we lost */
+  /* sk->ssthresh in theory can be zero.  I guess that's OK */
+  sk->cong_count = 0;
+
+  sk->cong_window = 1;
+
+  /* Do the actual retransmit. */
+  ip_retransmit(sk, all);
+}
+
+
+/*
+ * This routine is called by the ICMP module when it gets some
+ * sort of error condition.  If err < 0 then the socket should

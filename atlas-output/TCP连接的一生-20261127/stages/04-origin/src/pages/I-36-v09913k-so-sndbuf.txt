@@ -1,0 +1,35 @@
+https://git.kernel.org/pub/scm/linux/kernel/git/history/history.git/tree/net/inet/sock.c?id=1378a434dd1f719f5100aa6c5f923fbc085c680b
+
+抓取日期：2026-12-07
+----
+	case SO_DEBUG:	
+		sk->debug=val?1:0;
+	case SO_DONTROUTE:	/* Still to be implemented */
+		return(0);
+	case SO_BROADCAST:
+		sk->broadcast=val?1:0;
+		return 0;
+	case SO_SNDBUF:
+		if(val>32767)
+			val=32767;
+		if(val<256)
+			val=256;
+		sk->sndbuf=val;
+		return 0;
+	case SO_RCVBUF:
+		if(val>32767)
+			val=32767;
+		if(val<256)
+			val=256;
+		sk->rcvbuf=val;
+		return(0);
+
+	case SO_REUSEADDR:
+		if (val) sk->reuse = 1;
+		  else sk->reuse = 0;
+		return(0);
+
+	case SO_KEEPALIVE:
+		if (val) sk->keepopen = 1;
+		  else sk->keepopen = 0;
+		return(0);

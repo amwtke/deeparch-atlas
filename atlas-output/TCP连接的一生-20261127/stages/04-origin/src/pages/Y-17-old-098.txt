@@ -1,0 +1,96 @@
+https://git.kernel.org/pub/scm/linux/kernel/git/tglx/history.git/commit/?id=49a5ead6f581d947f74bb0acab00edd2184f84a6
+
+抓取日期：2026-12-07
+----
+commit 49a5ead6f581d947f74bb0acab00edd2184f84a6
+Author:     linus1 <torvalds@linuxfoundation.org>
+AuthorDate: Tue Sep 29 11:00:00 1992 -0600
+Commit:     Linus Torvalds <torvalds@linuxfoundation.org>
+CommitDate: Fri Nov 23 15:09:05 2007 -0500
+
+    [PATCH] Linux-0.98 (September 29, 1992)
+    
+    Real networking (TCP) merged! This is the now-called "net-1" code by
+    Ross Biro.  Boy, was it ugly, but it made for a big jump from not having
+    any at all.
+    
+    (And add support for up the 32MB of memory ;)
+    
+    [Original announcement below]
+    
+    Sorry for being late - I can't even show any great new features in 0.98,
+    but at least it's out now, and available at the normal place (ie at
+    nic.funet.fi, pub/OS/Linux/testing/Linus).  So far there is only a
+    full-source version available, although I'll probably make it available
+    as a patch too tomorrow or so (but the patch won't contain the tcp/ip
+    stuff).
+    
+    0.98 is essentially the same as 0.97.pl6 - the changes are mostly:
+     - tcp/ip (0.8.1) is in.  It's not compiled into the standard bootimage,
+       and you'd better be on the tcpip mailing-list to use it, but it's
+       there. I've been unable to test it further than just watch it
+       compile...
+     - extfs patch to correct the problem with big directories with holes.
+     - mouse patches (ie improved detection-routines)
+     - minor scsi patches (ultrastor driver change)
+     - swiss keyboard
+     - some serial driver patches
+     - the 32mb patches are in, so if you aren't using a DMA-SCSI driver,
+       and have more than 16MB physical memory, you can get it recognized.
+     - edited hd.c
+     - corrected core-dumping routines
+    
+    I didn't get my mm patches working yet, so they'll have to wait.  The
+    above are almost 100% by others - I have edited some of the patches, but
+    there is nothing major new by me.  Most of it is minor bug-fixes, and
+    the only thing that might be a bit of a problem are the hd.c changes:
+    but I hope they'll solve more problems than they cause.  Knock wood.
+    
+    At nic.funet.fi you can currently find (a) the full sources (b) a
+    bootimage (US keyboard, floppy root, no tcp/ip) and (c) the protocols.h
+    file needed for compiling the tcp/ip directory (which should go into
+    /usr/include/netinet/).  I hope people try it out, and that there are no
+    new problems with this release.
+    
+                    Linus
+
+ .version                        |    2 +-
+ Makefile                        |   34 +-
+ README                          |   27 +-
+ boot/{head.s => head.S}         |   55 +-
+ fs/buffer.c                     |    4 +-
+ fs/exec.c                       |   26 +-
+ fs/ext/Makefile                 |   12 +-
+ fs/ext/dir.c                    |    8 +
+ fs/ext/namei.c                  |   24 +
+ include/linux/busmouse.h        |    2 +-
+ include/linux/config.h          |    2 +-
+ include/linux/socket.h          |    7 +
+ include/linux/vmm.h             |   37 +
+ init/main.c                     |    4 +-
+ kernel/blk_drv/genhd.c          |    9 +-
+ kernel/blk_drv/hd.c             |   78 +-
+ kernel/blk_drv/scsi/ultrastor.c |   68 +-
+ kernel/chr_drv/busmouse.c       |   42 +-
+ kernel/chr_drv/keyboard.c       |   91 +-
+ kernel/chr_drv/serial.c         |   13 +-
+ kernel/sys.c                    |    2 +-
+ mm/memory.c                     |    4 +
+ net/Makefile                    |    1 +
+ net/tcp/Makefile                |  222 ++++
+ net/tcp/Space.c                 |   79 ++
+ net/tcp/arp.c                   |  485 ++++++++
+ net/tcp/arp.h                   |   61 +
+ net/tcp/dev.c                   |  394 ++++++
+ net/tcp/dev.h                   |   96 ++
+ net/tcp/eth.c                   |  120 ++
+ net/tcp/eth.h                   |   93 ++
+ net/tcp/icmp.c                  |  283 +++++
+ net/tcp/icmp.h                  |   64 +
+ net/tcp/ip.c                    |  931 +++++++++++++++
+ net/tcp/ip.h                    |  170 +++
+ net/tcp/loopback.c              |  113 ++
+ net/tcp/pack_type.c             |   56 +
+ net/tcp/packet.c                |  315 +++++
+ net/tcp/protocols.c             |   69 ++
+ net/tcp/raw.c                   |  367 ++++++

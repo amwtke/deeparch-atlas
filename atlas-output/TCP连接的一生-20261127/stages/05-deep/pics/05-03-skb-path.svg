@@ -1,0 +1,214 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 850" font-family="JetBrains Mono, Consolas, monospace" font-size="14">
+  <defs>
+    <linearGradient id="g-blue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4080c0" stop-opacity="0.42"/><stop offset="1" stop-color="#1e3a5f" stop-opacity="0.95"/></linearGradient>
+    <linearGradient id="g-red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c04040" stop-opacity="0.42"/><stop offset="1" stop-color="#5f1e1e" stop-opacity="0.95"/></linearGradient>
+    <linearGradient id="g-green" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#40c060" stop-opacity="0.42"/><stop offset="1" stop-color="#1e5f3a" stop-opacity="0.95"/></linearGradient>
+    <linearGradient id="g-orange" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c08040" stop-opacity="0.42"/><stop offset="1" stop-color="#5f3a1e" stop-opacity="0.95"/></linearGradient>
+    <linearGradient id="g-purple" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8040c0" stop-opacity="0.42"/><stop offset="1" stop-color="#3a1e5f" stop-opacity="0.95"/></linearGradient>
+    <linearGradient id="g-grey" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5c6675" stop-opacity="0.35"/><stop offset="1" stop-color="#1a1f28" stop-opacity="0.95"/></linearGradient>
+    <filter id="sh" x="-10%" y="-10%" width="120%" height="140%"><feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#000" flood-opacity="0.55"/></filter>
+    <marker id="m-w" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#c4cedc"/></marker>
+    <marker id="m-d" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#5c6675"/></marker>
+    <marker id="m-blue" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#4080c0"/></marker>
+    <marker id="m-green" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#40c060"/></marker>
+    <marker id="m-orange" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#c08040"/></marker>
+    <marker id="m-red" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#c04040"/></marker>
+    <marker id="m-purple" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#8040c0"/></marker>
+  </defs>
+  <rect width="1200" height="850" fill="#0a0c10"/>
+  <text x="600" y="40" fill="#e0e6f0" font-size="21" text-anchor="middle" font-weight="bold" xml:space="preserve">§7 发一个包，底稿和副本怎么分开</text>
+  <text x="600" y="64" fill="#a8b3c2" font-size="13" text-anchor="middle" xml:space="preserve">左边是几个会发包的入口，汇到同一个发送函数；中间红色的是这次改的判断，三条出路；右边是新容器去发，底稿留在重发队列里</text>
+  <rect x="20" y="84" width="1160" height="442" rx="14" fill="#ffffff" fill-opacity="0.045"/>
+  <text x="36" y="108" fill="#5c6675" font-size="12.5" text-anchor="start" font-weight="bold" xml:space="preserve">上半：一个包从入口走到新容器，底稿留在队列里</text>
+  <rect x="30" y="118" width="244" height="124" rx="11" fill="url(#g-blue)" stroke="#4080c0" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="44" y="143" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">程序 write</text>
+  <text x="44" y="162" fill="#88c0ff" font-size="11.5" text-anchor="start" xml:space="preserve">tcp_sendmsg_locked</text>
+  <text x="44" y="179" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">调 tcp_push_one 或</text>
+  <text x="44" y="195" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">__tcp_push_pending_frames</text>
+  <text x="44" y="216" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">改过的内核传 128 MiB：</text>
+  <text x="44" y="234" fill="#ffaa55" font-size="13.5" text-anchor="start" font-weight="bold" xml:space="preserve">1502 + 129 + 14 次</text>
+  <rect x="30" y="252" width="244" height="124" rx="11" fill="url(#g-orange)" stroke="#c08040" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="44" y="277" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">收到对方的包，接着发</text>
+  <text x="44" y="296" fill="#ffaa55" font-size="11.5" text-anchor="start" xml:space="preserve">tcp_rcv_established</text>
+  <text x="44" y="313" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">调 __tcp_push_pending_frames</text>
+  <text x="44" y="350" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">同一次传 128 MiB：</text>
+  <text x="44" y="368" fill="#ffaa55" font-size="13.5" text-anchor="start" font-weight="bold" xml:space="preserve">203 + 380 次</text>
+  <rect x="30" y="386" width="244" height="124" rx="11" fill="url(#g-grey)" stroke="#5c6675" stroke-width="1.4" stroke-dasharray="7,5"/>
+  <text x="44" y="411" fill="#c4cedc" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">重发、零窗口询问等</text>
+  <text x="44" y="430" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">__tcp_retransmit_skb</text>
+  <text x="44" y="446" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">tcp_write_wakeup</text>
+  <text x="44" y="462" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">tcp_mtu_probe</text>
+  <text x="44" y="484" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">这次 128 MiB 的日志里</text>
+  <text x="44" y="500" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">没有出现</text>
+  <rect x="322" y="232" width="168" height="162" rx="11" fill="url(#g-blue)" stroke="#4080c0" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="336" y="258" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">一次发一个容器</text>
+  <text x="336" y="278" fill="#88c0ff" font-size="11.5" text-anchor="start" xml:space="preserve">tcp_write_xmit</text>
+  <text x="336" y="304" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">调</text>
+  <text x="336" y="322" fill="#88c0ff" font-size="11.5" text-anchor="start" xml:space="preserve">__tcp_transmit_skb</text>
+  <text x="336" y="350" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">克隆的要求</text>
+  <text x="336" y="368" fill="#ffaa55" font-size="12.5" text-anchor="start" font-weight="bold" xml:space="preserve">clone_it 为 1</text>
+  <path d="M 274 180.0 H 298 V 289.0 H 320" fill="none" stroke="#4080c0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-blue)"/>
+  <path d="M 274 314.0 H 320" fill="none" stroke="#c08040" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-orange)"/>
+  <path d="M 274 448.0 H 298 V 337.0 H 320" fill="none" stroke="#5c6675" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7,5" marker-end="url(#m-d)"/>
+  <rect x="540" y="118" width="400" height="392" rx="11" fill="url(#g-grey)" stroke="#5c6675" stroke-width="1.6" filter="url(#sh)"/>
+  <text x="554" y="144" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">拿新容器去发</text>
+  <text x="554" y="163" fill="#88c0ff" font-size="11.5" text-anchor="start" xml:space="preserve">__tcp_transmit_skb</text>
+  <text x="554" y="181" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">传进来的是发送队列里的底稿 oskb</text>
+  <path d="M 490 313.0 H 538" fill="none" stroke="#4080c0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-blue)"/>
+  <rect x="552" y="192" width="376" height="98" rx="9" fill="#0a0c10" fill-opacity="0.38" stroke="#5c6675" stroke-width="1.2"/>
+  <text x="564" y="216" fill="#e0e6f0" font-size="12.5" text-anchor="start" font-weight="bold" xml:space="preserve">底稿的数据区已被别人共用着</text>
+  <text x="564" y="234" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">skb_cloned</text>
+  <text x="564" y="254" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">N 步里 __pskb_copy_fclone</text>
+  <text x="564" y="270" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">0 次（两种内核各三遍）</text>
+  <path d="M 814 241.0 H 842" fill="none" stroke="#c4cedc" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-w)"/>
+  <text x="848" y="238" fill="#c4cedc" font-size="12" text-anchor="start" font-weight="bold" xml:space="preserve">pskb_copy</text>
+  <text x="848" y="256" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">几乎走不到</text>
+  <path d="M 928 241.0 H 976 V 252 H 994" fill="none" stroke="#c4cedc" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-w)"/>
+  <rect x="548" y="296" width="384" height="106" rx="12" fill="#e05050" fill-opacity="0.22"/>
+  <rect x="552" y="300" width="376" height="98" rx="9" fill="#5f1e1e" stroke="#e05050" stroke-width="3.2"/>
+  <text x="564" y="328" fill="#ffffff" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">不是初始网络命名空间</text>
+  <text x="564" y="350" fill="#ffb0b0" font-size="12" text-anchor="start" font-weight="bold" xml:space="preserve">改的判断：为假就走这一支</text>
+  <text x="564" y="370" fill="#ffb0b0" font-size="11.5" text-anchor="start" xml:space="preserve">net_eq(sock_net(sk), &amp;init_net)</text>
+  <rect x="860.0" y="290" width="60.0" height="19" rx="9.5" fill="#5f1e1e" stroke="#c04040" stroke-width="1.2"/>
+  <text x="890" y="303.5" fill="#ff8888" font-size="11.5" text-anchor="middle" font-weight="bold" xml:space="preserve">这次改的</text>
+  <path d="M 814 349.0 H 842" fill="none" stroke="#c04040" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-red)"/>
+  <text x="848" y="346" fill="#ffb0b0" font-size="12" text-anchor="start" font-weight="bold" xml:space="preserve">skb_copy</text>
+  <text x="848" y="364" fill="#ffb0b0" font-size="11.5" text-anchor="start" xml:space="preserve">整份拷贝</text>
+  <path d="M 928 349.0 H 958 V 272 H 994" fill="none" stroke="#c04040" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-red)"/>
+  <rect x="552" y="408" width="376" height="98" rx="9" fill="url(#g-blue)" stroke="#4080c0" stroke-width="1.3"/>
+  <text x="564" y="436" fill="#e0e6f0" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">否则</text>
+  <text x="564" y="458" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">默认就是克隆</text>
+  <path d="M 814 457.0 H 842" fill="none" stroke="#4080c0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-blue)"/>
+  <text x="848" y="454" fill="#88c0ff" font-size="12" text-anchor="start" font-weight="bold" xml:space="preserve">skb_clone</text>
+  <text x="848" y="472" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">只分配一个头</text>
+  <text x="848" y="488" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">数据区共用</text>
+  <path d="M 928 457.0 H 970 V 290 H 994" fill="none" stroke="#4080c0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-blue)"/>
+  <rect x="996" y="118" width="174" height="182" rx="11" fill="url(#g-green)" stroke="#40c060" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="1010" y="144" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">副本（新容器）</text>
+  <text x="1010" y="168" fill="#88ff88" font-size="12.5" text-anchor="start" font-weight="bold" xml:space="preserve">交给下面去发</text>
+  <text x="1010" y="208" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">加 TCP 头、算校验和，</text>
+  <text x="1010" y="224" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">都在副本上做</text>
+  <rect x="996" y="322" width="174" height="188" rx="11" fill="url(#g-purple)" stroke="#8040c0" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="1010" y="347" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">底稿</text>
+  <text x="1010" y="366" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">发送队列</text>
+  <text x="1010" y="382" fill="#c088ff" font-size="11.5" text-anchor="start" xml:space="preserve">sk_write_queue</text>
+  <rect x="1120" y="371" width="12" height="12" rx="3" fill="#c088ff" fill-opacity="0.92"/>
+  <rect x="1135" y="371" width="12" height="12" rx="3" fill="#c088ff" fill-opacity="0.92"/>
+  <rect x="1150" y="371" width="12" height="12" rx="3" fill="#ffffff" fill-opacity="0.07" stroke="#ffffff" stroke-opacity="0.22" stroke-width="1"/>
+  <path d="M 1024 392 V 430" fill="none" stroke="#8040c0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-purple)"/>
+  <text x="1036" y="406" fill="#c088ff" font-size="11.5" text-anchor="start" xml:space="preserve">tcp_event_</text>
+  <text x="1036" y="421" fill="#c088ff" font-size="11.5" text-anchor="start" xml:space="preserve">new_data_sent</text>
+  <text x="1010" y="450" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">重发队列</text>
+  <text x="1010" y="466" fill="#c088ff" font-size="11.5" text-anchor="start" xml:space="preserve">tcp_rtx_queue</text>
+  <rect x="1120" y="455" width="12" height="12" rx="3" fill="#c088ff" fill-opacity="0.92"/>
+  <rect x="1135" y="455" width="12" height="12" rx="3" fill="#c088ff" fill-opacity="0.92"/>
+  <rect x="1150" y="455" width="12" height="12" rx="3" fill="#ffffff" fill-opacity="0.07" stroke="#ffffff" stroke-opacity="0.22" stroke-width="1"/>
+  <text x="1010" y="494" fill="#ffaa55" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">等确认才删</text>
+  <path d="M 940 490 H 994" fill="none" stroke="#5c6675" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7,5" marker-end="url(#m-d)"/>
+  <text x="945" y="483" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">发完以后</text>
+  <rect x="20" y="540" width="1160" height="296" rx="14" fill="#ffffff" fill-opacity="0.045"/>
+  <text x="36" y="564" fill="#5c6675" font-size="12.5" text-anchor="start" font-weight="bold" xml:space="preserve">下半：三个函数各拷什么（上一排是原来的容器，下一排是新的）</text>
+  <rect x="32" y="580" width="360" height="206" rx="12" fill="#ffffff" fill-opacity="0.035" stroke="#ffffff" stroke-opacity="0.2" stroke-width="1.2"/>
+  <text x="46" y="604" fill="#88c0ff" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">skb_clone</text>
+  <text x="378" y="604" fill="#a8b3c2" font-size="11.5" text-anchor="end" xml:space="preserve">现在用的</text>
+  <rect x="44" y="626" width="84" height="32" rx="7" fill="url(#g-purple)" stroke="#8040c0" stroke-width="1.2"/>
+  <text x="86" y="646.5" fill="#c088ff" font-size="12" text-anchor="middle" font-weight="bold" xml:space="preserve">底稿的头</text>
+  <path d="M 128 642 H 170" fill="none" stroke="#c4cedc" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-w)"/>
+  <rect x="172" y="626" width="72" height="32" rx="7" fill="#ffffff" fill-opacity="0.06" stroke="#4080c0" stroke-width="1.3"/>
+  <rect x="176" y="630" width="14" height="24" rx="3" fill="#4080c0" fill-opacity="0.45"/>
+  <text x="218" y="646" fill="#88c0ff" font-size="11.5" text-anchor="middle" xml:space="preserve">线性区</text>
+  <text x="172" y="674" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">几乎是空的</text>
+  <text x="260" y="620" fill="#ffaa55" font-size="11.5" text-anchor="start" font-weight="bold" xml:space="preserve">页 frags[]</text>
+  <path d="M 244 642 H 258" fill="none" stroke="#c4cedc" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="260" y="626" width="34" height="32" rx="5" fill="url(#g-blue)" stroke="#4080c0" stroke-width="1.2"/>
+  <line x1="267" y1="635" x2="287" y2="635" stroke="#88c0ff" stroke-opacity="0.6" stroke-width="1.6"/>
+  <line x1="267" y1="642" x2="287" y2="642" stroke="#88c0ff" stroke-opacity="0.6" stroke-width="1.6"/>
+  <line x1="267" y1="649" x2="287" y2="649" stroke="#88c0ff" stroke-opacity="0.6" stroke-width="1.6"/>
+  <rect x="300" y="626" width="34" height="32" rx="5" fill="url(#g-blue)" stroke="#4080c0" stroke-width="1.2"/>
+  <line x1="307" y1="635" x2="327" y2="635" stroke="#88c0ff" stroke-opacity="0.6" stroke-width="1.6"/>
+  <line x1="307" y1="642" x2="327" y2="642" stroke="#88c0ff" stroke-opacity="0.6" stroke-width="1.6"/>
+  <line x1="307" y1="649" x2="327" y2="649" stroke="#88c0ff" stroke-opacity="0.6" stroke-width="1.6"/>
+  <rect x="340" y="626" width="34" height="32" rx="5" fill="url(#g-blue)" stroke="#4080c0" stroke-width="1.2"/>
+  <line x1="347" y1="635" x2="367" y2="635" stroke="#88c0ff" stroke-opacity="0.6" stroke-width="1.6"/>
+  <line x1="347" y1="642" x2="367" y2="642" stroke="#88c0ff" stroke-opacity="0.6" stroke-width="1.6"/>
+  <line x1="347" y1="649" x2="367" y2="649" stroke="#88c0ff" stroke-opacity="0.6" stroke-width="1.6"/>
+  <rect x="44" y="686" width="84" height="32" rx="7" fill="url(#g-green)" stroke="#40c060" stroke-width="1.2"/>
+  <text x="86" y="706.5" fill="#88ff88" font-size="12" text-anchor="middle" font-weight="bold" xml:space="preserve">新头</text>
+  <path d="M 128 696 H 236 V 660" fill="none" stroke="#40c060" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-green)"/>
+  <path d="M 128 710 H 277 V 660" fill="none" stroke="#40c060" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-green)"/>
+  <text x="294" y="708" fill="#ffaa55" font-size="12" text-anchor="start" font-weight="bold" xml:space="preserve">dataref 加 1</text>
+  <text x="46" y="742" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">新头指向同一块线性区和同一批页</text>
+  <text x="46" y="759" fill="#88ff88" font-size="12" text-anchor="start" font-weight="bold" xml:space="preserve">数据一个字节不拷</text>
+  <rect x="420" y="580" width="360" height="206" rx="12" fill="#ffffff" fill-opacity="0.035" stroke="#ffffff" stroke-opacity="0.2" stroke-width="1.2"/>
+  <text x="434" y="604" fill="#c4cedc" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">pskb_copy</text>
+  <rect x="432" y="626" width="84" height="32" rx="7" fill="url(#g-purple)" stroke="#8040c0" stroke-width="1.2"/>
+  <text x="474" y="646.5" fill="#c088ff" font-size="12" text-anchor="middle" font-weight="bold" xml:space="preserve">底稿的头</text>
+  <path d="M 516 642 H 558" fill="none" stroke="#c4cedc" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-w)"/>
+  <rect x="560" y="626" width="72" height="32" rx="7" fill="#ffffff" fill-opacity="0.06" stroke="#4080c0" stroke-width="1.3"/>
+  <rect x="564" y="630" width="14" height="24" rx="3" fill="#4080c0" fill-opacity="0.45"/>
+  <text x="606" y="646" fill="#88c0ff" font-size="11.5" text-anchor="middle" xml:space="preserve">线性区</text>
+  <text x="560" y="674" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">几乎是空的</text>
+  <text x="648" y="620" fill="#ffaa55" font-size="11.5" text-anchor="start" font-weight="bold" xml:space="preserve">页 frags[]</text>
+  <path d="M 632 642 H 646" fill="none" stroke="#c4cedc" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="648" y="626" width="34" height="32" rx="5" fill="url(#g-blue)" stroke="#4080c0" stroke-width="1.2"/>
+  <line x1="655" y1="635" x2="675" y2="635" stroke="#88c0ff" stroke-opacity="0.6" stroke-width="1.6"/>
+  <line x1="655" y1="642" x2="675" y2="642" stroke="#88c0ff" stroke-opacity="0.6" stroke-width="1.6"/>
+  <line x1="655" y1="649" x2="675" y2="649" stroke="#88c0ff" stroke-opacity="0.6" stroke-width="1.6"/>
+  <rect x="688" y="626" width="34" height="32" rx="5" fill="url(#g-blue)" stroke="#4080c0" stroke-width="1.2"/>
+  <line x1="695" y1="635" x2="715" y2="635" stroke="#88c0ff" stroke-opacity="0.6" stroke-width="1.6"/>
+  <line x1="695" y1="642" x2="715" y2="642" stroke="#88c0ff" stroke-opacity="0.6" stroke-width="1.6"/>
+  <line x1="695" y1="649" x2="715" y2="649" stroke="#88c0ff" stroke-opacity="0.6" stroke-width="1.6"/>
+  <rect x="728" y="626" width="34" height="32" rx="5" fill="url(#g-blue)" stroke="#4080c0" stroke-width="1.2"/>
+  <line x1="735" y1="635" x2="755" y2="635" stroke="#88c0ff" stroke-opacity="0.6" stroke-width="1.6"/>
+  <line x1="735" y1="642" x2="755" y2="642" stroke="#88c0ff" stroke-opacity="0.6" stroke-width="1.6"/>
+  <line x1="735" y1="649" x2="755" y2="649" stroke="#88c0ff" stroke-opacity="0.6" stroke-width="1.6"/>
+  <rect x="432" y="686" width="84" height="32" rx="7" fill="url(#g-green)" stroke="#40c060" stroke-width="1.2"/>
+  <text x="474" y="706.5" fill="#88ff88" font-size="12" text-anchor="middle" font-weight="bold" xml:space="preserve">新头</text>
+  <path d="M 516 702 H 558" fill="none" stroke="#40c060" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-green)"/>
+  <rect x="560" y="686" width="72" height="32" rx="7" fill="url(#g-green)" stroke="#40c060" stroke-width="1.3"/>
+  <text x="596" y="706" fill="#88ff88" font-size="11.5" text-anchor="middle" xml:space="preserve">新线性区</text>
+  <path d="M 632 702 H 665 V 660" fill="none" stroke="#40c060" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-green)"/>
+  <text x="682" y="708" fill="#ffaa55" font-size="12" text-anchor="start" font-weight="bold" xml:space="preserve">每页引用加 1</text>
+  <text x="434" y="742" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">新头加一块新线性区，拷线性区里那点内容</text>
+  <text x="434" y="759" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">页还是同一批，给每页引用加 1</text>
+  <text x="434" y="776" fill="#88ff88" font-size="12" text-anchor="start" font-weight="bold" xml:space="preserve">页里的数据不拷</text>
+  <rect x="808" y="580" width="360" height="206" rx="12" fill="#ffffff" fill-opacity="0.035" stroke="#ffffff" stroke-opacity="0.2" stroke-width="1.2"/>
+  <text x="822" y="604" fill="#ffb0b0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">skb_copy</text>
+  <rect x="1088.5" y="570" width="71.5" height="19" rx="9.5" fill="#5f1e1e" stroke="#c04040" stroke-width="1.2"/>
+  <text x="1124.25" y="583.5" fill="#ff8888" font-size="11.5" text-anchor="middle" font-weight="bold" xml:space="preserve">这次换成的</text>
+  <rect x="820" y="626" width="84" height="32" rx="7" fill="url(#g-purple)" stroke="#8040c0" stroke-width="1.2"/>
+  <text x="862" y="646.5" fill="#c088ff" font-size="12" text-anchor="middle" font-weight="bold" xml:space="preserve">底稿的头</text>
+  <path d="M 904 642 H 946" fill="none" stroke="#c4cedc" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-w)"/>
+  <rect x="948" y="626" width="72" height="32" rx="7" fill="#ffffff" fill-opacity="0.06" stroke="#4080c0" stroke-width="1.3"/>
+  <rect x="952" y="630" width="14" height="24" rx="3" fill="#4080c0" fill-opacity="0.45"/>
+  <text x="994" y="646" fill="#88c0ff" font-size="11.5" text-anchor="middle" xml:space="preserve">线性区</text>
+  <text x="948" y="674" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">几乎是空的</text>
+  <text x="1036" y="620" fill="#ffaa55" font-size="11.5" text-anchor="start" font-weight="bold" xml:space="preserve">页 frags[]</text>
+  <path d="M 1020 642 H 1034" fill="none" stroke="#c4cedc" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="1036" y="626" width="34" height="32" rx="5" fill="url(#g-blue)" stroke="#4080c0" stroke-width="1.2"/>
+  <line x1="1043" y1="635" x2="1063" y2="635" stroke="#88c0ff" stroke-opacity="0.6" stroke-width="1.6"/>
+  <line x1="1043" y1="642" x2="1063" y2="642" stroke="#88c0ff" stroke-opacity="0.6" stroke-width="1.6"/>
+  <line x1="1043" y1="649" x2="1063" y2="649" stroke="#88c0ff" stroke-opacity="0.6" stroke-width="1.6"/>
+  <rect x="1076" y="626" width="34" height="32" rx="5" fill="url(#g-blue)" stroke="#4080c0" stroke-width="1.2"/>
+  <line x1="1083" y1="635" x2="1103" y2="635" stroke="#88c0ff" stroke-opacity="0.6" stroke-width="1.6"/>
+  <line x1="1083" y1="642" x2="1103" y2="642" stroke="#88c0ff" stroke-opacity="0.6" stroke-width="1.6"/>
+  <line x1="1083" y1="649" x2="1103" y2="649" stroke="#88c0ff" stroke-opacity="0.6" stroke-width="1.6"/>
+  <rect x="1116" y="626" width="34" height="32" rx="5" fill="url(#g-blue)" stroke="#4080c0" stroke-width="1.2"/>
+  <line x1="1123" y1="635" x2="1143" y2="635" stroke="#88c0ff" stroke-opacity="0.6" stroke-width="1.6"/>
+  <line x1="1123" y1="642" x2="1143" y2="642" stroke="#88c0ff" stroke-opacity="0.6" stroke-width="1.6"/>
+  <line x1="1123" y1="649" x2="1143" y2="649" stroke="#88c0ff" stroke-opacity="0.6" stroke-width="1.6"/>
+  <rect x="820" y="686" width="84" height="32" rx="7" fill="url(#g-green)" stroke="#40c060" stroke-width="1.2"/>
+  <text x="862" y="706.5" fill="#88ff88" font-size="12" text-anchor="middle" font-weight="bold" xml:space="preserve">新头</text>
+  <path d="M 904 702 H 946" fill="none" stroke="#c04040" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-red)"/>
+  <rect x="948" y="686" width="202" height="32" rx="7" fill="url(#g-red)" stroke="#e05050" stroke-width="2"/>
+  <text x="1049" y="707" fill="#ffb0b0" font-size="12" text-anchor="middle" font-weight="bold" xml:space="preserve">新线性区：装下全部数据</text>
+  <text x="822" y="742" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">新头加一块装得下全部数据的新线性区</text>
+  <text x="822" y="759" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">页里的数据全拷进来，</text>
+  <text x="942" y="759" fill="#ffaa55" font-size="12" text-anchor="start" font-weight="bold" xml:space="preserve">data_len</text>
+  <text x="999.6" y="759" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve"> 是 0</text>
+  <text x="822" y="776" fill="#ffb0b0" font-size="12" text-anchor="start" font-weight="bold" xml:space="preserve">和原来的容器什么也不共用</text>
+  <text x="40" y="808" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">C1·发包带上指纹：底稿留到确认回来，</text>
+  <text x="40" y="825" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">所以发的是第二个容器。</text>
+  <text x="1160" y="808" fill="#a8b3c2" font-size="12" text-anchor="end" xml:space="preserve">C7·进程不一定在场：数据在 tcp_sendmsg_locked 里拷进</text>
+  <text x="1160" y="825" fill="#a8b3c2" font-size="12" text-anchor="end" xml:space="preserve">内核自己的页，进程退了底稿还在。</text>
+</svg>

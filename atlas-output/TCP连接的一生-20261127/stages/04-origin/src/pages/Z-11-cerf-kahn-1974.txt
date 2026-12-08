@@ -1,0 +1,820 @@
+https://www.cs.princeton.edu/courses/archive/fall06/cos561/papers/cerf74.pdf
+
+抓取日期：2026-12-07
+----
+               A Protocol for Packet Network Intercommunication
+                                         VINTON G. CERF AND ROBERT E. KAHN,
+                                                                       MEMBER, IEEE
+
+    Abstract — A protocol that supports the sharing of resources that exist   of one or more packet switches, and a collection of
+in different packet switching networks is presented. The protocol provides
+for variation in individual network packet sizes, transmission failures,      communication media that interconnect the packet
+sequencing, flow control, end-to-end error checking, and the creation and     switches. Within each HOST, we assume that there
+destruction of logical process-to-process connections. Some                   exist processes which must communicate with
+implementation issues are considered, and problems such as internetwork
+routing, accounting, and timeouts are exposed.                                processes in their own or other HOSTS. Any current
+                                                                              definition of a process will be adequate for our
+                     INTRODUCTION                                             purposes [13]. These processes are generally the
+                                                                              ultimate source and destination of data in the
+IN THE LAST few years considerable effort has                                 network. Typically, within an individual network,
+been expended on the design and implementation of                             there exists a protocol for communication between
+packet switching networks [1]-[7],[14],[17]. A prin-                          any source and destination process. Only the source
+ciple reason for developing such networks has been                            and destination processes require knowledge of this
+to facilitate the sharing of computer resources. A                            convention for communication to take place.
+packet communication network includes a transpor-                             Processes in two distinct networks would ordinarily
+tation mechanism for delivering data between com-                             use different protocols for this purpose. The
+puters or between computers and terminals. To                                 ensemble of packet switches and communication
+make the data meaningful, computer and terminals                              media is called the packet switching subnet. Fig. 1
+share a common protocol (i.e, a set of agreed upon                            illustrates these ideas.
+conventions). Several protocols have already been
+developed for this purpose [8]-[12],[16]. However,                                In a typical packet switching subnet, data of a
+these protocols have addressed only the problem of                            fixed maximum size are accepted from a source
+communication on the same network. In this paper                              HOST, together with a formatted destination address
+
+we present a protocol design and philosophy that                              which is used to route the data in a store and
+supports the sharing of resources that exist in differ-                       forward fashion. The transmit time for this data is
+ent packet switching networks.                                                usually dependent upon internal network parameters
+    After a brief introduction to internetwork                                such as communication media data rates, buffering
+protocol issues, we describe the function of a                                and signalling strategies, routeing, propagation
+GATEWAY as an interface between networks and
+                                                                              delays, etc. In addition, some mechanism is
+discuss its role in the protocol. We then consider the                        generally present for error handling and
+various details of the protocol, including addressing,                        determination of status of the networks components.
+formatting, buffering, sequencing, flow control,                                  Individual packet switching networks may differ
+error control, and so forth. We close with a                                  in their implementations as follows.
+description of an interprocess communication                                      1) Each network may have distinct ways of
+mechanism and show how it can be supported by                                 addressing the receiver, thus requiring that a
+the internetwork protocol.                                                    uniform addressing scheme be created which can be
+    Even though many different and complex                                    understood by each individual network.
+problems must be solved in the design of an                                       2) Each network may accept data of different
+individual packet switching network, these                                    maximum size, thus requiring networks to deal in
+problems are manifestly compounded when                                       units of the smallest maximum size (which may be
+dissimilar networks are interconnected. Issues arise                          impractically small) or requiring procedures which
+which may have no direct counterpart in an                                    allow data crossing a network boundary to be
+individual network and which strongly influence the                           reformatted into smaller pieces.
+way in which internetwork communication can take                                  3) The success or failure of a transmission and
+place.                                                                        its performance in each network is governed by
+    A typical packet switching network is composed                            different time delays in accepting, delivering, and
+of a set of computer resources called HOSTS, a set                            transporting the data. This requires careful
+                                                                              development of internetwork timing procedures to
+Paper approved by the Associate Editor for Data Communications of the
+IEEE Communications Society for publications without oral presentation.
+                                                                              insure that data can be successfully delivered
+Manuscript received November 5, 1973. The research reported in this pa-       through the various networks.
+per was supported in part by the Advanced Research Projects Agency of
+the Department of Defense under Contract DAHC 15-73-C-0370.
+                                                                                  4) Within each network, communication may be
+V.G. Cerf is with the Department of Computer Science and Electrical En-       disrupted due to unrecoverable mutation of the data
+gineering, Standford University, Stanford, Calif.                             or missing data. End-to-end restoration procedures
+R.E. Kahn is with the Information Processing Technology Office,
+Advanced Research Projects Agency, Department of Defense, Arlington,
+                                                                              are desirable to allow complete recovery from these
+Va.                                                                           conditions.
+                  © 1974 IEEE. Reprinted, with permission, from IEEE Trans on Comms, Vol Com-22, No 5 May 1974
+                                                                passed from net to net until the buck finally stops at
+                                                                the user or his representative. Furthermore, the
+                                                                interconnection must preserve intact the internal
+                                                                operation of each individual network. This is easily
+                                                                achieved if two networks interconnect as if each
+                                                                were a HOST to the other network, but without
+                                                                utilising or indeed incorporating any elaborate HOST
+                                                                protocol transformations.
+                                                                     It is thus apparent that the interface between
+                                                                networks must play a central role in the
+                                                                development of any network interconnection
+                                                                strategy. We give a special name to this interface
+                                                                that performs these functions and call it a GATEWAY.
+           Fig. 1.   Typical packet switching network.
+                                                                                THE GATEWAY NOTION
+    5) Status information, routing, fault detection,
+and isolation are typically different in each network.              In Fig. 2 we illustrate three individual networks
+thus, to obtain verification of certain conditions,             labelled A, B, and C which are joined by GATEWAYS
+such as an inaccessible or dead destination, various            M and N. GATEWAY M interfaces network A with
+kinds of coordination must be invoked between the               network B, and GATEWAY N interfaces network B to
+communicating networks.                                         network C. We assume that an individual network
+    It would be extremely convenient if all the                 may have more than one GATEWAY (e.g., network B)
+differences     between      networks      could     be         and that there may be more than one GATEWAY path
+economically resolved by suitable interfacing at the            to use in going between a pair of networks. The
+network boundaries. For many of the differences,                responsibility for properly routing data resides in
+this objective can be achieved. However, both                   the GATEWAY.
+economic and technical considerations lead us to                    In practice, a GATEWAY between two networks
+prefer that the interface be as simple and reliable as          may be composed of two halves, each associated
+possible and deal primarily with passing data                   with its own network. It is possible to implement
+between networks that use different packet                      each half of a GATEWAY so it need only embed
+switching strategies.                                           internetwork packets in local packet format or
+    The question now arises as to whether the                   extract them. We propose that the GATEWAY handle
+interface ought to account for differences in HOST or           internetwork packets in a standard format, but we
+process level protocols by transforming the source              are not proposing any particular transmission
+conventions into the corresponding destination                  procedure between GATEWAY halves.
+conventions. We obviously want to allow                             Let us now trace the flow of data through the
+conversion between packet switching strategies at               interconnected networks. We assume a packet of
+the interface, to permit interconnection of existing            data from process X enters network A destined for
+and planned networks. However, the complexity                   process Y in network C. The address of Y is initially
+and dissimilarity of the HOST or process level                  specified by process X and the address of GATEWAY
+protocols makes it desirable to avoid having to                 M is derived from the address of process Y. We
+transform between them at the interface, even if this           make no attempt to specify whether the choice of
+transformation were always possible. Rather,                    GATEWAY is made by process X, its HOST, or one of
+compatible HOST and process level protocols must be             the packet switches in network A. The packet
+developed to achieve effective internetwork                     traverses network A until it reaches GATEWAY M. At
+resource sharing. The unacceptable alternative is for           the GATEWAY, the packet is reformatted to meet the
+every HOST or process to implement every protocol               requirements of network B, account is taken of this
+(a potentially unbounded number) that may be                    unit of flow between A and B, and the GATEWAY
+needed to communicate with other networks. We                   delivers the packet to network B. Again the
+therefore assume that a common protocol is to be                derivation of the next GATEWAY address is
+used between HOST’S or processes in different                   accomplished based on the address of the
+networks and that the interface between networks                destination Y. In this case, GATEWAY N is the next
+should take as small a role as possible in this                 one. The packet traverses network B until it finally
+protocol.                                                       reaches GATEWAY N where it is formatted to meet the
+    To allow networks under different ownership to              requirements of network C. Account is again taken
+interconnect, some accounting will undoubtedly be               of this unit of flow between networks B and C.
+needed for traffic that passes across the interface. In         Upon entering network C, the packet is routed to the
+its simplest terms, this involves an accounting of              HOST in which process Y resides and there it is
+packets handled by each net for which charges are               delivered to its ultimate destination.
+
+                 © 1974 IEEE. Reprinted, with permission, from IEEE Trans on Comms, Vol Com-22, No 5 May 1974
+                                                                        larger than this minimum). We believe the long
+                                                                        range growth and development of internetwork
+                                                                        communication would be seriously inhibited by
+                                                                        specifying how much larger than the minimum a
+                                                                        packet size can be, for the following reasons.
+                                                                             1) If a maximum permitted packet size is
+    Fig. 2.    Three networks interconnected by two GATEWAYS.           specified then it becomes impossible to completely
+                                                                        isolate the internal packet size parameters of one
+                                                                        network from the internal packet size parameters of
+                                                                        all other networks.
+   Fig. 3.    Internetwork packet format (fields not shown to scale).        2) It would be very difficult to increase the
+                                                                        maximum permitted packet size in response to new
+    Since the GATEWAY must understand the address                       technology (e.g. large memory systems, higher data
+of the source and destination HOSTS, this information                   rate communication facilities, etc.) since this would
+must be available in a standard format in every                         require the agreement and then implementation by
+packet which arrives at the GATEWAY. This                               all participating networks.
+information is contained in an internetwork header                           3) Associative addressing and packet encryption
+prefixed to the packet by the source HOST. The                          may require the size of a particular packet to expand
+packet format, including the internetwork header, is                    during transit for incorporation of new information.
+illustrated in Fig. 3. The source and destination                            Provision for fragmentation (regardless of
+entries uniformly and uniquely identify the address                     where it is performed) permits packet size variations
+of every HOST in the composite network. Addressing                      to be handled on an individual network basis
+is a subject of considerable complexity which is                        without global administration and also permits
+discussed in greater detail in the next section. The                    HOSTS and processes to be insulated from changes in
+next two entries in the header provide a sequence                       the packet sizes permitted in any networks through
+number and a byte count that may be used to                             which their data must pass.
+properly sequence the packets upon delivery to the                           If fragmentation must be done, it appears best to
+destination and may also enable the GATEWAYS to                         do it upon entering the next network at the GATEWAY
+detect fault conditions affecting the packet. The flag                  since only this GATEWAY (and not the other
+field is used to convey specific control information                    networks) must be aware of the internal packet size
+and is discussed in the section on retransmission and                   parameters which made the fragmentation
+duplicate detection later. The remainder of the                         necessary.
+packet consists of text for delivery to the destination                      If a GATEWAY fragments an incoming packet into
+and a trailing check sum used for end-to-end                            two or more packets, they must eventually be passed
+software verification. The GATEWAY does not modify                      along to the destination HOST as fragments or
+the text and merely forwards the check sum along                        reassembled for the HOST. It is conceivable that one
+without computing or recomputing it.                                    might desire the GATEWAY to perform the reassembly
+    Each network may need to augment the packet                         to simplify the task of the destination HOST (or
+format before it can pass through the individual                        process) and/or to take advantage of the larger
+network. We have indicated a local header in the                        packet size. We take the position that GATEWAY
+figure which is prefixed to the beginning of the                        should not perform this function since GATEWAY
+packet. This local header is introduced merely to                       reassembly can lead to serious buffering problems,
+illustrate the concept of embedding an internetwork                     potential deadlocks, the necessity for all fragments
+packet in the format of the individual network                          of a packet to pass through the same GATEWAY, and
+through which the packet must pass. It will                             increased delay in transmission. Furthermore, it is
+obviously vary in its exact form from network to                        not sufficient for the GATEWAY to provide this
+network and may even be unnecessary in some                             function since the final GATEWAY may also have to
+cases. Although not explicitly indicated in the                         fragment a packet for transmission. Thus the
+figure, it is also possible that a local trailer may be                 destination HOST must be prepared to do this task.
+appended to the end of the packet.                                           Let us now turn briefly to the somewhat unusual
+    Unless all transmitted packets are legislatively                    accounting effect which arises when a packet may
+restricted to be small enough to be accepted by                         be fragmented by one or more GATEWAY. We
+every individual network, the GATEWAY may be                            assume, for simplicity, that each network initially
+forced to split a packet into two or more smaller                       charges a fixed rate per packet transmitted,
+packets. This action is called fragmentation and                        regardless of distance, and if one network can
+must be done in such a way that the destination is                      handle a larger packet size than another, it charges a
+able to piece together the fragmented packet. It is                     proportionally larger price per packet. We also
+clear that the internetwork header format imposes a                     assume that a subsequent increase in any network’s
+minimum packet size which all networks must carry                       packet size does not result in additional cost per
+(obviously all networks will want to carry packets                      packet to its users. The charge to a user thus remains
+
+                   © 1974 IEEE. Reprinted, with permission, from IEEE Trans on Comms, Vol Com-22, No 5 May 1974
+basically constant through any net which must                must be able to reconstruct and deliver messages to
+fragment a packet. The unusual effect occurs when a          the proper destination processes.
+packet is fragmented into smaller packets which                  We assume that every segment is augmented
+must individually pass through a subsequent                  with additional information that allows transmitting
+network with a larger packet size than the original          and receiving TCP’s to identify destination and
+unfragmented packet. We expect that most networks            source processes, respectively. At this point, we
+will naturally select packet sizes close to one              must face a major issue. How should the source
+another, but in any case, an increase in packet size         TCP format segments destined for the same
+in one net, even when it causes fragmentation, will          destination TCP? We consider two cases.
+not increase the cost of transmission and may                    Case 1): If we take the position that segment
+actually decrease it. In the event that any other            boundaries are immaterial and that a byte stream
+packet charging policies (than the one we suggest)           can be formed of segments destined for the same
+are adopted, differences in cost can be used as an           TCP, then we may gain improved transmission
+economic lever toward optimisation of individual             efficiency and resource sharing by arbitrarily
+network performance.                                         parceling the stream into packets, permitting many
+                                                             segments to share a single internetwork packet
+       PROCESS LEVEL COMMUNICATION                           header. However, this position results in the need to
+                                                             reconstruct exactly, and in order, the stream of text
+    We suppose that processes wish to communicate            bytes produced by the source TCP. At the
+in full duplex with their correspondents using               destination, this stream must first be parsed into
+unbounded but finite length messages. A single               segments and these in turn must be used to
+character might constitute the text of a message             reconstruct messages for delivery to the appropriate
+from a process to a terminal or vice versa. An entire        processes.
+page of characters might constitute the text of a                There are fundamental problems associated with
+message from a file to a process. A data stream (e.g.        this strategy due to the possible arrival of packets
+a continuously generated bit string) can be                  out of order at the destination. The most critical
+represented as a sequence of finite length messages.         problem appears to be the amount of interference
+    Within a HOST we assume that existence of a              that processes sharing the same TCP-TCP byte
+transmission control program (TCP) which handles             stream may cause among themselves. This is
+the transmission and acceptance of messages on               especially so at the receiving end. First, the TCP
+behalf of the processes it serves. The TCP is in turn        may be put to some trouble to parse the stream back
+served by one or more packet switches connected to           into segments and then distribute them to buffers
+the HOST in which the TCP resides. Processes that            where messages are reassembled. If it is not readily
+want to communicate present messages to the TCP              apparent that all of a segment has arrived
+for transmission, and TCP’s deliver incoming                 (remember, it may come as several packets), the
+messages to the appropriate destination processes.           receiving TCP may have to suspend parsing
+We allow the TCP to break up messages into                   temporarily until more packets have arrived.
+segments because the destination may restrict the            Second, if a packet is missing, it may not be clear
+amount of data that may arrive, because the local            whether succeeding segments, even if they are
+network may limit the maximum transmissin size,              identifiable, can be passed on to the receiving
+or because the TCP may need to share its resources           process, unless the TCP has knowledge of some
+among many processes concurrently. Furthermore,              process level sequencing scheme. Such knowledge
+we constrain the length of a segment to an integral          would permit the TCP to decide whether a
+number of 8-bit bytes. This uniformity is most               succeeding segment could be delivered to its
+helpful in simplifying the software needed with              waiting process. Finding the beginning of a segment
+HOST machines of different natural word lengths.             when there are gaps in the byte stream may also be
+Provision at the process level can be made for               hard.
+padding a message that is not an integral number of              Case 2): Alternatively, we might take the
+bytes and for identifying which of the arriving bytes        position that the destination TCP should be able to
+of text contain information of interest to the               determine, upon its arrival and without additional
+receiving process.                                           information, for which process or processes a
+    Mutliplexing and demultiplexing of segments              received packet is intended, and if so, whether it
+among processes are fundamental tasks of the TCP.            should be delivered then.
+On transmission, a TCP must multiplex together                   If the TCP is to determine for which process an
+segments from different source processes and                 arriving packet is intended, every packet must
+produce internetwork packets for delivery to one of          contain a process header (distinct from the
+its serving packet switches. On reception, a TCP             internetwork header) that completely identifies the
+will accept a sequence of packets from its serving           destination process. For simplicity, we assume that
+packet switch(es). From this sequence of arriving            each packet contains text from a single process
+packets (generally from different HOSTS), the TCP            which is destined for a single process. Thus each
+
+              © 1974 IEEE. Reprinted, with permission, from IEEE Trans on Comms, Vol Com-22, No 5 May 1974
+packet need contain only one process header. To                  As each packet passes through a GATEWAY, the
+decide whether the arriving data is deliverable to the       GATEWAY    observes the destination network ID to
+destination process, the TCP must be able to                 determine how to route the packet. If the destination
+determine whether the data is in the proper sequence         network is connected to the GATEWAY, the lower 16
+(we can make provision for the destination process           bits of the TCP address are used to produce a local
+to instruct its TCP to ignore sequencing, but this is        TCP address in the destination network. If the
+considered a special case). With the assumption that         destination network is not connected to the
+each arriving packet contains a process header, the          GATEWAY, the upper 8 bits are used to select a
+necessary sequencing and destination process                 subsequent GATEWAY. We make no effort to specify
+identification is immediately available to the               how each individual network shall associate the
+destination TCP.                                             internetwork TCP identifier with its local TCP
+    Both Cases 1) and 2) provide for the                     address. We also do not rule out the possibility that
+demultiplexing and delivery of segments to                   the local network understands the internetwork
+destination processes, but only Case 2) does so              addressing scheme and thus alleviates the GATEWAY
+without the introduction of potential interprocess           of the routing responsibility.
+interference. Furthermore, Case 1) introduces extra
+machinery to handle flow control on a HOST-to-HOST                              PORT ADDRESSING
+basis, since there must also be some provision for
+process level control, and this machinery is little              A receiving TCP is faced with the task of
+used since the probability is small that within a            demultiplexing the stream of internetwork packets it
+given HOST, two processes will be coincidentally             receives and reconstructing the original messages
+scheduled to send messages to the same destination           for each destination process. Each operating system
+HOST. For this reason, we select the method of Case          has its own internal means of identifying processes
+2) as a part of the internetwork transmission                and ports. We assume that 16 bits are sufficient to
+protocol.                                                    serve as internetwork port identifiers. A sending
+                                                             process need not know how the destination port
+                ADDRESS FORMATS                              identification will be used. The destination TCP will
+                                                             be able to parse this number appropriately to find
+    The selection of address formats is a problem            the proper buffer into which it will place arriving
+between networks because the local network                   packets. We permit a large port number field to
+addresses of TCP’s may vary substantially in format          support processes which want to distinguish
+and size. A uniform internetwork TCP address                 between many different message streams
+space, understood by each GATEWAY and TCP, is                concurrently. In reality, we do not care how the 16
+essential to routing and delivery of internetwork            bits are sliced up by the TCP’s involved.
+packets.
+    Similar troubles are encountered when we deal
+with process addressing and, more generally, port
+addressing. We introduce the notion of ports in
+order to permit a process to distinguish between
+multiple message streams. The port is simply a                                    Fig. 4.   TCP address.
+
+designator of one such message stream associated                 Even though the transmitted port name field is
+with a process. The means for identifying a port are         large, it is still a compact external name for the
+generally different in different operating systems,          internal representation of the port. The use of short
+and therefore, to obtain uniform addressing, a               names for port identifiers is often desirable to
+standard port address format is also required. A port        reduce transmission overhead and possibly reduce
+address designates a full duplex message stream.             packet processing time at the destination TCP.
+                                                             Assigning short names to each port, however,
+                  TCP ADDRESSING                             requires an initial negotiation between source and
+                                                             destination to agree on a suitable short name
+    TCP addressing is intimately bound up in                 assignment, the subsequent maintenance of
+routeing issues, since a HOST or GATEWAY must                conversion tables at both the source and the
+choose a suitable destination HOST or GATEWAY for an         destination, and a final transaction to release the
+outgoing internetwork packet. Let us postulate the           short name. For dynamic assignment of port names,
+following address format for the TCP address (Fig.           this negotiation is generally necessary in any case.
+4). The choice for network identification (8 bits)
+allows up to 256 distinct networks. This size seems                   SEGMENT AND PACKET FORMATS
+sufficient for the foreseeable future. Similarly, the
+TCP identifier field permits up to 65 536 distinct               As shown in Fig. 5, messages are broken by the
+TCP’s to be addressed, which seems more than                 TCP into segments whose format is shown in more
+sufficient for any given network.                            detail in Fig. 6. The field lengths illustrated are
+
+              © 1974 IEEE. Reprinted, with permission, from IEEE Trans on Comms, Vol Com-22, No 5 May 1974
+                                                                                      Fig. 7.     Assignment of sequence numbers.
+      Fig. 5.       Creation of segments and packets from messages.
+
+
+
+
+          Fig. 6.      Segment format (process header and text).
+merely suggestive. The first two fields (source port
+and destination port in the figure) have already been
+discussed in the preceding section on addressing.                                       Fig. 8.    Internetwork header flag field.
+The uses of the third and fourth fields (window and
+acknowledgement in the figure) will be discussed
+later in the section on retransmission and duplicate
+detection.
+    We recall from Fig. 3 that an internetwork
+header contains both a sequence number and a byte
+count, as well as a flag field and a check sum. The
+uses of these fields are explained in the following
+section.
+
+    REASSEMBLY AND SEQUENCING
+
+    The reconstruction of a message at the receiving
+TCP clearly requires1 that each internetwork packet
+carry a sequence number which is unique to its
+particular destination port message stream. The
+sequence numbers must be monotonic increasing
+(or decreasing) since they are used to reorder and                                  Fig. 9.     Message splitting and packet splitting.
+reassemble arriving packets into a message. If the
+space of sequence numbers were infinite, we could                          the sequence number associated with a given packet
+simply assign the next one to each new packet.                             is unique only to the pair of ports that are
+Clearly, this space cannot be infinite, and we will                        communicating (see Fig. 7). Arriving packets are
+consider what problems a finite sequence number                            examined to determine for which port they are
+space will cause when we discuss retransmission                            intended. The sequence numbers on each arriving
+and duplicate detection in the next section. We                            packet are then used to determine the relative
+propose the following scheme for performing the                            location of the packet text in the messages under
+sequencing of packets and hence the reconstruction                         reconstruction. We note that this allows the exact
+of messages by the destination TCP.                                        position of the data in the reconstructed message to
+    A pair of ports will exchange one or more                              be determined even when pieces are still missing.
+messages over a period of time. We could view the                              Every segment produced by a source TCP is
+sequence of messages produced by one port as if it                         packaged in a single internetwork packet and a
+were embedded in an infinitely long stream of bytes.                       check sum is computed over the text and process
+Each byte of the message has a unique sequence                             header associated with the segment.
+number which we take to be its byte location                                   The splitting of messages into segments by the
+relative to the beginning of the stream. When a                            TCP and the potential splitting of segments into
+segment is extracted from the message by the source                        smaller pieces by GATEWAY creates the necessity for
+TCP and formatted for internetwork transmission,                           indicating to the destination TCP when the end of a
+the relative location of the first byte of segment text                    segment (ES) has arrived and when the end of a
+is used as the sequence number for the packet. The                         message (EM) has arrived. The flag field of the
+byte count field in the internetwork header accounts                       internetwork header is used for this purpose (see
+for all the text in the segment (but does not include                      Fig. 8).
+the check-sum bytes or the bytes in either
+internetwork or process header). We emphasise that                             The ES flag is set by the source TCP each time it
+1
+ In the case of encrypted packets, a preliminary stage of reassembly may
+                                                                           prepares a segment for transmission. If it should
+be required prior to decryption.                                           happen that the message is completely contained in
+
+                      © 1974 IEEE. Reprinted, with permission, from IEEE Trans on Comms, Vol Com-22, No 5 May 1974
+the segment, then the EM flag would also be set.
+The EM flag is also set on the last segment of a
+message, if the message could not be contained in
+one segment. These two flags are used by the
+destination TCP, respectively, to discover the
+presence of a check sum for a given segment and to
+discover that a complete message has arrived.
+                                                                                  Fig. 10.    The window concept.
+    The ES and EM flags in the internetwork header
+are known to the GATEWAY and are of special
+importance when packets must be split apart from
+propagation through the next local network. We
+illustrate their use with an example in Fig. 9.
+    The original message A in Fig. 9 is shown split
+into two segments A1 and A2 and formatted by the
+TCP into a pair of internetwork packets. Packets A1
+and A2 have their ES bits set, and A2 has its EM bit
+set as well. When packet A1 passes through the
+GATEWAY, it is split into two pieces: packet A11 for
+which neither EM nor ES bits are set, and packet
+A12 whose ES bit is set. Similarly, packet A2 is split
+such that the first piece, packet A21, has neither bit
+set, but packet A22 has both bits set. The sequence
+number field (SEQ) and the byte count field (CT) of
+each packet is modified by the GATEWAY to properly                              Fig. 11.     Conceptual TCB format.
+identify the text bytes of each packet. The GATEWAY          overdemands for limited buffer resources, and
+need only examine the internetwork header to do              otherwise not used much.
+fragmentation.                                                   Any retransmission policy requires some means
+    The destination TCP, upon reassembling                   by which the receiver can detect duplicate arrivals.
+segment A1, will detect the ES flag and will verify          Even if an infinite number of distinct packet
+the check sum it knows is contained in packet A12.           sequence numbers were available, the receiver
+Upon receipt of packet A22, assuming all other               would still have the problem of knowing how long
+packets have arrived, the destination TCP detects            to remember previously received packets in order to
+that it has reassembled a complete message and can           detect duplicates. Matters are complicated by the
+now advise the destination process of its receipt.           fact that only a finite number of distinct sequence
+                                                             numbers are in fact available, and if they are reused,
+                                                             the receiver must be able to distinguish between
+       RETRANSMISSION AND DUPLICATE                          new transmissions and retransmissions.
+              DETECTION                                          A window strategy, similar to that used by the
+                                                             French CYCLADES system (voie virtuelle transmission
+                                                             mode [8]) and the ARPANET very distant HOST
+    No transmission can be 100 percent reliable. We          connection [18]), is proposed here (see Fig. 10).
+propose a timeout and positive acknowledgement                   Suppose that the sequence number field in the
+mechanism which will allow TCP’s to recover from             internetwork header permits sequence numbers to
+packet losses from one HOST to another. A TCP                range from 0 to n − 1. We assume that the sender
+transmits packets and waits for replies                      will not transmit more than w bytes without
+(acknowledgements) that are carried in the reverse           receiving an acknowledgment. The w bytes serve as
+packet stream. If no acknowledgement for a                   the window (see Fig. 11). Clearly, w must be less
+particular packet is received, the TCP will                  than n. The rules for sender and receiver are as
+retransmit. It is our expectation that the HOST level        follows.
+retransmission mechanism, which is described in                  Sender: Let L be the sequence number
+the following paragraphs, will not be called upon            associated with the left window edge.
+very often in practice. Evidence already exists2 that            1) The sender transmits bytes from segments
+individual networks can be effectively constructed           whose text lies between L and up to L + w − 1.
+without this feature. However, the inclusion of a
+                                                                 2) On timeout (duration unspecified), the sender
+HOST retransmission capability makes it possible to
+                                                             retransmits unacknowledged bytes.
+recover from occasional network problems and
+allows a wide range of HOST protocol strategies to be            3) On receipt of acknowledgment consisting of
+incorporated. We envision it will occasionally be            the receiver’s current left window edge, the sender’s
+invoked to allow HOST accommodation to infrequent             2
+                                                                  The ARPANET is one such example.
+
+
+
+              © 1974 IEEE. Reprinted, with permission, from IEEE Trans on Comms, Vol Com-22, No 5 May 1974
+left window edge is advanced over the                                                     FLOW CONTROL
+acknowledged bytes (advancing the right window
+edge implicity).                                                  Every segment that arrives at the destination
+   Receiver:                                                  TCP is ultimately acknowlegded by returning the
+                                                              sequence number of the next segment which must
+    1) Arriving packets whose sequence numbers                be passed to the process (it may not yet have
+coincide with the receiver’s current left window              arrived).
+edge are acknowledged by sending to the source the                Earlier we described the use of a sequence
+next sequence number expected. This effectively               number space and window to aid in duplicate
+acknowledges bytes in between. The left window                detection. Acknowledgments are carried in the
+edge is advanced to the next sequence number                  process header (see Fig. 6) and along with them
+expected.                                                     there is provision for a “suggested window” which
+    2) Packets arriving with a sequence number to             the receiver can use to control the flow of data from
+the left of the window edge (or, in fact, outside of          the sender. This is intended to be the main
+the window) are discarded, and the current left               component of the process flow control mechanism.
+window edge is returned as acknowledgement.                   The receiver is free to vary the window size
+                                                              according to any algorithm it desires so long as the
+    3) Packets whose sequence numbers lie within              window size never exceeds half the sequence
+the receiver’s window but do not coincide with the            number space.3
+receiver’s left window edge are optionally kept or                This flow control mechanism is exceedingly
+discarded, but are now acknowledged. This is the              powerful and flexible and does not suffer from
+case when packets arrive out of order.                        synchronization troubles that may be encountered
+     We make some observations on this strategy.              by incremental buffer allocation schemes [9], [10].
+First, all computations with sequence numbers and             However, it relies heavily on an effective
+window edges must be made modulo n (e.g., byte 0              retransmission strategy. The receiver can reduce the
+follows byte n−1). Second, w must be less than n/23;          window even while packets are en route from the
+otherwise a retransmission may appear to the                  sender whose window is presently larger. The net
+receiver to be a new transmission in the case that the        effect of this reduction will be that the receiver may
+receiver can either save or discard arriving packets          discard incoming packets (they may be outside the
+whose sequence numbers do not coincide with the               window) and reiterate the current window size
+receiver’s left window. Thus, in the simplest                 along with a current window edge as
+implementation, the receiver need not buffer more             acknowledgment. By the same token, the sender
+than one packet per message stream if space is                can, upon occasion, choose to send more than a
+critical. Fourth, multiple packets can be                     window’s worth of data on the possibility that the
+acknowledged simultaneously. Fifth, the receiver is           receiver will expand the window to accept it (of
+able to deliver messages to processes in their proper         course, the sender must not send more than half the
+order as a natural result of the reassembly                   sequence number space at any time). Normally, we
+mechanism. Sixth, when duplicates are detected, the           would expect the sender to abide by the window
+acknowledgment method used naturally works to                 limitation. Expansion of the window by the receiver
+resynchronize sender and receiver. Furthermore, if            merely allows more data to be accepted. For the
+the receiver accepts packets whose sequence                   receiving HOST with a small amount of buffer space,
+numbers lie within the current window but which               a strategy of discarding all packets whose sequence
+are not coincident with the left window edge, an              numbers do not coincide with the current left edge
+acknowledgment consisting of the current left                 of the window is probably necessary, but it will
+window edge would act as a stimulus to cause                  incur the expense of extra delay and overhead for
+retransmission of the unacknowledged bytes.                   retransmission.
+Finally, we mention an overlap problem which                             TCP INPUT/OUTPUT HANDLING
+results from retransmission, packet splitting, and
+alternate routing of packets through different                    The TCP has a component which handles input/
+GATEWAYS.                                                     output (I/O) to and from the network.4 When a
+                                                              packet has arrived, it validates the addresses and
+   A 600-byte packet might pass through one                   places the packet on a queue. A pool of buffers can
+GATEWAY and be broken into two 300-byte packets.
+                                                              be set up to handle arrivals, and if all available
+On retransmission, the same packet might be broken            buffers are used up, succeeding arrivals can be
+into three 200-byte packets going through a                   discarded since unacknowledged packets will be
+different HOST. Since each byte has a sequence                retransmitted.
+number, there is no confusion at the receiving TCP.
+                                                               3
+We leave for later the issue of initially                        Actually n/2 is merely a convenient number to use; it is only required that
+                                                               a retransmission not appear to be a new transmission.
+synchronizing the sender and receiver left window              4
+                                                                 This component can serve to handle other protocols whose associated
+edges and the window size.                                     control programs are designated by internetwork destination address.
+
+
+               © 1974 IEEE. Reprinted, with permission, from IEEE Trans on Comms, Vol Com-22, No 5 May 1974
+    On output, a smaller amount of buffering is                   In order to send a message, a process sets up its
+needed, since process buffers can hold the data to be        text in a buffer region in its own address space,
+transmitted. Perhaps double buffering will be                inserts the requisite control information (described
+adequate. We make no attempt to specify how the              in the following list) in a transmit control block
+buffering should be done, except to require that it be       (TCB) and passes control to the TCP. The exact
+able to service the network with as little overhead as       form of a TCB is not specified here, but it might
+possible. Packet sized buffers, one or more ring             take the form of a passed pointer, a pseudointerrupt,
+buffers, or any other combination are possible               or various other forms. To receive a message in its
+candidates.                                                  address space, a process sets up a receive buffer,
+    When a packet arrives at the destination TCP, it         inserts the requisite control information in a receive
+is placed on a queue which the TCP services                  control block (RCB) and again passes control to the
+frequently. For example, the TCP could be                    TCP.
+interrupted when a queue placement occurs. The                    In some simple systems, the buffer space may in
+TCP then attempts to place the packet text into the          fact be provided by the TCP. For simplicity we
+proper place in the appropriate process receive              assume that a ring buffer is used by each process,
+buffer. If the packet terminates a segment, then it          but other structures (e.g., buffer chaining) are not
+can be checksummed and acknowledged. Placement               ruled out.
+may fail for several reasons.                                     A possible format for the TCB is shown in Fig.
+    1) The destination process may not be prepared           11. The TCB contains information necessary to
+to receive from the stated source, or the destination        allow the TCP to extract and send the process data.
+port ID may not exist.                                       Some of the information might be implicitly known,
+    2) There may be insufficient buffer space for the        but we are not concerned with that level of detail.
+text.                                                        The various fields in the TCB are described as
+    3) The beginning sequence number of the text             follows.
+may not coincide with the next sequence number to                 1) Source Address: This is the full net/HOST/
+be delivered to the process (e.g., the packet has            TCP/port address of the transmitter.
+arrived out of order).                                            2) Destination Address: This is the full net/HOST/
+    In the first case, the TCP should simply discard         TCP/port of the receiver.
+the packet (thus far, no provision has been made for              3) Next Packet Sequence Number: This is the
+error acknowledgments). In the second and third              sequence number to be used for the next packet the
+cases, the packet sequence number can be inspected           TCP will transmit from this port.
+to determine whether the packet text lies within the              4) Current Buffer Size: This is the present size of
+legitimate window for reception. If it does, the TCP         the process transmit buffer.
+may optionally keep the packet queued for later
+processing. If not, the TCP can discard the packet.               5) Next Write Position: This is the address of the
+In either case the TCP can optionally acknowledge            next position in the buffer at which the process can
+with the current left window edge.                           place new data for transmission.
+    It may happen that the process receive buffer is              6) Next Read Position: This is the address at
+not present in the active memory of the HOST, but is         which the TCP should begin reading to build the
+stored on secondary storage. If this is the case, the        next segment for output.
+TCP can prompt the scheduler to bring in the                      7) End Read Position: This is the address at
+appropriate buffer and the packet can be queued for          which the TCP should halt transmission. Initially 6)
+later processing.                                            and 7) bound the message which the process wishes
+    If there are no more input buffers available to          to transmit.
+the TCP for temporary queuing of incoming                         8) Number of Retransmissions/Maximum
+packets, and if the TCP cannot quickly use the               Retransmissions: These fields enable the TCP to
+arriving data (e.g., a TCP to TCP message), then the         keep track of the number of times it has
+packet is discarded. Assuming a sensibly                     retransmitted the data and could be omitted if the
+functioning system, no other processes than the one          TCP is not to give up.
+for which the packet was intended should be                       9) Timeout/Flags: The timeout field specifies
+affected by this discarding. If the delayed                  the delay after which unacknowledged data should
+processing queue grows excessively long, any                 be retransmitted. The flag field is used for
+packets in it can be safely discarded since none of          semaphores and other TCP/process synchronization
+them have yet been acknowledged. Congestion at               status reporting, etc.
+the TCP level is flexibly handled owing to the                    10) Current Acknowledgment/Window: The
+robust retransmission and duplicate detection                current acknowledgment field identifies the first
+strategy.                                                    byte of data still unacknowledged by the destination
+                                                             TCP.
+         TCP/PROCESS COMMUNICATION                                The read and write positions move circularly
+                                                             around the transmit buffer, with the write position
+
+              © 1974 IEEE. Reprinted, with permission, from IEEE Trans on Comms, Vol Com-22, No 5 May 1974
+always to the left (module the buffer size) of the            Only after the source has learned how to address the
+read position.                                                destination can an association be said to have
+    The next packet sequence number should be                 occurred. But this is not yet sufficient. If ordering of
+constrained to be less than or equal to the sum of the        delivered messages is also desired, both TCP’s must
+current acknowledgment and the window fields. In              maintain sufficient information to allow proper
+any event, the next sequence number should not                sequencing. When this information is also present at
+exceed the sum of the current acknowledgment and              both ends, then an association is said to have
+half of the maximum possible sequence number (to              occurred.
+avoid confusing the receiver’s duplicate detection
+algorithm). A possible buffer layout is shown in Fig.             Note that we have not said anything about a
+12.                                                           path, nor anything which implies that either end be
+    The RCB is substantially the same, except that            aware of the condition of the other. Only when both
+the end read field is replaced by a partial segment           partners are prepared to communicate with each
+check-sum register which permits the receiving                other has an association occurred, and it is possible
+TCP to compute and remember partial check sums                that neither partner may be able to verify that an
+in the event that a segment arrives in several                association exists until some data flows between
+packets. When the final packet of the segment                 them.
+arrives, the TCP can verify the check sum and if
+successful, acknowledge the segment.
+                                                                     CONNECTION-FREE PROTOCOLS WITH
+       CONNECTIONS AND ASSOCIATIONS                                         ASSOCIATIONS
+
+    Much of the thinking about process-to-process
+communication in paket switched networks has                      In the ARPANET, the interface message processors
+been influenced by the ubiquitous telephone system.           (IMP’s) do not have to open and close connections
+The HOST-HOST protocol for the ARPANET deals                  from source to destination. The reason for this is
+explicitly with the opening and closing of simplex            that connections are, in effect, always open, since
+connections between processes [9],[10]. Evidence              the address of every source and destination is never5
+has been presented that message-based “connection-            reassigned. When the name and the place are static
+free” protocols can be constructed [12], and this             and unchanging, it is only necessary to label a
+leads us to carefully examine the notion of a                 packet with source and destination to transmit it
+connection.                                                   through the network. In our parlance, every source
+    The term connection has a wide variety of                 and destination forms an association.
+meanings. It can refer to a physical or logical path
+between two entities, it can refer to the flow over the           In the case of processes, however, we find that
+path, it can inferentially refer to an action associated      port addresses are continually being used and
+with the setting up of a path, or it can refer to an          reused. Some ever present processes could be
+association between two or more entities, with or             assigned fixed addresses which do not change (e.g.,
+without regard to any path between them. In this              the logger process). If we supposed, however, that
+paper, we do not explicitly reject the term                   every TCP had an infinite supply of port addresses
+connection, since it is in such widespread use, and           so that no old address would ever be reused, then
+does connote a meaningful relation, but consider it           any dynamically created port would be assigned the
+exclusively in the sense of an association between            next unused address. In such an environment, there
+two or more entities without regard to a path. To be          could never be any confusion by source and
+more precise about our intent, we shall define the            destination TCP as to the intended recipient or
+relationship between two or more ports that are in            implied source of each message, and all ports would
+communication, or are prepared to communicate to              be associates.
+be an association. Ports that are associated with                 Unfortunately, TCP’s (or more properly,
+each other are called associates.                             operating systems) tend not to have an infinite
+    It is clear that for any communication to take            supply of internal port addresses. These internal
+place between two processes, one must be able to              addresses are reassigned after the demise of each
+address the other. The two important cases here are           port. Walden [12] suggests that a set of unique
+that the destination port may have a global and               uniform external port addresses could be supplied
+unchanging address or that it may be globally                 by a central registry. A newly created port could
+unique but dynamically reassigned. While in either            apply to the central registry for an address which the
+case the sender may have to learn the destination             central registry would guarantee to be unused by
+address, given the destination name, only in the              any HOST system in the network. Each TCP could
+second instance is there a requirement for learning           maintain tables matching external names with
+the address from the destination (or its                       5
+                                                                Unless the IMP is physically moved to another site, or the HOST is con-
+representative) each time an association is desired.           nected to a different IMP.
+
+
+               © 1974 IEEE. Reprinted, with permission, from IEEE Trans on Comms, Vol Com-22, No 5 May 1974
+                                                                 The initial packet may contain data which can
+                                                             be stored or discarded by the destination, depending
+                                                             on the availability of destination buffer space at the
+                                                             time. In the other direction, acknowledgment is
+                                                             returned for receipt of data which also specifies the
+                                                             receiver’s window size.
+                                                                 If the receiving TCP should want to reject the
+                                                             synchronization request, it merely transmits an
+              Fig. 12.   Transmit buffer layout.
+                                                             acknowledgment carrying a release (REL) bit (see
+internal ones, and use the external ones for                 Fig. 8) indicating that the destination port address is
+communication with other processes. This idea                unknown or inaccessible. The sending HOST waits
+violates      the    premise      that    interprocess       for the acknowledgment (after accepting or
+communication should not require centralized                 rejecting the synchronization request) before
+control. One would have to extend the central                sending the next message or segment. This rejection
+registry service to include all HOST’S in all the            is quite different from a negative data
+interconnected networks to apply this idea to our            acknowledgment. We do not have explicit negative
+situation, and we therefore do not attempt to adopt          acknowledgments. If no acknowledgment is
+it.                                                          returned, the sending HOST may retransmit without
+    Let us consider the situation from the standpoint        introducing confusion if, for example, the left
+of the TCP. In order to send or receive data for a           window edge is not changed on the retransmission.
+given port, the TCP needs to set up a TCB and RCB                Because messages may be broken up into many
+and initialize the window size and left window edge          packets for transmission or during transmission, it
+for both. On the receive side, this task might even be       will be necessary to ignore the REL flag except in
+delayed until the first packet destined for a given          the case that the EM flag is also set. This could be
+port arrives. By convention, the first packet should         accomplished either by the TCP or by the GATEWAY
+be marked so that the receiver will synchronize to           which could reset the flag on all but the packet
+the received sequence number.                                containing the set EM flag (see Fig. 9).
+    On the send side, the first request to transmit              At the end of an association, the TCP sends a
+could cause a TCB to be set up with some initial             packet with ES, EM, and REL flags set. The packet
+sequence number (say, zero) and an assumed                   sequence number scheme will alert the receiving
+window size. The receiving TCP can reject the                TCP if there are still outstanding packets in transit
+packet if it wishes and notify the sending TCP of the        which have not yet arrived, so a premature
+correct window size via the acknowledgment                   dissociation cannot occur.
+mechanism, but only if either                                    To assure that both TCP’s are aware that the
+    1) we insist that the first packet be a complete         association has ended, we insist that the receiving
+segment;                                                     TCP respond to the REL by sending a REL
+    2) an acknowledgment can be sent for the first           acknowledgment of its own.
+packet (even if not a segment, as long as the                    Suppose now that a process sends a single
+acknowledgment specifies the next sequence                   message to an associate including a REL along with
+number such that the source also understands that            the data. Assuming an RCB has been prepared for
+no bytes have been accepted).                                the receiving TCP to accept the data, the TCP will
+                                                             accumulate the incoming packets until the one
+    It is apparent, therefore, that the synchronizing        marked ES, EM, REL arrives, at which point a REL
+of window size and left window edge can be                   is returned to the sender. The association is thereby
+accomplished without what would ordinarily be                terminated and the appropriate TCB and RCB are
+called a connection setup.                                   destroyed. If the first packet of a message contains a
+    The first packet referencing a newly created             SYN request bit and the last packet contains ES, EM
+RCB sent from one associate to another can be                and REL bits, then data will flow “one message at a
+marked with a bit which requests that the receiver           time.” This mode is very similar to the scheme
+synchronize his left window edge with the sequence           described by Walden [12], since each succeeding
+number of the arriving packet (see SYN bit in Fig.           message can only be accepted at the receiver after a
+8). The TCP can examine the source and destination           new LISTEN (like Walden’s RECEIVE) command is
+port addresses in the packet and in the RCB to               issued by the receiving process to its serving TCP.
+decide whether to accept or ignore the request.              Note that only if the acknowledgment is received by
+    Provision should be made for a destination               the sender can the association be terminated
+process to specify that it is willing to LISTEN to a         properly. It has been pointed out6 that the receiver
+specific port or “any” port. This last idea permits          may erroneously accept duplicate transmissions if
+processes such as the logger process to accept data          the sender does not receive the acknowledgment.
+arriving from unspecified sources. This is purely a          This may happen if the sender transmits a duplicate
+HOST matter, however.                                         6
+                                                                  S. Crocker of APRA/IPT.
+
+
+              © 1974 IEEE. Reprinted, with permission, from IEEE Trans on Comms, Vol Com-22, No 5 May 1974
+message with the SYN and REL bits set and the                                  ACKNOWLEDGMENT
+destination has already destroyed any record of the
+previous transmission. One way of preventing this
+problem is to destroy the record of the association at
+the destination only after some known and suitably               The authors wish to thank a number of
+chosen timeout. However, this implies that a new             colleagues for helpful comments during early
+association with the same source and destination             discussions of international network protocols,
+port identifiers could not be established until this         especially R. Metcalfe, R. Scantlebury, D. Walden,
+timeout had expired. This problem can occur even             and H. Zimmerman; D. Davies and L. Pouzin who
+with sequences of messages whose SYN and REL                 constructively commented on the fragmentation and
+bits are separated into different internetwork               accounting issues; and S. Crocker who commented
+packets. We recognize that this problem must be              on the creation and destruction of associations.
+solved, but do not go into further detail here.
+     Alternatively, both processes can send one
+message, causing the respective TCP’s to allocate
+RCB/TCB pairs at both ends which rendezvous with                                    REFERENCES
+the exchanged data and then disappear. If the
+overhead of creating and destroying RCB’s and
+TCB’s is small, such a protocol might be adequate
+for most low-bandwidth uses. This idea might also            [1]   L. Roberts and B. Wessler, “Computer network
+form the basis for a relatively secure transmission                development to achieve resource sharing,” in 1970
+system. If the communicating processes agree to                    Spring Joint Computer Conf., AFIPS Conf. Proc., vol.
+change their external port addresses in some way                   36. Montvale, N. J.: AFIPS Press, 1970, pp. 543—
+known only to each other (i.e., pseudorandom), then                549.
+each message will appear to the outside world as if
+it is part of a different association message stream.        [2]   L. Pouzin, “Presentation and major design aspects of
+Even if the data is intercepted by a third party, he               the CYCLADES computer network,” in Proc. 3rd
+will have no way of knowing that the data should in                Data Communications Symp., 1973.
+fact be considered part of a sequence of messages.
+     We have described the way in which processes            [3]   F. R. E. Dell, “Features of a proposed synchronous
+develop associations with each other, thereby                      data network,” in Proc. 2nd Symp. Problems in the
+becoming associates for possible exchange of data.                 Optimization of Data Communications Systems, 1971,
+These associations need not involve the                            pp. 50—57.
+transmission of data prior to their formation and
+indeed two associates need not be able to determine          [4]   R. A. Scantlebury and P. T. Wilkinson, “The design
+that they are associates until they attempt to                     of a switching system to allow remote access to
+communicate.                                                       computer services by other computers and terminal
+                                                                   devices,” in Proc. 2nd Symp. Problems in the
+                   CONCLUSIONS                                     Optimization of Data Communications Systems, 1971,
+                                                                   pp. 160-167.
+    We have discussed some fundamental issues
+related to the interconnection of packet switching           [5]   D. L. A. Barber, “The European computer network
+networks. In particular, we have described a simple                project,” in Computer Communications: Impacts and
+but very powerful and flexible protocol which                      Implications, S. Winkler, Ed. Washington , D.C.,
+provides for variation in individual network packet                1972, pp. 192-200.
+sizes, transmission failures, sequencing, flow
+control, and the creation and destruction of process-        [6]   R. Despres, “A packet switching network with
+to-process associations. We have considered some                   graceful saturated operation,” in Computer
+of the implementation issues that arise and found                  Communications: Impacts and Implications, S.
+that the proposed protocol is implementable by                     Winkler, Ed. Washington, D.C., 1972, pp. 345-351.
+HOST’S of widely varying capacity.
+    The next important step is to produce a detailed         [7]   R. E. Kahn and W. R. Crowther, “Flow control in a
+specification of the protocol so that some initial                 resource-shaping computer network,” IEEE Trans.
+experiments with it can be performed. These                        Commun., vol. COM-20, pp. 539-546, June 1972.
+experiments are needed to determine some of the
+operational parameters (e.g., how often and how far          [8]   J. F. Chambon, M. Elie, J. Le Bihan, G. LeLann, and
+out of order do packets actually arrive; what sort of              H. Zimmerman, “Functional specification of
+delay is there between segment acknowledgments;                    transmission station in the CYCLADES network. ST-
+what should retransmission timeouts be?) of the                    ST protocol” (in French), I.R.I.A. Tech. Rep.
+proposed protocol.                                                 SCH502.3, May 1973.
+
+
+              © 1974 IEEE. Reprinted, with permission, from IEEE Trans on Comms, Vol Com-22, No 5 May 1974
+[9]    S. Carr, S. Crocker, and V. Cerf, “HOST-HOST                                           Vinton G. Cerf was born in New Haven,
+       Communication Protocol In the ARPA Network,” in                                        Conn., in 1943. He did undergraduate work in
+       Spring Joint Computer Conf., AFIPS Conf. Proc., vol.                                   mathematics at Stanford University,
+                                                                                              Stanford, Calif., and received the Ph.D.
+       36. Montvale, N.J.: AFIPS Press, 1970, pp. 589-597.                                    degree in computer science from the
+[10]   A. McKenzie, “HOST/HOST protocol for the ARPA                                          University of California at Los Angeles, Los
+       network,” in Current Network Protocols, Network                                        Angeles, Calif., in 1972.
+                                                                                                He was with IBM in Los Angeles from 1965
+       Information Cen., Menlo Park, Calif., NIC 8246, Jan.                                   through 1967 and consulted and/or worked
+       1972.                                                                                  part time at UCLA from 1967 through 1972.
+[11]   L. Pouzin, “Address format in Mitranet,” NIC 14497,                                    Currently he is Assistant Professor of
+                                                                                              Computer Science and Electrical Engineering
+       INWG 20, Jan. 1973.                                                                    at Stanford University, and consultant to
+[12]   D. Walden, “A system for interprocess                                                  Cabledata Associates. Most of his current
+       communication in a resource sharing computer             research is supported by the Defense Advanced Research Projects Agency
+                                                                and by the National Science Foundation on the technology and economics
+       network,” Commun. Ass. Comput. Mach., vol. 15, pp.       of computer networking. He is Chairman of IFIP TC6.1, an international
+       221-230, Apr. 1972.                                      network working group which is studying the problem of packet network
+[13]   B. Lampson, “A scheduling philosophy for                 interconnection.
+       multiprocessing system,” Commun. Ass. Comput.
+       Mach., vol. 11, pp. 347-360, May 1968.                                                Robert E. Kahn (M’65) was born in
+                                                                                             Brooklyn, N.Y., on December 23 1938. He
+[14]   F. E. Heart, R. E. Kahn, S. Ornstein, W. Crowther,                                    received the B.E.E. degree from the City
+       and D. Walden, “The interface message processor for                                   College of New York, New York, in 1960,
+       the ARPA computer network,” in Proc. Spring Joint                                     and the M.A. and Ph.D. degrees from
+                                                                                             Princeton University, Princeton, N.J., in 1962
+       Computer Conf., AFIPS Conf. Proc., vol. 36.                                           and 1964, respectively.
+       Montvale, N.J.: AFIPS Press, 1970, pp. 551-567.                                         From 1960 to 1962 he was a Member of the
+[15]   N. G. Anslow and J. Hanscoff, “Implementation of                                      Technical Staff of Bell Telephone
+                                                                                             Laboratories, Murray Hill, N.J., engaged in
+       international data exchange networks,” in Computer                                    traffic and communication studies. From
+       Communications: Impacts and Implications, S.                                          1964 to 1966 he was a Ford Postdoctoral
+       Winkler, Ed. Washington, D. C., 1972, pp. 181-184.                                    Fellow and an Assistant Professor of
+                                                                                             Electrical Engineering at the Massachusetts
+[16]   A. McKenzie, “HOST/HOST protocol design                  Institute of Technology, Cambridge, where he worked on communications
+       considerations,” INWG Note 16, NIC 13879, Jan.           and information theory. From 1966 to 1972 he was a Senior Scientist at Bolt
+       1973.                                                    Beranek and Newman, Inc., Cambridge, Mass., where he worked on
+                                                                computer communications network design and techniques for distributed
+[17]   R.    E.    Kahn,     “Resource-sharing     computer     computation. Since 1972 he has been with the Advanced Research Projects
+       communication networks”, Proc. IEEE, vol. 60, pp.        Agency, Department of Defense, Arlington, Va.
+       1397-1407, Nov. 1972.                                       Dr. Kahn is a member of Tau Beta Pi, Sigma Xi, Eta Kappa Nu, the
+                                                                Institute of Mathematical Statistics, and the Mathematical Association of
+[18]   Bolt, Beranek, and Newman, “Specification for the        America. He was selected to serve as a National Lecturer for the Assocation
+       interconnection of a host and an IMP,” Bolt Beranek      for Computing Machinery in 1972.
+       and Newman, Inc., Cambridge, Mass., BBN Rep.
+       1822 (revised), Apr. 1973.
+
+
+
+
+                 © 1974 IEEE. Reprinted, with permission, from IEEE Trans on Comms, Vol Com-22, No 5 May 1974
+

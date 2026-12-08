@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 551" font-family="JetBrains Mono, Consolas, monospace" font-size="14">
+  <rect width="1200" height="551" fill="#0a0c10"/>
+  <rect x="8" y="8" width="1184" height="535" rx="10" fill="#0d1117" stroke="#30363d"/>
+  <path d="M8,42 L1192,42" stroke="#30363d"/>
+  <circle cx="30" cy="25" r="6" fill="#ff5f56"/><circle cx="50" cy="25" r="6" fill="#ffbd2e"/><circle cx="70" cy="25" r="6" fill="#27c93f"/>
+  <text x="600.0" y="30" text-anchor="middle" fill="#8892a0" font-size="13">Lima 虚拟机 tcp-lab · Ubuntu 26.04 · Linux 7.0.0-38 · root · H4-roundtrip(1/5)</text>
+  <text x="28" y="64" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 连接已经建好。客户端发一行 hello(6 个字节)，服务端原样发回。跟踪这一来一回里两边内核走过的函数</text>
+  <text x="28" y="85" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 发之前，服务端的程序在哪：在 read 里睡着</text>
+  <text x="28" y="106" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">sed -E &#x27;s/^\[&lt;0&gt;\] //; s/\+0x.*//&#x27; /proc/385345/stack | head -12</tspan></text>
+  <text x="28" y="127" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">wait_woken</text>
+  <text x="28" y="148" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">sk_wait_data</text>
+  <text x="28" y="169" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">tcp_recvmsg_locked</text>
+  <text x="28" y="190" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">tcp_recvmsg</text>
+  <text x="28" y="211" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">inet_recvmsg</text>
+  <text x="28" y="232" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">sock_recvmsg</text>
+  <text x="28" y="253" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">sock_read_iter</text>
+  <text x="28" y="274" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">vfs_read</text>
+  <text x="28" y="295" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">ksys_read</text>
+  <text x="28" y="316" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">__arm64_sys_read</text>
+  <text x="28" y="337" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">invoke_syscall.constprop.0</text>
+  <text x="28" y="358" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">el0_svc_common.constprop.0</text>
+  <text x="28" y="379" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">python3 burst.py out/rt.txt</tspan></text>
+  <text x="28" y="400" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">第 1 阵：+   0.000 毫秒开始， 25 行，出现的任务：echo_client</text>
+  <text x="28" y="421" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">第 2 阵：+  11.015 毫秒开始， 55 行，出现的任务：&lt;idle&gt; echo_server</text>
+  <text x="28" y="442" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">第 3 阵：+  21.671 毫秒开始， 43 行，出现的任务：&lt;idle&gt; echo_client</text>
+  <text x="28" y="463" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">第 4 阵：+  33.964 毫秒开始， 13 行，出现的任务：&lt;idle&gt;</text>
+  <text x="28" y="484" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">第 5 阵：+ 378.585 毫秒开始，  5 行，出现的任务：&lt;idle&gt;</text>
+  <text x="600.0" y="529" text-anchor="middle" fill="#5c6675" font-size="11">实跑留档 2026-12-06 · 日志原文 src/logs/H4-roundtrip.log(第 1/5 张) · 图中每一行都逐字取自日志</text>
+</svg>

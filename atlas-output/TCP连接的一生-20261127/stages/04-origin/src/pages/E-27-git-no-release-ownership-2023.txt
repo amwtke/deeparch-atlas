@@ -1,0 +1,30 @@
+https://github.com/torvalds/linux/commit/b49d252216e4f9e3030865b79d5ca16f050e4a19
+
+抓取日期：2026-12-07
+----
+commit b49d252216e4f9e3030865b79d5ca16f050e4a19
+Author:     Eric Dumazet <edumazet@google.com>
+AuthorDate: Mon Sep 11 17:05:28 2023 +0000
+Commit:     Paolo Abeni <pabeni@redhat.com>
+CommitDate: Tue Sep 12 19:10:01 2023 +0200
+
+    tcp: no longer release socket ownership in tcp_release_cb()
+    
+    This partially reverts c3f9b01849ef ("tcp: tcp_release_cb()
+    should release socket ownership").
+    
+    prequeue has been removed by Florian in commit e7942d0633c4
+    ("tcp: remove prequeue support")
+    
+    __tcp_checksum_complete_user() being gone, we no longer
+    have to release socket ownership in tcp_release_cb().
+    
+    This is a prereq for third patch in the series
+    ("net: call prot->release_cb() when processing backlog").
+    
+    Signed-off-by: Eric Dumazet <edumazet@google.com>
+    Signed-off-by: Paolo Abeni <pabeni@redhat.com>
+
+ net/core/sock.c       |  3 ---
+ net/ipv4/tcp_output.c | 10 ----------
+ 2 files changed, 13 deletions(-)

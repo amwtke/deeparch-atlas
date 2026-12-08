@@ -1,0 +1,63 @@
+https://github.com/torvalds/linux/commit/416dd649f3aa3774907c668167a29c668dbc634b
+
+抓取日期：2026-12-07
+----
+commit 416dd649f3aa3774907c668167a29c668dbc634b
+Author:     Eric Dumazet <edumazet@google.com>
+AuthorDate: Thu Nov 6 11:52:36 2025 +0000
+Commit:     Jakub Kicinski <kuba@kernel.org>
+CommitDate: Fri Nov 7 18:41:44 2025 -0800
+
+    tcp: add net.ipv4.tcp_comp_sack_rtt_percent
+    
+    TCP SACK compression has been added in 2018 in commit
+    5d9f4262b7ea ("tcp: add SACK compression").
+    
+    It is working great for WAN flows (with large RTT).
+    Wifi in particular gets a significant boost _when_ ACK are suppressed.
+    
+    Add a new sysctl so that we can tune the very conservative 5 % value
+    that has been used so far in this formula, so that small RTT flows
+    can benefit from this feature.
+    
+    delay = min ( 5 % of RTT, 1 ms)
+    
+    This patch adds new tcp_comp_sack_rtt_percent sysctl
+    to ease experiments and tuning.
+    
+    Given that we cap the delay to 1ms (tcp_comp_sack_delay_ns sysctl),
+    set the default value to 33 %.
+    
+    Quoting Neal Cardwell ( https://lore.kernel.org/netdev/CADVnQymZ1tFnEA1Q=vtECs0=Db7zHQ8=+WCQtnhHFVbEOzjVnQ@mail.gmail.com/ )
+    
+    The rationale for 33% is basically to try to facilitate pipelining,
+    where there are always at least 3 ACKs and 3 GSO/TSO skbs per SRTT, so
+    that the path can maintain a budget for 3 full-sized GSO/TSO skbs "in
+    flight" at all times:
+    
+    + 1 skb in the qdisc waiting to be sent by the NIC next
+    + 1 skb being sent by the NIC (being serialized by the NIC out onto the wire)
+    + 1 skb being received and aggregated by the receiver machine's
+    aggregation mechanism (some combination of LRO, GRO, and sack
+    compression)
+    
+    Note that this is basically the same magic number (3) and the same
+    rationales as:
+    
+    (a) tcp_tso_should_defer() ensuring that we defer sending data for no
+    longer than cwnd/tcp_tso_win_divisor (where tcp_tso_win_divisor = 3),
+    and
+    (b) bbr_quantization_budget() ensuring that cwnd is at least 3 GSO/TSO
+    skbs to maintain pipelining and full throughput at low RTTs
+    
+    Signed-off-by: Eric Dumazet <edumazet@google.com>
+    Reviewed-by: Neal Cardwell <ncardwell@google.com>
+    Link: https://patch.msgid.link/20251106115236.3450026-1-edumazet@google.com
+    Signed-off-by: Jakub Kicinski <kuba@kernel.org>
+
+ Documentation/networking/ip-sysctl.rst | 13 +++++++++++--
+ include/net/netns/ipv4.h               |  1 +
+ net/ipv4/sysctl_net_ipv4.c             |  9 +++++++++
+ net/ipv4/tcp_input.c                   | 26 ++++++++++++++++++--------
+ net/ipv4/tcp_ipv4.c                    |  1 +
+ 5 files changed, 40 insertions(+), 10 deletions(-)

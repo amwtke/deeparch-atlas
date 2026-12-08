@@ -1,0 +1,104 @@
+https://github.com/torvalds/linux/commit/c3fc7ac9a0b978ee8538058743d21feef25f7b33
+
+抓取日期：2026-12-07
+----
+/* ==== commit c3fc7ac9a0b9 (4.4 merge) ==== */
+commit c3fc7ac9a0b978ee8538058743d21feef25f7b33
+Merge: f6d3125fa3c2 e994b2f0fb92
+Author:     David S. Miller <davem@davemloft.net>
+AuthorDate: Sat Oct 3 04:32:52 2015 -0700
+Commit:     David S. Miller <davem@davemloft.net>
+CommitDate: Sat Oct 3 04:32:52 2015 -0700
+
+    Merge branch 'tcp-lockless-listener'
+    
+    Eric Dumazet says:
+    
+    ====================
+    tcp/dccp: lockless listener
+    
+    TCP listener refactoring : this is becoming interesting !
+    
+    This patch series takes the steps to use normal TCP/DCCP ehash
+    table to store SYN_RECV requests, instead of the private per-listener
+    hash table we had until now.
+    
+    SYNACK skb are now attached to their syn_recv request socket,
+    so that we no longer heavily modify listener sk_wmem_alloc.
+    
+    listener lock is no longer held in fast path, including
+    SYNCOOKIE mode.
+    
+    During my tests, my server was able to process 3,500,000
+    SYN packets per second on one listener and still had available
+    cpu cycles.
+    
+    That is about 2 to 3 order of magnitude what we had with older kernels.
+    
+    This effort started two years ago and I am pleased to reach expectations.
+    
+    We'll probably extend SO_REUSEPORT to add proper cpu/numa affinities,
+    so that heavy duty TCP servers can get proper siloing thanks to multi-queues
+    NIC.
+    ====================
+    
+    Signed-off-by: David S. Miller <davem@davemloft.net>
+
+ include/net/inet6_connection_sock.h |   9 ----
+ include/net/inet_connection_sock.h  |   9 +---
+ include/net/inet_hashtables.h       |   1 +
+ include/net/request_sock.h          | 132 +++++++++++++++-------------------------------
+ include/net/tcp.h                   |  10 ++--
+ net/core/request_sock.c             |  84 +-----------------------------
+ net/dccp/ipv4.c                     |  64 ++++++++---------------
+ net/dccp/ipv6.c                     |  72 ++++++++-----------------
+ net/ipv4/inet_connection_sock.c     | 145 +++++++++++++--------------------------------------
+
+/* ==== commit 079096f103fa (4.4) ==== */
+commit 079096f103faca2dd87342cca6f23d4b34da8871
+Author:     Eric Dumazet <edumazet@google.com>
+AuthorDate: Fri Oct 2 11:43:32 2015 -0700
+Commit:     David S. Miller <davem@davemloft.net>
+CommitDate: Sat Oct 3 04:32:41 2015 -0700
+
+    tcp/dccp: install syn_recv requests into ehash table
+    
+    In this patch, we insert request sockets into TCP/DCCP
+    regular ehash table (where ESTABLISHED and TIMEWAIT sockets
+    are) instead of using the per listener hash table.
+    
+    ACK packets find SYN_RECV pseudo sockets without having
+    to find and lock the listener.
+    
+    In nominal conditions, this halves pressure on listener lock.
+    
+    Note that this will allow for SO_REUSEPORT refinements,
+    so that we can select a listener using cpu/numa affinities instead
+    of the prior 'consistent hash', since only SYN packets will
+    apply this selection logic.
+    
+    We will shrink listen_sock in the following patch to ease
+    code review.
+    
+    Signed-off-by: Eric Dumazet <edumazet@google.com>
+    Cc: Ying Cai <ycai@google.com>
+    Cc: Willem de Bruijn <willemb@google.com>
+    Signed-off-by: David S. Miller <davem@davemloft.net>
+
+ include/net/inet_connection_sock.h |   4 --
+ include/net/inet_hashtables.h      |   1 +
+ include/net/request_sock.h         |   4 --
+ include/net/tcp.h                  |   3 --
+ net/core/request_sock.c            |  28 +-------------
+ net/dccp/ipv4.c                    |  64 +++++++++++--------------------
+ net/dccp/ipv6.c                    |  72 +++++++++++------------------------
+ net/ipv4/inet_connection_sock.c    | 103 +++++++++++---------------------------------------
+ net/ipv4/inet_diag.c               |  96 ++++------------------------------------------
+ net/ipv4/inet_hashtables.c         |  14 ++++++-
+ net/ipv4/syncookies.c              |   4 ++
+ net/ipv4/tcp_input.c               |   2 +-
+ net/ipv4/tcp_ipv4.c                | 117 ++++++++++++++++-----------------------------------------
+ net/ipv6/inet6_connection_sock.c   |  67 ---------------------------------
+ net/ipv6/tcp_ipv6.c                |  82 ++++++++++++++++++----------------------
+ 15 files changed, 160 insertions(+), 501 deletions(-)
+

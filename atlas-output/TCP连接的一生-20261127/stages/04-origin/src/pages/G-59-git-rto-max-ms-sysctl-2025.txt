@@ -1,0 +1,38 @@
+https://github.com/torvalds/linux/commit/1280c26228bd7eb14bdecd67dedbdd871f8fdda5
+
+抓取日期：2026-12-07
+----
+commit 1280c26228bd7eb14bdecd67dedbdd871f8fdda5
+Author:     Eric Dumazet <edumazet@google.com>
+AuthorDate: Fri Feb 7 15:28:30 2025 +0000
+Commit:     Paolo Abeni <pabeni@redhat.com>
+CommitDate: Tue Feb 11 13:08:00 2025 +0100
+
+    tcp: add tcp_rto_max_ms sysctl
+    
+    Previous patch added a TCP_RTO_MAX_MS socket option
+    to tune a TCP socket max RTO value.
+    
+    Many setups prefer to change a per netns sysctl.
+    
+    This patch adds /proc/sys/net/ipv4/tcp_rto_max_ms
+    
+    Its initial value is 120000 (120 seconds).
+    
+    Keep in mind that a decrease of tcp_rto_max_ms
+    means shorter overall timeouts, unless tcp_retries2
+    sysctl is increased.
+    
+    Signed-off-by: Eric Dumazet <edumazet@google.com>
+    Reviewed-by: Jason Xing <kerneljasonxing@gmail.com>
+    Reviewed-by: Neal Cardwell <ncardwell@google.com>
+    Reviewed-by: Kuniyuki Iwashima <kuniyu@amazon.com>
+    Signed-off-by: Paolo Abeni <pabeni@redhat.com>
+
+ Documentation/networking/ip-sysctl.rst                      | 13 +++++++++++++
+ .../networking/net_cachelines/netns_ipv4_sysctl.rst         |  1 +
+ include/net/netns/ipv4.h                                    |  1 +
+ net/ipv4/sysctl_net_ipv4.c                                  | 10 ++++++++++
+ net/ipv4/tcp.c                                              |  6 +++---
+ net/ipv4/tcp_ipv4.c                                         |  1 +
+ 6 files changed, 29 insertions(+), 3 deletions(-)

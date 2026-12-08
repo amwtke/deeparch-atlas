@@ -1,0 +1,40 @@
+https://cdn.kernel.org/pub/linux/kernel/v2.1/#2.1.99pre2/include/net/tcp.h
+
+抓取日期：2026-12-07
+----
+	sk->bind_pprev = &tb->owners;
+	sk->prev = (struct sock *) tb;
+}
+
+/* This is a TIME_WAIT bucket.  It works around the memory consumption
+ * problems of sockets in such a state on heavily loaded servers, but
+ * without violating the protocol specification.
+ */
+struct tcp_tw_bucket {
+	/* These _must_ match the beginning of struct sock precisely.
+	 * XXX Yes I know this is gross, but I'd have to edit every single
+	 * XXX networking file if I created a "struct sock_header". -DaveM
+	 */
+	struct sock		*sklist_next;
+	struct sock		*sklist_prev;
+	struct sock		*bind_next;
+	struct sock		**bind_pprev;
+	__u32			daddr;
+	__u32			rcv_saddr;
+	__u16			dport;
+	unsigned short		num;
+	int			bound_dev_if;
+	struct sock		*next;
+	struct sock		**pprev;
+	unsigned char		state,
+				zapped;
+	__u16			sport;
+	unsigned short		family;
+	unsigned char		reuse,
+				nonagle;
+
+	/* And these are ours. */
+	__u32			rcv_nxt;
+	struct tcp_func		*af_specific;
+	struct tcp_bind_bucket	*tb;
+	struct tcp_tw_bucket	*next_death;

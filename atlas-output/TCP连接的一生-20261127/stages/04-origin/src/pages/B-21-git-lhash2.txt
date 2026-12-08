@@ -1,0 +1,130 @@
+https://github.com/torvalds/linux/commit/61b7c691c7317529375f90f0a81a331990b1ec1b
+
+抓取日期：2026-12-07
+----
+/* ==== commit 61b7c691c731 (4.16) ==== */
+commit 61b7c691c7317529375f90f0a81a331990b1ec1b
+Author:     Martin KaFai Lau <kafai@fb.com>
+AuthorDate: Fri Dec 1 12:52:31 2017 -0800
+Commit:     David S. Miller <davem@davemloft.net>
+CommitDate: Sun Dec 3 10:18:28 2017 -0500
+
+    inet: Add a 2nd listener hashtable (port+addr)
+    
+    The current listener hashtable is hashed by port only.
+    When a process is listening at many IP addresses with the same port (e.g.
+    [IP1]:443, [IP2]:443... [IPN]:443), the inet[6]_lookup_listener()
+    performance is degraded to a link list.  It is prone to syn attack.
+    
+    UDP had a similar issue and a second hashtable was added to resolve it.
+    
+    This patch adds a second hashtable for the listener's sockets.
+    The second hashtable is hashed by port and address.
+    
+    It cannot reuse the existing skc_portaddr_node which is shared
+    with skc_bind_node.  TCP listener needs to use skc_bind_node.
+    Instead, this patch adds a hlist_node 'icsk_listen_portaddr_node' to
+    the inet_connection_sock which the listener (like TCP) also belongs to.
+    
+    The new portaddr hashtable may need two lookup (First by IP:PORT.
+    Second by INADDR_ANY:PORT if the IP:PORT is a not found).   Hence,
+    it implements a similar cut off as UDP such that it will only consult the
+    new portaddr hashtable if the current port-only hashtable has >10
+    sk in the link-list.
+    
+    lhash2 and lhash2_mask are added to 'struct inet_hashinfo'.  I take
+    this chance to plug a 4 bytes hole.  It is done by first moving
+    the existing bind_bucket_cachep up and then add the new
+    (int lhash2_mask, *lhash2) after the existing bhash_size.
+    
+    Signed-off-by: Martin KaFai Lau <kafai@fb.com>
+    Reviewed-by: Eric Dumazet <edumazet@google.com>
+    Signed-off-by: David S. Miller <davem@davemloft.net>
+
+ include/net/inet_connection_sock.h |   2 +
+ include/net/inet_hashtables.h      |  28 +++++++---
+ net/ipv4/inet_hashtables.c         | 168 +++++++++++++++++++++++++++++++++++++++++++++++++++++----
+ net/ipv6/inet6_hashtables.c        |  66 +++++++++++++++++++++++
+ 4 files changed, 249 insertions(+), 15 deletions(-)
+
+/* ==== commit 27da6d37e207 (4.16) ==== */
+commit 27da6d37e207e7ad9c692d3d0924f09e63a98e38
+Author:     Martin KaFai Lau <kafai@fb.com>
+AuthorDate: Fri Dec 1 12:52:32 2017 -0800
+Commit:     David S. Miller <davem@davemloft.net>
+CommitDate: Sun Dec 3 10:18:28 2017 -0500
+
+    tcp: Enable 2nd listener hashtable in TCP
+    
+    Enable the second listener hashtable in TCP.
+    The scale is the same as UDP which is one slot per 2MB.
+    
+    Signed-off-by: Martin KaFai Lau <kafai@fb.com>
+    Reviewed-by: Eric Dumazet <edumazet@google.com>
+    Signed-off-by: David S. Miller <davem@davemloft.net>
+
+ net/ipv4/tcp.c | 3 +++
+ 1 file changed, 3 insertions(+)
+
+/* ==== commit cae3873c5b3a (5.19) ==== */
+commit cae3873c5b3a4fcd9706fb461ff4e91bdf1f0120
+Author:     Martin KaFai Lau <kafai@fb.com>
+AuthorDate: Wed May 11 17:06:05 2022 -0700
+Commit:     Jakub Kicinski <kuba@kernel.org>
+CommitDate: Thu May 12 16:52:18 2022 -0700
+
+    net: inet: Retire port only listening_hash
+    
+    The listen sk is currently stored in two hash tables,
+    listening_hash (hashed by port) and lhash2 (hashed by port and address).
+    
+    After commit 0ee58dad5b06 ("net: tcp6: prefer listeners bound to an address")
+    and commit d9fbc7f6431f ("net: tcp: prefer listeners bound to an address"),
+    the TCP-SYN lookup fast path does not use listening_hash.
+    
+    The commit 05c0b35709c5 ("tcp: seq_file: Replace listening_hash with lhash2")
+    also moved the seq_file (/proc/net/tcp) iteration usage from
+    listening_hash to lhash2.
+    
+    There are still a few listening_hash usages left.
+    One of them is inet_reuseport_add_sock() which uses the listening_hash
+    to search a listen sk during the listen() system call.  This turns
+    out to be very slow on use cases that listen on many different
+    VIPs at a popular port (e.g. 443).  [ On top of the slowness in
+    adding to the tail in the IPv6 case ].  The latter patch has a
+    selftest to demonstrate this case.
+    
+    This patch takes this chance to move all remaining listening_hash
+    usages to lhash2 and then retire listening_hash.
+    
+    Since most changes need to be done together, it is hard to cut
+    the listening_hash to lhash2 switch into small patches.  The
+    changes in this patch is highlighted here for the review
+    purpose.
+    
+    1. Because of the listening_hash removal, lhash2 can use the
+       sk->sk_nulls_node instead of the icsk->icsk_listen_portaddr_node.
+       This will also keep the sk_unhashed() check to work as is
+       after stop adding sk to listening_hash.
+    
+       The union is removed from inet_listen_hashbucket because
+       only nulls_head is needed.
+    
+    2. icsk->icsk_listen_portaddr_node and its helpers are removed.
+    
+    3. The current lhash2 users needs to iterate with sk_nulls_node
+       instead of icsk_listen_portaddr_node.
+    
+       One case is in the inet[6]_lhash2_lookup().
+    
+       Another case is the seq_file iterator in tcp_ipv4.c.
+       One thing to note is sk_nulls_next() is needed
+       because the old inet_lhash2_for_each_icsk_continue()
+       does a "next" first before iterating.
+    
+    4. Move the remaining listening_hash usage to lhash2
+    
+       inet_reuseport_add_sock() which this series is
+       trying to improve.
+    
+

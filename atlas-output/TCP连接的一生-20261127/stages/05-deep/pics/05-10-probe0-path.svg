@@ -1,0 +1,204 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1050" font-family="JetBrains Mono, Consolas, monospace" font-size="14">
+  <defs>
+    <linearGradient id="g-blue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4080c0" stop-opacity="0.42"/><stop offset="1" stop-color="#1e3a5f" stop-opacity="0.95"/></linearGradient>
+    <linearGradient id="g-red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c04040" stop-opacity="0.42"/><stop offset="1" stop-color="#5f1e1e" stop-opacity="0.95"/></linearGradient>
+    <linearGradient id="g-green" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#40c060" stop-opacity="0.42"/><stop offset="1" stop-color="#1e5f3a" stop-opacity="0.95"/></linearGradient>
+    <linearGradient id="g-orange" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c08040" stop-opacity="0.42"/><stop offset="1" stop-color="#5f3a1e" stop-opacity="0.95"/></linearGradient>
+    <linearGradient id="g-purple" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8040c0" stop-opacity="0.42"/><stop offset="1" stop-color="#3a1e5f" stop-opacity="0.95"/></linearGradient>
+    <linearGradient id="g-grey" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5c6675" stop-opacity="0.35"/><stop offset="1" stop-color="#1a1f28" stop-opacity="0.95"/></linearGradient>
+    <filter id="sh" x="-10%" y="-10%" width="120%" height="140%"><feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#000" flood-opacity="0.55"/></filter>
+    <marker id="m-w" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#c4cedc"/></marker>
+    <marker id="m-d" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#5c6675"/></marker>
+    <marker id="m-blue" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#4080c0"/></marker>
+    <marker id="m-green" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#40c060"/></marker>
+    <marker id="m-orange" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#c08040"/></marker>
+    <marker id="m-red" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#c04040"/></marker>
+    <marker id="m-purple" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#8040c0"/></marker>
+  </defs>
+  <rect width="1200" height="1050" fill="#0a0c10"/>
+  <text x="600" y="40" fill="#e0e6f0" font-size="21" text-anchor="middle" font-weight="bold" xml:space="preserve">§14 零窗口询问的定时器：怎么装上，怎么续，怎么到点</text>
+  <text x="600" y="64" fill="#a8b3c2" font-size="13" text-anchor="middle" xml:space="preserve">上半是发不出去时第一次装上，再到点发询问、自己续自己；下半是收到确认时续装；红色的是这次改的两个地方</text>
+  <rect x="20" y="84" width="643" height="352" rx="14" fill="#ffffff" fill-opacity="0.045"/>
+  <text x="36" y="108" fill="#5c6675" font-size="12.5" text-anchor="start" font-weight="bold" xml:space="preserve">程序（系统调用里）</text>
+  <rect x="677" y="84" width="503" height="352" rx="14" fill="#ffffff" fill-opacity="0.045"/>
+  <text x="693" y="108" fill="#5c6675" font-size="12.5" text-anchor="start" font-weight="bold" xml:space="preserve">定时器（到点时，没有程序在场也能跑）</text>
+  <rect x="34" y="122" width="172" height="192" rx="11" fill="url(#g-blue)" stroke="#4080c0" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="46" y="148" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">程序 write</text>
+  <text x="46" y="169" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">把数据写进发送队列</text>
+  <text x="46" y="191" fill="#88c0ff" font-size="11.5" text-anchor="start" xml:space="preserve">sk_write_queue</text>
+  <text x="46" y="207" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">include/net/sock.h:486</text>
+  <circle cx="40" cy="124" r="11" fill="#4080c0"/>
+  <text x="40" y="129" fill="#0a0c10" font-size="11.5" text-anchor="middle" font-weight="bold" xml:space="preserve">1</text>
+  <rect x="232" y="122" width="205" height="192" rx="11" fill="url(#g-blue)" stroke="#4080c0" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="244" y="148" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">窗口放不下，没发出去</text>
+  <text x="244" y="169" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">想发，对方窗口放不下，什么也没</text>
+  <text x="244" y="187" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">发出去</text>
+  <text x="244" y="209" fill="#88c0ff" font-size="11.5" text-anchor="start" xml:space="preserve">tcp_write_xmit</text>
+  <text x="244" y="225" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">net/ipv4/tcp_output.c:2966</text>
+  <text x="244" y="241" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">里面返回 true，:3098</text>
+  <text x="244" y="257" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">没有在途的包，packets_out</text>
+  <text x="244" y="275" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">为 0</text>
+  <circle cx="238" cy="124" r="11" fill="#4080c0"/>
+  <text x="238" y="129" fill="#0a0c10" font-size="11.5" text-anchor="middle" font-weight="bold" xml:space="preserve">2</text>
+  <rect x="459" y="118" width="194" height="200" rx="13" fill="#e05050" fill-opacity="0.22"/>
+  <rect x="463" y="122" width="186" height="192" rx="11" fill="url(#g-red)" stroke="#e05050" stroke-width="3" filter="url(#sh)"/>
+  <text x="475" y="148" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">装询问的定时器</text>
+  <text x="475" y="169" fill="#ff8888" font-size="11.5" text-anchor="start" xml:space="preserve">tcp_check_probe_timer</text>
+  <text x="475" y="185" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">include/net/tcp.h:1604</text>
+  <text x="475" y="205" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">基数取重发超时和 200 毫秒</text>
+  <text x="475" y="223" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">里较大的，icsk_pending</text>
+  <text x="475" y="241" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">写成 3</text>
+  <text x="475" y="263" fill="#ffb0b0" font-size="12" text-anchor="start" font-weight="bold" xml:space="preserve">改的地方一：非初始命名空间</text>
+  <text x="475" y="281" fill="#ffb0b0" font-size="12" text-anchor="start" font-weight="bold" xml:space="preserve">里到这里就返回，不装</text>
+  <rect x="581.0" y="112" width="60.0" height="19" rx="9.5" fill="#5f1e1e" stroke="#c04040" stroke-width="1.2"/>
+  <text x="611" y="125.5" fill="#ff8888" font-size="11.5" text-anchor="middle" font-weight="bold" xml:space="preserve">这次改的</text>
+  <circle cx="469" cy="124" r="11" fill="#c04040"/>
+  <text x="469" y="129" fill="#0a0c10" font-size="11.5" text-anchor="middle" font-weight="bold" xml:space="preserve">3</text>
+  <rect x="691" y="122" width="200" height="192" rx="11" fill="url(#g-orange)" stroke="#c08040" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="703" y="148" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">到点，处理函数分派</text>
+  <text x="703" y="169" fill="#ffaa55" font-size="11.5" text-anchor="start" xml:space="preserve">tcp_write_timer</text>
+  <text x="703" y="185" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">net/ipv4/tcp_timer.c:729</text>
+  <text x="703" y="201" fill="#ffaa55" font-size="11.5" text-anchor="start" xml:space="preserve">tcp_write_timer_handler</text>
+  <text x="703" y="217" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">net/ipv4/tcp_timer.c:694</text>
+  <text x="703" y="237" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">按 icsk_pending 分派，先清</text>
+  <text x="703" y="255" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">成 0，:722</text>
+  <text x="703" y="275" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">程序占着连接时，只记一个延后</text>
+  <text x="703" y="293" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">位，:742，等放手再做</text>
+  <circle cx="697" cy="124" r="11" fill="#c08040"/>
+  <text x="697" y="129" fill="#0a0c10" font-size="11.5" text-anchor="middle" font-weight="bold" xml:space="preserve">4</text>
+  <rect x="913" y="122" width="247" height="135" rx="11" fill="url(#g-orange)" stroke="#c08040" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="925" y="148" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">放弃，还是发询问</text>
+  <text x="925" y="169" fill="#ffaa55" font-size="11.5" text-anchor="start" xml:space="preserve">tcp_probe_timer</text>
+  <text x="925" y="185" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">net/ipv4/tcp_timer.c:388</text>
+  <text x="925" y="203" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">询问个数到了 tcp_retries2 就关连接，</text>
+  <text x="925" y="221" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">否则往下发</text>
+  <text x="925" y="239" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">默认 15，include/net/tcp.h:119</text>
+  <circle cx="919" cy="124" r="11" fill="#c08040"/>
+  <text x="919" y="129" fill="#0a0c10" font-size="11.5" text-anchor="middle" font-weight="bold" xml:space="preserve">5</text>
+  <rect x="913" y="281" width="247" height="151" rx="11" fill="url(#g-orange)" stroke="#c08040" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="925" y="307" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">发询问并续装</text>
+  <text x="925" y="328" fill="#ffaa55" font-size="11.5" text-anchor="start" xml:space="preserve">tcp_send_probe0</text>
+  <text x="925" y="344" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">net/ipv4/tcp_output.c:4602</text>
+  <text x="925" y="360" fill="#ffaa55" font-size="11.5" text-anchor="start" xml:space="preserve">tcp_write_wakeup 发出询问包</text>
+  <text x="925" y="376" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">net/ipv4/tcp_output.c:4556</text>
+  <text x="925" y="394" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">icsk_probes_out、icsk_backoff</text>
+  <text x="925" y="412" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">各加一，间隔翻倍</text>
+  <path d="M 207 222 H 230" fill="none" stroke="#4080c0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-blue)"/>
+  <path d="M 438 222 H 461" fill="none" stroke="#4080c0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-blue)"/>
+  <path d="M 650 222 H 689" fill="none" stroke="#5c6675" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6,5" marker-end="url(#m-d)"/>
+  <text x="670" y="214" fill="#a8b3c2" font-size="12" text-anchor="middle" xml:space="preserve">稍后</text>
+  <path d="M 892 222 H 911" fill="none" stroke="#c08040" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-orange)"/>
+  <path d="M 973 258 V 279" fill="none" stroke="#c08040" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-orange)"/>
+  <text x="983" y="274" fill="#ffaa55" font-size="12" text-anchor="start" xml:space="preserve">没到上限</text>
+  <rect x="20" y="450" width="1160" height="232" rx="14" fill="#ffffff" fill-opacity="0.045"/>
+  <text x="142" y="474" fill="#5c6675" font-size="12.5" text-anchor="start" font-weight="bold" xml:space="preserve">连接记录（内存里的结构）</text>
+  <rect x="34" y="484" width="340" height="186" rx="11" fill="url(#g-purple)" stroke="#8040c0" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="48" y="508" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">连接记录里用到的字段</text>
+  <text x="48" y="536" fill="#c088ff" font-size="12" text-anchor="start" font-weight="bold" xml:space="preserve">sk_write_queue</text>
+  <text x="158.8" y="536" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">没发出去的数据</text>
+  <text x="48" y="550" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">include/net/sock.h:486</text>
+  <text x="48" y="569" fill="#c088ff" font-size="12" text-anchor="start" font-weight="bold" xml:space="preserve">packets_out</text>
+  <text x="137.2" y="569" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">在途的包数，这时是 0</text>
+  <text x="48" y="583" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">include/linux/tcp.h:308</text>
+  <text x="48" y="602" fill="#c088ff" font-size="12" text-anchor="start" font-weight="bold" xml:space="preserve">icsk_backoff</text>
+  <text x="144.4" y="602" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">退避次数</text>
+  <text x="48" y="616" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">include/net/inet_connection_sock.h:109</text>
+  <text x="48" y="635" fill="#c088ff" font-size="12" text-anchor="start" font-weight="bold" xml:space="preserve">icsk_probes_out</text>
+  <text x="166" y="635" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">没人答的询问个数</text>
+  <text x="48" y="649" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">include/net/inet_connection_sock.h:111</text>
+  <rect x="300" y="524" width="11" height="11" rx="3" fill="#c088ff" fill-opacity="0.92"/>
+  <rect x="315" y="524" width="11" height="11" rx="3" fill="#c088ff" fill-opacity="0.92"/>
+  <rect x="330" y="524" width="11" height="11" rx="3" fill="#c088ff" fill-opacity="0.92"/>
+  <rect x="396" y="480" width="444" height="188" rx="12" fill="url(#g-purple)" stroke="#c08040" stroke-width="2.2" filter="url(#sh)"/>
+  <text x="410" y="506" fill="#e0e6f0" font-size="15" text-anchor="start" font-weight="bold" xml:space="preserve">共用的定时器</text>
+  <text x="410" y="526" fill="#ffaa55" font-size="12" text-anchor="start" font-weight="bold" xml:space="preserve">tcp_retransmit_timer</text>
+  <text x="564" y="526" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">include/net/sock.h:490</text>
+  <text x="410" y="554" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">这次到点做哪一件：</text>
+  <text x="522" y="554" fill="#c088ff" font-size="12" text-anchor="start" font-weight="bold" xml:space="preserve">icsk_pending</text>
+  <text x="410" y="570" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">include/net/inet_connection_sock.h:108</text>
+  <rect x="408" y="580" width="74" height="30" rx="7" fill="#0a0c10" fill-opacity="0.4" stroke="#8040c0" stroke-width="1.1"/>
+  <text x="445" y="600" fill="#a8b3c2" font-size="12" text-anchor="middle" xml:space="preserve">重发</text>
+  <rect x="488" y="580" width="116" height="30" rx="7" fill="url(#g-orange)" stroke="#c08040" stroke-width="2"/>
+  <text x="546" y="600" fill="#ffffff" font-size="12.5" text-anchor="middle" font-weight="bold" xml:space="preserve">零窗口询问 3</text>
+  <rect x="610" y="580" width="130" height="30" rx="7" fill="#0a0c10" fill-opacity="0.4" stroke="#8040c0" stroke-width="1.1"/>
+  <text x="675" y="600" fill="#a8b3c2" font-size="12" text-anchor="middle" xml:space="preserve">超时之前的试探</text>
+  <rect x="746" y="580" width="90" height="30" rx="7" fill="#0a0c10" fill-opacity="0.4" stroke="#8040c0" stroke-width="1.1"/>
+  <text x="791" y="600" fill="#a8b3c2" font-size="12" text-anchor="middle" xml:space="preserve">乱序等待</text>
+  <text x="410" y="632" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">同一时刻只能为一件事服务，装新的顶掉旧的</text>
+  <text x="410" y="650" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">include/net/inet_connection_sock.h:243</text>
+  <rect x="935" y="488" width="225" height="64" rx="11" fill="url(#g-grey)" stroke="#8a95a5" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="1047.5" y="516" fill="#e0e6f0" font-size="15" text-anchor="middle" font-weight="bold" xml:space="preserve">对方</text>
+  <text x="1047.5" y="536" fill="#a8b3c2" font-size="12" text-anchor="middle" xml:space="preserve">窗口是 0，也要回确认</text>
+  <path d="M 124 315 V 482" fill="none" stroke="#8040c0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-purple)"/>
+  <text x="132" y="354" fill="#c088ff" font-size="12" text-anchor="start" xml:space="preserve">写进队列</text>
+  <path d="M 332 315 V 482" fill="none" stroke="#8040c0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-purple)"/>
+  <text x="340" y="354" fill="#c088ff" font-size="12" text-anchor="start" xml:space="preserve">看有没有在途的包</text>
+  <path d="M 556 318 V 478" fill="none" stroke="#c08040" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-orange)"/>
+  <text x="566" y="336" fill="#ffaa55" font-size="12.5" text-anchor="start" font-weight="bold" xml:space="preserve">装上</text>
+  <circle cx="556" cy="376" r="12" fill="#0a0c10"/>
+  <path d="M549,369 L563,383 M563,369 L549,383" stroke="#e05050" stroke-width="3.4" stroke-linecap="round"/>
+  <text x="572" y="380" fill="#ffb0b0" font-size="12" text-anchor="start" xml:space="preserve">改过的内核：</text>
+  <text x="572" y="396" fill="#ffb0b0" font-size="12" text-anchor="start" xml:space="preserve">到这里被拦住</text>
+  <path d="M 730 479 V 317" fill="none" stroke="#c08040" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-orange)"/>
+  <text x="740" y="340" fill="#ffaa55" font-size="12.5" text-anchor="start" font-weight="bold" xml:space="preserve">到点</text>
+  <text x="754" y="366" fill="#ffb0b0" font-size="12" text-anchor="start" xml:space="preserve">改过的内核里，装询问的</text>
+  <text x="754" y="383" fill="#ffb0b0" font-size="12" text-anchor="start" xml:space="preserve">两个地方都被拦住，</text>
+  <text x="754" y="400" fill="#ffb0b0" font-size="12" text-anchor="start" xml:space="preserve">定时器一直装不上</text>
+  <path d="M 943 433 V 446 H 810 V 478" fill="none" stroke="#c08040" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7,5" marker-end="url(#m-orange)"/>
+  <text x="822" y="463" fill="#ffaa55" font-size="12.5" text-anchor="start" font-weight="bold" xml:space="preserve">自己续自己</text>
+  <text x="822" y="478" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">net/ipv4/tcp_output.c:4633</text>
+  <path d="M 1140 433 V 486" fill="none" stroke="#c08040" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-orange)"/>
+  <text x="1130" y="452" fill="#ffaa55" font-size="12.5" text-anchor="end" font-weight="bold" xml:space="preserve">询问包</text>
+  <text x="1130" y="468" fill="#8a95a5" font-size="11.5" text-anchor="end" xml:space="preserve">内容没有读，没抓包看</text>
+  <rect x="20" y="696" width="1160" height="262" rx="14" fill="#ffffff" fill-opacity="0.045"/>
+  <text x="36" y="720" fill="#5c6675" font-size="12.5" text-anchor="start" font-weight="bold" xml:space="preserve">软中断（包到的时候）</text>
+  <rect x="935" y="734" width="225" height="206" rx="11" fill="url(#g-orange)" stroke="#c08040" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="947" y="760" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">对方回带窗口的确认</text>
+  <text x="947" y="781" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">没有在途的包，走 no_queue</text>
+  <text x="947" y="801" fill="#ffaa55" font-size="11.5" text-anchor="start" xml:space="preserve">tcp_ack</text>
+  <text x="947" y="817" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">net/ipv4/tcp_input.c:4246</text>
+  <text x="947" y="837" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">收到任何确认，询问个数清零</text>
+  <text x="947" y="855" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">net/ipv4/tcp_input.c:4360</text>
+  <circle cx="941" cy="736" r="11" fill="#c08040"/>
+  <text x="941" y="741" fill="#0a0c10" font-size="11.5" text-anchor="middle" font-weight="bold" xml:space="preserve">6</text>
+  <rect x="561" y="730" width="308" height="214" rx="13" fill="#e05050" fill-opacity="0.22"/>
+  <rect x="565" y="734" width="300" height="206" rx="11" fill="url(#g-red)" stroke="#e05050" stroke-width="3" filter="url(#sh)"/>
+  <text x="577" y="760" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">看窗口开了没有</text>
+  <text x="577" y="781" fill="#ff8888" font-size="11.5" text-anchor="start" xml:space="preserve">tcp_ack_probe</text>
+  <text x="577" y="797" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">net/ipv4/tcp_input.c:3807</text>
+  <text x="577" y="817" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">写队列第一个包的结尾落在对方窗口右端之内，就算</text>
+  <text x="577" y="835" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">窗口打开了</text>
+  <text x="577" y="853" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">窗口右端：tcp_wnd_end，</text>
+  <text x="577" y="869" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">include/net/tcp.h:1518</text>
+  <text x="577" y="889" fill="#ffb0b0" font-size="12" text-anchor="start" font-weight="bold" xml:space="preserve">改的地方二：非初始命名空间里窗口还是 0 就返回，</text>
+  <text x="577" y="907" fill="#ffb0b0" font-size="12" text-anchor="start" font-weight="bold" xml:space="preserve">不再装</text>
+  <rect x="797.0" y="724" width="60.0" height="19" rx="9.5" fill="#5f1e1e" stroke="#c04040" stroke-width="1.2"/>
+  <text x="827" y="737.5" fill="#ff8888" font-size="11.5" text-anchor="middle" font-weight="bold" xml:space="preserve">这次改的</text>
+  <circle cx="571" cy="736" r="11" fill="#c04040"/>
+  <text x="571" y="741" fill="#0a0c10" font-size="11.5" text-anchor="middle" font-weight="bold" xml:space="preserve">7</text>
+  <rect x="34" y="734" width="451" height="81" rx="11" fill="url(#g-blue)" stroke="#4080c0" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="46" y="760" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">窗口还是 0：按新的退避次数再装一次</text>
+  <text x="46" y="781" fill="#88c0ff" font-size="11.5" text-anchor="start" xml:space="preserve">tcp_probe0_when、tcp_reset_xmit_timer</text>
+  <text x="46" y="797" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">include/net/tcp.h:1571</text>
+  <rect x="34" y="830" width="451" height="110" rx="11" fill="url(#g-green)" stroke="#40c060" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="46" y="856" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">继续发数据</text>
+  <text x="46" y="877" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">清退避、清定时器，接着由 tcp_data_snd_check 去发</text>
+  <text x="46" y="895" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">这是没改的内核恢复的路</text>
+  <path d="M 933 834 H 868" fill="none" stroke="#c08040" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-orange)"/>
+  <text x="900" y="824" fill="#ffaa55" font-size="12" text-anchor="middle" font-weight="bold" xml:space="preserve">确认进来</text>
+  <path d="M 563 774 H 488" fill="none" stroke="#4080c0" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-blue)"/>
+  <text x="525" y="764" fill="#88c0ff" font-size="12" text-anchor="middle" font-weight="bold" xml:space="preserve">窗口还是 0</text>
+  <path d="M 563 885 H 488" fill="none" stroke="#40c060" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-green)"/>
+  <text x="525" y="875" fill="#88ff88" font-size="12" text-anchor="middle" font-weight="bold" xml:space="preserve">窗口打开</text>
+  <path d="M 440 732 V 671" fill="none" stroke="#4080c0" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-blue)"/>
+  <text x="454" y="710" fill="#88c0ff" font-size="12.5" text-anchor="start" font-weight="bold" xml:space="preserve">续装</text>
+  <circle cx="440" cy="706" r="12" fill="#0a0c10"/>
+  <path d="M433,699 L447,713 M447,699 L433,713" stroke="#e05050" stroke-width="3.4" stroke-linecap="round"/>
+  <path d="M 1140 553 V 732" fill="none" stroke="#c08040" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-orange)"/>
+  <text x="1130" y="692" fill="#ffaa55" font-size="12.5" text-anchor="end" font-weight="bold" xml:space="preserve">带窗口的确认</text>
+  <text x="40" y="984" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">箭头颜色：蓝 程序一侧的调用，橙 包一侧或定时器的调用，紫 读写字段，红 拦住或丢掉，灰虚线 稍后才发生</text>
+  <text x="40" y="1004" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">红色的叉：改过的内核里这一步走不通；没改的内核里，两条路都通</text>
+  <text x="1160" y="984" fill="#a8b3c2" font-size="12" text-anchor="end" xml:space="preserve">C4·对方能收多少只有对方知道：窗口通知会丢，发送方只能自己问</text>
+  <text x="1160" y="1002" fill="#a8b3c2" font-size="12" text-anchor="end" xml:space="preserve">C3·延迟不可预知：间隔按重发超时起步，指数拉长</text>
+  <text x="1160" y="1020" fill="#a8b3c2" font-size="12" text-anchor="end" xml:space="preserve">C7·进程不一定在场：定时器自己续，不靠程序</text>
+</svg>

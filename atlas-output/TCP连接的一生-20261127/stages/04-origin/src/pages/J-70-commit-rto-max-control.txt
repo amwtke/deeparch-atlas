@@ -1,0 +1,42 @@
+https://github.com/torvalds/linux/commit/54a378f43425085d0684679d99735696b69165bc
+
+抓取日期：2026-12-07
+----
+commit 54a378f43425085d0684679d99735696b69165bc
+Author:     Eric Dumazet <edumazet@google.com>
+AuthorDate: Fri Feb 7 15:28:29 2025 +0000
+Commit:     Paolo Abeni <pabeni@redhat.com>
+CommitDate: Tue Feb 11 13:08:00 2025 +0100
+
+    tcp: add the ability to control max RTO
+    
+    Currently, TCP stack uses a constant (120 seconds)
+    to limit the RTO value exponential growth.
+    
+    Some applications want to set a lower value.
+    
+    Add TCP_RTO_MAX_MS socket option to set a value (in ms)
+    between 1 and 120 seconds.
+    
+    It is discouraged to change the socket rto max on a live
+    socket, as it might lead to unexpected disconnects.
+    
+    Following patch is adding a netns sysctl to control the
+    default value at socket creation time.
+    
+    Signed-off-by: Eric Dumazet <edumazet@google.com>
+    Reviewed-by: Jason Xing <kerneljasonxing@gmail.com>
+    Reviewed-by: Neal Cardwell <ncardwell@google.com>
+    Reviewed-by: Kuniyuki Iwashima <kuniyu@amazon.com>
+    Signed-off-by: Paolo Abeni <pabeni@redhat.com>
+
+ .../networking/net_cachelines/inet_connection_sock.rst  |  1 +
+ include/net/inet_connection_sock.h                      |  1 +
+ include/net/tcp.h                                       | 16 +++++++++++-----
+ include/uapi/linux/tcp.h                                |  1 +
+ net/ipv4/tcp.c                                          | 12 ++++++++++++
+ net/ipv4/tcp_input.c                                    |  2 +-
+ net/ipv4/tcp_ipv4.c                                     |  2 +-
+ net/ipv4/tcp_output.c                                   |  4 ++--
+ net/ipv4/tcp_timer.c                                    | 17 +++++++++--------
+ 9 files changed, 39 insertions(+), 17 deletions(-)

@@ -1,0 +1,25 @@
+https://cdn.kernel.org/pub/linux/kernel/v1.3/linux-1.3.62.tar.gz#net/ipv4/tcp_input.c
+
+抓取日期：2026-12-07
+----
+  		if (skb_peek(&sk->write_queue) != NULL &&   /* should always be non-null */
+		    ! before (sk->window_seq, sk->write_queue.next->end_seq)) 
+		{
+			sk->backoff = 0;
+			
+			/*
+			 *	Recompute rto from rtt.  this eliminates any backoff.
+			 */
+
+			sk->rto = ((sk->rtt >> 2) + sk->mdev) >> 1;
+			if (sk->rto > 120*HZ)
+				sk->rto = 120*HZ;
+			if (sk->rto < HZ/5)	/* Was 1*HZ, then 1 - turns out we must allow about
+						   .2 of a second because of BSD delayed acks - on a 100Mb/sec link
+						   .2 of a second is going to need huge windows (SIGH) */
+			sk->rto = HZ/5;
+		}
+	}
+
+	/* 
+	 *	See if we can take anything off of the retransmit queue.

@@ -1,0 +1,36 @@
+https://git.kernel.org/pub/scm/linux/kernel/git/tglx/history.git/commit/?id=ef4a8922c78eecaad68d507d084de81c82db1d2b
+
+抓取日期：2026-12-07
+----
+commit ef4a8922c78eecaad68d507d084de81c82db1d2b
+Author:     Arnaldo Carvalho de Melo <acme@conectiva.com.br>
+AuthorDate: Tue Dec 28 12:22:56 2004 -0200
+Commit:     Arnaldo Carvalho de Melo <acme@conectiva.com.br>
+CommitDate: Tue Dec 28 12:22:56 2004 -0200
+
+    [TCP] merge tcp_sock with tcp_opt
+    
+    No need for two structs, follow the new inet_sock layout
+    style.
+    
+    Signed-off-by: Arnaldo Carvalho de Melo <acme@conectiva.com.br>
+    Signed-off-by: David S. Miller <davem@davemloft.net>
+
+ include/linux/ipv6.h     |   3 +-
+ include/linux/tcp.h      |  14 +--
+ include/net/tcp.h        | 112 +++++++++++-----------
+ include/net/tcp_ecn.h    |  37 +++-----
+ net/ipv4/ip_sockglue.c   |   2 +-
+ net/ipv4/syncookies.c    |   6 +-
+ net/ipv4/tcp.c           |  48 +++++-----
+ net/ipv4/tcp_diag.c      |   4 +-
+ net/ipv4/tcp_input.c     | 240 +++++++++++++++++++++++------------------------
+ net/ipv4/tcp_ipv4.c      |  30 +++---
+ net/ipv4/tcp_minisocks.c |  12 +--
+ net/ipv4/tcp_output.c    |  63 +++++++------
+ net/ipv4/tcp_timer.c     |  20 ++--
+ net/ipv6/ipv6_sockglue.c |   4 +-
+ net/ipv6/tcp_ipv6.c      |  28 +++---
+ net/sunrpc/svcsock.c     |   2 +-
+ net/sunrpc/xprt.c        |   3 +-
+ 17 files changed, 308 insertions(+), 320 deletions(-)

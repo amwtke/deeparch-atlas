@@ -1,0 +1,231 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1184" font-family="JetBrains Mono, Consolas, monospace" font-size="14">
+  <defs>
+    <linearGradient id="g-blue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4080c0" stop-opacity="0.42"/><stop offset="1" stop-color="#1e3a5f" stop-opacity="0.95"/></linearGradient>
+    <linearGradient id="g-red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c04040" stop-opacity="0.42"/><stop offset="1" stop-color="#5f1e1e" stop-opacity="0.95"/></linearGradient>
+    <linearGradient id="g-green" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#40c060" stop-opacity="0.42"/><stop offset="1" stop-color="#1e5f3a" stop-opacity="0.95"/></linearGradient>
+    <linearGradient id="g-orange" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c08040" stop-opacity="0.42"/><stop offset="1" stop-color="#5f3a1e" stop-opacity="0.95"/></linearGradient>
+    <linearGradient id="g-purple" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8040c0" stop-opacity="0.42"/><stop offset="1" stop-color="#3a1e5f" stop-opacity="0.95"/></linearGradient>
+    <linearGradient id="g-grey" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5c6675" stop-opacity="0.35"/><stop offset="1" stop-color="#1a1f28" stop-opacity="0.95"/></linearGradient>
+    <filter id="sh" x="-10%" y="-10%" width="120%" height="140%"><feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#000" flood-opacity="0.55"/></filter>
+    <marker id="m-w" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#c4cedc"/></marker>
+    <marker id="m-d" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#5c6675"/></marker>
+    <marker id="m-blue" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#4080c0"/></marker>
+    <marker id="m-green" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#40c060"/></marker>
+    <marker id="m-orange" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#c08040"/></marker>
+    <marker id="m-red" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#c04040"/></marker>
+    <marker id="m-purple" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#8040c0"/></marker>
+  </defs>
+  <rect width="1200" height="1184" fill="#0a0c10"/>
+  <text x="600" y="40" fill="#e0e6f0" font-size="21" text-anchor="middle" font-weight="bold" xml:space="preserve">§6 包进来以后，怎么找到它的连接记录</text>
+  <text x="600" y="64" fill="#a8b3c2" font-size="13" text-anchor="middle" xml:space="preserve">上半是包经过的几个函数，下半是表里的格子和链，右边是另外两处同样要算格子号的地方；红色的是这次改的函数</text>
+  <rect x="20" y="84" width="1160" height="519" rx="14" fill="#ffffff" fill-opacity="0.045"/>
+  <text x="36" y="108" fill="#5c6675" font-size="12.5" text-anchor="start" font-weight="bold" xml:space="preserve">软中断（包到的时候，在服务端一侧收包）</text>
+  <rect x="39" y="134" width="200" height="203" rx="11" fill="url(#g-orange)" stroke="#c08040" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="49" y="160" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">包进 IP 层</text>
+  <text x="49" y="181" fill="#ffaa55" font-size="11.5" text-anchor="start" xml:space="preserve">ip_rcv_finish_core</text>
+  <text x="49" y="197" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">ip_input.c:322</text>
+  <text x="49" y="219" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">包头里只有四个数：</text>
+  <text x="49" y="237" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">对方地址、对方端口、</text>
+  <text x="49" y="255" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">本机地址、本机端口，</text>
+  <text x="49" y="273" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">没有 fd</text>
+  <circle cx="45" cy="136" r="11" fill="#c08040"/>
+  <text x="45" y="141" fill="#0a0c10" font-size="11.5" text-anchor="middle" font-weight="bold" xml:space="preserve">1</text>
+  <rect x="259" y="134" width="200" height="203" rx="11" fill="url(#g-orange)" stroke="#c08040" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="269" y="160" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">早期查表，查到就把记录挂</text>
+  <text x="269" y="181" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">在包上</text>
+  <text x="269" y="202" fill="#ffaa55" font-size="11.5" text-anchor="start" xml:space="preserve">tcp_v4_early_demux</text>
+  <text x="269" y="218" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">tcp_ipv4.c:1935</text>
+  <text x="269" y="234" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">查表在 1954，挂记录在 1958</text>
+  <text x="269" y="256" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">两处最后都落到同一个函数</text>
+  <circle cx="265" cy="136" r="11" fill="#c08040"/>
+  <text x="265" y="141" fill="#0a0c10" font-size="11.5" text-anchor="middle" font-weight="bold" xml:space="preserve">2</text>
+  <rect x="479" y="134" width="200" height="203" rx="11" fill="url(#g-orange)" stroke="#c08040" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="489" y="160" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">收包函数再查一次</text>
+  <text x="489" y="181" fill="#ffaa55" font-size="11.5" text-anchor="start" xml:space="preserve">tcp_v4_rcv</text>
+  <text x="489" y="197" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">tcp_ipv4.c:2147</text>
+  <text x="489" y="213" fill="#ffaa55" font-size="11.5" text-anchor="start" xml:space="preserve">__inet_lookup_skb</text>
+  <text x="489" y="229" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">inet_hashtables.h:486</text>
+  <text x="489" y="249" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">包上有记录就直接用</text>
+  <text x="489" y="267" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">第 497 行</text>
+  <text x="489" y="283" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">包上没有才去查</text>
+  <text x="489" y="301" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">第 504 行</text>
+  <text x="489" y="317" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">两处最后都落到同一个函数</text>
+  <circle cx="485" cy="136" r="11" fill="#c08040"/>
+  <text x="485" y="141" fill="#0a0c10" font-size="11.5" text-anchor="middle" font-weight="bold" xml:space="preserve">3</text>
+  <rect x="699" y="134" width="200" height="203" rx="11" fill="url(#g-orange)" stroke="#c08040" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="709" y="160" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">到表里找</text>
+  <text x="709" y="181" fill="#ffaa55" font-size="11.5" text-anchor="start" xml:space="preserve">__inet_lookup_established</text>
+  <text x="709" y="197" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">inet_hashtables.c:527</text>
+  <text x="709" y="219" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">取表、算哈希值、与上</text>
+  <text x="709" y="237" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">ehash_mask 得格子号、沿那一</text>
+  <text x="709" y="255" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">格的链往后比</text>
+  <text x="709" y="273" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">inet_hashtables.c:540-559</text>
+  <circle cx="705" cy="136" r="11" fill="#c08040"/>
+  <text x="705" y="141" fill="#0a0c10" font-size="11.5" text-anchor="middle" font-weight="bold" xml:space="preserve">4</text>
+  <path d="M 240 235.5 H 257" fill="none" stroke="#c08040" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-orange)"/>
+  <path d="M 460 235.5 H 477" fill="none" stroke="#c08040" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-orange)"/>
+  <path d="M 680 235.5 H 697" fill="none" stroke="#c08040" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-orange)"/>
+  <path d="M 359.0 133 V 118 H 849 V 131" fill="none" stroke="#c08040" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7,5" marker-end="url(#m-orange)"/>
+  <rect x="735" y="377" width="194" height="208" rx="13" fill="#e05050" fill-opacity="0.2"/>
+  <rect x="739" y="381" width="186" height="200" rx="9" fill="#5f1e1e" stroke="#e05050" stroke-width="3" filter="url(#sh)"/>
+  <text x="749" y="407" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">算格子号</text>
+  <text x="749" y="425" fill="#ff9a9a" font-size="11.5" text-anchor="start" xml:space="preserve">inet_ehashfn</text>
+  <text x="749" y="441" fill="#c98a8a" font-size="11.5" text-anchor="start" xml:space="preserve">inet_hashtables.c:33</text>
+  <rect x="859.0" y="371" width="60.0" height="19" rx="9.5" fill="#5f1e1e" stroke="#c04040" stroke-width="1.2"/>
+  <text x="889" y="384.5" fill="#ff8888" font-size="11.5" text-anchor="middle" font-weight="bold" xml:space="preserve">这次改的</text>
+  <text x="749" y="465" fill="#ffffff" font-size="12" text-anchor="start" font-weight="bold" xml:space="preserve">判断：连接不在初始</text>
+  <text x="749" y="482" fill="#ffffff" font-size="12" text-anchor="start" font-weight="bold" xml:space="preserve">命名空间里吗？</text>
+  <line x1="755" y1="489" x2="755" y2="555" stroke="#e05050" stroke-width="2.2"/>
+  <path d="M 755 519 H 793" fill="none" stroke="#c04040" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-red)"/>
+  <path d="M 755 555 H 793" fill="none" stroke="#5c6675" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-d)"/>
+  <text x="759" y="513" fill="#ffb0b0" font-size="11.5" text-anchor="start" font-weight="bold" xml:space="preserve">过了</text>
+  <text x="759" y="549" fill="#a8b3c2" font-size="11.5" text-anchor="start" font-weight="bold" xml:space="preserve">没过</text>
+  <rect x="795" y="505" width="122" height="28" rx="7" fill="url(#g-red)" stroke="#c04040" stroke-width="1.2"/>
+  <text x="856" y="523.2" fill="#ffffff" font-size="12" text-anchor="middle" font-weight="bold" xml:space="preserve">只返回本机端口</text>
+  <rect x="795" y="541" width="122" height="28" rx="7" fill="url(#g-grey)" stroke="#5c6675" stroke-width="1.2"/>
+  <text x="856" y="559.2" fill="#a8b3c2" font-size="12" text-anchor="middle" font-weight="bold" xml:space="preserve">照旧，不改</text>
+  <path d="M 779 376 V 339" fill="none" stroke="#c04040" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-red)"/>
+  <text x="788" y="363" fill="#ffb0b0" font-size="12" text-anchor="start" font-weight="bold" xml:space="preserve">哈希值</text>
+  <rect x="39" y="381" width="676" height="200" rx="11" fill="#0a0c10" fill-opacity="0.35" stroke="#ffffff" stroke-opacity="0.14"/>
+  <text x="53" y="405" fill="#e0e6f0" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">算格子号的办法，改前改后</text>
+  <text x="53" y="435" fill="#a8b3c2" font-size="12.5" text-anchor="start" font-weight="bold" xml:space="preserve">原来（没改的内核）</text>
+  <rect x="53" y="445" width="96" height="34" rx="7" fill="url(#g-orange)" stroke="#c08040" stroke-width="1.2"/>
+  <text x="101" y="466.2" fill="#e0e6f0" font-size="12.5" text-anchor="middle" font-weight="bold" xml:space="preserve">本机端口</text>
+  <text x="159" y="467" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">加上</text>
+  <rect x="199" y="443" width="500" height="60" rx="7" fill="url(#g-purple)" stroke="#8040c0" stroke-width="1.2"/>
+  <text x="211" y="463" fill="#e0e6f0" font-size="12.5" text-anchor="start" font-weight="bold" xml:space="preserve">__inet_ehashfn 混出的值</text>
+  <text x="211" y="481" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">混进对方地址、对方端口、本机地址三个数，</text>
+  <text x="211" y="498" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">再混进开机随机数和命名空间自己的随机数</text>
+  <text x="53" y="531" fill="#ffb0b0" font-size="12.5" text-anchor="start" font-weight="bold" xml:space="preserve">改过以后（不在初始命名空间的连接）</text>
+  <rect x="53" y="541" width="96" height="34" rx="7" fill="url(#g-red)" stroke="#c04040" stroke-width="1.2"/>
+  <text x="101" y="562.2" fill="#ffffff" font-size="12.5" text-anchor="middle" font-weight="bold" xml:space="preserve">本机端口</text>
+  <text x="165" y="563" fill="#ff6a6a" font-size="12.5" text-anchor="start" font-weight="bold" xml:space="preserve">只剩这一项：连到同一个端口的连接，哈希值都一样</text>
+  <text x="954" y="108" fill="#5c6675" font-size="12.5" text-anchor="start" font-weight="bold" xml:space="preserve">别处也要用同一个函数</text>
+  <rect x="954" y="134" width="212" height="187" rx="11" fill="url(#g-orange)" stroke="#c08040" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="964" y="160" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">a 插入记录</text>
+  <text x="964" y="181" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">服务端收到 SYN</text>
+  <text x="964" y="197" fill="#ffaa55" font-size="11.5" text-anchor="start" xml:space="preserve">reqsk_queue_hash_req</text>
+  <text x="964" y="213" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">inet_connection_sock.c:1148</text>
+  <text x="964" y="229" fill="#ffaa55" font-size="11.5" text-anchor="start" xml:space="preserve">inet_ehash_insert</text>
+  <text x="964" y="245" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">inet_hashtables.c:705</text>
+  <text x="964" y="265" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">经 sk_ehashfn（第 56 行）算出</text>
+  <text x="964" y="283" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">哈希值，存进 skc_hash，插在链</text>
+  <text x="964" y="301" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">头（第 734 行）</text>
+  <circle cx="960" cy="136" r="11" fill="#c08040"/>
+  <text x="960" y="141" fill="#0a0c10" font-size="11.5" text-anchor="middle" font-weight="bold" xml:space="preserve">a</text>
+  <rect x="954" y="343" width="212" height="159" rx="11" fill="url(#g-blue)" stroke="#4080c0" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="964" y="369" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">b 客户端挑端口</text>
+  <text x="964" y="390" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">inet_hashtables.c:1242</text>
+  <text x="964" y="410" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">先算端口为 0 时的哈希值</text>
+  <text x="964" y="428" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">hash_port0，再给每个候选端口加</text>
+  <text x="964" y="446" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">上端口号</text>
+  <text x="964" y="464" fill="#ffb0b0" font-size="12" text-anchor="start" xml:space="preserve">这个等式要成立，所以改成返回本机</text>
+  <text x="964" y="482" fill="#ffb0b0" font-size="12" text-anchor="start" xml:space="preserve">端口，不能返回固定的数</text>
+  <circle cx="960" cy="345" r="11" fill="#4080c0"/>
+  <text x="960" y="350" fill="#0a0c10" font-size="11.5" text-anchor="middle" font-weight="bold" xml:space="preserve">b</text>
+  <path d="M 954 291 H 940 V 451 H 929" fill="none" stroke="#c08040" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-orange)"/>
+  <path d="M 954 472 H 940 V 531 H 929" fill="none" stroke="#4080c0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-blue)"/>
+  <path d="M 717 338 V 625 H 100 V 741" fill="none" stroke="#8040c0" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-purple)"/>
+  <text x="114" y="618" fill="#c088ff" font-size="12" text-anchor="start" font-weight="bold" xml:space="preserve">格子号 = 哈希值 与上 ehash_mask，到表里的那一格</text>
+  <rect x="20" y="643" width="1160" height="526" rx="14" fill="#ffffff" fill-opacity="0.045"/>
+  <text x="140" y="667" fill="#5c6675" font-size="12.5" text-anchor="start" font-weight="bold" xml:space="preserve">连接记录（内存里的结构）：表里的格子和链</text>
+  <text x="170" y="705" fill="#e0e6f0" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">表（ehash）</text>
+  <text x="266" y="705" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">实验机上 32768 格</text>
+  <rect x="170.0" y="715" width="84.0" height="24" rx="12" fill="#88c0ff" fill-opacity="0.14" stroke="#88c0ff" stroke-opacity="0.75" stroke-width="1"/>
+  <text x="212" y="731.5" fill="#88c0ff" font-size="12" text-anchor="middle" xml:space="preserve">没改的内核</text>
+  <rect x="70" y="751" width="84" height="54" rx="6" fill="url(#g-purple)" stroke="#8040c0" stroke-width="1.2"/>
+  <text x="62" y="782.5" fill="#a8b3c2" font-size="12" text-anchor="end" xml:space="preserve">0</text>
+  <rect x="70" y="813" width="84" height="54" rx="6" fill="url(#g-purple)" stroke="#8040c0" stroke-width="1.2"/>
+  <text x="62" y="844.5" fill="#a8b3c2" font-size="12" text-anchor="end" xml:space="preserve">1</text>
+  <path d="M 154 778.0 H 170" fill="none" stroke="#8040c0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-purple)"/>
+  <rect x="170" y="753" width="112" height="50" rx="6" fill="url(#g-purple)" stroke="#8040c0" stroke-width="1.2"/>
+  <text x="178" y="768" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">skc_hash</text>
+  <text x="178" y="783" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">skc_addrpair</text>
+  <text x="178" y="798" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">skc_portpair</text>
+  <path d="M 282 778.0 H 303" fill="none" stroke="#8040c0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-purple)"/>
+  <rect x="304" y="753" width="112" height="50" rx="6" fill="url(#g-purple)" stroke="#8040c0" stroke-width="1.2"/>
+  <text x="312" y="768" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">skc_hash</text>
+  <text x="312" y="783" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">skc_addrpair</text>
+  <text x="312" y="798" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">skc_portpair</text>
+  <path d="M 416 778.0 H 437" fill="none" stroke="#8040c0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-purple)"/>
+  <rect x="438" y="753" width="112" height="50" rx="6" fill="url(#g-purple)" stroke="#8040c0" stroke-width="1.2"/>
+  <text x="446" y="768" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">skc_hash</text>
+  <text x="446" y="783" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">skc_addrpair</text>
+  <text x="446" y="798" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">skc_portpair</text>
+  <path d="M 550 778.0 H 570" fill="none" stroke="#8040c0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-purple)"/>
+  <circle cx="576" cy="778.0" r="5" fill="#40c060"/>
+  <path d="M 154 840.0 H 170" fill="none" stroke="#8040c0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-purple)"/>
+  <rect x="170" y="815" width="112" height="50" rx="6" fill="url(#g-purple)" stroke="#8040c0" stroke-width="1.2"/>
+  <text x="178" y="830" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">skc_hash</text>
+  <text x="178" y="845" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">skc_addrpair</text>
+  <text x="178" y="860" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">skc_portpair</text>
+  <path d="M 282 840.0 H 303" fill="none" stroke="#8040c0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-purple)"/>
+  <rect x="304" y="815" width="112" height="50" rx="6" fill="url(#g-purple)" stroke="#8040c0" stroke-width="1.2"/>
+  <text x="312" y="830" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">skc_hash</text>
+  <text x="312" y="845" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">skc_addrpair</text>
+  <text x="312" y="860" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">skc_portpair</text>
+  <path d="M 416 840.0 H 436" fill="none" stroke="#8040c0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-purple)"/>
+  <circle cx="442" cy="840.0" r="5" fill="#40c060"/>
+  <text x="586" y="767" fill="#e0e6f0" font-size="13.5" text-anchor="start" font-weight="bold" xml:space="preserve">抽到的格子，链长 1 到 6</text>
+  <text x="586" y="789" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">chain.bt 在各档抽到的格子，</text>
+  <text x="586" y="806" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">服务端、客户端两侧都算；</text>
+  <text x="586" y="823" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">连接散在各格，每格只有几条，</text>
+  <text x="586" y="840" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">哈希值各不相同</text>
+  <rect x="70" y="875" width="84" height="24" rx="6" fill="url(#g-purple)" stroke="#8040c0" stroke-width="1.2"/>
+  <text x="62" y="891.5" fill="#a8b3c2" font-size="12" text-anchor="end" xml:space="preserve">⋮</text>
+  <rect x="170.0" y="917" width="84.0" height="24" rx="12" fill="#ff8888" fill-opacity="0.14" stroke="#ff8888" stroke-opacity="0.75" stroke-width="1"/>
+  <text x="212" y="933.5" fill="#ff8888" font-size="12" text-anchor="middle" xml:space="preserve">改过的内核</text>
+  <rect x="70" y="953" width="84" height="54" rx="6" fill="url(#g-red)" stroke="#c04040" stroke-width="2.6"/>
+  <text x="62" y="984.5" fill="#ffb0b0" font-size="12" text-anchor="end" font-weight="bold" xml:space="preserve">9000</text>
+  <path d="M 154 980.0 H 170" fill="none" stroke="#c04040" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-red)"/>
+  <rect x="170" y="955" width="112" height="50" rx="6" fill="url(#g-red)" stroke="#c04040" stroke-width="1.2"/>
+  <text x="178" y="970" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">skc_hash</text>
+  <text x="240.1" y="970" fill="#ff6a6a" font-size="12" text-anchor="start" font-weight="bold" xml:space="preserve">9000</text>
+  <text x="178" y="985" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">skc_addrpair</text>
+  <text x="178" y="1000" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">skc_portpair</text>
+  <path d="M 282 980.0 H 303" fill="none" stroke="#c04040" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-red)"/>
+  <rect x="304" y="955" width="112" height="50" rx="6" fill="url(#g-red)" stroke="#c04040" stroke-width="1.2"/>
+  <text x="312" y="970" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">skc_hash</text>
+  <text x="374.1" y="970" fill="#ff6a6a" font-size="12" text-anchor="start" font-weight="bold" xml:space="preserve">9000</text>
+  <text x="312" y="985" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">skc_addrpair</text>
+  <text x="312" y="1000" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">skc_portpair</text>
+  <path d="M 416 980.0 H 437" fill="none" stroke="#c04040" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-red)"/>
+  <rect x="438" y="955" width="112" height="50" rx="6" fill="url(#g-red)" stroke="#c04040" stroke-width="1.2"/>
+  <text x="446" y="970" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">skc_hash</text>
+  <text x="508.1" y="970" fill="#ff6a6a" font-size="12" text-anchor="start" font-weight="bold" xml:space="preserve">9000</text>
+  <text x="446" y="985" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">skc_addrpair</text>
+  <text x="446" y="1000" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">skc_portpair</text>
+  <path d="M 550 980.0 H 571" fill="none" stroke="#c04040" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-red)"/>
+  <text x="578" y="987" fill="#ffb0b0" font-size="20" text-anchor="start" font-weight="bold" xml:space="preserve">· · ·</text>
+  <path d="M 622 980.0 H 640" fill="none" stroke="#c04040" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-red)"/>
+  <rect x="640" y="955" width="112" height="50" rx="6" fill="url(#g-red)" stroke="#c04040" stroke-width="1.2"/>
+  <text x="648" y="970" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">skc_hash</text>
+  <text x="710.1" y="970" fill="#ff6a6a" font-size="12" text-anchor="start" font-weight="bold" xml:space="preserve">9000</text>
+  <text x="648" y="985" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">skc_addrpair</text>
+  <text x="648" y="1000" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">skc_portpair</text>
+  <path d="M 752 980.0 H 774" fill="none" stroke="#c04040" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-red)"/>
+  <circle cx="780" cy="980.0" r="5" fill="#40c060"/>
+  <text x="792" y="967" fill="#88ff88" font-size="11.5" text-anchor="start" xml:space="preserve">链尾标记：</text>
+  <text x="792" y="983" fill="#88ff88" font-size="11.5" text-anchor="start" xml:space="preserve">本格的格子号</text>
+  <text x="792" y="999" fill="#88ff88" font-size="11.5" text-anchor="start" xml:space="preserve">tcp.c:5312</text>
+  <text x="170" y="1023" fill="#ffffff" font-size="12" text-anchor="start" font-weight="bold" xml:space="preserve">new：最后建的，排第 1</text>
+  <text x="640" y="1023" fill="#ffffff" font-size="12" text-anchor="start" font-weight="bold" xml:space="preserve">old：最先建的，排在最后</text>
+  <text x="170" y="1057" fill="#ffb0b0" font-size="15" text-anchor="start" font-weight="bold" xml:space="preserve">链长 = 连接数</text>
+  <text x="170" y="1079" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">5000 条时 5000；20000 条时 20000 或 20002；</text>
+  <text x="170" y="1096" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">最后一档 37074、38455、36654</text>
+  <text x="530" y="1057" fill="#ff6a6a" font-size="15" text-anchor="start" font-weight="bold" xml:space="preserve">哈希值全相等</text>
+  <text x="530" y="1079" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">预筛一条也筛不掉，每一条都要走 inet_match；</text>
+  <text x="530" y="1096" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">chain.bt 抽到的服务端一侧只有这一格</text>
+  <text x="170" y="1126" fill="#88ff88" font-size="11.5" text-anchor="start" xml:space="preserve">沿链走到链尾，要核对尾巴上的标记是不是自己这一格的格子号（inet_hashtables.c:565）。</text>
+  <text x="940" y="909" fill="#5c6675" font-size="12.5" text-anchor="start" font-weight="bold" xml:space="preserve">握手第三个包</text>
+  <rect x="940" y="917" width="226" height="143" rx="11" fill="url(#g-green)" stroke="#40c060" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="950" y="943" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">握手第三个包的路</text>
+  <text x="950" y="964" fill="#88ff88" font-size="11.5" text-anchor="start" xml:space="preserve">tcp_v4_syn_recv_sock</text>
+  <text x="950" y="980" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">tcp_ipv4.c:1789</text>
+  <text x="950" y="1000" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">带着旧记录插入，新记录原位替换旧记</text>
+  <text x="950" y="1018" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">录（inet_hashtables.c:723），</text>
+  <text x="950" y="1036" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">不沿链走</text>
+  <text x="940" y="1129" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">对应 C8·一台机器上很多程序：</text>
+  <text x="940" y="1147" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">包里只有四个数，要凭它们找到记录</text>
+  <text x="39" y="1157" fill="#5c6675" font-size="11.5" text-anchor="start" xml:space="preserve">文件名前省略了目录：.c 在 net/ipv4/，.h 在 include/net/</text>
+</svg>

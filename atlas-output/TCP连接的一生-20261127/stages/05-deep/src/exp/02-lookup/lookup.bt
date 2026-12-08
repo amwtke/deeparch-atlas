@@ -1,0 +1,38 @@
+// 量 __inet_lookup_established 每次调用花多久（纳秒）。
+// 这个函数在实验机内核上不能挂 fentry（bpftrace -l 'fentry:__inet_lookup_established' 查不到），改用 kprobe/kretprobe。
+// 参数：hnum 是第 5 个参数（arg4），等于 9000 的是发给服务端端口的包（服务端那一侧的查找）；其余是发回客户端的包。
+// 退出时（收到 SIGINT）自动打印所有 @ 变量。
+kprobe:__inet_lookup_established
+{
+	@t[tid] = nsecs;
+	@h[tid] = (uint16)arg4;
+}
+
+kretprobe:__inet_lookup_established
+/@t[tid]/
+{
+	$d = nsecs - @t[tid];
+	$hn = @h[tid];
+	delete(@t[tid]);
+	delete(@h[tid]);
+	if ($hn == 9000) {
+		@srv_hist = hist($d);
+		@srv_avg = avg($d);
+		@srv_max = max($d);
+		@srv_n = count();
+		if (retval == 0) {
+			@srv_miss = count();
+		}
+	} else {
+		@cli_hist = hist($d);
+		@cli_avg = avg($d);
+		@cli_max = max($d);
+		@cli_n = count();
+	}
+}
+
+END
+{
+	clear(@t);
+	clear(@h);
+}

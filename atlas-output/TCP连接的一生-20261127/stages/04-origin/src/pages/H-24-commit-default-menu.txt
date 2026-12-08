@@ -1,0 +1,23 @@
+https://github.com/torvalds/linux/commit/3d2573f7ebe507e372a23cdd3c8b03305d6e90aa
+
+抓取日期：2026-12-07
+----
+commit 3d2573f7ebe507e372a23cdd3c8b03305d6e90aa
+Author:     Stephen Hemminger <shemminger@osdl.org>
+AuthorDate: Sun Sep 24 20:11:58 2006 -0700
+Commit:     David S. Miller <davem@davemloft.net>
+CommitDate: Sun Sep 24 20:11:58 2006 -0700
+
+    [TCP]: default congestion control menu
+    
+    Change how default TCP congestion control is chosen. Don't just use
+    last installed module, instead allow selection during configuration,
+    and make sure and use the default regardless of load order.
+    
+    Signed-off-by: Stephen Hemminger <shemminger@osdl.org>
+    Signed-off-by: David S. Miller <davem@davemloft.net>
+
+ net/ipv4/Kconfig           | 45 ++++++++++++++++++++++++++++++++++++++++-----
+ net/ipv4/sysctl_net_ipv4.c |  6 ++++++
+ net/ipv4/tcp_cong.c        |  2 +-
+ 3 files changed, 47 insertions(+), 6 deletions(-)

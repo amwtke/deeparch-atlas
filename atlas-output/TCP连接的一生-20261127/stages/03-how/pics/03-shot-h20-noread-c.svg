@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 383" font-family="JetBrains Mono, Consolas, monospace" font-size="14">
+  <rect width="1200" height="383" fill="#0a0c10"/>
+  <rect x="8" y="8" width="1184" height="367" rx="10" fill="#0d1117" stroke="#30363d"/>
+  <path d="M8,42 L1192,42" stroke="#30363d"/>
+  <circle cx="30" cy="25" r="6" fill="#ff5f56"/><circle cx="50" cy="25" r="6" fill="#ffbd2e"/><circle cx="70" cy="25" r="6" fill="#27c93f"/>
+  <text x="600.0" y="30" text-anchor="middle" fill="#8892a0" font-size="13">Lima 虚拟机 tcp-lab · Ubuntu 26.04 · Linux 7.0.0-38 · root · H20-noread(3/4)</text>
+  <text x="28" y="64" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 还是接收方：窗口报成 0 的次数、从 0 重新报开的次数；该回的确认因为离上一个太近而省掉没回的次数(同一种回答半秒内只回一次，间隔是下面那</text>
+  <text x="28" y="85" xml:space="preserve" style="white-space:pre" fill="#ffaa55">个 sysctl，单位毫秒)</text>
+  <text x="28" y="106" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec server nstat -az TcpExtTCPToZeroWindowAdv TcpExtTCPFromZeroWindowAdv TcpExtTCPACKSkippedSeq | sed 1d; ip netns exec ser</tspan></text>
+  <text x="28" y="127" xml:space="preserve" style="white-space:pre" fill="#e0e6f0">ver sysctl net.ipv4.tcp_invalid_ratelimit</text>
+  <text x="28" y="148" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">TcpExtTCPFromZeroWindowAdv      1                  0.0</text>
+  <text x="28" y="169" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">TcpExtTCPToZeroWindowAdv        1                  0.0</text>
+  <text x="28" y="190" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">TcpExtTCPACKSkippedSeq          0                  0.0</text>
+  <text x="28" y="211" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">net.ipv4.tcp_invalid_ratelimit = 500</text>
+  <text x="28" y="232" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 发送方内核的计数：一共重发了几个包；其中等超时重发的几次、超时之前试探性重发的几次</text>
+  <text x="28" y="253" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec client nstat -az TcpRetransSegs TcpExtTCPTimeouts TcpExtTCPLossProbes | sed 1d</tspan></text>
+  <text x="28" y="274" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">TcpRetransSegs                  1                  0.0</text>
+  <text x="28" y="295" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">TcpExtTCPTimeouts               0                  0.0</text>
+  <text x="28" y="316" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">TcpExtTCPLossProbes             1                  0.0</text>
+  <text x="600.0" y="361" text-anchor="middle" fill="#5c6675" font-size="11">实跑留档 2026-12-06 · 日志原文 src/logs/H20-noread.log(第 3/4 张) · 图中每一行都逐字取自日志</text>
+</svg>

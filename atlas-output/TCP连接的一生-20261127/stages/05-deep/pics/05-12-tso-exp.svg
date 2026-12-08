@@ -1,0 +1,338 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1078" font-family="JetBrains Mono, Consolas, monospace" font-size="14">
+  <defs>
+    <linearGradient id="g-blue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4080c0" stop-opacity="0.42"/><stop offset="1" stop-color="#1e3a5f" stop-opacity="0.95"/></linearGradient>
+    <linearGradient id="g-red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c04040" stop-opacity="0.42"/><stop offset="1" stop-color="#5f1e1e" stop-opacity="0.95"/></linearGradient>
+    <linearGradient id="g-green" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#40c060" stop-opacity="0.42"/><stop offset="1" stop-color="#1e5f3a" stop-opacity="0.95"/></linearGradient>
+    <linearGradient id="g-orange" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c08040" stop-opacity="0.42"/><stop offset="1" stop-color="#5f3a1e" stop-opacity="0.95"/></linearGradient>
+    <linearGradient id="g-purple" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8040c0" stop-opacity="0.42"/><stop offset="1" stop-color="#3a1e5f" stop-opacity="0.95"/></linearGradient>
+    <linearGradient id="g-grey" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5c6675" stop-opacity="0.35"/><stop offset="1" stop-color="#1a1f28" stop-opacity="0.95"/></linearGradient>
+    <filter id="sh" x="-10%" y="-10%" width="120%" height="140%"><feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#000" flood-opacity="0.55"/></filter>
+    <marker id="m-w" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#c4cedc"/></marker>
+    <marker id="m-d" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#5c6675"/></marker>
+    <marker id="m-blue" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#4080c0"/></marker>
+    <marker id="m-green" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#40c060"/></marker>
+    <marker id="m-orange" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#c08040"/></marker>
+    <marker id="m-red" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#c04040"/></marker>
+    <marker id="m-purple" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#8040c0"/></marker>
+  </defs>
+  <rect width="1200" height="1078" fill="#0a0c10"/>
+  <text x="600" y="40" fill="#e0e6f0" font-size="21" text-anchor="middle" font-weight="bold" xml:space="preserve">§16 实验：同一份数据，在哪里被拆、被拆几次</text>
+  <text x="600" y="64" fill="#a8b3c2" font-size="13" text-anchor="middle" xml:space="preserve">四条路对着看，上面两条是没改的内核 7.0.0-lab00，下面两条是改过的 7.0.0-lab12；每个内核各有 default 和 off 两种网卡设置，同一样东西画在同一个位置。</text>
+  <rect x="20" y="76" width="1160" height="130" rx="14" fill="#ffffff" fill-opacity="0.045"/>
+  <rect x="30" y="84" width="380" height="90" rx="12" fill="#ffffff" fill-opacity="0.035" stroke="#ffffff" stroke-opacity="0.22" stroke-width="1.2"/>
+  <text x="42" y="104" fill="#a8b3c2" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">client</text>
+  <rect x="42" y="114" width="148" height="52" rx="9" fill="url(#g-blue)" stroke="#4080c0" stroke-width="1.3"/>
+  <text x="52" y="135" fill="#e0e6f0" font-size="12.5" text-anchor="start" font-weight="bold" xml:space="preserve">发送程序</text>
+  <text x="52" y="154" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">固定在 CPU0</text>
+  <rect x="206" y="114" width="194" height="52" rx="9" fill="url(#g-green)" stroke="#40c060" stroke-width="1.5"/>
+  <text x="216" y="133" fill="#e0e6f0" font-size="12.5" text-anchor="start" font-weight="bold" xml:space="preserve">client eth0</text>
+  <text x="216" y="148" fill="#88ff88" font-size="11.5" text-anchor="start" xml:space="preserve">tcpdump 抓包点</text>
+  <text x="216" y="162" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">在 veth 之前</text>
+  <circle cx="370" cy="140" r="9" fill="none" stroke="#88ff88" stroke-width="2.4"/>
+  <path d="M376.5,146.5 L384,154" stroke="#88ff88" stroke-width="3" stroke-linecap="round"/>
+  <path d="M 190 140 H 204" fill="none" stroke="#4080c0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-blue)"/>
+  <rect x="520" y="84" width="200" height="90" rx="12" fill="#ffffff" fill-opacity="0.035" stroke="#ffffff" stroke-opacity="0.22" stroke-width="1.2"/>
+  <text x="532" y="104" fill="#a8b3c2" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">router</text>
+  <text x="620" y="134" fill="#a8b3c2" font-size="12.5" text-anchor="middle" xml:space="preserve">两对 veth</text>
+  <text x="620" y="152" fill="#a8b3c2" font-size="12" text-anchor="middle" xml:space="preserve">没有延迟、没有丢包</text>
+  <text x="620" y="168" fill="#a8b3c2" font-size="12" text-anchor="middle" xml:space="preserve">没有限速</text>
+  <rect x="830" y="84" width="340" height="90" rx="12" fill="#ffffff" fill-opacity="0.035" stroke="#ffffff" stroke-opacity="0.22" stroke-width="1.2"/>
+  <text x="842" y="104" fill="#a8b3c2" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">server</text>
+  <rect x="842" y="114" width="148" height="52" rx="9" fill="url(#g-blue)" stroke="#4080c0" stroke-width="1.3"/>
+  <text x="852" y="135" fill="#e0e6f0" font-size="12.5" text-anchor="start" font-weight="bold" xml:space="preserve">接收程序</text>
+  <text x="852" y="154" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">固定在 CPU1</text>
+  <rect x="1008" y="114" width="150" height="52" rx="9" fill="#ffffff" fill-opacity="0.05" stroke="#8a95a5" stroke-width="1.1"/>
+  <text x="1018" y="135" fill="#e0e6f0" font-size="12.5" text-anchor="start" font-weight="bold" xml:space="preserve">server eth0</text>
+  <text x="1018" y="154" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">端口 9000</text>
+  <path d="M 990 140 H 1006" fill="none" stroke="#4080c0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-blue)"/>
+  <line x1="410" y1="140" x2="520" y2="140" stroke="#8a95a5" stroke-width="5" stroke-linecap="round"/>
+  <text x="465" y="130" fill="#a8b3c2" font-size="12" text-anchor="middle" xml:space="preserve">10.0.1.2</text>
+  <line x1="720" y1="140" x2="830" y2="140" stroke="#8a95a5" stroke-width="5" stroke-linecap="round"/>
+  <text x="775" y="130" fill="#a8b3c2" font-size="12" text-anchor="middle" xml:space="preserve">10.0.2.2</text>
+  <text x="775" y="162" fill="#a8b3c2" font-size="12" text-anchor="middle" xml:space="preserve">端口 9000</text>
+  <text x="600" y="200" fill="#8a95a5" font-size="11.5" text-anchor="middle" xml:space="preserve">这是 veth，没有真网卡，下面的“线上”都是 client eth0 这个抓包点看到的。</text>
+  <text x="252" y="236" fill="#a8b3c2" font-size="12" text-anchor="middle" font-weight="bold" xml:space="preserve">client：tcp_write_xmit</text>
+  <text x="467" y="236" fill="#a8b3c2" font-size="12" text-anchor="middle" font-weight="bold" xml:space="preserve">拆的位置</text>
+  <text x="682" y="236" fill="#a8b3c2" font-size="12" text-anchor="middle" font-weight="bold" xml:space="preserve">client eth0（抓包点）</text>
+  <text x="884" y="236" fill="#a8b3c2" font-size="12" text-anchor="middle" font-weight="bold" xml:space="preserve">server：tcp_v4_rcv</text>
+  <text x="1084" y="236" fill="#a8b3c2" font-size="12" text-anchor="middle" font-weight="bold" xml:space="preserve">结果（传 16 GiB）</text>
+  <rect x="20" y="244" width="1160" height="124" rx="14" fill="#ffffff" fill-opacity="0.028"/>
+  <rect x="20" y="256" width="5" height="100" rx="2.5" fill="#4080c0"/>
+  <text x="36" y="272" fill="#e0e6f0" font-size="13.5" text-anchor="start" font-weight="bold" xml:space="preserve">没改的内核</text>
+  <text x="36" y="291" fill="#88c0ff" font-size="12" text-anchor="start" font-weight="bold" xml:space="preserve">7.0.0-lab00</text>
+  <rect x="36.0" y="298" width="70.0" height="24" rx="12" fill="#88c0ff" fill-opacity="0.14" stroke="#88c0ff" stroke-opacity="0.75" stroke-width="1"/>
+  <text x="71" y="314.5" fill="#88c0ff" font-size="12" text-anchor="middle" xml:space="preserve">default</text>
+  <text x="36" y="342" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">tso、gso 开</text>
+  <text x="36" y="357" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">gro 关</text>
+  <rect x="342" y="293.0" width="15" height="10" fill="#4080c0"/>
+  <path d="M355,289.5 L364,298 L355,306.5 z" fill="#4080c0"/>
+  <rect x="570" y="293.0" width="15" height="10" fill="#4080c0"/>
+  <path d="M583,289.5 L592,298 L583,306.5 z" fill="#4080c0"/>
+  <rect x="772" y="293.0" width="15" height="10" fill="#4080c0"/>
+  <path d="M785,289.5 L794,298 L785,306.5 z" fill="#4080c0"/>
+  <rect x="162" y="250" width="180" height="112" rx="10" fill="url(#g-blue)" stroke="#4080c0" stroke-width="1.3" filter="url(#sh)"/>
+  <text x="174" y="272" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">tcp_tso_segs 平均 </text>
+  <text x="293.6" y="272" fill="#88c0ff" font-size="16" text-anchor="start" font-weight="bold" xml:space="preserve">45</text>
+  <text x="174" y="296" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">容器数</text>
+  <text x="174" y="315" fill="#e0e6f0" font-size="15" text-anchor="start" font-weight="bold" xml:space="preserve">8714 / 8721</text>
+  <text x="273" y="315" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve"> 个</text>
+  <text x="174" y="340" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">每趟 </text>
+  <text x="203.9" y="340" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">1.06 / 1.06</text>
+  <text x="279.8" y="340" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve"> 个容器</text>
+  <rect x="364" y="250" width="206" height="112" rx="10" fill="url(#g-grey)" stroke="#5c6675" stroke-width="1.3" filter="url(#sh)"/>
+  <text x="376" y="269" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">没有拆：veth 接受大容器，原样</text>
+  <text x="376" y="284" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">送到对端</text>
+  <text x="376" y="316" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">skb_split 调用</text>
+  <text x="376" y="335" fill="#e0e6f0" font-size="15" text-anchor="start" font-weight="bold" xml:space="preserve">93 / 102</text>
+  <text x="448" y="335" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve"> 次</text>
+  <rect x="592" y="250" width="180" height="112" rx="10" fill="url(#g-green)" stroke="#40c060" stroke-width="1.3" filter="url(#sh)"/>
+  <text x="604" y="272" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">平均 </text>
+  <text x="633.9" y="272" fill="#88ff88" font-size="17" text-anchor="start" font-weight="bold" xml:space="preserve">61671</text>
+  <text x="684.9" y="272" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve"> 字节</text>
+  <text x="604" y="294" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">最大 </text>
+  <text x="633.9" y="294" fill="#88ff88" font-size="17" text-anchor="start" font-weight="bold" xml:space="preserve">65160</text>
+  <text x="684.9" y="294" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve"> 字节</text>
+  <text x="604" y="318" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">发出的包</text>
+  <text x="604" y="338" fill="#e0e6f0" font-size="15" text-anchor="start" font-weight="bold" xml:space="preserve">8714 / 8721</text>
+  <text x="703" y="338" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve"> 个</text>
+  <rect x="794" y="250" width="180" height="112" rx="10" fill="url(#g-grey)" stroke="#5c6675" stroke-width="1.3" filter="url(#sh)"/>
+  <text x="806" y="269" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">tcp_rcv_established</text>
+  <text x="806" y="289" fill="#e0e6f0" font-size="15" text-anchor="start" font-weight="bold" xml:space="preserve">7322 / 8092</text>
+  <text x="905" y="289" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve"> 次</text>
+  <text x="806" y="305" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">（收数据的那一侧）</text>
+  <text x="806" y="323" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">tcp_v4_rcv（全机）</text>
+  <text x="806" y="343" fill="#e0e6f0" font-size="15" text-anchor="start" font-weight="bold" xml:space="preserve">13543 / 15648</text>
+  <text x="923" y="343" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve"> 次</text>
+  <rect x="996" y="250" width="176" height="112" rx="10" fill="url(#g-grey)" stroke="#5c6675" stroke-width="1.3" filter="url(#sh)"/>
+  <text x="1008" y="268" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">吞吐</text>
+  <text x="1008" y="288" fill="#88c0ff" font-size="19" text-anchor="start" font-weight="bold" xml:space="preserve">113</text>
+  <text x="1042.2" y="288" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve"> Gbit/s</text>
+  <text x="1008" y="302" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">（88 到 137）</text>
+  <text x="1008" y="322" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">全机 CPU</text>
+  <text x="1008" y="342" fill="#88c0ff" font-size="19" text-anchor="start" font-weight="bold" xml:space="preserve">152</text>
+  <text x="1042.2" y="342" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve"> 毫秒每 GiB</text>
+  <text x="1008" y="356" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">（121 到 184）</text>
+  <rect x="20" y="374" width="1160" height="124" rx="14" fill="#ffffff" fill-opacity="0.028"/>
+  <rect x="20" y="386" width="5" height="100" rx="2.5" fill="#4080c0"/>
+  <text x="36" y="402" fill="#e0e6f0" font-size="13.5" text-anchor="start" font-weight="bold" xml:space="preserve">没改的内核</text>
+  <text x="36" y="421" fill="#88c0ff" font-size="12" text-anchor="start" font-weight="bold" xml:space="preserve">7.0.0-lab00</text>
+  <rect x="36.0" y="428" width="70.0" height="24" rx="12" fill="#88c0ff" fill-opacity="0.14" stroke="#88c0ff" stroke-opacity="0.75" stroke-width="1"/>
+  <text x="71" y="444.5" fill="#88c0ff" font-size="12" text-anchor="middle" xml:space="preserve">off</text>
+  <text x="36" y="472" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">tso、gso、gro 全关</text>
+  <rect x="342" y="423.0" width="15" height="10" fill="#4080c0"/>
+  <path d="M355,419.5 L364,428 L355,436.5 z" fill="#4080c0"/>
+  <rect x="570" y="426.5" width="15" height="3" fill="#4080c0"/>
+  <path d="M583,422.0 L592,428 L583,434.0 z" fill="#4080c0"/>
+  <rect x="772" y="426.5" width="15" height="3" fill="#4080c0"/>
+  <path d="M785,422.0 L794,428 L785,434.0 z" fill="#4080c0"/>
+  <rect x="162" y="380" width="180" height="112" rx="10" fill="url(#g-blue)" stroke="#4080c0" stroke-width="1.3" filter="url(#sh)"/>
+  <text x="174" y="402" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">tcp_tso_segs 平均 </text>
+  <text x="293.6" y="402" fill="#88c0ff" font-size="16" text-anchor="start" font-weight="bold" xml:space="preserve">45</text>
+  <text x="174" y="426" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">容器数</text>
+  <text x="174" y="445" fill="#e0e6f0" font-size="15" text-anchor="start" font-weight="bold" xml:space="preserve">8858 / 9014</text>
+  <text x="273" y="445" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve"> 个</text>
+  <text x="174" y="470" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">每趟 </text>
+  <text x="203.9" y="470" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">1.17 / 1.19</text>
+  <text x="279.8" y="470" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve"> 个容器</text>
+  <rect x="364" y="380" width="206" height="112" rx="10" fill="url(#g-orange)" stroke="#c08040" stroke-width="1.3" filter="url(#sh)"/>
+  <text x="376" y="399" fill="#e0e6f0" font-size="11.5" text-anchor="start" font-weight="bold" xml:space="preserve">validate_xmit_skb 里</text>
+  <text x="376" y="414" fill="#e0e6f0" font-size="11.5" text-anchor="start" xml:space="preserve">tcp_gso_segment</text>
+  <text x="376" y="429" fill="#e0e6f0" font-size="11.5" text-anchor="start" xml:space="preserve">一次切整个容器</text>
+  <text x="376" y="446" fill="#ffaa55" font-size="11.5" text-anchor="start" font-weight="bold" xml:space="preserve">tcp_gso_segment 调用</text>
+  <text x="376" y="465" fill="#ffaa55" font-size="16" text-anchor="start" font-weight="bold" xml:space="preserve">8759 / 8848</text>
+  <text x="481.6" y="465" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve"> 次</text>
+  <text x="376" y="486" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">skb_split </text>
+  <text x="445" y="486" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">612 / 599</text>
+  <text x="507.1" y="486" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve"> 次</text>
+  <rect x="592" y="380" width="180" height="112" rx="10" fill="url(#g-green)" stroke="#40c060" stroke-width="1.3" filter="url(#sh)"/>
+  <text x="604" y="402" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">平均 </text>
+  <text x="633.9" y="402" fill="#88ff88" font-size="17" text-anchor="start" font-weight="bold" xml:space="preserve">1448</text>
+  <text x="674.7" y="402" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve"> 字节</text>
+  <text x="604" y="424" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">最大 </text>
+  <text x="633.9" y="424" fill="#88ff88" font-size="17" text-anchor="start" font-weight="bold" xml:space="preserve">1448</text>
+  <text x="674.7" y="424" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve"> 字节</text>
+  <text x="604" y="448" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">发出的包</text>
+  <text x="604" y="468" fill="#e0e6f0" font-size="15" text-anchor="start" font-weight="bold" xml:space="preserve">371251 / 371313</text>
+  <text x="739" y="468" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve"> 个</text>
+  <rect x="794" y="380" width="180" height="112" rx="10" fill="url(#g-grey)" stroke="#5c6675" stroke-width="1.3" filter="url(#sh)"/>
+  <text x="806" y="399" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">tcp_rcv_established</text>
+  <text x="806" y="419" fill="#e0e6f0" font-size="15" text-anchor="start" font-weight="bold" xml:space="preserve">273816 / 253204</text>
+  <text x="941" y="419" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve"> 次</text>
+  <text x="806" y="435" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">（收数据的那一侧）</text>
+  <text x="806" y="453" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">tcp_v4_rcv（全机）</text>
+  <text x="806" y="473" fill="#e0e6f0" font-size="15" text-anchor="start" font-weight="bold" xml:space="preserve">386990 / 388566</text>
+  <text x="941" y="473" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve"> 次</text>
+  <rect x="996" y="380" width="176" height="112" rx="10" fill="url(#g-grey)" stroke="#5c6675" stroke-width="1.3" filter="url(#sh)"/>
+  <text x="1008" y="398" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">吞吐</text>
+  <text x="1008" y="418" fill="#88c0ff" font-size="19" text-anchor="start" font-weight="bold" xml:space="preserve">22.2</text>
+  <text x="1053.6" y="418" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve"> Gbit/s</text>
+  <text x="1008" y="432" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">（16.9 到 22.8）</text>
+  <text x="1008" y="452" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">全机 CPU</text>
+  <text x="1008" y="472" fill="#88c0ff" font-size="19" text-anchor="start" font-weight="bold" xml:space="preserve">560</text>
+  <text x="1042.2" y="472" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve"> 毫秒每 GiB</text>
+  <text x="1008" y="486" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">（541 到 719）</text>
+  <rect x="20" y="566" width="1160" height="124" rx="14" fill="#ffffff" fill-opacity="0.028"/>
+  <rect x="20" y="578" width="5" height="100" rx="2.5" fill="#e05050"/>
+  <text x="36" y="594" fill="#e0e6f0" font-size="13.5" text-anchor="start" font-weight="bold" xml:space="preserve">改过的内核</text>
+  <text x="36" y="613" fill="#ff8888" font-size="12" text-anchor="start" font-weight="bold" xml:space="preserve">7.0.0-lab12</text>
+  <rect x="36.0" y="620" width="70.0" height="24" rx="12" fill="#ff8888" fill-opacity="0.14" stroke="#ff8888" stroke-opacity="0.75" stroke-width="1"/>
+  <text x="71" y="636.5" fill="#ff8888" font-size="12" text-anchor="middle" xml:space="preserve">default</text>
+  <text x="36" y="664" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">tso、gso 开</text>
+  <text x="36" y="679" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">gro 关</text>
+  <rect x="342" y="615.0" width="15" height="10" fill="#4080c0"/>
+  <path d="M355,611.5 L364,620 L355,628.5 z" fill="#4080c0"/>
+  <rect x="570" y="618.5" width="15" height="3" fill="#4080c0"/>
+  <path d="M583,614.0 L592,620 L583,626.0 z" fill="#4080c0"/>
+  <rect x="772" y="618.5" width="15" height="3" fill="#4080c0"/>
+  <path d="M785,614.0 L794,620 L785,626.0 z" fill="#4080c0"/>
+  <rect x="158" y="568" width="188" height="120" rx="13" fill="#e05050" fill-opacity="0.18"/>
+  <rect x="162" y="572" width="180" height="112" rx="10" fill="url(#g-blue)" stroke="#e05050" stroke-width="2.6" filter="url(#sh)"/>
+  <text x="174" y="594" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">tcp_tso_segs 平均 </text>
+  <text x="293.6" y="594" fill="#ff8888" font-size="18" text-anchor="start" font-weight="bold" xml:space="preserve">1</text>
+  <text x="174" y="618" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">容器数</text>
+  <text x="174" y="637" fill="#e0e6f0" font-size="15" text-anchor="start" font-weight="bold" xml:space="preserve">371204 / 371204</text>
+  <text x="309" y="637" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve"> 个</text>
+  <text x="174" y="662" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">每趟 </text>
+  <text x="203.9" y="662" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">2.7 / 3.2</text>
+  <text x="266" y="662" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve"> 个容器</text>
+  <rect x="360" y="568" width="214" height="120" rx="13" fill="#e05050" fill-opacity="0.18"/>
+  <rect x="364" y="572" width="206" height="112" rx="10" fill="url(#g-red)" stroke="#e05050" stroke-width="2.6" filter="url(#sh)"/>
+  <text x="376" y="591" fill="#e0e6f0" font-size="11.5" text-anchor="start" font-weight="bold" xml:space="preserve">tcp_write_xmit 里</text>
+  <text x="376" y="606" fill="#e0e6f0" font-size="11.5" text-anchor="start" xml:space="preserve">tso_fragment 一个包一个包地切</text>
+  <text x="376" y="638" fill="#ff8888" font-size="11.5" text-anchor="start" font-weight="bold" xml:space="preserve">skb_split 调用</text>
+  <text x="376" y="657" fill="#ff8888" font-size="16" text-anchor="start" font-weight="bold" xml:space="preserve">366025 / 365455</text>
+  <text x="520" y="657" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve"> 次</text>
+  <text x="376" y="678" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">tcp_gso_segment 没被调用</text>
+  <rect x="592" y="572" width="180" height="112" rx="10" fill="url(#g-green)" stroke="#40c060" stroke-width="1.3" filter="url(#sh)"/>
+  <text x="604" y="594" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">平均 </text>
+  <text x="633.9" y="594" fill="#88ff88" font-size="17" text-anchor="start" font-weight="bold" xml:space="preserve">1446</text>
+  <text x="674.7" y="594" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve"> 字节</text>
+  <text x="604" y="616" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">最大 </text>
+  <text x="633.9" y="616" fill="#88ff88" font-size="17" text-anchor="start" font-weight="bold" xml:space="preserve">1448</text>
+  <text x="674.7" y="616" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve"> 字节</text>
+  <text x="604" y="640" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">发出的包</text>
+  <text x="604" y="660" fill="#e0e6f0" font-size="15" text-anchor="start" font-weight="bold" xml:space="preserve">371204 / 371204</text>
+  <text x="739" y="660" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve"> 个</text>
+  <rect x="794" y="572" width="180" height="112" rx="10" fill="url(#g-grey)" stroke="#5c6675" stroke-width="1.3" filter="url(#sh)"/>
+  <text x="806" y="591" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">tcp_rcv_established</text>
+  <text x="806" y="611" fill="#e0e6f0" font-size="15" text-anchor="start" font-weight="bold" xml:space="preserve">364517 / 350511</text>
+  <text x="941" y="611" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve"> 次</text>
+  <text x="806" y="627" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">（收数据的那一侧）</text>
+  <text x="806" y="645" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">tcp_v4_rcv（全机）</text>
+  <text x="806" y="665" fill="#e0e6f0" font-size="15" text-anchor="start" font-weight="bold" xml:space="preserve">525307 / 502732</text>
+  <text x="941" y="665" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve"> 次</text>
+  <rect x="996" y="572" width="176" height="112" rx="10" fill="url(#g-grey)" stroke="#5c6675" stroke-width="1.3" filter="url(#sh)"/>
+  <text x="1008" y="590" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">吞吐</text>
+  <text x="1008" y="610" fill="#ff8888" font-size="19" text-anchor="start" font-weight="bold" xml:space="preserve">6.8</text>
+  <text x="1042.2" y="610" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve"> Gbit/s</text>
+  <text x="1008" y="624" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">（6.6 到 7.2）</text>
+  <text x="1008" y="644" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">全机 CPU</text>
+  <text x="1008" y="664" fill="#ff8888" font-size="19" text-anchor="start" font-weight="bold" xml:space="preserve">2291</text>
+  <text x="1053.6" y="664" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve"> 毫秒每 GiB</text>
+  <text x="1008" y="678" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">（2131 到 2344）</text>
+  <rect x="20" y="696" width="1160" height="124" rx="14" fill="#ffffff" fill-opacity="0.028"/>
+  <rect x="20" y="708" width="5" height="100" rx="2.5" fill="#e05050"/>
+  <text x="36" y="724" fill="#e0e6f0" font-size="13.5" text-anchor="start" font-weight="bold" xml:space="preserve">改过的内核</text>
+  <text x="36" y="743" fill="#ff8888" font-size="12" text-anchor="start" font-weight="bold" xml:space="preserve">7.0.0-lab12</text>
+  <rect x="36.0" y="750" width="70.0" height="24" rx="12" fill="#ff8888" fill-opacity="0.14" stroke="#ff8888" stroke-opacity="0.75" stroke-width="1"/>
+  <text x="71" y="766.5" fill="#ff8888" font-size="12" text-anchor="middle" xml:space="preserve">off</text>
+  <text x="36" y="794" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">tso、gso、gro 全关</text>
+  <rect x="342" y="745.0" width="15" height="10" fill="#4080c0"/>
+  <path d="M355,741.5 L364,750 L355,758.5 z" fill="#4080c0"/>
+  <rect x="570" y="748.5" width="15" height="3" fill="#4080c0"/>
+  <path d="M583,744.0 L592,750 L583,756.0 z" fill="#4080c0"/>
+  <rect x="772" y="748.5" width="15" height="3" fill="#4080c0"/>
+  <path d="M785,744.0 L794,750 L785,756.0 z" fill="#4080c0"/>
+  <rect x="158" y="698" width="188" height="120" rx="13" fill="#e05050" fill-opacity="0.18"/>
+  <rect x="162" y="702" width="180" height="112" rx="10" fill="url(#g-blue)" stroke="#e05050" stroke-width="2.6" filter="url(#sh)"/>
+  <text x="174" y="724" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">tcp_tso_segs 平均 </text>
+  <text x="293.6" y="724" fill="#ff8888" font-size="18" text-anchor="start" font-weight="bold" xml:space="preserve">1</text>
+  <text x="174" y="748" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">容器数</text>
+  <text x="174" y="767" fill="#e0e6f0" font-size="15" text-anchor="start" font-weight="bold" xml:space="preserve">371204 / 371204</text>
+  <text x="309" y="767" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve"> 个</text>
+  <text x="174" y="792" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">每趟 </text>
+  <text x="203.9" y="792" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">1.4 / 3.4</text>
+  <text x="266" y="792" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve"> 个容器</text>
+  <rect x="360" y="698" width="214" height="120" rx="13" fill="#e05050" fill-opacity="0.18"/>
+  <rect x="364" y="702" width="206" height="112" rx="10" fill="url(#g-red)" stroke="#e05050" stroke-width="2.6" filter="url(#sh)"/>
+  <text x="376" y="721" fill="#e0e6f0" font-size="11.5" text-anchor="start" font-weight="bold" xml:space="preserve">同上：到抓包点已是 1448 字节的</text>
+  <text x="376" y="736" fill="#e0e6f0" font-size="11.5" text-anchor="start" xml:space="preserve">包，开关关不关没有区别</text>
+  <text x="376" y="768" fill="#ff8888" font-size="11.5" text-anchor="start" font-weight="bold" xml:space="preserve">skb_split 调用</text>
+  <text x="376" y="787" fill="#ff8888" font-size="16" text-anchor="start" font-weight="bold" xml:space="preserve">368674 / 365554</text>
+  <text x="520" y="787" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve"> 次</text>
+  <text x="376" y="808" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">tcp_gso_segment 没被调用</text>
+  <rect x="592" y="702" width="180" height="112" rx="10" fill="url(#g-green)" stroke="#40c060" stroke-width="1.3" filter="url(#sh)"/>
+  <text x="604" y="724" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">平均 </text>
+  <text x="633.9" y="724" fill="#88ff88" font-size="17" text-anchor="start" font-weight="bold" xml:space="preserve">1446</text>
+  <text x="674.7" y="724" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve"> 字节</text>
+  <text x="604" y="746" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">最大 </text>
+  <text x="633.9" y="746" fill="#88ff88" font-size="17" text-anchor="start" font-weight="bold" xml:space="preserve">1448</text>
+  <text x="674.7" y="746" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve"> 字节</text>
+  <text x="604" y="770" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">发出的包</text>
+  <text x="604" y="790" fill="#e0e6f0" font-size="15" text-anchor="start" font-weight="bold" xml:space="preserve">371204 / 371204</text>
+  <text x="739" y="790" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve"> 个</text>
+  <rect x="794" y="702" width="180" height="112" rx="10" fill="url(#g-grey)" stroke="#5c6675" stroke-width="1.3" filter="url(#sh)"/>
+  <text x="806" y="721" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">tcp_rcv_established</text>
+  <text x="806" y="741" fill="#e0e6f0" font-size="15" text-anchor="start" font-weight="bold" xml:space="preserve">364314 / 361095</text>
+  <text x="941" y="741" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve"> 次</text>
+  <text x="806" y="757" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">（收数据的那一侧）</text>
+  <text x="806" y="775" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">tcp_v4_rcv（全机）</text>
+  <text x="806" y="795" fill="#e0e6f0" font-size="15" text-anchor="start" font-weight="bold" xml:space="preserve">518530 / 522941</text>
+  <text x="941" y="795" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve"> 次</text>
+  <rect x="996" y="702" width="176" height="112" rx="10" fill="url(#g-grey)" stroke="#5c6675" stroke-width="1.3" filter="url(#sh)"/>
+  <text x="1008" y="720" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">吞吐</text>
+  <text x="1008" y="740" fill="#ff8888" font-size="19" text-anchor="start" font-weight="bold" xml:space="preserve">6.9</text>
+  <text x="1042.2" y="740" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve"> Gbit/s</text>
+  <text x="1008" y="754" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">（6.1 到 7.3）</text>
+  <text x="1008" y="774" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">全机 CPU</text>
+  <text x="1008" y="794" fill="#ff8888" font-size="19" text-anchor="start" font-weight="bold" xml:space="preserve">2297</text>
+  <text x="1053.6" y="794" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve"> 毫秒每 GiB</text>
+  <text x="1008" y="808" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">（2129 到 2540）</text>
+  <rect x="20" y="502" width="1160" height="58" rx="12" fill="#e05050" fill-opacity="0.06" stroke="#e05050" stroke-opacity="0.35" stroke-dasharray="6,4"/>
+  <path d="M 260 510 V 554" fill="none" stroke="#c04040" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-red)"/>
+  <text x="278" y="527" fill="#ff8888" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">default：容器数 8714 变成 371204</text>
+  <text x="278" y="546" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">没改的 default 对改过的 default</text>
+  <path d="M 640 510 V 554" fill="none" stroke="#c04040" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-red)"/>
+  <text x="658" y="527" fill="#ff8888" font-size="12.5" text-anchor="start" font-weight="bold" xml:space="preserve">off：拆的位置从 validate_xmit_skb 里的一次，变成 tso_fragment 里每个包一次</text>
+  <rect x="20" y="832" width="1160" height="112" rx="12" fill="#ffffff" fill-opacity="0.07" stroke="#ffffff" stroke-opacity="0.18"/>
+  <text x="38" y="856" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">四条路的数</text>
+  <text x="330" y="856" fill="#88c0ff" font-size="12" text-anchor="start" font-weight="bold" xml:space="preserve">没改 default</text>
+  <text x="530" y="856" fill="#88c0ff" font-size="12" text-anchor="start" font-weight="bold" xml:space="preserve">没改 off</text>
+  <text x="730" y="856" fill="#ff8888" font-size="12" text-anchor="start" font-weight="bold" xml:space="preserve">改过 default</text>
+  <text x="930" y="856" fill="#ff8888" font-size="12" text-anchor="start" font-weight="bold" xml:space="preserve">改过 off</text>
+  <text x="38" y="884" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">吞吐</text>
+  <text x="330" y="884" fill="#88c0ff" font-size="16" text-anchor="start" font-weight="bold" xml:space="preserve">113</text>
+  <text x="358.8" y="884" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve"> Gbit/s</text>
+  <text x="530" y="884" fill="#88c0ff" font-size="16" text-anchor="start" font-weight="bold" xml:space="preserve">22.2</text>
+  <text x="568.4" y="884" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve"> Gbit/s</text>
+  <text x="730" y="884" fill="#ff8888" font-size="16" text-anchor="start" font-weight="bold" xml:space="preserve">6.8</text>
+  <text x="758.8" y="884" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve"> Gbit/s</text>
+  <text x="930" y="884" fill="#ff8888" font-size="16" text-anchor="start" font-weight="bold" xml:space="preserve">6.9</text>
+  <text x="958.8" y="884" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve"> Gbit/s</text>
+  <text x="38" y="909" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">全机 CPU</text>
+  <text x="330" y="909" fill="#88c0ff" font-size="16" text-anchor="start" font-weight="bold" xml:space="preserve">152</text>
+  <text x="358.8" y="909" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve"> 毫秒每 GiB</text>
+  <text x="530" y="909" fill="#88c0ff" font-size="16" text-anchor="start" font-weight="bold" xml:space="preserve">560</text>
+  <text x="558.8" y="909" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve"> 毫秒每 GiB</text>
+  <text x="730" y="909" fill="#ff8888" font-size="16" text-anchor="start" font-weight="bold" xml:space="preserve">2291</text>
+  <text x="768.4" y="909" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve"> 毫秒每 GiB</text>
+  <text x="930" y="909" fill="#ff8888" font-size="16" text-anchor="start" font-weight="bold" xml:space="preserve">2297</text>
+  <text x="968.4" y="909" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve"> 毫秒每 GiB</text>
+  <text x="38" y="934" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">交给 __tcp_transmit_skb 的容器数</text>
+  <text x="330" y="934" fill="#88c0ff" font-size="16" text-anchor="start" font-weight="bold" xml:space="preserve">8714</text>
+  <text x="368.4" y="934" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve"> 个</text>
+  <text x="530" y="934" fill="#88c0ff" font-size="16" text-anchor="start" font-weight="bold" xml:space="preserve">8858</text>
+  <text x="568.4" y="934" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve"> 个</text>
+  <text x="730" y="934" fill="#ff8888" font-size="16" text-anchor="start" font-weight="bold" xml:space="preserve">371204</text>
+  <text x="787.6" y="934" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve"> 个</text>
+  <text x="930" y="934" fill="#ff8888" font-size="16" text-anchor="start" font-weight="bold" xml:space="preserve">371204</text>
+  <text x="987.6" y="934" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve"> 个</text>
+  <text x="36" y="968" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">1  吞吐和 CPU 只看量级和范围：两台实验机有时同时在跑；没改的 default 第一遍三次是 88 到 92 Gbit/s，第二遍是 134 到 137 Gbit/s。</text>
+  <text x="36" y="985" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">2  次数类的量是 512 MiB 那一遍，写成第一遍 / 第二遍；吞吐和 CPU 是传 16 GiB 的 6 个值，取中位数，小字是最小到最大。</text>
+  <text x="36" y="1002" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">3  四个口的 generic-receive-offload 全程是 off，接收时的合并没有测。“容器数”指交给 __tcp_transmit_skb 的次数。</text>
+  <text x="36" y="1030" fill="#e0e6f0" font-size="13" text-anchor="start" xml:space="preserve">没改的 default 里没有任何东西拆大容器；改过的内核在 tso_fragment 里一个包一个包地切，skb_split 约 36.6 万次，约等于发出的包数，吞吐从 113 降到 6.8 Gbit/s。</text>
+  <rect x="36" y="1051" width="26" height="10" fill="#4080c0"/>
+  <text x="70" y="1060" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">粗线：大容器（最大 65160 字节）</text>
+  <rect x="326" y="1054" width="26" height="3" fill="#4080c0"/>
+  <text x="360" y="1060" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">细线：1448 字节的包</text>
+</svg>

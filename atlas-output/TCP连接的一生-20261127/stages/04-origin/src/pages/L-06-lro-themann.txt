@@ -1,0 +1,28 @@
+https://github.com/torvalds/linux/commit/71c87e0cedca843162206c698cfa02e5fea9e2e3
+
+抓取日期：2026-12-07
+----
+commit 71c87e0cedca843162206c698cfa02e5fea9e2e3
+Author:     Jan-Bernd Themann <themann@de.ibm.com>
+AuthorDate: Wed Aug 8 22:38:05 2007 -0700
+Commit:     David S. Miller <davem@sunset.davemloft.net>
+CommitDate: Wed Oct 10 16:47:46 2007 -0700
+
+    [NET]: Generic Large Receive Offload for TCP traffic
+    
+    This patch provides generic Large Receive Offload (LRO) functionality
+    for IPv4/TCP traffic.
+    
+    LRO combines received tcp packets to a single larger tcp packet and
+    passes them then to the network stack in order to increase performance
+    (throughput). The interface supports two modes: Drivers can either
+    pass SKBs or fragment lists to the LRO engine.
+    
+    Signed-off-by: Jan-Bernd Themann <themann@de.ibm.com>
+    Signed-off-by: David S. Miller <davem@davemloft.net>
+
+ include/linux/inet_lro.h | 177 ++++++++++++++
+ net/ipv4/Kconfig         |   8 +
+ net/ipv4/Makefile        |   1 +
+ net/ipv4/inet_lro.c      | 600 +++++++++++++++++++++++++++++++++++++++++++++++
+ 4 files changed, 786 insertions(+)

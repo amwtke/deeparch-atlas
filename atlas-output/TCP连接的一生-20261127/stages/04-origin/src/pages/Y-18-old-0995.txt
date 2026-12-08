@@ -1,0 +1,105 @@
+https://git.kernel.org/pub/scm/linux/kernel/git/tglx/history.git/commit/?id=04eebd907664635393e3b66251dca726e4a561cf
+
+抓取日期：2026-12-07
+----
+commit 04eebd907664635393e3b66251dca726e4a561cf
+Author:     linus1 <torvalds@linuxfoundation.org>
+AuthorDate: Tue Feb 9 12:00:00 1993 -0600
+Commit:     Linus Torvalds <torvalds@linuxfoundation.org>
+CommitDate: Fri Nov 23 15:09:09 2007 -0500
+
+    [PATCH] Linux-0.99.5 (February 9, 1993)
+    
+    net-1: more fixes, use bottom halves for transmitting, more "volatiles"
+    to hide bugs. /proc interfaces for networking.
+    
+    Side note: it took networking a _long_ time to recover from the
+    volatiles.  Getting the locking right rather than trying to make the
+    compiler make races smaller was a hard idea to get through.
+    
+    Bill Metzenthen moves his math emulator to "beta 1.0" status.
+    
+    Fred van Kempen shows up: starting to do a SLIP line discipline for tty
+    devices.
+    
+    Verify FP exception handling.
+    
+    [Original announcement below]
+    
+            "He's done it yet again - doesn't he ever rest?"
+                            - anonymous linux kernel hacker
+    
+    Only complete newbies don't know what this is all about, but I'd better
+    tell you anyway: patchlevel 5 of the 0.99 kernel is now available on
+    nic.funet.fi (pub/OS/Linux/PEOPLE/Linus) as both context diffs against
+    pl4 and complete source code.  I'm not even going to speculate on 1.0
+    right now.
+    
+    The pl5 diffs are about 90kB compressed: the major changes are to the
+    tcp/ip code and the serial driver, while there are various minor fixes
+    strewn around the system:
+    
+     - serial lines/tty changes (tytso & Fred v Kempen)
+     - NFS bugfixes (Rick Sladkey)
+     - tcp/ip (Ross Biro)
+     - coprocessor handling changes (me)
+     - harddisk driver error handling (Mika Liljeberg)
+     - various minor patches (me and others)
+    
+    Serial lines now implement non-blocking opens correctly and support
+    dial-out lines (same minor, major==5).  I changed the default startup
+    mode to be CLOCAL so that people won't get confused by the modem line
+    code when not using dial-in.
+    
+    Another interesting change is the 387 error-coupling tests at bootup:
+    the code to check if the intel-recommended exception 16 error reporting
+    is present is "non-obvious".  If you have had problems with coprocessor
+    error handling, or have a non-intel coprocessor, I'd suggest you test
+    this out: I'd like to hear about problems/successes.
+    
+                    Linus
+    
+    PS.  If you tested out the latest ALPHA-diffs (the ones that already
+    changed the kernel version to pl5), the changes to the final pl5 were
+    only cosmetic.
+
+ .config                      |  33 ---
+ .depend                      |  14 -
+ .version                     |   1 -
+ Makefile                     |   4 +-
+ boot/setup.S                 |   9 +-
+ config.in                    |   4 +-
+ fs/.depend                   | 186 -------------
+ fs/buffer.c                  |  19 +-
+ fs/ext/.depend               | 112 --------
+ fs/ext/freelists.c           |  27 +-
+ fs/inode.c                   |   4 +-
+ fs/ioctl.c                   |   5 +-
+ fs/isofs/.depend             | 104 -------
+ fs/isofs/file.c              |   6 +-
+ fs/locks.c                   |   3 +-
+ fs/minix/.depend             | 112 --------
+ fs/minix/bitmap.c            |   6 +-
+ fs/msdos/.depend             |  65 -----
+ fs/nfs/.depend               | 121 ---------
+ fs/nfs/dir.c                 |   4 +-
+ fs/nfs/file.c                |  18 +-
+ fs/nfs/inode.c               |  39 ++-
+ fs/nfs/proc.c                | 115 ++++++--
+ fs/nfs/sock.c                |   2 +-
+ fs/open.c                    |  16 +-
+ fs/proc/.depend              |  79 ------
+ fs/proc/array.c              |  13 +-
+ fs/proc/base.c               |   4 +-
+ include/linux/fs.h           |  11 +-
+ include/linux/interrupt.h    |   1 +
+ include/linux/sched.h        |   1 +
+ include/linux/serial.h       |   9 +-
+ include/linux/sock_ioctl.h   |  21 +-
+ include/linux/termios.h      |   7 +
+ include/linux/tty.h          |  37 ++-
+ init/main.c                  |  18 ++
+ kernel/.depend               | 151 -----------
+ kernel/FPU-emu/.depend       | 146 ----------
+ kernel/FPU-emu/README        |  13 +-
+ kernel/FPU-emu/errors.c      |   2 +-

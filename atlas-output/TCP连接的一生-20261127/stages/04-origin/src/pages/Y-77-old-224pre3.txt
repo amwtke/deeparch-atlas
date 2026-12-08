@@ -1,0 +1,26 @@
+https://git.kernel.org/pub/scm/linux/kernel/git/tglx/history.git/commit/?id=05f42711a5f929b127d809e867c10be518d35f41
+
+抓取日期：2026-12-07
+----
+commit 05f42711a5f929b127d809e867c10be518d35f41
+Author:     linus1 <torvalds@linuxfoundation.org>
+AuthorDate: Mon Feb 22 12:00:00 1999 -0600
+Commit:     Linus Torvalds <torvalds@linuxfoundation.org>
+CommitDate: Fri Nov 23 15:18:41 2007 -0500
+
+    There's a pre-3 patch on ftp.kernel.org in the kernel/testing directory,
+    and I'd really like people to give it a good testing: especially if you've
+    seen slow network connections to some clients (ie Windows). David worked
+    in the compatibility patches to work around some of the Windows TCP stack
+    "features" (and Apple too, for that matter), and we want to get this well
+    tested. It's all fairly straightforward, but let's be careful out there..
+    
+                    Linus
+
+ include/net/tcp.h        | 11 ++++++++---
+ mm/vmscan.c              | 15 +++++++--------
+ net/ipv4/tcp_input.c     | 18 ++++++++++++++++--
+ net/ipv4/tcp_ipv4.c      | 19 ++++++++++++++++---
+ net/ipv6/ip6_flowlabel.c |  1 +
+ net/ipv6/tcp_ipv6.c      | 10 ++++++++--
+ 6 files changed, 56 insertions(+), 18 deletions(-)

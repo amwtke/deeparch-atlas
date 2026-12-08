@@ -1,0 +1,323 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1172" font-family="JetBrains Mono, Consolas, monospace" font-size="14">
+  <defs>
+    <linearGradient id="g-blue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4080c0" stop-opacity="0.42"/><stop offset="1" stop-color="#1e3a5f" stop-opacity="0.95"/></linearGradient>
+    <linearGradient id="g-red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c04040" stop-opacity="0.42"/><stop offset="1" stop-color="#5f1e1e" stop-opacity="0.95"/></linearGradient>
+    <linearGradient id="g-green" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#40c060" stop-opacity="0.42"/><stop offset="1" stop-color="#1e5f3a" stop-opacity="0.95"/></linearGradient>
+    <linearGradient id="g-orange" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c08040" stop-opacity="0.42"/><stop offset="1" stop-color="#5f3a1e" stop-opacity="0.95"/></linearGradient>
+    <linearGradient id="g-purple" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8040c0" stop-opacity="0.42"/><stop offset="1" stop-color="#3a1e5f" stop-opacity="0.95"/></linearGradient>
+    <linearGradient id="g-grey" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5c6675" stop-opacity="0.35"/><stop offset="1" stop-color="#1a1f28" stop-opacity="0.95"/></linearGradient>
+    <filter id="sh" x="-10%" y="-10%" width="120%" height="140%"><feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#000" flood-opacity="0.55"/></filter>
+    <marker id="m-w" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#c4cedc"/></marker>
+    <marker id="m-d" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#5c6675"/></marker>
+    <marker id="m-blue" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#4080c0"/></marker>
+    <marker id="m-green" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#40c060"/></marker>
+    <marker id="m-orange" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#c08040"/></marker>
+    <marker id="m-red" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#c04040"/></marker>
+    <marker id="m-purple" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#8040c0"/></marker>
+  </defs>
+  <rect width="1200" height="1172" fill="#0a0c10"/>
+  <text x="600" y="40" fill="#e0e6f0" font-size="21" text-anchor="middle" font-weight="bold" xml:space="preserve">§6 实验：同一批连接，进表以后链有多长</text>
+  <text x="600" y="64" fill="#a8b3c2" font-size="13" text-anchor="middle" xml:space="preserve">上下两栏对着看，同一样东西画在同一个位置；上栏没改的内核 7.0.0-lab00，下栏改过的内核 7.0.0-lab02</text>
+  <rect x="20" y="84" width="1160" height="434" rx="14" fill="#ffffff" fill-opacity="0.028"/>
+  <rect x="20" y="98" width="5" height="406" rx="2.5" fill="#4080c0"/>
+  <text x="38" y="126" fill="#e0e6f0" font-size="15" text-anchor="start" font-weight="bold" xml:space="preserve">没改的内核</text>
+  <text x="38" y="148" fill="#88c0ff" font-size="12.5" text-anchor="start" font-weight="bold" xml:space="preserve">7.0.0-lab00</text>
+  <rect x="135" y="96" width="262" height="262" rx="12" fill="#ffffff" fill-opacity="0.035" stroke="#ffffff" stroke-opacity="0.2" stroke-width="1.2"/>
+  <text x="149" y="118" fill="#a8b3c2" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">client</text>
+  <rect x="467" y="96" width="140" height="262" rx="12" fill="#ffffff" fill-opacity="0.035" stroke="#ffffff" stroke-opacity="0.2" stroke-width="1.2"/>
+  <text x="481" y="118" fill="#a8b3c2" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">router</text>
+  <rect x="677" y="96" width="205" height="262" rx="12" fill="#ffffff" fill-opacity="0.035" stroke="#ffffff" stroke-opacity="0.2" stroke-width="1.2"/>
+  <text x="691" y="118" fill="#a8b3c2" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">server</text>
+  <rect x="912" y="96" width="258" height="262" rx="12" fill="#ffffff" fill-opacity="0.035" stroke="#ffffff" stroke-opacity="0.2" stroke-width="1.2"/>
+  <text x="926" y="118" fill="#a8b3c2" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">连接表，32768 格</text>
+  <g opacity="0.7">
+  <path d="M 399 194 H 465" fill="none" stroke="#4080c0" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-blue)"/>
+  <path d="M 465 224 H 399" fill="none" stroke="#4080c0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6,4" marker-end="url(#m-blue)"/>
+  <text x="432" y="184" fill="#a8b3c2" font-size="11.5" text-anchor="middle" xml:space="preserve">10.0.1.2</text>
+  <text x="432" y="242" fill="#a8b3c2" font-size="11.5" text-anchor="middle" xml:space="preserve">1 字节</text>
+  <path d="M 609 194 H 675" fill="none" stroke="#4080c0" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-blue)"/>
+  <path d="M 675 224 H 609" fill="none" stroke="#4080c0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6,4" marker-end="url(#m-blue)"/>
+  <text x="642" y="184" fill="#a8b3c2" font-size="11.5" text-anchor="middle" xml:space="preserve">10.0.2.2</text>
+  <text x="642" y="242" fill="#a8b3c2" font-size="11.5" text-anchor="middle" xml:space="preserve">端口 9000</text>
+  </g>
+  <g opacity="0.7">
+  <rect x="145" y="128" width="242" height="78" rx="10" fill="url(#g-blue)" stroke="#4080c0" stroke-width="1.3"/>
+  <text x="157" y="150" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">lk_client</text>
+  <text x="157" y="169" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">长到 N 条连接，</text>
+  <text x="157" y="186" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">在 old、mid、new 三条上</text>
+  <text x="157" y="203" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">来回发 1 个字节</text>
+  </g>
+  <text x="149" y="224" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">N 条连接，左边最先建</text>
+  <rect x="149" y="230" width="12" height="12" rx="3" fill="#cfd8e6" fill-opacity="0.92"/>
+  <rect x="165" y="230" width="12" height="12" rx="3" fill="#88c0ff" fill-opacity="0.92"/>
+  <rect x="181" y="230" width="12" height="12" rx="3" fill="#88c0ff" fill-opacity="0.92"/>
+  <rect x="197" y="230" width="12" height="12" rx="3" fill="#88c0ff" fill-opacity="0.92"/>
+  <rect x="213" y="230" width="12" height="12" rx="3" fill="#88c0ff" fill-opacity="0.92"/>
+  <rect x="229" y="230" width="12" height="12" rx="3" fill="#88c0ff" fill-opacity="0.92"/>
+  <rect x="245" y="230" width="12" height="12" rx="3" fill="#88c0ff" fill-opacity="0.92"/>
+  <rect x="261" y="230" width="12" height="12" rx="3" fill="#cfd8e6" fill-opacity="0.92"/>
+  <rect x="277" y="230" width="12" height="12" rx="3" fill="#88c0ff" fill-opacity="0.92"/>
+  <rect x="293" y="230" width="12" height="12" rx="3" fill="#88c0ff" fill-opacity="0.92"/>
+  <rect x="309" y="230" width="12" height="12" rx="3" fill="#88c0ff" fill-opacity="0.92"/>
+  <rect x="325" y="230" width="12" height="12" rx="3" fill="#88c0ff" fill-opacity="0.92"/>
+  <rect x="341" y="230" width="12" height="12" rx="3" fill="#88c0ff" fill-opacity="0.92"/>
+  <rect x="357" y="230" width="12" height="12" rx="3" fill="#88c0ff" fill-opacity="0.92"/>
+  <rect x="373" y="230" width="12" height="12" rx="3" fill="#cfd8e6" fill-opacity="0.92"/>
+  <text x="155" y="258" fill="#e0e6f0" font-size="12" text-anchor="middle" font-weight="bold" xml:space="preserve">old</text>
+  <text x="267" y="258" fill="#e0e6f0" font-size="12" text-anchor="middle" font-weight="bold" xml:space="preserve">mid</text>
+  <text x="379" y="258" fill="#e0e6f0" font-size="12" text-anchor="middle" font-weight="bold" xml:space="preserve">new</text>
+  <text x="149" y="288" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">往返时间（不开跟踪，中位数）</text>
+  <text x="149" y="306" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">old</text>
+  <text x="193" y="306" fill="#e0e6f0" font-size="15" text-anchor="start" font-weight="bold" xml:space="preserve">25.8</text>
+  <text x="233" y="306" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">微秒</text>
+  <text x="149" y="325" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">mid</text>
+  <text x="193" y="325" fill="#e0e6f0" font-size="15" text-anchor="start" font-weight="bold" xml:space="preserve">28.0</text>
+  <text x="233" y="325" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">微秒</text>
+  <text x="149" y="344" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">new</text>
+  <text x="193" y="344" fill="#e0e6f0" font-size="15" text-anchor="start" font-weight="bold" xml:space="preserve">25.8</text>
+  <text x="233" y="344" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">微秒</text>
+  <g opacity="0.7">
+  <text x="537" y="174" fill="#a8b3c2" font-size="12" text-anchor="middle" xml:space="preserve">两段链路都不加</text>
+  <text x="537" y="194" fill="#a8b3c2" font-size="12" text-anchor="middle" xml:space="preserve">延迟、不丢包、</text>
+  <text x="537" y="214" fill="#a8b3c2" font-size="12" text-anchor="middle" xml:space="preserve">不限速；</text>
+  <text x="537" y="234" fill="#e0e6f0" font-size="12" text-anchor="middle" xml:space="preserve">关掉早期查表</text>
+  </g>
+  <g opacity="0.7">
+  <rect x="687" y="128" width="185" height="82" rx="10" fill="url(#g-blue)" stroke="#4080c0" stroke-width="1.3"/>
+  <text x="699" y="150" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">lk_server</text>
+  <text x="699" y="169" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">单线程 epoll，收到</text>
+  <text x="699" y="186" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">1 个字节原样回，</text>
+  <text x="699" y="203" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">连接设 SO_LINGER 为 0</text>
+  </g>
+  <text x="691" y="248" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">查表耗时（含 kprobe 开销）</text>
+  <text x="691" y="274" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">old</text>
+  <text x="735" y="274" fill="#e0e6f0" font-size="15" text-anchor="start" font-weight="bold" xml:space="preserve">814</text>
+  <text x="766" y="274" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">纳秒</text>
+  <text x="691" y="298" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">new</text>
+  <text x="735" y="298" fill="#e0e6f0" font-size="15" text-anchor="start" font-weight="bold" xml:space="preserve">708</text>
+  <text x="766" y="298" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">纳秒</text>
+  <text x="691" y="334" fill="#5c6675" font-size="11.5" text-anchor="start" xml:space="preserve">服务端一侧的平均值</text>
+  <rect x="926" y="134" width="26" height="120" rx="5" fill="url(#g-purple)" stroke="#8040c0" stroke-width="1.2"/>
+  <line x1="926" y1="146.0" x2="952" y2="146.0" stroke="#ffffff" stroke-opacity="0.12"/>
+  <line x1="926" y1="158.0" x2="952" y2="158.0" stroke="#ffffff" stroke-opacity="0.12"/>
+  <line x1="926" y1="170.0" x2="952" y2="170.0" stroke="#ffffff" stroke-opacity="0.12"/>
+  <line x1="926" y1="182.0" x2="952" y2="182.0" stroke="#ffffff" stroke-opacity="0.12"/>
+  <line x1="926" y1="194.0" x2="952" y2="194.0" stroke="#ffffff" stroke-opacity="0.12"/>
+  <line x1="926" y1="206.0" x2="952" y2="206.0" stroke="#ffffff" stroke-opacity="0.12"/>
+  <line x1="926" y1="218.0" x2="952" y2="218.0" stroke="#ffffff" stroke-opacity="0.12"/>
+  <line x1="926" y1="230.0" x2="952" y2="230.0" stroke="#ffffff" stroke-opacity="0.12"/>
+  <line x1="926" y1="242.0" x2="952" y2="242.0" stroke="#ffffff" stroke-opacity="0.12"/>
+  <path d="M 884 194 H 910" fill="none" stroke="#8040c0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-purple)"/>
+  <path d="M 952 152 H 964" fill="none" stroke="#8040c0" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-purple)"/>
+  <rect x="966" y="145.5" width="13" height="13" rx="3" fill="#c088ff" fill-opacity="0.92"/>
+  <rect x="984" y="145.5" width="13" height="13" rx="3" fill="#c088ff" fill-opacity="0.92"/>
+  <text x="1006" y="156" fill="#e0e6f0" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">链长 2</text>
+  <path d="M 952 192 H 964" fill="none" stroke="#8040c0" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-purple)"/>
+  <rect x="966" y="185.5" width="13" height="13" rx="3" fill="#c088ff" fill-opacity="0.92"/>
+  <rect x="984" y="185.5" width="13" height="13" rx="3" fill="#c088ff" fill-opacity="0.92"/>
+  <rect x="1002" y="185.5" width="13" height="13" rx="3" fill="#c088ff" fill-opacity="0.92"/>
+  <rect x="1020" y="185.5" width="13" height="13" rx="3" fill="#c088ff" fill-opacity="0.92"/>
+  <rect x="1038" y="185.5" width="13" height="13" rx="3" fill="#c088ff" fill-opacity="0.92"/>
+  <rect x="1056" y="185.5" width="13" height="13" rx="3" fill="#c088ff" fill-opacity="0.92"/>
+  <text x="1078" y="196" fill="#e0e6f0" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">链长 6</text>
+  <path d="M 952 232 H 964" fill="none" stroke="#8040c0" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-purple)"/>
+  <rect x="966" y="225.5" width="13" height="13" rx="3" fill="#c088ff" fill-opacity="0.92"/>
+  <rect x="984" y="225.5" width="13" height="13" rx="3" fill="#c088ff" fill-opacity="0.92"/>
+  <text x="1006" y="236" fill="#e0e6f0" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">链长 2</text>
+  <text x="926" y="274" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">三遍各抽到的一格，链长 2、6、2</text>
+  <line x1="924" y1="306" x2="1158" y2="306" stroke="#ffffff" stroke-opacity="0.14"/>
+  <text x="926" y="324" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">client 一侧抽到的链长</text>
+  <text x="926" y="346" fill="#e0e6f0" font-size="15" text-anchor="start" font-weight="bold" xml:space="preserve">3 到 6</text>
+  <rect x="992" y="335" width="11" height="11" rx="3" fill="#c088ff" fill-opacity="0.92"/>
+  <rect x="1007" y="335" width="11" height="11" rx="3" fill="#c088ff" fill-opacity="0.92"/>
+  <rect x="1022" y="335" width="11" height="11" rx="3" fill="#c088ff" fill-opacity="0.92"/>
+  <rect x="1049" y="335" width="11" height="11" rx="3" fill="#c088ff" fill-opacity="0.92"/>
+  <rect x="1064" y="335" width="11" height="11" rx="3" fill="#c088ff" fill-opacity="0.92"/>
+  <rect x="1079" y="335" width="11" height="11" rx="3" fill="#c088ff" fill-opacity="0.92"/>
+  <rect x="1094" y="335" width="11" height="11" rx="3" fill="#c088ff" fill-opacity="0.92"/>
+  <rect x="1109" y="335" width="11" height="11" rx="3" fill="#c088ff" fill-opacity="0.92"/>
+  <rect x="1124" y="335" width="11" height="11" rx="3" fill="#c088ff" fill-opacity="0.92"/>
+  <line x1="135" y1="366" x2="1170" y2="366" stroke="#ffffff" stroke-opacity="0.12"/>
+  <text x="139" y="386" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">client 建连接：累计到 1000、5000、20000、50000 条，每档最多 100 秒</text>
+  <text x="139" y="410" fill="#a8b3c2" font-size="12.5" text-anchor="start" xml:space="preserve">最后一档：三遍都建到 </text>
+  <text x="271.5" y="410" fill="#e0e6f0" font-size="16" text-anchor="start" font-weight="bold" xml:space="preserve">50000</text>
+  <text x="319.5" y="410" fill="#a8b3c2" font-size="12.5" text-anchor="start" xml:space="preserve"> 条，新建 30000 条用 </text>
+  <text x="462" y="410" fill="#e0e6f0" font-size="16" text-anchor="start" font-weight="bold" xml:space="preserve">27.1</text>
+  <text x="500.4" y="410" fill="#a8b3c2" font-size="12.5" text-anchor="start" xml:space="preserve"> 秒（26.8 到 27.4）</text>
+  <text x="139" y="434" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">每建一条的平均用时（毫秒，第 1 遍）</text>
+  <text x="139" y="456" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">n=32000 时 </text>
+  <text x="215.8" y="456" fill="#e0e6f0" font-size="15" text-anchor="start" font-weight="bold" xml:space="preserve">0.009</text>
+  <text x="260.8" y="456" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">，n=33000 时 </text>
+  <text x="349.6" y="456" fill="#e0e6f0" font-size="15" text-anchor="start" font-weight="bold" xml:space="preserve">0.978</text>
+  <text x="139" y="476" fill="#5c6675" font-size="11.5" text-anchor="start" xml:space="preserve">33000 条前后的跳变是客户端挑端口，不是补丁</text>
+  <text x="139" y="498" fill="#5c6675" font-size="11.5" text-anchor="start" xml:space="preserve">client 的本地端口范围放宽到 1024 到 65535</text>
+  <text x="916" y="386" fill="#a8b3c2" font-size="11.5" text-anchor="start" font-weight="bold" xml:space="preserve">链长随连接数涨（抽到的格子，三遍各一）</text>
+  <text x="916" y="414" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">5000 条</text>
+  <text x="992" y="414" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">1、2、1</text>
+  <text x="916" y="442" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">20000 条</text>
+  <text x="992" y="442" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">1、4、2</text>
+  <text x="916" y="470" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">最后一档</text>
+  <text x="992" y="470" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">2、6、2</text>
+  <rect x="20" y="656" width="1160" height="434" rx="14" fill="#ffffff" fill-opacity="0.028"/>
+  <rect x="20" y="670" width="5" height="406" rx="2.5" fill="#e05050"/>
+  <text x="38" y="698" fill="#e0e6f0" font-size="15" text-anchor="start" font-weight="bold" xml:space="preserve">改过的内核</text>
+  <text x="38" y="720" fill="#ff8888" font-size="12.5" text-anchor="start" font-weight="bold" xml:space="preserve">7.0.0-lab02</text>
+  <rect x="135" y="668" width="262" height="262" rx="12" fill="#ffffff" fill-opacity="0.035" stroke="#ffffff" stroke-opacity="0.2" stroke-width="1.2"/>
+  <text x="149" y="690" fill="#a8b3c2" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">client</text>
+  <rect x="467" y="668" width="140" height="262" rx="12" fill="#ffffff" fill-opacity="0.035" stroke="#ffffff" stroke-opacity="0.2" stroke-width="1.2"/>
+  <text x="481" y="690" fill="#a8b3c2" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">router</text>
+  <rect x="677" y="668" width="205" height="262" rx="12" fill="#ffffff" fill-opacity="0.035" stroke="#ffffff" stroke-opacity="0.2" stroke-width="1.2"/>
+  <text x="691" y="690" fill="#a8b3c2" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">server</text>
+  <rect x="912" y="668" width="258" height="262" rx="12" fill="#ffffff" fill-opacity="0.035" stroke="#ffffff" stroke-opacity="0.2" stroke-width="1.2"/>
+  <text x="926" y="690" fill="#a8b3c2" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">连接表，32768 格</text>
+  <g opacity="0.7">
+  <path d="M 399 766 H 465" fill="none" stroke="#4080c0" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-blue)"/>
+  <path d="M 465 796 H 399" fill="none" stroke="#4080c0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6,4" marker-end="url(#m-blue)"/>
+  <text x="432" y="756" fill="#a8b3c2" font-size="11.5" text-anchor="middle" xml:space="preserve">10.0.1.2</text>
+  <text x="432" y="814" fill="#a8b3c2" font-size="11.5" text-anchor="middle" xml:space="preserve">1 字节</text>
+  <path d="M 609 766 H 675" fill="none" stroke="#4080c0" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-blue)"/>
+  <path d="M 675 796 H 609" fill="none" stroke="#4080c0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6,4" marker-end="url(#m-blue)"/>
+  <text x="642" y="756" fill="#a8b3c2" font-size="11.5" text-anchor="middle" xml:space="preserve">10.0.2.2</text>
+  <text x="642" y="814" fill="#a8b3c2" font-size="11.5" text-anchor="middle" xml:space="preserve">端口 9000</text>
+  </g>
+  <g opacity="0.7">
+  <rect x="145" y="700" width="242" height="78" rx="10" fill="url(#g-blue)" stroke="#4080c0" stroke-width="1.3"/>
+  <text x="157" y="722" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">lk_client</text>
+  <text x="157" y="741" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">长到 N 条连接，</text>
+  <text x="157" y="758" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">在 old、mid、new 三条上</text>
+  <text x="157" y="775" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">来回发 1 个字节</text>
+  </g>
+  <text x="149" y="796" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">N 条连接，左边最先建</text>
+  <rect x="149" y="802" width="12" height="12" rx="3" fill="#cfd8e6" fill-opacity="0.92"/>
+  <rect x="165" y="802" width="12" height="12" rx="3" fill="#88c0ff" fill-opacity="0.92"/>
+  <rect x="181" y="802" width="12" height="12" rx="3" fill="#88c0ff" fill-opacity="0.92"/>
+  <rect x="197" y="802" width="12" height="12" rx="3" fill="#88c0ff" fill-opacity="0.92"/>
+  <rect x="213" y="802" width="12" height="12" rx="3" fill="#88c0ff" fill-opacity="0.92"/>
+  <rect x="229" y="802" width="12" height="12" rx="3" fill="#88c0ff" fill-opacity="0.92"/>
+  <rect x="245" y="802" width="12" height="12" rx="3" fill="#88c0ff" fill-opacity="0.92"/>
+  <rect x="261" y="802" width="12" height="12" rx="3" fill="#cfd8e6" fill-opacity="0.92"/>
+  <rect x="277" y="802" width="12" height="12" rx="3" fill="#88c0ff" fill-opacity="0.92"/>
+  <rect x="293" y="802" width="12" height="12" rx="3" fill="#88c0ff" fill-opacity="0.92"/>
+  <rect x="309" y="802" width="12" height="12" rx="3" fill="#88c0ff" fill-opacity="0.92"/>
+  <rect x="325" y="802" width="12" height="12" rx="3" fill="#88c0ff" fill-opacity="0.92"/>
+  <rect x="341" y="802" width="12" height="12" rx="3" fill="#88c0ff" fill-opacity="0.92"/>
+  <rect x="357" y="802" width="12" height="12" rx="3" fill="#88c0ff" fill-opacity="0.92"/>
+  <rect x="373" y="802" width="12" height="12" rx="3" fill="#cfd8e6" fill-opacity="0.92"/>
+  <text x="155" y="830" fill="#e0e6f0" font-size="12" text-anchor="middle" font-weight="bold" xml:space="preserve">old</text>
+  <text x="267" y="830" fill="#e0e6f0" font-size="12" text-anchor="middle" font-weight="bold" xml:space="preserve">mid</text>
+  <text x="379" y="830" fill="#e0e6f0" font-size="12" text-anchor="middle" font-weight="bold" xml:space="preserve">new</text>
+  <text x="149" y="860" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">往返时间（不开跟踪，中位数）</text>
+  <text x="149" y="878" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">old</text>
+  <text x="193" y="878" fill="#ff6a6a" font-size="19" text-anchor="start" font-weight="bold" xml:space="preserve">2135</text>
+  <text x="242.6" y="878" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">微秒</text>
+  <text x="149" y="900" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">mid</text>
+  <text x="193" y="900" fill="#ff6a6a" font-size="19" text-anchor="start" font-weight="bold" xml:space="preserve">999</text>
+  <text x="231.2" y="900" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">微秒</text>
+  <text x="149" y="922" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">new</text>
+  <text x="193" y="922" fill="#e0e6f0" font-size="15" text-anchor="start" font-weight="bold" xml:space="preserve">24.5</text>
+  <text x="233" y="922" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">微秒</text>
+  <g opacity="0.7">
+  <text x="537" y="746" fill="#a8b3c2" font-size="12" text-anchor="middle" xml:space="preserve">两段链路都不加</text>
+  <text x="537" y="766" fill="#a8b3c2" font-size="12" text-anchor="middle" xml:space="preserve">延迟、不丢包、</text>
+  <text x="537" y="786" fill="#a8b3c2" font-size="12" text-anchor="middle" xml:space="preserve">不限速；</text>
+  <text x="537" y="806" fill="#e0e6f0" font-size="12" text-anchor="middle" xml:space="preserve">关掉早期查表</text>
+  </g>
+  <g opacity="0.7">
+  <rect x="687" y="700" width="185" height="82" rx="10" fill="url(#g-blue)" stroke="#4080c0" stroke-width="1.3"/>
+  <text x="699" y="722" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">lk_server</text>
+  <text x="699" y="741" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">单线程 epoll，收到</text>
+  <text x="699" y="758" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">1 个字节原样回，</text>
+  <text x="699" y="775" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">连接设 SO_LINGER 为 0</text>
+  </g>
+  <text x="691" y="820" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">查表耗时（含 kprobe 开销）</text>
+  <text x="691" y="848" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">old</text>
+  <text x="735" y="848" fill="#ff6a6a" font-size="19" text-anchor="start" font-weight="bold" xml:space="preserve">2148029</text>
+  <text x="818.8" y="848" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">纳秒</text>
+  <text x="691" y="872" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">new</text>
+  <text x="735" y="872" fill="#e0e6f0" font-size="15" text-anchor="start" font-weight="bold" xml:space="preserve">738</text>
+  <text x="766" y="872" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">纳秒</text>
+  <text x="691" y="906" fill="#5c6675" font-size="11.5" text-anchor="start" xml:space="preserve">服务端一侧的平均值</text>
+  <rect x="926" y="706" width="26" height="120" rx="5" fill="url(#g-purple)" stroke="#8040c0" stroke-width="1.2"/>
+  <line x1="926" y1="718.0" x2="952" y2="718.0" stroke="#ffffff" stroke-opacity="0.12"/>
+  <line x1="926" y1="730.0" x2="952" y2="730.0" stroke="#ffffff" stroke-opacity="0.12"/>
+  <line x1="926" y1="742.0" x2="952" y2="742.0" stroke="#ffffff" stroke-opacity="0.12"/>
+  <line x1="926" y1="754.0" x2="952" y2="754.0" stroke="#ffffff" stroke-opacity="0.12"/>
+  <line x1="926" y1="766.0" x2="952" y2="766.0" stroke="#ffffff" stroke-opacity="0.12"/>
+  <line x1="926" y1="778.0" x2="952" y2="778.0" stroke="#ffffff" stroke-opacity="0.12"/>
+  <line x1="926" y1="790.0" x2="952" y2="790.0" stroke="#ffffff" stroke-opacity="0.12"/>
+  <line x1="926" y1="802.0" x2="952" y2="802.0" stroke="#ffffff" stroke-opacity="0.12"/>
+  <line x1="926" y1="814.0" x2="952" y2="814.0" stroke="#ffffff" stroke-opacity="0.12"/>
+  <path d="M 884 766 H 910" fill="none" stroke="#8040c0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-purple)"/>
+  <rect x="924" y="755" width="30" height="18" rx="3" fill="#e05050" stroke="#ff6a6a" stroke-width="1.6"/>
+  <path d="M 954 764 H 964" fill="none" stroke="#c04040" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-red)"/>
+  <rect x="966" y="757.5" width="13" height="13" rx="3" fill="#ff8888" fill-opacity="0.92"/>
+  <rect x="984" y="757.5" width="13" height="13" rx="3" fill="#ff8888" fill-opacity="0.92"/>
+  <rect x="1002" y="757.5" width="13" height="13" rx="3" fill="#ff8888" fill-opacity="0.92"/>
+  <text x="1020" y="770" fill="#ff8888" font-size="17" text-anchor="start" font-weight="bold" xml:space="preserve">· · ·</text>
+  <rect x="1054" y="757.5" width="13" height="13" rx="3" fill="#ff8888" fill-opacity="0.92"/>
+  <rect x="1072" y="757.5" width="13" height="13" rx="3" fill="#ff8888" fill-opacity="0.92"/>
+  <text x="966" y="744" fill="#ff8888" font-size="11.5" text-anchor="start" font-weight="bold" xml:space="preserve">第 9000 格，服务端一侧只有这一格</text>
+  <text x="966" y="790" fill="#e0e6f0" font-size="11.5" text-anchor="start" font-weight="bold" xml:space="preserve">new</text>
+  <text x="966" y="805" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">排第 1</text>
+  <text x="1158" y="790" fill="#e0e6f0" font-size="11.5" text-anchor="end" font-weight="bold" xml:space="preserve">old</text>
+  <text x="1158" y="805" fill="#a8b3c2" font-size="11.5" text-anchor="end" xml:space="preserve">排第 37074</text>
+  <text x="926" y="846" fill="#ff8888" font-size="12.5" text-anchor="start" font-weight="bold" xml:space="preserve">链长 37074、38455、36654，</text>
+  <text x="926" y="863" fill="#ff8888" font-size="12" text-anchor="start" font-weight="bold" xml:space="preserve">等于连接数加 2</text>
+  <line x1="924" y1="878" x2="1158" y2="878" stroke="#ffffff" stroke-opacity="0.14"/>
+  <text x="926" y="896" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">client 一侧抽到的链长</text>
+  <text x="926" y="918" fill="#e0e6f0" font-size="15" text-anchor="start" font-weight="bold" xml:space="preserve">1 到 2</text>
+  <rect x="992" y="907" width="11" height="11" rx="3" fill="#c088ff" fill-opacity="0.92"/>
+  <rect x="1019" y="907" width="11" height="11" rx="3" fill="#c088ff" fill-opacity="0.92"/>
+  <rect x="1034" y="907" width="11" height="11" rx="3" fill="#c088ff" fill-opacity="0.92"/>
+  <line x1="135" y1="938" x2="1170" y2="938" stroke="#ffffff" stroke-opacity="0.12"/>
+  <text x="139" y="958" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">client 建连接：累计到 1000、5000、20000、50000 条，每档最多 100 秒</text>
+  <text x="139" y="982" fill="#a8b3c2" font-size="12.5" text-anchor="start" xml:space="preserve">最后一档：三遍都在 100 秒时停下，只建到 </text>
+  <text x="396.5" y="982" fill="#ff6a6a" font-size="16" text-anchor="start" font-weight="bold" xml:space="preserve">37072、38453、36652</text>
+  <text x="572.5" y="982" fill="#a8b3c2" font-size="12.5" text-anchor="start" xml:space="preserve"> 条</text>
+  <text x="139" y="1006" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">每建一条的平均用时（毫秒，第 1 遍）</text>
+  <text x="139" y="1028" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">n=1000 时 </text>
+  <text x="208.6" y="1028" fill="#e0e6f0" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">0.026</text>
+  <text x="247.6" y="1028" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">，5000 时 </text>
+  <text x="314.8" y="1028" fill="#e0e6f0" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">0.224</text>
+  <text x="353.8" y="1028" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">，20000 时 </text>
+  <text x="428.2" y="1028" fill="#ff6a6a" font-size="15" text-anchor="start" font-weight="bold" xml:space="preserve">2.993</text>
+  <text x="473.2" y="1028" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">，</text>
+  <text x="139" y="1048" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">30000 时 </text>
+  <text x="201.4" y="1048" fill="#ff6a6a" font-size="15" text-anchor="start" font-weight="bold" xml:space="preserve">4.865</text>
+  <text x="246.4" y="1048" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">，36000 时 </text>
+  <text x="320.8" y="1048" fill="#ff6a6a" font-size="17" text-anchor="start" font-weight="bold" xml:space="preserve">10.421</text>
+  <text x="139" y="1070" fill="#5c6675" font-size="11.5" text-anchor="start" xml:space="preserve">client 的本地端口范围放宽到 1024 到 65535</text>
+  <text x="916" y="958" fill="#a8b3c2" font-size="11.5" text-anchor="start" font-weight="bold" xml:space="preserve">链长随连接数涨（抽到的格子，三遍各一）</text>
+  <text x="916" y="986" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">5000 条</text>
+  <text x="992" y="986" fill="#ff6a6a" font-size="15" text-anchor="start" font-weight="bold" xml:space="preserve">5000</text>
+  <text x="916" y="1014" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">20000 条</text>
+  <text x="992" y="1014" fill="#ff6a6a" font-size="15" text-anchor="start" font-weight="bold" xml:space="preserve">20002、20000、20002</text>
+  <text x="916" y="1042" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">最后一档</text>
+  <text x="992" y="1042" fill="#ff6a6a" font-size="13.5" text-anchor="start" font-weight="bold" xml:space="preserve">37074、38455、36654</text>
+  <rect x="20" y="526" width="1160" height="122" rx="12" fill="#ffffff" fill-opacity="0.07" stroke="#ffffff" stroke-opacity="0.18"/>
+  <text x="38" y="554" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">两栏对比</text>
+  <text x="160" y="560" fill="#a8b3c2" font-size="15" text-anchor="start" xml:space="preserve">20000 条时，old 一来一回的中位数：</text>
+  <text x="430" y="560" fill="#88c0ff" font-size="24" text-anchor="start" font-weight="bold" xml:space="preserve">25.6</text>
+  <text x="487.6" y="560" fill="#a8b3c2" font-size="15" text-anchor="start" xml:space="preserve"> 对 </text>
+  <text x="520.6" y="560" fill="#ff6a6a" font-size="28" text-anchor="start" font-weight="bold" xml:space="preserve">1176</text>
+  <text x="587.8" y="560" fill="#a8b3c2" font-size="15" text-anchor="start" xml:space="preserve"> 微秒</text>
+  <text x="160" y="588" fill="#a8b3c2" font-size="13" text-anchor="start" xml:space="preserve">服务端一侧最后一档，old 所在格的链长：</text>
+  <text x="412.2" y="588" fill="#88c0ff" font-size="15" text-anchor="start" font-weight="bold" xml:space="preserve">2 到 6</text>
+  <text x="463.2" y="588" fill="#a8b3c2" font-size="13" text-anchor="start" xml:space="preserve"> 对 </text>
+  <text x="491.8" y="588" fill="#ff6a6a" font-size="15" text-anchor="start" font-weight="bold" xml:space="preserve">36654 到 38455</text>
+  <text x="160" y="609" fill="#a8b3c2" font-size="13" text-anchor="start" xml:space="preserve">最后一档，old 的往返时间：</text>
+  <text x="334.2" y="609" fill="#88c0ff" font-size="15" text-anchor="start" font-weight="bold" xml:space="preserve">25.8</text>
+  <text x="370.2" y="609" fill="#a8b3c2" font-size="13" text-anchor="start" xml:space="preserve"> 对 </text>
+  <text x="398.8" y="609" fill="#ff6a6a" font-size="15" text-anchor="start" font-weight="bold" xml:space="preserve">2135</text>
+  <text x="434.8" y="609" fill="#a8b3c2" font-size="13" text-anchor="start" xml:space="preserve"> 微秒</text>
+  <text x="160" y="630" fill="#a8b3c2" font-size="13" text-anchor="start" xml:space="preserve">100 秒内建到的连接数：</text>
+  <text x="308.2" y="630" fill="#88c0ff" font-size="15" text-anchor="start" font-weight="bold" xml:space="preserve">50000</text>
+  <text x="353.2" y="630" fill="#a8b3c2" font-size="13" text-anchor="start" xml:space="preserve"> 对 </text>
+  <text x="381.8" y="630" fill="#ff6a6a" font-size="15" text-anchor="start" font-weight="bold" xml:space="preserve">36652 到 38453</text>
+  <text x="40" y="1118" fill="#e0e6f0" font-size="13.5" text-anchor="start" xml:space="preserve">没改的内核里，连接散在表里各格，每格只有几条；</text>
+  <text x="40" y="1138" fill="#e0e6f0" font-size="13.5" text-anchor="start" xml:space="preserve">改过的内核里，服务端一侧的连接全在第 9000 格，</text>
+  <text x="40" y="1158" fill="#e0e6f0" font-size="13.5" text-anchor="start" xml:space="preserve">old 排在链尾、new 排在链头。</text>
+  <text x="1160" y="1118" fill="#a8b3c2" font-size="11.5" text-anchor="end" xml:space="preserve">每种内核整套脚本跑 3 遍，</text>
+  <text x="1160" y="1135" fill="#a8b3c2" font-size="11.5" text-anchor="end" xml:space="preserve">链长等于连接数这一点每遍一致；</text>
+  <text x="1160" y="1152" fill="#a8b3c2" font-size="11.5" text-anchor="end" xml:space="preserve">时间的数只看量级和范围，两台实验机有时同时在跑。</text>
+</svg>

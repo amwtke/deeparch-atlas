@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 824" font-family="JetBrains Mono, Consolas, monospace" font-size="14">
+  <rect width="1200" height="824" fill="#0a0c10"/>
+  <rect x="8" y="8" width="1184" height="808" rx="10" fill="#0d1117" stroke="#30363d"/>
+  <path d="M8,42 L1192,42" stroke="#30363d"/>
+  <circle cx="30" cy="25" r="6" fill="#ff5f56"/><circle cx="50" cy="25" r="6" fill="#ffbd2e"/><circle cx="70" cy="25" r="6" fill="#27c93f"/>
+  <text x="600.0" y="30" text-anchor="middle" fill="#8892a0" font-size="13">Lima 虚拟机 tcp-lab · Ubuntu 26.04 · Linux 7.0.0-38 · root</text>
+  <text x="28" y="64" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 一、连接记录上的账。一条刚发过一行 hello 的连接，ss -m 打出它的内存账</text>
+  <text x="28" y="85" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec client ss -tnm 2&gt;/dev/null | grep -o &#x27;skmem:([^)]*)&#x27;</tspan></text>
+  <text x="28" y="106" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">skmem:(r0,rb131072,t0,tb87040,f0,w0,o0,bl0,d0)</text>
+  <text x="28" y="127" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># rb = 接收缓冲区上限，r = 接收这边现在占着的；tb = 发送缓冲区上限，w = 发送队列现在占着的；bl = 待办队列里占着的；d = 这条连接上因为放</text>
+  <text x="28" y="148" xml:space="preserve" style="white-space:pre" fill="#ffaa55">不下丢过的包数</text>
+  <text x="28" y="169" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 这两个上限的最小、起步、最大三个数</text>
+  <text x="28" y="190" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">sysctl net.ipv4.tcp_wmem net.ipv4.tcp_rmem</tspan></text>
+  <text x="28" y="211" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">net.ipv4.tcp_wmem = 4096        16384   4194304</text>
+  <text x="28" y="232" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">net.ipv4.tcp_rmem = 4096        131072  30545152</text>
+  <text x="28" y="253" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 二、listen 的那份记录上：等 accept 的最多几个(Send-Q 一栏)</text>
+  <text x="28" y="274" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec server ss -tnl 2&gt;/dev/null | tr -s &#x27; &#x27; | cut -c1-60</tspan></text>
+  <text x="28" y="295" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">State Recv-Q Send-Q Local Address:Port Peer Address:Port</text>
+  <text x="28" y="316" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">LISTEN 0 16 0.0.0.0:9000 0.0.0.0:* </text>
+  <text x="28" y="337" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 三、网卡前的排队(发送方向)。看虚拟机自己的网卡 eth0：用的是哪种排队规则，最多排几个包</text>
+  <text x="28" y="358" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">tc qdisc show dev eth0 | cut -c1-40; ip link show eth0 | grep -o &#x27;qlen [0-9]*&#x27;</tspan></text>
+  <text x="28" y="379" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">qdisc pfifo_fast 0: root refcnt 2 bands </text>
+  <text x="28" y="400" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">qlen 1000</text>
+  <text x="28" y="421" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 四、网卡里的收发环：各能放多少个包</text>
+  <text x="28" y="442" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ethtool -g eth0 | sed -n &#x27;6,10p&#x27; | grep -E &#x27;^(RX|TX):&#x27;</tspan></text>
+  <text x="28" y="463" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">TX:                     256</text>
+  <text x="28" y="484" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">RX:                     256</text>
+  <text x="28" y="505" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 五、每个 CPU 的待处理队列：最多放几个包</text>
+  <text x="28" y="526" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">sysctl net.core.netdev_max_backlog</tspan></text>
+  <text x="28" y="547" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">net.core.netdev_max_backlog = 1000</text>
+  <text x="28" y="568" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 这个队列从开机到现在处理过多少包、因为满了丢过多少(每行一个 CPU，十六进制)</text>
+  <text x="28" y="589" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">awk &#x27;{print &quot;CPU&quot; NR - 1 &quot;: 处理过 0x&quot; $1 &quot; 个，丢过 0x&quot; $2 &quot; 个&quot;}&#x27; /proc/net/softnet_stat</tspan></text>
+  <text x="28" y="610" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">CPU0: 处理过 0x00077442 个，丢过 0x00000000 个</text>
+  <text x="28" y="631" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">CPU1: 处理过 0x0001ea4c 个，丢过 0x00000000 个</text>
+  <text x="28" y="652" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">CPU2: 处理过 0x0002f412 个，丢过 0x00000000 个</text>
+  <text x="28" y="673" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">CPU3: 处理过 0x00025200 个，丢过 0x00000000 个</text>
+  <text x="28" y="694" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 网卡自己从开机到现在收了多少包、丢过多少(dropped、missed 两栏)</text>
+  <text x="28" y="715" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip -s link show eth0 | sed -n &#x27;3,4p&#x27;</tspan></text>
+  <text x="28" y="736" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">    RX:  bytes packets errors dropped  missed   mcast           </text>
+  <text x="28" y="757" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">    1330397489  947484      0       0       0       0 </text>
+  <text x="600.0" y="802" text-anchor="middle" fill="#5c6675" font-size="11">实跑留档 2026-12-06 · 日志原文 src/logs/H18-buffers.log · 图中每一行都逐字取自日志</text>
+</svg>

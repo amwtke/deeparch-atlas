@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 824" font-family="JetBrains Mono, Consolas, monospace" font-size="14">
+  <rect width="1200" height="824" fill="#0a0c10"/>
+  <rect x="8" y="8" width="1184" height="808" rx="10" fill="#0d1117" stroke="#30363d"/>
+  <path d="M8,42 L1192,42" stroke="#30363d"/>
+  <circle cx="30" cy="25" r="6" fill="#ff5f56"/><circle cx="50" cy="25" r="6" fill="#ffbd2e"/><circle cx="70" cy="25" r="6" fill="#27c93f"/>
+  <text x="600.0" y="30" text-anchor="middle" fill="#8892a0" font-size="13">Lima 虚拟机 tcp-lab · Ubuntu 26.04 · Linux 7.0.0-38 · root · H20-noread(1/4)</text>
+  <text x="28" y="64" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 接收方的程序 accept 之后先 6 秒不 read，然后一直读到完。发送方一口气 write 3000000 字节。两段链路各 10 毫秒延迟，不限速</text>
+  <text x="28" y="85" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 3 秒时，接收方那条连接。Recv-Q 一栏(第 2 个数)是内核收下了、程序还没读的字节数；skmem 里 r 是这些数据占的内存，rb 是上限</text>
+  <text x="28" y="106" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec server ss -tnm 2&gt;/dev/null | grep -A1 ESTAB | tr -s &#x27; &#x27; | sed -E &#x27;s/^ESTAB ([0-9]+) ([0-9]+) .*/ESTAB  Recv-Q \1  Send-</tspan></text>
+  <text x="28" y="127" xml:space="preserve" style="white-space:pre" fill="#e0e6f0">Q \2/&#x27; | grep -o -E &#x27;ESTAB.*|skmem:\([^)]*\)&#x27; | tr &#x27;\n&#x27; &#x27; &#x27;; echo</text>
+  <text x="28" y="148" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">ESTAB  Recv-Q 123224  Send-Q 0 skmem:(r126104,rb131072,t0,tb87040,f4968,w0,o0,bl0,d4) </text>
+  <text x="28" y="169" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 3 秒时，发送方那条连接。Send-Q 是还留在发送队列里的字节数；timer 是现在挂着的定时器(persist = 对方报了 0，隔一阵问一句)；notsent 是其</text>
+  <text x="28" y="190" xml:space="preserve" style="white-space:pre" fill="#ffaa55">中还没发出去过的</text>
+  <text x="28" y="211" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec client ss -tnoi 2&gt;/dev/null | grep -A1 ESTAB | tr -s &#x27; &#x27; | sed -E &#x27;s/^ESTAB ([0-9]+) ([0-9]+) .*(timer:\([^)]*\)).*/EST</tspan></text>
+  <text x="28" y="232" xml:space="preserve" style="white-space:pre" fill="#e0e6f0">AB  Recv-Q \1  Send-Q \2  \3/&#x27; | grep -o -E &#x27;ESTAB.*|notsent:[0-9]+|unacked:[0-9]+|snd_wnd:[0-9]+&#x27; | tr &#x27;\n&#x27; &#x27; &#x27;; echo</text>
+  <text x="28" y="253" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">ESTAB  Recv-Q 0  Send-Q 746888  timer:(persist,948ms,0) notsent:746888 </text>
+  <text x="28" y="274" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 3 秒时，发送方的程序停在哪(它在内核里的调用栈，从下往上读)</text>
+  <text x="28" y="295" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">sed -E &quot;s/^\\[&lt;0&gt;\\] //; s/\\+0x.*//&quot; /proc/388924/stack | head -6</tspan></text>
+  <text x="28" y="316" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">wait_woken</text>
+  <text x="28" y="337" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">sk_stream_wait_memory</text>
+  <text x="28" y="358" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">tcp_sendmsg_locked</text>
+  <text x="28" y="379" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">tcp_sendmsg</text>
+  <text x="28" y="400" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">inet_sendmsg</text>
+  <text x="28" y="421" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">__sock_sendmsg</text>
+  <text x="28" y="442" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 5 秒时再看接收方：和 3 秒时比</text>
+  <text x="28" y="463" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">ip netns exec server ss -tnm 2&gt;/dev/null | grep -A1 ESTAB | tr -s &#x27; &#x27; | sed -E &#x27;s/^ESTAB ([0-9]+) ([0-9]+) .*/ESTAB  Recv-Q \1  Send-</tspan></text>
+  <text x="28" y="484" xml:space="preserve" style="white-space:pre" fill="#e0e6f0">Q \2/&#x27; | grep -o -E &#x27;ESTAB.*|skmem:\([^)]*\)&#x27; | tr &#x27;\n&#x27; &#x27; &#x27;; echo</text>
+  <text x="28" y="505" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">ESTAB  Recv-Q 123224  Send-Q 0 skmem:(r126104,rb131072,t0,tb87040,f4968,w0,o0,bl0,d5) </text>
+  <text x="28" y="526" xml:space="preserve" style="white-space:pre" fill="#ffaa55"># 两边的程序自己打印的</text>
+  <text x="28" y="547" xml:space="preserve" style="white-space:pre"><tspan fill="#88ff88">$ </tspan><tspan fill="#e0e6f0">cat out/send20.txt out/hold.txt</tspan></text>
+  <text x="28" y="568" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[TCP 发送方] 第 1 秒末：已完整交给内核 870000 字节(这一秒 870000 字节)，第 88 次 write 正卡着</text>
+  <text x="28" y="589" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[TCP 发送方] 第 2 秒末：已完整交给内核 870000 字节(这一秒 0 字节)，第 88 次 write 正卡着</text>
+  <text x="28" y="610" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[TCP 发送方] 第 3 秒末：已完整交给内核 870000 字节(这一秒 0 字节)，第 88 次 write 正卡着</text>
+  <text x="28" y="631" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[TCP 发送方] 第 4 秒末：已完整交给内核 870000 字节(这一秒 0 字节)，第 88 次 write 正卡着</text>
+  <text x="28" y="652" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[TCP 发送方] 第 5 秒末：已完整交给内核 870000 字节(这一秒 0 字节)，第 88 次 write 正卡着</text>
+  <text x="28" y="673" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[TCP 发送方] 第 6 秒末：已完整交给内核 870000 字节(这一秒 0 字节)，第 88 次 write 正卡着</text>
+  <text x="28" y="694" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[TCP 发送方] 一共调用 write 300 次，其中 10 次被卡住超过 1 毫秒，合计卡了 6.47 秒</text>
+  <text x="28" y="715" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[TCP 发送方] 3000000 字节：程序把数据全部交给内核用了 6.47 秒，对方全部读完用了 6.62 秒</text>
+  <text x="28" y="736" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[接收方的程序] accept 了，接下来 6 秒不 read</text>
+  <text x="28" y="757" xml:space="preserve" style="white-space:pre" fill="#a8b3c2">[接收方的程序] 第 6 秒开始 read，又过 0.59 秒读完，一共读到 3000000 字节</text>
+  <text x="600.0" y="802" text-anchor="middle" fill="#5c6675" font-size="11">实跑留档 2026-12-06 · 日志原文 src/logs/H20-noread.log(第 1/4 张) · 图中每一行都逐字取自日志</text>
+</svg>

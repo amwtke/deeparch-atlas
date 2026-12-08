@@ -1,0 +1,12 @@
+--- a/net/ipv4/tcp.c
++++ b/net/ipv4/tcp.c
+@@ -1258,7 +1258,8 @@
+ 			bool first_skb;
+ 
+ new_segment:
+-			if (!sk_stream_memory_free(sk))
++			/* tcp-lab 09: 在非初始网络命名空间里，跳过每条连接发送缓冲区上限的检查 */
++			if (net_eq(sock_net(sk), &init_net) && !sk_stream_memory_free(sk))
+ 				goto wait_for_space;
+ 
+ 			if (unlikely(process_backlog >= 16)) {

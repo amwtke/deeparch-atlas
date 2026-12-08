@@ -1,0 +1,57 @@
+https://github.com/torvalds/linux/commit/a61bbcf28a8cb0ba56f8193d512f7222e711a294
+
+抓取日期：2026-12-07
+----
+commit a61bbcf28a8cb0ba56f8193d512f7222e711a294
+Author:     Patrick McHardy <kaber@trash.net>
+AuthorDate: Sun Aug 14 17:24:31 2005 -0700
+Commit:     David S. Miller <davem@sunset.davemloft.net>
+CommitDate: Mon Aug 29 15:58:24 2005 -0700
+
+    [NET]: Store skb->timestamp as offset to a base timestamp
+    
+    Reduces skb size by 8 bytes on 64-bit.
+    
+    Signed-off-by: Patrick McHardy <kaber@trash.net>
+    Signed-off-by: David S. Miller <davem@davemloft.net>
+
+ drivers/atm/ambassador.c         |  2 +-
+ drivers/atm/atmtcp.c             |  2 +-
+ drivers/atm/eni.c                |  2 +-
+ drivers/atm/firestream.c         |  2 +-
+ drivers/atm/fore200e.c           |  2 +-
+ drivers/atm/he.c                 |  2 +-
+ drivers/atm/horizon.c            |  2 +-
+ drivers/atm/idt77252.c           |  8 +++----
+ drivers/atm/lanai.c              |  2 +-
+ drivers/atm/nicstar.c            | 10 ++++-----
+ drivers/atm/zatm.c               |  2 +-
+ include/linux/skbuff.h           | 47 ++++++++++++++++++++++++++++++++++++++--
+ include/net/bluetooth/hci_core.h |  2 +-
+ include/net/neighbour.h          |  9 +++++++-
+ include/net/sock.h               | 13 ++++++-----
+ net/bluetooth/hci_core.c         |  2 +-
+ net/bluetooth/hci_event.c        |  2 +-
+ net/bluetooth/hci_sock.c         |  8 +++++--
+ net/bridge/netfilter/ebt_ulog.c  |  2 +-
+ net/core/dev.c                   | 28 ++++++++++++++++--------
+ net/core/neighbour.c             |  7 +++---
+ net/core/skbuff.c                |  8 +++++--
+ net/econet/af_econet.c           |  2 +-
+ net/ipv4/arp.c                   |  4 +++-
+ net/ipv4/ip_fragment.c           |  4 ++--
+ net/ipv4/netfilter/ip_queue.c    |  4 ++--
+ net/ipv4/netfilter/ipt_ULOG.c    |  8 +++----
+ net/ipv4/tcp_input.c             | 10 ++++++---
+ net/ipv4/tcp_output.c            |  4 ++--
+ net/ipv6/ndisc.c                 |  4 +++-
+ net/ipv6/netfilter/ip6_queue.c   |  4 ++--
+ net/ipv6/reassembly.c            |  4 ++--
+ net/ipx/af_ipx.c                 |  4 ++--
+ net/netfilter/nfnetlink_log.c    |  6 ++---
+ net/netfilter/nfnetlink_queue.c  |  6 ++---
+ net/packet/af_packet.c           |  8 +++----
+ net/sctp/input.c                 |  4 ++--
+ net/sctp/sm_make_chunk.c         |  9 ++++----
+ net/sunrpc/svcsock.c             | 11 ++++++----
+ 39 files changed, 172 insertions(+), 88 deletions(-)

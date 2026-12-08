@@ -1,0 +1,30 @@
+https://cdn.kernel.org/pub/linux/kernel/v1.1/linux-1.1.23.tar.gz#net/inet/tcp.c
+
+抓取日期：2026-12-07
+----
+	if (sk->timeout == TIME_PROBE0) 
+	{
+  		if (skb_peek(&sk->write_queue) != NULL &&   /* should always be non-null */
+		    ! before (sk->window_seq, sk->write_queue.next->h.seq)) 
+		{
+			sk->retransmits = 0;
+			sk->backoff = 0;
+		  /*
+		   *	Recompute rto from rtt.  this eliminates any backoff.
+		   */
+
+			sk->rto = ((sk->rtt >> 2) + sk->mdev) >> 1;
+			if (sk->rto > 120*HZ)
+				sk->rto = 120*HZ;
+			if (sk->rto < 20)	/* Was 1*HZ, then 1 - turns out we must allow about
+						   .2 of a second because of BSD delayed acks - on a 100Mb/sec link
+						   .2 of a second is going to need huge windows (SIGH) */
+				sk->rto = 20;
+		}
+	}
+
+  /* 
+   *	See if we can take anything off of the retransmit queue.
+   */
+   
+	while(sk->send_head != NULL) 

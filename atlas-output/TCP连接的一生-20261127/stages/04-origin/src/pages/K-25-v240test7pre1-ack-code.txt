@@ -1,0 +1,100 @@
+https://cdn.kernel.org/pub/linux/kernel/v2.4/old-test-kernels/linux-2.4.0-test7.tar.gz#net/ipv4/tcp_input.c
+
+抓取日期：2026-12-07
+----
+Linux 2.4.0-test7pre1
+
+    - fix PCI resource bug that crept in in test6 due to the new
+      requirements to handle multiple bus regions transparently
+    - ll_rw_block documentation
+    - sound driver module counting bugfix and cleanup (move to named
+      initializers)
+    - directory rename bug fix for busy directories (oops)
+    - allow "init_new_context()" to fail - it can do so on some
+      architectures when out of memory.
+    - networking updates - TCP retransmission and ordering logic
+    - fix strsep(). Not that anybody cared.
+### Makefile: SUBLEVEL = 0 EXTRAVERSION = -test7 
+### net/ipv4/tcp_input.c (2.4.0-test7pre1), __tcp_ack_snd_check
+static __inline__ void __tcp_ack_snd_check(struct sock *sk, int ofo_possible)
+{
+	struct tcp_opt *tp = &(sk->tp_pinfo.af_tcp);
+
+	    /* More than one full frame received... */
+	if (((tp->rcv_nxt - tp->rcv_wup) > tp->ack.rcv_mss
+	     /* ... and right edge of window advances far enough.
+	      * (tcp_recvmsg() will send ACK otherwise). Or...
+	      */
+	     && __tcp_select_window(sk) >= tp->rcv_wnd) ||
+	    /* We ACK each frame or... */
+	    tcp_in_quickack_mode(tp) ||
+	    /* We have out of order data. */
+	    (ofo_possible &&
+	     skb_peek(&tp->out_of_order_queue) != NULL)) {
+		/* Then ack it now */
+		tcp_send_ack(sk);
+	} else {
+		/* Else, send delayed ack. */
+		tcp_send_delayed_ack(sk);
+	}
+}
+### net/ipv4/tcp.c (2.4.0-test7pre1), cleanup_rbuf
+static void cleanup_rbuf(struct sock *sk, int copied)
+{
+	struct tcp_opt *tp = &(sk->tp_pinfo.af_tcp);
+	struct sk_buff *skb;
+	int time_to_ack = 0;
+
+	/* NOTE! The socket must be locked, so that we don't get
+	 * a messed-up receive queue.
+	 */
+	while ((skb=skb_peek(&sk->receive_queue)) != NULL) {
+		if (!skb->used)
+			break;
+		tcp_eat_skb(sk, skb);
+	}
+
+	if (tcp_ack_scheduled(tp)) {
+		   /* Delayed ACKs frequently hit locked sockets during bulk receive. */
+		if (tp->ack.blocked
+		    /* Once-per-two-segments ACK was not sent by tcp_input.c */
+		    || tp->rcv_nxt - tp->rcv_wup > tp->ack.rcv_mss
+		    /*
+		     * If this read emptied read buffer, we send ACK, if
+		     * connection is not bidirectional, user drained
+		     * receive buffer and there was a small segment
+		     * in queue.
+		     */
+		    || (copied > 0 &&
+			tp->ack.rcv_small > tp->ack.rcv_thresh &&
+			!tp->ack.pingpong &&
+			atomic_read(&sk->rmem_alloc) == 0)) {
+			time_to_ack = 1;
+		}
+	}
+
+  	/* We send an ACK if we can now advertise a non-zero window
+	 * which has been raised "significantly".
+	 *
+	 * Even if window raised up to infinity, do not send window open ACK
+	 * in states, where we will not receive more. It is useless.
+  	 */
+	if(copied > 0 && !time_to_ack && !(sk->shutdown&RCV_SHUTDOWN)) {
+		__u32 rcv_window_now = tcp_receive_window(tp);
+
+		/* Optimize, __tcp_select_window() is not cheap. */
+		if (2*rcv_window_now <= tp->window_clamp) {
+			__u32 new_window = __tcp_select_window(sk);
+
+			/* Send ACK now, if this read freed lots of space
+			 * in our buffer. Certainly, new_window is new window.
+			 * We can advertise it now, if it is not less than current one.
+			 * "Lots" means "at least twice" here.
+			 */
+			if(new_window && new_window >= 2*rcv_window_now)
+				time_to_ack = 1;
+		}
+	}
+	if (time_to_ack)
+		tcp_send_ack(sk);
+}

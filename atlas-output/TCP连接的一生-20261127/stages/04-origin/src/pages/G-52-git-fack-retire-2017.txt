@@ -1,0 +1,34 @@
+https://github.com/torvalds/linux/commit/713bafea92920103cd3d361657406cf04d0e22dd
+
+抓取日期：2026-12-07
+----
+commit 713bafea92920103cd3d361657406cf04d0e22dd
+Author:     Yuchung Cheng <ycheng@google.com>
+AuthorDate: Wed Nov 8 13:01:26 2017 -0800
+Commit:     David S. Miller <davem@davemloft.net>
+CommitDate: Sat Nov 11 18:53:16 2017 +0900
+
+    tcp: retire FACK loss detection
+    
+    FACK loss detection has been disabled by default and the
+    successor RACK subsumed FACK and can handle reordering better.
+    This patch removes FACK to simplify TCP loss recovery.
+    
+    Signed-off-by: Yuchung Cheng <ycheng@google.com>
+    Reviewed-by: Eric Dumazet <edumazet@google.com>
+    Reviewed-by: Neal Cardwell <ncardwell@google.com>
+    Reviewed-by: Soheil Hassas Yeganeh <soheil@google.com>
+    Reviewed-by: Priyaranjan Jha <priyarjha@google.com>
+    Signed-off-by: David S. Miller <davem@davemloft.net>
+
+ Documentation/networking/ip-sysctl.txt |  3 +-
+ include/linux/tcp.h                    |  1 -
+ include/net/tcp.h                      | 14 +--------
+ include/uapi/linux/snmp.h              |  1 -
+ net/ipv4/proc.c                        |  1 -
+ net/ipv4/tcp.c                         |  2 --
+ net/ipv4/tcp_input.c                   | 53 +++++-----------------------------
+ net/ipv4/tcp_metrics.c                 |  4 +--
+ net/ipv4/tcp_minisocks.c               |  5 +---
+ net/ipv4/tcp_output.c                  |  5 +---
+ 10 files changed, 12 insertions(+), 77 deletions(-)
