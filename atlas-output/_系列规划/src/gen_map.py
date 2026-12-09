@@ -2,8 +2,8 @@
 做完一部后：把它的编号加进 DONE，把 NEXT 改成下一部，然后运行  python3 gen_map.py
 """
 import os
-DONE = set()          # 已做完的编号，例如 {"F01", "F02"}
-NEXT = "F01"          # 下一部要做的编号
+DONE = {"F01"}        # 已做完的编号，例如 {"F01", "F02"}
+NEXT = "F02"          # 下一部要做的编号
 out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "pics", "series-map.svg")
 W, X0, LX = 1200, 20, 170
 BW, BH, AG = 230, 58, 30
