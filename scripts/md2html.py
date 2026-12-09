@@ -366,6 +366,7 @@ class Converter:
         if not os.path.exists(full):
             self.warn.append('missing image: ' + src)
             uri = ''
+            dim = ''
         else:
             data = open(full, 'rb').read()
             dim = svg_dims(data)
