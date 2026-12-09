@@ -1,0 +1,935 @@
+https://static.usenix.org/events/mobisys03/tech/full_papers/dunkels/dunkels.pdf
+
+抓取日期：2026-12-08
+----
+                                            USENIX Association
+
+
+
+
+           Proceedings of MobiSys 2003:
+        The First International Conference on
+      Mobile Systems, Applications, and Services
+                                         San Francisco, CA, USA
+                                              May 5-8, 2003
+
+
+
+
+© 2003 by The USENIX Association                All Rights Reserved             For more information about the USENIX Association:
+Phone: 1 510 528 8649            FAX: 1 510 548 5738              Email: office@usenix.org              WWW: http://www.usenix.org
+                                Rights to individual papers remain with the author or the author's employer.
+                  Permission is granted for noncommercial reproduction of the work for educational or research purposes.
+              This copyright notice must be included in the reproduced paper. USENIX acknowledges all trademarks herein.
+                                   Full TCP/IP for 8-Bit Architectures
+
+                                                  Adam Dunkels
+                                       Swedish Institute of Computer Science
+                                 adam@sics.se, http://www.sics.se/˜adam/
+
+
+   Abstract                                                       used of the transport protocols in the TCP/IP stack. TCP
+                                                                  provides reliable full-duplex byte stream transmission
+                                                                  on top of the best-effort IP [20] layer. Because IP may
+   We describe two small and portable TCP/IP implemen-            reorder or drop packets between the sender and the re-
+   tations fulfilling the subset of RFC1122 requirements          ceiver, TCP has to implement sequence numbering and
+   needed for full host-to-host interoperability. Our TCP/IP      retransmissions in order to achieve reliable, ordered data
+   implementations do not sacrifice any of TCP’s mecha-           transfer.
+   nisms such as urgent data or congestion control. They
+   support IP fragment reassembly and the number of mul-          We have implemented two small generic and portable
+   tiple simultaneous connections is limited only by the          TCP/IP implementations, lwIP (lightweight IP) and uIP
+   available RAM. Despite being small and simple, our im-         (micro IP), with slightly different design goals. The lwIP
+   plementations do not require their peers to have com-          implementation is a full-scale but simplified TCP/IP im-
+   plex, full-size stacks, but can communicate with peers         plementation that includes implementations of IP, ICMP,
+   running a similarly light-weight stack. The code size is       UDP and TCP and is modular enough to be easily ex-
+   on the order of 10 kilobytes and RAM usage can be con-         tended with additional protocols. lwIP has support for
+   figured to be as low as a few hundred bytes.                   multiple local network interfaces and has flexible con-
+                                                                  figuration options which makes it suitable for a wide va-
+                                                                  riety of devices.
+
+   1 Introduction                                                 The uIP implementation is designed to have only the ab-
+                                                                  solute minimal set of features needed for a full TCP/IP
+                                                                  stack. It can only handle a single network interface and
+   With the success of the Internet, the TCP/IP protocol          does not implement UDP, but focuses on the IP, ICMP
+   suite has become a global standard for communication.          and TCP protocols.
+   TCP/IP is the underlying protocol used for web page
+   transfers, e-mail transmissions, file transfers, and peer-     Both implementations are fully written in the C pro-
+   to-peer networking over the Internet. For embedded sys-        gramming language. We have made the source code
+   tems, being able to run native TCP/IP makes it possi-          available for both lwIP [7] and uIP [8]. Our imple-
+   ble to connect the system directly to an intranet or even      mentations have been ported to numerous 8- and 16-bit
+   the global Internet. Embedded devices with full TCP/IP         platforms such as the AVR, H8S/300, 8051, Z80, ARM,
+   support will be first-class network citizens, thus being       M16c, and the x86 CPUs. Devices running our imple-
+   able to fully communicate with other hosts in the net-         mentations have been used in numerous places through-
+   work.                                                          out the Internet.
+
+   Traditional TCP/IP implementations have required far           We have studied how the code size and RAM usage of a
+   too much resources both in terms of code size and mem-         TCP/IP implementation affect the features of the TCP/IP
+   ory usage to be useful in small 8 or 16-bit systems. Code      implementation and the performance of the communica-
+   size of a few hundred kilobytes and RAM requirements           tion. We have limited our work to studying the imple-
+   of several hundreds of kilobytes have made it impossi-         mentation of TCP and IP protocols and the interaction
+   ble to fit the full TCP/IP stack into systems with a few       between the TCP/IP stack and the application programs.
+   tens of kilobytes of RAM and room for less than 100            Aspects such as address configuration, security, and en-
+   kilobytes of code.                                             ergy consumption are out of the scope of this work.
+
+   TCP [21] is both the most complex and the most widely          The main contribution of our work is that we have shown
+
+
+
+USENIX Association        MobiSys 2003: The First International Conference on Mobile Systems, Applications, and Services       85
+                                                                                                                        Application
+     that is it possible to implement a full TCP/IP stack that                                                          data
+                                                                                                                                       Web server application
+     is small enough in terms of code size and memory usage
+     to be useful even in limited 8-bit systems.                                            Incoming
+                                                                                                                                       Web server application
+
+
+                                                                             Network                        TCP/IP                     Web server application
+                                                                             interface      packets         stack
+     Recently, other small implementations of the TCP/IP
+                                                                                                                                       Mail sender application
+     stack have made it possible to run TCP/IP in small 8-bit
+     systems. Those implementations are often heavily spe-                                                                             Data logger application
+
+     cialized for a particular application, usually an embed-
+     ded web server, and are not suited for handling generic                     Figure 1: TCP/IP input processing.
+     TCP/IP protocols. Future embedded networking appli-
+     cations such as peer-to-peer networking require that the
+     embedded devices are able to act as first-class network
+     citizens and run a TCP/IP implementation that is not tai-     vice, pass through the TCP/IP stack, and are delivered to
+     lored for any specific application.                           the actual applications. In this example there are five ac-
+                                                                   tive connections, three that are handled by a web server
+     Furthermore, existing TCP/IP implementations for small        application, one that is handled by the e-mail sender ap-
+     systems assume that the embedded device always will           plication, and one that is handled by a data logger appli-
+     communicate with a full-scale TCP/IP implementation           cation.
+     running on a workstation-class machine. Under this as-                 Web server application     Application
+     sumption, it is possible to remove certain TCP/IP mech-                                                  data
+
+     anisms that are very rarely used in such situations. Many              Web server application
+
+                                                                                                                                      Outgoing
+     of those mechanisms are essential, however, if the em-                 Web server application                   TCP/IP                          Network
+     bedded device is to communicate with another equally                                                            stack              packets      interface
+
+                                                                            Mail sender application
+     limited device, e.g., when running distributed peer-to-
+     peer services and protocols.                                           Data logger application
+
+
+
+     This paper is organized as follows. After a short intro-                   Figure 2: TCP/IP output processing.
+     duction to TCP/IP in Section 2, related work is presented
+     in Section 3. Section 4 discusses RFC standards compli-
+     ance. How memory and buffer management is done in             A high level view of the output processing can be seen
+     our implementations is presented in Section 5 and the         in Figure 2. The TCP/IP stack collects the data sent by
+     application program interface is discussed in Section 6.      the applications before it is actually sent onto the net-
+     Details of the protocol implementations is given in Sec-      work. TCP has mechanisms for limiting the amount of
+     tion 7 and Section 8 comments on the performance and          data that is sent over the network, and each connection
+     maximum throughput of our implementations, presents           has a queue on which the data is held while waiting to
+     throughput measurements from experiments and reports          be transmitted. The data is not removed from the queue
+     on the code size of our implementations. Section 9 gives      until the receiver has acknowledged the reception of the
+     ideas for future work. Finally, the paper is summarized       data. If no acknowledgment is received within a specific
+     and concluded in Section 10.                                  time, the data is retransmitted.
+
+                                                                   Data arrives asynchronously from both the network and
+                                                                   the application, and the TCP/IP stack maintains queues
+     2 TCP/IP overview                                             in which packets are kept waiting for service. Because
+                                                                   packets might be dropped or reordered by the network,
+                                                                   incoming packets may arrive out of order. Such pack-
+     From a high level viewpoint, the TCP/IP stack can be          ets have to be queued by the TCP/IP stack until a packet
+     seen as a black box that takes incoming packets, and de-      that fills the gap arrives. Furthermore, because TCP lim-
+     multiplexes them between the currently active connec-         its the rate at which data that can be transmitted over
+     tions. Before the data is delivered to the application,       each TCP connection, application data might not be im-
+     TCP sorts the packets so that they appear in the order        mediately sent out onto the network.
+     they were sent. The TCP/IP stack will also send ac-
+     knowledgments for the received packets.                       The full TCP/IP suite consists of numerous protocols,
+                                                                   ranging from low level protocols such as ARP which
+     Figure 1 shows how packets come from the network de-          translates IP addresses to MAC addresses, to application
+
+
+
+86         MobiSys 2003: The First International Conference on Mobile Systems, Applications, and Services                                         USENIX Association
+   level protocols such as SMTP that is used to transfer e-       municate with a system such as a PC that runs a full
+   mail. We have concentrated our work on the TCP and             scale, standards compliant TCP/IP implementation. By
+   IP protocols and will refer to upper layer protocols as        relying on the standards compliance of the remote host,
+   “the application”. Lower layer protocols are often im-         even an extremely simplified, uncompliant, TCP/IP im-
+   plemented in hardware or firmware and will be referred         plementation will be able to communicate. The commu-
+   to as “the network device” that are controlled by the net-     nication may very well fail, however, once the system is
+   work device driver.                                            to communicate with another simplified TCP/IP imple-
+                                                                  mentation such as another embedded system of the same
+   TCP provides a reliable byte stream to the upper layer         kind. We will briefly cover a number of such simplifica-
+   protocols. It breaks the byte stream into appropriately        tions that are used by existing implementations.
+   sized segments and each segment is sent in its own IP
+   packet. The IP packets are sent out on the network by          One usual simplification is to tailor the TCP/IP stack for
+   the network device driver. If the destination is not on        a specific application such as a web server. By doing
+   the physically connected network, the IP packet is for-        this, only the parts of the TCP/IP protocols that are re-
+   warded onto another network by a router that is situated       quired by the application need to be implemented. For
+   between the two networks. If the maximum packet size           instance, a web server application does not need support
+   of the other network is smaller than the size of the IP        for urgent data and does not need to actively open TCP
+   packet, the packet is fragmented into smaller packets by       connections to other hosts. By removing those mech-
+   the router. If possible, the size of the TCP segments are      anisms from the implementation, the complexity is re-
+   chosen so that fragmentation is minimized. The final           duced.
+   recipient of the packet will have to reassemble any frag-
+   mented IP packets before they can be passed to higher          The smallest TCP/IP implementations in terms of RAM
+   layers.                                                        and code space requirements are heavily specialized for
+                                                                  serving web pages and use an approach where the web
+                                                                  server does not hold any connection state at all. For ex-
+                                                                  ample, the iPic match-head sized server [26] and Jeremy
+   3 Related work                                                 Bentham’s PICmicro stack [1] require only a few tens of
+                                                                  bytes of RAM to serve simple web pages. In such an
+                                                                  implementation, retransmissions cannot be made by the
+   There are numerous small TCP/IP implementations for            TCP module in the embedded system because nothing is
+   embedded systems. The target architectures range from          known about the active connections. In order to achieve
+   small 8-bit microcontrollers to 32-bit RISC architec-          reliable transfers, the system has to rely on the remote
+   tures. Code size varies from a few kilobytes to hundreds       host to perform retransmissions. It is possible to run a
+   of kilobytes. RAM requirements can be as low as 10             very simple web server with such an implementation,
+   bytes up to several megabytes.                                 but there are serious limitations such as not being able to
+                                                                  serve web pages that are larger than the size of a single
+   Existing TCP/IP implementations can roughly be di-             TCP segment, which typically is about one kilobyte.
+   vided into two categories; those that are adaptations
+   of the Berkeley BSD TCP/IP implementation [18], and            Other TCP/IP implementations such as the Atmel
+   those that are written independently from the BSD code.        TCP/IP stack [5] save code space by leaving out cer-
+   The BSD implementation was originally written for              tain vital TCP mechanisms. In particular, they often
+   workstation-class machines and was not designed for the        leave out TCP’s congestion control mechanisms, which
+   limitations of small embedded systems. Because of that,        are used to reduce the sending rate when the network
+   implementations that are derived from the BSD code             is overloaded. While an implementation with no con-
+   base are usually suited for larger architectures than our      gestion control might work well when connected to a
+   target. An example of a BSD-derived implementation is          single Ethernet segment, problems can arise when com-
+   the InterNiche NicheStack [11], which needs around 50          munication spans several networks. In such cases, the
+   kilobytes of code space on a 32-bit ARM system.                intermediate nodes such as switches and routers may be
+                                                                  overloaded. Because congestion primarily is caused by
+   Many of the independent TCP/IP implementations for             the amount of packets in the network, and not the size
+   embedded processors use a simplified model of the              of these packets, even small 8-bit systems are able to
+   TCP/IP stack which makes several assumptions about             produce enough traffic to cause congestion. A TCP/IP
+   the communication environment. The most common as-             implementation lacking congestion control mechanisms
+   sumption is that the embedded system always will com-          should not be used over the global Internet as it might
+
+
+
+USENIX Association        MobiSys 2003: The First International Conference on Mobile Systems, Applications, and Services        87
+     contribute to congestion collapse [9].
+                                                                     Table 1: TCP/IP features implemented by uIP and lwIP
+                                                                        Feature                         uIP       lwIP
+     Texas Instrument’s MSP430 TCP/IP stack [6] and the
+     TinyTCP code [4] use another common simplification in              IP and TCP checksums             x          x
+     that they can handle only one TCP connection at a time.            IP fragment reassembly           x          x
+     While this is a sensible simplification for many appli-            IP options
+     cations, it seriously limits the usefulness of the TCP/IP          Multiple interfaces                         x
+     implementation. For example, it is not possible to com-            UDP                                         x
+     municate with two simultaneous peers with such an im-              Multiple TCP connections         x          x
+     plementation. The CMX Micronet stack [27] uses a sim-              TCP options                      x          x
+     ilar simplification in that it sets a hard limit of 16 on the      Variable TCP MSS                 x          x
+     maximum number of connections.                                     RTT estimation                   x          x
+                                                                        TCP flow control                 x          x
+     Yet another simplification that is used by LiveDevices             Sliding TCP window                          x
+     Embedinet implementation [12] and others is to disre-              TCP congestion control      Not needed      x
+     gard the maximum segment size that a receiver is pre-              Out-of-sequence TCP data                    x
+     pared to handle. Instead, the implementation will send             TCP urgent data                  x          x
+     segments that fit into an Ethernet frame of 1500 bytes.            Data buffered for rexmit                    x
+     This works in a lot of cases due to the fact that many
+     hosts are able to receive packets that are 1500 bytes or
+     larger. Communication will fail, however, if the receiver       kind is “There MUST be a mechanism for reporting soft
+     is a system with limited memory resources that is not           TCP error conditions to the application.” A TCP/IP im-
+     able to handle packets of that size.                            plementation that violates requirements of the first kind
+                                                                     may not be able to communicate with other TCP/IP im-
+     Finally, the most common simplification is to leave out         plementations and may even lead to network failures.
+     support for reassembling fragmented IP packets. Even            Violation of the second kind of requirements will only
+     though fragmented IP packets are quite infrequent [25],         affect the communication within the system and will not
+     there are situations in which they may occur. If packets        affect host-to-host communication.
+     travel over a path which fragments the packets, commu-
+     nication is impossible if the TCP/IP implementation is          In our implementations, we have implemented all RFC
+     unable to correctly reassemble them. TCP/IP implemen-           requirements that affect host-to-host communication.
+     tations that are able to correctly reassemble fragmented        However, in order to reduce code size, we have removed
+     IP packets, such as the Kadak KwikNET stack [22], are           certain mechanisms in the interface between the applica-
+     usually too large in terms of code size and RAM require-        tion and the stack, such as the soft error reporting mech-
+     ments to be practical for 8-bit systems.                        anism and dynamically configurable type-of-service bits
+                                                                     for TCP connections. Since there are only very few ap-
+                                                                     plications that make use of those features, we believe
+                                                                     that they can be removed without loss of generality. Ta-
+     4 RFC-compliance                                                ble 1 lists the features that uIP and lwIP implements.
+
+
+     The formal requirements for the protocols in the TCP/IP
+     stack is specified in a number of RFC documents pub-            5 Memory and buffer management
+     lished by the Internet Engineering Task Force, IETF.
+     Each of the protocols in the stack is defined in one more
+     RFC documents and RFC1122 [2] collects all require-             In our target architecture, RAM is the most scarce re-
+     ments and updates the previous RFCs.                            source. With only a few kilobytes of RAM available for
+                                                                     the TCP/IP stack to use, mechanisms used in traditional
+     The RFC1122 requirements can be divided into two cat-           TCP/IP cannot be directly applied.
+     egories; those that deal with the host to host communi-
+     cation and those that deal with communication between           Because of the different design goals for the lwIP and
+     the application and the networking stack. An example of         the uIP implementations, we have chosen two different
+     the first kind is “A TCP MUST be able to receive a TCP          memory management solutions. The lwIP implementa-
+     option in any segment” and an example of the second             tion has dynamic buffer and memory allocation mecha-
+
+
+
+88         MobiSys 2003: The First International Conference on Mobile Systems, Applications, and Services       USENIX Association
+   nisms where memory for holding connection state and            vice driver is finished sending the data, but held on a re-
+   packets is dynamically allocated from a global pool of         transmission queue. If the data is lost in the network and
+   available memory blocks. Packets are contained in one          have to be retransmitted, the buffers on retransmission
+   or more dynamically allocated buffers of fixed size. The       queue will be retransmitted. The buffers are not deallo-
+   size of the packet buffers is determined by a configura-       cated until the data is known to be received by the peer.
+   tion option at compile time. Buffers are allocated by the      If the connection is aborted because of an explicit re-
+   network device driver when an incoming packet arrives.         quest from the local application or a reset segment from
+   If the packet is larger than one buffer, more buffers are      the peer, the connection’s buffers are deallocated.
+   allocated and the packet is split into the buffers. If the
+   incoming packet is queued by higher layers of the stack        In uIP, the same global packet buffer that is used for in-
+   or the application, a reference counter in the buffer is in-   coming packets is also used for the TCP/IP headers of
+   cremented. The buffer will not be deallocated until the        outgoing data. If the application sends dynamic data, it
+   reference count is zero.                                       may use the parts of the global packet buffer that are not
+                                                                  used for headers as a temporary storage buffer. To send
+   The uIP stack does not use explicit dynamic memory al-         the data, the application passes a pointer to the data as
+   location. Instead, it uses a single global buffer for hold-    well as the length of the data to the stack. The TCP/IP
+   ing packets and has a fixed table for holding connection       headers are written into the global buffer and once the
+   state. The global packet buffer is large enough to con-        headers have been produced, the device driver sends the
+   tain one packet of maximum size. When a packet arrives         headers and the application data out on the network. The
+   from the network, the device driver places it in the global    data is not queued for retransmissions. Instead, the ap-
+   buffer and calls the TCP/IP stack. If the packet contains      plication will have to reproduce the data if a retransmis-
+   data, the TCP/IP stack will notify the corresponding ap-       sion is necessary.
+   plication. Because the data in the buffer will be over-
+   written by the next incoming packet, the application will      The total amount of memory usage for our implementa-
+   either have to act immediately on the data or copy the         tions depends heavily on the applications of the partic-
+   data into a secondary buffer for later processing. The         ular device in which the implementations are to be run.
+   packet buffer will not be overwritten by new packets be-       The memory configuration determines both the amount
+   fore the application has processed the data. Packets that      of traffic the system should be able to handle and the
+   arrive when the application is processing the data must        maximum amount of simultaneous connections. A de-
+   be queued, either by the network device or by the device       vice that will be sending large e-mails while at the same
+   driver. Most single-chip Ethernet controllers have on-         time running a web server with highly dynamic web
+   chip buffers that are large enough to contain at least 4       pages and multiple simultaneous clients, will require
+   maximum sized Ethernet frames. Devices that are han-           more RAM than a simple Telnet server. It is possible to
+   dled by the processor, such as RS-232 ports, can copy          run the uIP implementation with as little as 200 bytes of
+   incoming bytes to a separate buffer during application         RAM, but such a configuration will provide extremely
+   processing. If the buffers are full, the incoming packet is    low throughput and will only allow a small number of
+   dropped. This will cause performance degradation, but          simultaneous connections.
+   only when multiple connections are running in parallel.
+   This is because uIP advertises a very small receiver win-
+   dow, which means that only a single TCP segment will
+   be in the network per connection.                              6 Application program interface
+   Outgoing data is also handled differently because of the
+   different buffer schemes. In lwIP, an application that         The Application Program Interface (API) defines the
+   wishes to send data passes the length and a pointer to         way the application program interacts with the TCP/IP
+   the data to the TCP/IP stack as well as a flag which in-       stack. The most commonly used API for TCP/IP is the
+   dicates whether the data is volatile or not. The TCP/IP        BSD socket API which is used in most Unix systems and
+   stack allocates buffers of suitable size and, depending on     has heavily influenced the Microsoft Windows WinSock
+   the volatile flag, either copies the data into the buffers     API. Because the socket API uses stop-and-wait seman-
+   or references the data through pointers. The allocated         tics, it requires support from an underlying multitasking
+   buffers contain space for the TCP/IP stack to prepend          operating system. Since the overhead of task manage-
+   the TCP/IP and link layer headers. After the headers are       ment, context switching and allocation of stack space for
+   written, the stack passes the buffers to the network de-       the tasks might be too high in our target architecture, the
+   vice driver. The buffers are not deallocated when the de-      BSD socket interface is not suitable for our purposes.
+
+
+
+USENIX Association        MobiSys 2003: The First International Conference on Mobile Systems, Applications, and Services        89
+     Instead, we have chosen an event driven interface where       7.1    Main control loop
+     the application is invoked in response to certain events.
+     Examples of such events are data arriving on a connec-
+     tion, an incoming connection request, or a poll request
+     from the stack. The event based interface fits well in the    The lwIP and uIP stacks can be run either as a task in
+     event based structure used by operating systems such as       a multitasking system, or as the main program in a sin-
+     TinyOS [10]. Furthermore, because the application is          gletasking system. In both cases, the main control loop
+     able to act on incoming data and connection requests as       (Figure 3) does two things repeatedly:
+     soon as the TCP/IP stack receives the packet, low re-
+     sponse times can be achieved even in low-end systems.
+                                                                     1. Check if a packet has arrived from the network.
+
+
+                                                                     2. Check if a periodic timeout has occurred.
+     7 Protocol implementations
+
+                                                                   If a packet has arrived, the input handler of the TCP/IP
+                                                                   stack is invoked. The input handler function will never
+     The protocols in the TCP/IP protocol suite are designed
+                                                                   block, but will return at once. When it returns, the stack
+     in a layered fashion where each protocol performs a spe-
+                                                                   or the application for which the incoming packet was
+     cific function and the interactions between the protocol
+                                                                   intended may have produced one or more reply pack-
+     layers are strictly defined. While the layered approach is
+                                                                   ets which should be sent out. If so, the network device
+     a good way to design protocols, it is not always the best
+                                                                   driver is called to send out these packets.
+     way to implement them. For the lwIP implementation,
+     we have chosen a fully modular approach where each
+                                                                   Periodic timeouts are used to drive TCP mechanisms
+     protocol implementation is kept fairly separate from the
+                                                                   that depend on timers, such as delayed acknowledg-
+     others. In the smaller uIP implementation, the proto-
+                                                                   ments, retransmissions and round-trip time estimations.
+     col implementations are tightly coupled in order to save
+                                                                   When the main control loop infers that the periodic timer
+     code space.
+                                                                   should fire, it invokes the timer handler of the TCP/IP
+                                                                   stack. Because the TCP/IP stack may perform retrans-
+                                                                   missions when dealing with a timer event, the network
+                                                                   device driver is called to send out the packets that may
+                                                                   have been produced.
+                Check for packet         Process packet
+                                                                   This is similar to how the BSD implementations drive
+                                         Application events        the TCP/IP stack, but BSD uses software interrupts and
+                                                                   a task scheduler to initiate input handlers and timers. In
+                                         Output packets            our limited system, we do not depend on such mecha-
+                                                                   nisms being available.
+
+
+
+                Check for timeout        Process timeout
+                                                                   7.2    IP — Internet Protocol
+
+                                         Application events
+
+
+                                         Output packets
+                                                                   When incoming packets are processed by lwIP and uIP,
+                                                                   the IP layer is the first protocol that examines the packet.
+                                                                   The IP layer does a few simple checks such as if the des-
+                                                                   tination IP address of the incoming packet matches any
+                                                                   of the local IP address and verifies the IP header check-
+                 Figure 3: The main control loop.                  sum. Since there are no IP options that are strictly re-
+                                                                   quired and because they are very uncommon, both lwIP
+                                                                   and uIP drop any IP options in received packets.
+
+
+
+90         MobiSys 2003: The First International Conference on Mobile Systems, Applications, and Services      USENIX Association
+   7.2.1 IP fragment reassembly                                   constructed by simply swapping the source and destina-
+                                                                  tion IP addresses of incoming echo requests and rewrit-
+                                                                  ing the ICMP header with the Echo-Reply message type.
+   In both lwIP and uIP, IP fragment reassembly is imple-
+                                                                  The ICMP checksum is adjusted using standard tech-
+   mented using a separate buffer that holds the packet to
+                                                                  niques [23].
+   be reassembled. An incoming fragment is copied into
+   the right place in the buffer and a bit map is used to keep
+                                                                  Since only the ICMP echo message is implemented,
+   track of which fragments have been received. Because
+                                                                  there is no support for Path MTU discovery or ICMP
+   the first byte of an IP fragment is aligned on an 8-byte
+                                                                  redirect messages. Neither of these is strictly required
+   boundary, the bit map requires a small amount of mem-
+                                                                  for interoperability; they are performance enhancement
+   ory. When all fragments have been reassembled, the re-
+                                                                  mechanisms.
+   sulting IP packet is passed to the transport layer. If all
+   fragments have not been received within a specified time
+   frame, the packet is dropped.
+                                                                  7.4   TCP — Transmission Control Protocol
+   The current implementation only has a single buffer for
+   holding packets to be reassembled, and therefore does
+   not support simultaneous reassembly of more than one           The TCP implementations in lwIP and uIP are driven by
+   packet. Since fragmented packets are uncommon, we              incoming packets and timer events. IP calls TCP when a
+   belive this to be a reasonable decision. Extending our         TCP packet arrives and the main control loop calls TCP
+   implementation to support multiple buffers would be            periodically.
+   straightforward, however.
+                                                                  Incoming packets are parsed by TCP and if the packet
+                                                                  contains data that is to be delivered to the application,
+                                                                  the application is invoked by the means of a function
+   7.2.2 Broadcasts and multicasts
+                                                                  call. If the incoming packet acknowledges previously
+                                                                  sent data, the connection state is updated and the appli-
+   IP has the ability to broadcast and multicast packets on       cation is informed, allowing it to send out new data.
+   the local network. Such packets are addressed to special
+   broadcast and multicast addresses. Broadcast is used
+   heavily in many UDP based protocols such as the Mi-            7.4.1 Listening connections
+   crosoft Windows file-sharing SMB protocol. Multicast
+   is primarily used in protocols used for multimedia dis-
+   tribution such as RTP. TCP is a point-to-point protocol        TCP allows a connection to listen for incoming connec-
+   and does not use broadcast or multicast packets.               tion requests. In our implementations, a listening con-
+                                                                  nection is identified by the 16-bit port number and in-
+   Because lwIP supports applications using UDP, it has           coming connection requests are checked against the list
+   support for both sending and receiving broadcast and           of listening connections. This list of listening connec-
+   multicast packets. In contrast, uIP does not have UDP          tions is dynamic and can be altered by the applications
+   support and therefore handling of such packets has not         in the system.
+   been implemented.
+
+                                                                  7.4.2 Sending data
+   7.3   ICMP — Internet Control Message Proto-
+         col
+                                                                  When sending data, an application will have to check the
+                                                                  number of available bytes in the send window and adjust
+   The ICMP protocol is used for reporting soft error con-        the number of bytes to send accordingly. The size of the
+   ditions and for querying host parameters. Its main use         send window is dictated by the memory configuration as
+   is, however, the echo mechanism which is used by the           well as the buffer space announced by the receiver of the
+   ping program.                                                  data. If no buffer space is available, the application has
+                                                                  to defer the send and wait until later.
+   The ICMP implementations in lwIP and uIP are very
+   simple as we have restricted them to only implement            Buffer space becomes available when an acknowledg-
+   ICMP echo messages. Replies to echo messages are               ment from the receiver of the data has been received.
+
+
+
+USENIX Association        MobiSys 2003: The First International Conference on Mobile Systems, Applications, and Services       91
+     The stack informs the application of this event, and the      sion timer for each connection is decremented. If the
+     application may then repeat the sending procedure.            timer reaches zero, a retransmission should be made.
+
+                                                                   The actual retransmission operation is handled differ-
+                                                                   ently in uIP and in lwIP. lwIP maintains two output
+     7.4.3 Sliding window
+                                                                   queues: one holds segments that have not yet been sent,
+                                                                   the other holds segments that have been sent but not yet
+     Most TCP implementations use a sliding window mech-           been acknowledged by the peer. When a retransmission
+     anism for sending data. Multiple data segments are sent       is required, the first segment on the queue of segments
+     in succession without waiting for an acknowledgment           that has not been acknowledged is sent. All other seg-
+     for each segment.                                             ments in the queue are moved to the queue with unsent
+                                                                   segments.
+     The sliding window algorithm uses a lot of 32-bit opera-
+     tions and because 32-bit arithmetic is fairly expensive on    As uIP does not keep track of packet contents after they
+     most 8-bit CPUs, uIP does not implement it. Also, uIP         have been sent by the device driver, uIP requires that
+     does not buffer sent packets and a sliding window im-         the application takes an active part in performing the re-
+     plementation that does not buffer sent packets will have      transmission. When uIP decides that a segment should
+     to be supported by a complex application layer. Instead,      be retransmitted, it calls the application with a flag set
+     uIP allows only a single TCP segment per connection           indicating that a retransmission is required. The appli-
+     to be unacknowledged at any given time. lwIP, on the          cation checks the retransmission flag and produces the
+     other hand, implements TCP’s sliding window mecha-            same data that was previously sent. From the appli-
+     nism using output buffer queues and therefore does not        cation’s standpoint, performing a retransmission is not
+     add additional complexity to the application layer.           different from how the data originally was sent. There-
+                                                                   fore the application can be written in such a way that the
+     It is important to note that even though most TCP imple-      same code is used both for sending data and retransmit-
+     mentations use the sliding window algorithm, it is not        ting data. Also, it is important to note that even though
+     required by the TCP specifications. Removing the slid-        the actual retransmission operation is carried out by the
+     ing window mechanism does not affect interoperability         application, it is the responsibility of the stack to know
+     in any way.                                                   when the retransmission should be made. Thus the com-
+                                                                   plexity of the application does not necessarily increase
+                                                                   because it takes an active part in doing retransmissions.
+     7.4.4 Round-trip time estimation
+
+                                                                   7.4.6 Flow control
+     TCP continuously estimates the current Round-Trip
+     Time (RTT) of every active connection in order to find a
+     suitable value for the retransmission time-out.               The purpose of TCP’s flow control mechanisms is to al-
+                                                                   low communication between hosts with wildly varying
+     We have implemented the RTT estimation using TCP’s            memory dimensions. In each TCP segment, the sender
+     periodic timer. Each time the periodic timer fires, it in-    of the segment indicates its available buffer space. A
+     crements a counter for each connection that has unac-         TCP sender must not send more data than the buffer
+     knowledged data in the network. When an acknowledg-           space indicated by the receiver.
+     ment is received, the current value of the counter is used
+     as a sample of the RTT. The sample is used together with      In our implementations, the application cannot send
+     the standard TCP RTT estimation function [13] to calcu-       more data than the receiving host can buffer. Before
+     late an estimate of the RTT. Karn’s algorithm [14] is used    sending data, the application checks how many bytes it
+     to ensure that retransmissions do not skew the estimates.     is allowed to send and does not send more data than the
+                                                                   other host can accept. If the remote host cannot accept
+                                                                   any data at all, the stack initiates the zero window prob-
+     7.4.5 Retransmissions                                         ing mechanism.
+
+                                                                   The application is responsible for controlling the size of
+     Retransmissions are driven by the periodic TCP timer.         the window size indicated in sent segments. If the ap-
+     Every time the periodic timer is invoked, the retransmis-     plication must wait or buffer data, it can explicitly close
+
+
+
+92         MobiSys 2003: The First International Conference on Mobile Systems, Applications, and Services     USENIX Association
+   the window so that the sender will not send data until the     track of the current sequence numbers of the connec-
+   application is able to handle it.                              tion, but also for remembering the sequence numbers of
+                                                                  the last window updates. Furthermore, because lwIP is
+                                                                  able to handle multiple local IP addresses, the connec-
+   7.4.7 Congestion control                                       tion state must include the local IP address. Finally, as
+                                                                  lwIP maintains queues for outgoing segments, the mem-
+                                                                  ory for the queues is included in the connection state.
+   The congestion control mechanisms limit the number of          This makes the state information needed for lwIP nearly
+   simultaneous TCP segments in the network. The algo-            60 bytes larger than that of uIP which requires 30 bytes
+   rithms used for congestion control [13] are designed to        per connection.
+   be simple to implement and require only a few lines of
+   code.
+
+   Since uIP only handles one in-flight TCP segment per
+                                                                  8 Results
+   connection, the amount of simultaneous segments can-
+   not be further limited, thus the congestion control mech-
+   anisms are not needed. lwIP has the ability to have mul-
+                                                                  8.1   Performance limits
+   tiple in-flight segments and therefore implements all of
+   TCP’s congestion control mechanisms.
+                                                                  In TCP/IP implementations for high-end systems, pro-
+                                                                  cessing time is dominated by the checksum calculation
+   7.4.8 Urgent data                                              loop, the operation of copying packet data and context
+                                                                  switching [15]. Operating systems for high-end sys-
+   TCP’s urgent data mechanism provides an application-           tems often have multiple protection domains for protect-
+   to-application notification mechanism, which can be            ing kernel data from user processes and user processes
+   used by an application to mark parts of the data stream        from each other. Because the TCP/IP stack is run in the
+   as being more urgent than the normal stream. It is up to       kernel, data has to be copied between the kernel space
+   the receiving application to interpret the meaning of the      and the address space of the user processes and a con-
+   urgent data.                                                   text switch has to be performed once the data has been
+                                                                  copied. Performance can be enhanced by combining the
+   In many TCP implementations, including the BSD im-             copy operation with the checksum calculation [19]. Be-
+   plementation, the urgent data feature increases the com-       cause high-end systems usually have numerous active
+   plexity of the implementation because it requires an           connections, packet demultiplexing is also an expensive
+   asynchronous notification mechanism in an otherwise            operation [17].
+   synchronous API. As our implementations already use
+   an asynchronous event based API, the implementation of         A small embedded device does not have the necessary
+   the urgent data feature does not lead to increased com-        processing power to have multiple protection domains
+   plexity.                                                       and the power to run a multitasking operating system.
+                                                                  Therefore there is no need to copy data between the
+                                                                  TCP/IP stack and the application program. With an
+                                                                  event based API there is no context switch between the
+   7.4.9 Connection state
+                                                                  TCP/IP stack and the applications.
+
+   Each TCP connection requires a certain amount of state         In such limited systems, the TCP/IP processing overhead
+   information in the embedded device. Because the state          is dominated by the copying of packet data from the net-
+   information uses RAM, we have aimed towards mini-              work device to host memory, and checksum calculation.
+   mizing the amount of state needed for each connection          Apart from the checksum calculation and copying, the
+   in our implementations.                                        TCP processing done for an incoming packet involves
+                                                                  only updating a few counters and flags before handing
+   The uIP implementation, which does not use the sliding         the data over to the application. Thus an estimate of
+   window mechanism, requires far less state information          the CPU overhead of our TCP/IP implementations can
+   than the lwIP implementation. The sliding window im-           be obtained by calculating the amount of CPU cycles
+   plementation requires that the connection state includes       needed for the checksum calculation and copying of a
+   several 32-bit sequence numbers, not only for keeping          maximum sized packet.
+
+
+
+USENIX Association        MobiSys 2003: The First International Conference on Mobile Systems, Applications, and Services      93
+     8.2   The impact of delayed acknowledgments                   of flash ROM for code storage and 32 kilobytes of RAM.
+                                                                   The FreeBSD host was configured to run the Dummynet
+                                                                   delay emulator software [24] in order to facilitate con-
+     Most TCP receivers implement the delayed acknowl-             trolled delays for the communication between the PC
+     edgment algorithm [3] for reducing the number of pure         and the embedded system.
+     acknowledgment packets sent. A TCP receiver using
+     this algorithm will only send acknowledgments for every       In the embedded system, a simple web server was run
+     other received segment. If no segment is received within      on top of the uIP and lwIP stacks. Using the fetch
+     a specific time-frame, an acknowledgment is sent. The         file retrieval utility, a file consisting of null bytes was
+     time-frame can be as high as 500 ms but typically is 200      downloaded ten times from the embedded system. The
+     ms.                                                           reported throughput was logged, and the mean through-
+                                                                   put of the ten downloads was calculated. By redirecting
+     A TCP sender such as uIP that only handles a single out-      file output to /dev/null, the file was immediately dis-
+     standing TCP segment will interact poorly with the de-        carded by the FreeBSD host. The file size was 200 kilo-
+     layed acknowledgment algorithm. Because the receiver          bytes for the uIP tests, and 200 megabytes for the lwIP
+     only receives a single segment at a time, it will wait as     tests. The size of the file made it impossible to keep it
+     much as 500 ms before an acknowledgment is sent. This         all in the memory of the embedded system. Instead, the
+     means that the maximum possible throughput is severely        file was generated by the web server as it was sent out
+     limited by the 500 ms idle time.                              on the network.
+
+     Thus the maximum throughput equation when sending             The total TCP/IP memory consumption in the embedded
+     data from uIP will be p = s=(t + td ) where s is the seg-     system was varied by changing the send window size.
+     ment size and td is the delayed acknowledgment time-          For uIP, the send window was varied between 50 bytes
+     out, which typically is between 200 and 500 ms. With          and the maximum possible value of 1450 bytes in steps
+     a segment size of 1000 bytes, a round-trip time of 40         of 50 bytes. The send window configuration translates
+     ms and a delayed acknowledgment timeout of 200 ms,            into a total RAM usage of between 400 bytes and 3 kilo-
+     the maximum throughput will be 4166 bytes per second.         bytes. The lwIP send window was varied between 500
+     With the delayed acknowledgment algorithm disabled at         and 11000 bytes in steps of 500 bytes, leading to a total
+     the receiver, the maximum throughput would be 25000           RAM consumption of between 5 and 16 kilobytes.
+     bytes per second.
+                                                                                                 500000
+                                                                                                                                    Throughput with delayed ACKs disabled
+                                                                                                                                    Throughput with delayed ACKs enabled
+     It should be noted, however, that since small systems                                       450000
+
+     running uIP are not very likely to have large amounts                                       400000
+
+     of data to send, the delayed acknowledgment through-                                        350000
+
+
+
+
+                                                                     Throughput (bytes/second)
+     put degradation of uIP need not be very severe. Small
+                                                                                                 300000
+     amounts of data sent by such a system will not span more
+                                                                                                 250000
+     than a single TCP segment, and would therefore not be
+     affected by the throughput degradation anyway.                                              200000
+
+
+                                                                                                 150000
+
+     The maximum throughput when uIP acts as a receiver is                                       100000
+
+     not affected by the delayed acknowledgment throughput                                       50000
+     degradation.
+                                                                                                     0
+                                                                                                          0   200   400   600       800        1000      1200        1400   1600
+                                                                                                                             Send window (bytes)
+
+
+
+     8.3   Measurements                                             Figure 4: uIP sending data with 10 ms emulated delay.
+
+
+     For our experiments we connected a 450 MHz Pentium            Figure 4 shows the mean throughput of the ten file down-
+     III PC running FreeBSD 4.7 to an Ethernut board [16]          loads from the web server running on top of uIP, with an
+     through a dedicated 10 megabit/second Ethernet net-           additional 10 ms delay created by the Dummynet delay
+     work. The Ethernut board is a commercially available          emulator. The two curves show the measured throughput
+     embedded system equipped with a RealTek RTL8019AS             with the delayed acknowledgment algorithm disabled
+     Ethernet controller, an Atmel Atmega128 AVR micro-            and enabled at the receiving FreeBSD host, respectively.
+     controller running at 14.7456 MHz with 128 kilobytes          The performance degradation caused by the delayed ac-
+
+
+
+94         MobiSys 2003: The First International Conference on Mobile Systems, Applications, and Services                                                 USENIX Association
+                                500000                                                                                                                          500000
+                                                                                    Throughput with delayed ACKs disabled                                                                           Throughput without emulated delay
+                                                                                    Throughput with delayed ACKs enabled                                                                         Throughput with 10 ms emulated delay
+                                450000                                                                                                                          450000                           Throughput with 20 ms emulated delay
+
+
+                                400000                                                                                                                          400000
+
+
+                                350000                                                                                                                          350000
+
+
+
+
+    Throughput (bytes/second)                                                                                                       Throughput (bytes/second)
+                                300000                                                                                                                          300000
+
+
+                                250000                                                                                                                          250000
+
+
+                                200000                                                                                                                          200000
+
+
+                                150000                                                                                                                          150000
+
+
+                                100000                                                                                                                          100000
+
+
+                                 50000                                                                                                                          50000
+
+
+                                        0                                                                                                                           0
+                                            0         200     400     600       800        1000          1200        1400   1600                                         2000    4000          6000              8000             10000
+                                                                         Send window (bytes)                                                                                            Send window (bytes)
+
+
+
+
+                                Figure 5: uIP sending data without emulated delay.                                                 Figure 7: lwIP sending data with and without emulated
+                                                                                                                                   delays.
+
+                                7
+                                                                                                          Round-trip time
+
+
+                                6
+                                                                                                                                   acteristics. Figure 7 shows three measured throughput
+                                                                                                                                   curves, without emulated delay, and with emulated de-
+                                5                                                                                                  lays of 10 ms and 20 ms. For all measurements, the
+                                                                                                                                   delayed acknowledgment algorithm is enabled at the
+                                4
+                                                                                                                                   FreeBSD receiver. We see that for small send win-
+    RTT (ms)
+                                3
+                                                                                                                                   dow sizes, lwIP also suffers from the delayed acknowl-
+                                                                                                                                   edgment throughput degradation. With a send window
+                                2                                                                                                  larger than two maximum TCP segment sizes (3000
+                                                                                                                                   bytes), lwIP is able to send out two TCP segments per
+                                1
+                                                                                                                                   round-trip time and thereby avoids the delayed acknowl-
+                                0
+                                                                                                                                   edgments throughput degradation. Without emulated
+                                    0           200         400     600          800          1000      1200        1400    1600
+                                                                          Packet size (bytes)                                      delay, the throughput quickly reaches a maximum of
+                                                                                                                                   about 415 kilobytes per second. This limit is likely to be
+    Figure 6: Round-trip time as a function of packet size.                                                                        the processing limit of the lwIP code in the embedded
+                                                                                                                                   system and therefore is the maximum possible through-
+                                                                                                                                   put for lwIP in this particular system.
+
+   knowledgments is evident.                                                                                                       The maximum throughput with emulated delays is lower
+                                                                                                                                   than without delay emulation, and the similarity of the
+   Figure 5 shows the same setup, but without the 10 ms                                                                            two curves suggests that the throughput degradation
+   emulated delay. The lower curve, showing the through-                                                                           could be caused by interaction with the Dummynet soft-
+   put with delayed acknowledgments enabled, is very sim-                                                                          ware.
+   ilar to the lower one in Figure 4. The upper curve, how-
+   ever, does not show the same linear relation as the pre-
+   vious figure, but shows an increasing throughput where                                                                          8.4                               Code size
+   the increase declines with increasing send window size.
+   One explanation for the declining increase of throughput
+   is that the round-trip time increases with the send win-                                                                        The code was compiled for the 32-bit Intel x86 and
+   dow size because of the increased per-packet processing                                                                         the 8-bit Atmel AVR platforms using gcc [28] versions
+   time. Figure 6 shows the round-trip time as a function                                                                          2.95.3 and 3.3 respectively, with code size optimization
+   of packet size. These measurements were taken using                                                                             turned on. The resulting size of the compiled code can
+   the ping program and therefore include the cost for the                                                                         be seen in Tables 2 to 5. Even though both implemen-
+   packet copying operation twice; once for packet input                                                                           tations support ARP and SLIP and lwIP includes UDP,
+   and once for packet output.                                                                                                     only the protocols discussed in this paper are presented.
+                                                                                                                                   Because the protocol implementations in uIP are tightly
+   The throughput of lwIP shows slightly different char-                                                                           coupled, the individual sizes of the implementations are
+
+
+
+USENIX Association                                                  MobiSys 2003: The First International Conference on Mobile Systems, Applications, and Services                                                                        95
+                  Table 2: Code size for uIP (x86)                             Table 4: Code size for lwIP (x86)
+              Function              Code size (bytes)                      Function                Code size (bytes)
+              Checksumming                        464                      Memory management                   2512
+              IP, ICMP and TCP                  4724                       Checksumming                          504
+              Total                             5188                       Network interfaces                    364
+                                                                           IP                                  1624
+                                                                           ICMP                                  392
+                                                                           TCP                                 9192
+                 Table 3: Code size for uIP (AVR)                          Total                              14588
+              Function              Code size (bytes)
+              Checksumming                       712
+              IP, ICMP and TCP                  4452                          Table 5: Code size for lwIP (AVR)
+              Total                             5164                       Function                Code size (bytes)
+                                                                           Memory management                   3142
+                                                                           Checksumming                        1116
+                                                                           Network interfaces                   458
+     not reported.                                                         IP                                  2216
+                                                                           ICMP                                 594
+     There are several reasons for the dramatic difference in              TCP                                14230
+     code size between lwIP and uIP. In order to support the
+                                                                           Total                              21756
+     more complex and configurable TCP implementation,
+     lwIP has significantly more complex buffer and mem-
+     ory management than uIP. Since lwIP can handle packets
+     that span several buffers, the checksum calculation func-      code is larger on the AVR than on the x86, while the uIP
+     tions in lwIP are more complex than those in uIP. The          code is of about the same size on the two platforms. The
+     support for dynamically changing network interfaces in         main reason for this is that lwIP uses 32-bit arithmetic
+     lwIP also contributes to the size increase of the IP layer     to a much larger degree than uIP and each 32-bit oper-
+     because the IP layer has to manage multiple local IP ad-       ation is compiled into a large number of machine code
+     dresses. The IP layer in lwIP is further made larger by        instructions.
+     the fact that lwIP has support for UDP, which requires
+     that the IP layer is able handle broadcast and multicast
+     packets. Likewise, the ICMP implementation in lwIP
+     has support for UDP error messages which have not been         9 Future work
+     implemented in uIP.
+
+     The TCP implementation is lwIP is nearly twice as large        Prioritized connections. It is advantageous to be able to
+     as the full IP, ICMP and TCP implementation in uIP. The        prioritize certain connections such as Telnet connections
+     main reason for this is that lwIP implements the sliding       for manual configuration of the device. Even in a system
+     window mechanism which requires a large amount of              that is under heavy load from numerous clients, it should
+     buffer and queue management functionality that is not          be possible to remotely control and configure the device.
+     required in uIP.                                               In order to do provide this, different connection types
+                                                                    could be given different priority. For efficiency, such
+     The different memory and buffer management schemes             differentiation should be done as far down in the system
+     used by lwIP and uIP have implications on code size,           as possible, preferably in the device driver.
+     mainly in 8-bit systems. Because uIP uses a global
+     buffer for all incoming packets, the absolute memory ad-       Security aspects. When connecting systems to a net-
+     dresses of the protocol header fields are known at com-        work, or even to the global Internet, the security of the
+     pile time. Using this information, the compiler is able        system is very important. Identifying levels of secu-
+     to generate code that uses absolute addressing, which on       rity and mechanisms for implementing security for em-
+     many 8-bit processors requires less code than indirect         bedded devices is crucial for connecting systems to the
+     addressing.                                                    global Internet.
+
+     Is it interesting to note that the size of the compiled lwIP   Address auto-configuration. If hundreds or even thou-
+
+
+
+
+96         MobiSys 2003: The First International Conference on Mobile Systems, Applications, and Services     USENIX Association
+   sands of small embedded devices should be deployed,           11 Acknowledgments
+   auto-configuration of IP addresses is advantageous.
+   Such mechanisms already exist in IPv6, the next version
+   of the Internet Protocol, and are currently being stan-       Many thanks go to Martin Nilsson, who has provided en-
+   dardized for IPv4.                                            couragement and been a source of inspiration throughout
+                                                                 the preparation of this paper. Thanks also go to Debo-
+   Improving throughput. The throughput degradation              rah Wallach for comments and suggestions, the anony-
+   problem caused by the poor interaction with the delayed       mous reviewers whose comments were highly appreci-
+   acknowledgment algorithm should be fixed. By increas-         ated, and to all who have contributed bugfixes, patches
+   ing the maximum number of in-flight segments from one         and suggestions to the lwIP and uIP implementations.
+   to two, the problem will not appear. When increasing the
+   amount of in-flight segments, congestion control mecha-
+   nisms will have to be employed. Those mechanisms are
+   trivial, however, when the upper limit is two simultane-      References
+   ous segments.
+                                                                  [1] J. Bentham. TCP/IP Lean: Web servers for embed-
+   Performance enhancing proxy. It might be possible to               ded systems. CMP Books, October 2000.
+   increase the performance of communication with the
+   embedded devices through the use of a proxy situated           [2] R. Braden. Requirements for internet hosts – com-
+   near the devices. Such a proxy would have more mem-                munication layers. RFC 1122, Internet Engineer-
+   ory than the devices and could assume responsibility for           ing Task Force, October 1989.
+   buffering data.
+                                                                  [3] D. D. Clark. Window and acknowledgement strat-
+                                                                      egy in TCP. RFC 813, Internet Engineering Task
+                                                                      Force, July 1982.
+                                                                  [4] G. H. Cooper. TinyTCP. Web page. 2002-10-14.
+                                                                      URL: http://www.csonline.net/bpaddock/tinytcp/
+
+                                                                  [5] Atmel Corporation. Embedded web server. AVR
+   10 Summary and conclusions                                         460, January 2001. Avalible from www.atmel.com.
+                                                                  [6] A. Dannenberg. MSP430 internet connectiv-
+                                                                      ity. SLAA 137, November 2001. Avalible from
+                                                                      www.ti.com.
+                                                                  [7] A. Dunkels. lwIP - a lightweight TCP/IP stack.
+                                                                      Web page. 2002-10-14.
+   We have shown that it is possible to fit a full scale
+                                                                      URL: http://www.sics.se/˜adam/lwip/
+   TCP/IP implementation well within the limits of an 8-bit
+   microcontroller, but that the throughput of such a small       [8] A. Dunkels. uIP - a TCP/IP stack for 8- and 16-bit
+   implementation will suffer. We have not removed any                microcontrollers. Web page. 2002-10-14.
+   TCP/IP mechanisms in our implementations, but have                 URL: http://dunkels.com/adam/uip/
+   full support for reassembly of IP fragments and urgent
+   TCP data. Instead, we have minimized the interface be-         [9] S. Floyd and K. Fall. Promoting the use of end-to-
+   tween the TCP/IP stack and the application.                        end congestion control in the internet. IEEE/ACM
+                                                                      Transactions on Networking, August 1999.
+   The maximum achievable throughput for our implemen-           [10] J. Hill, R. Szewczyk, A. Woo, S. Hollar, D. Culler,
+   tations is determined by the send window size that the             and K. Pister. System architecture directions for
+   TCP/IP stack has been configured to use. When sending              networked sensors. In Proceedings of the 9th Inter-
+   data with uIP, the delayed ACK mechanism at the re-                national Conference on Architectural Support for
+   ceiver lowers the maximum achievable throughput con-               Programming Languages and Operating Systems,
+   siderably. In many situations however, a limited sys-              November 2000.
+   tem running uIP will not produce so much data that this
+   will cause problems. lwIP is not affected by the delayed      [11] InterNiche Technologies Inc. NicheStack portable
+   ACK throughput degradation when using a large enough               TCP/IP stack. Web page. 2002-10-14.
+   send window.                                                       URL: http://www.iniche.com/products/tcpip.htm
+
+
+
+USENIX Association       MobiSys 2003: The First International Conference on Mobile Systems, Applications, and Services     97
+     [12] LiveDevices Inc. Embedinet - embedded internet                 [26] H. Shrikumar. IPic - a match head sized web-
+          software products. Web page. 2002-10-14.                            server. Web page. 2002-10-14.
+          URL: http://www.livedevices.com/net products/embedinet.shtml       URL: http://www-ccs.cs.umass.edu/˜shri/iPic.html
+
+     [13] V. Jacobson. Congestion avoidance and control.                 [27] CMX Systems. CMX-MicroNet true TCP/IP net-
+          In Proceedings of the SIGCOMM ’88 Conference,                       working. Web page. 2002-10-14.
+          Stanford, California, August 1988.                                 URL: http://www.cmx.com/micronet.htm
+
+     [14] P. Karn and C. Partridge. Improving round-trip                 [28] The GCC Team. The GNU compiler collection.
+          time estimates in reliablie transport protocols. In                 Web page. 2002-10-14.
+          Proceedings of the SIGCOMM ’87 Conference,                         URL: http://gcc.gnu.org/
+          Stowe, Vermont, August 1987.
+
+     [15] J. Kay and J. Pasquale. The importance of non-data
+          touching processing overheads in TCP/IP. In Pro-
+          ceedings of the ACM SIGCOMM ’93 Symposium,
+          pages 259–268, September 1993.
+
+     [16] H. Kipp. Ethernut embedded ethernet. Web page.
+          2002-10-14.
+          URL: http://www.ethernut.de/en/
+
+     [17] P. E. McKenney and K. F. Dove. Efficient demulti-
+          plexing of incoming TCP packets. In Proceedings
+          of the SIGCOMM ’92 Conference, pages 269–279,
+          Baltimore, Maryland, August 1992.
+
+     [18] M. K. McKusick, K. Bostic, M. J. Karels, and J. S.
+          Quarterman. The Design and Implementation of
+          the 4.4 BSD Operating System. Addison-Wesley,
+          1996.
+
+     [19] C. Partridge and S. Pink. A faster UDP. IEEE/ACM
+          Transactions in Networking, 1(4):429–439, August
+          1993.
+
+     [20] J. Postel. Internet protocol. RFC 791, Internet En-
+          gineering Task Force, September 1981.
+
+     [21] J. Postel. Transmission control protocol. RFC 793,
+          Internet Engineering Task Force, September 1981.
+
+     [22] Kadak Products. Kadak KwikNET TCP/IP stack.
+          Web page. 2002-10-14.
+          URL: http://www.kadak.com/html/kdkp1030.htm
+
+     [23] A. Rijsinghani. Computation of the internet check-
+          sum via incremental update. RFC 1624, Internet
+          Engineering Task Force, May 1994.
+
+     [24] L. Rizzo. Dummynet: a simple approach to the
+          evaluation of network protocols. ACM Computer
+          Communication Review, 27(1):31–41, 1997.
+
+     [25] C. Shannon, D. Moore, and K. Claffy. Be-
+          yond folklore: Observations on fragmented traffic.
+          IEEE/ACM Transactions on Networking, 10(6),
+          December 2002.
+
+
+
+98         MobiSys 2003: The First International Conference on Mobile Systems, Applications, and Services              USENIX Association
+

@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 950" font-family="JetBrains Mono, Consolas, monospace" font-size="14">
+  <defs>
+    <linearGradient id="g-blue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4080c0" stop-opacity="0.42"/><stop offset="1" stop-color="#1e3a5f" stop-opacity="0.95"/></linearGradient>
+    <linearGradient id="g-red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c04040" stop-opacity="0.42"/><stop offset="1" stop-color="#5f1e1e" stop-opacity="0.95"/></linearGradient>
+    <linearGradient id="g-green" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#40c060" stop-opacity="0.42"/><stop offset="1" stop-color="#1e5f3a" stop-opacity="0.95"/></linearGradient>
+    <linearGradient id="g-orange" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c08040" stop-opacity="0.42"/><stop offset="1" stop-color="#5f3a1e" stop-opacity="0.95"/></linearGradient>
+    <linearGradient id="g-purple" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8040c0" stop-opacity="0.42"/><stop offset="1" stop-color="#3a1e5f" stop-opacity="0.95"/></linearGradient>
+    <linearGradient id="g-grey" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5c6675" stop-opacity="0.35"/><stop offset="1" stop-color="#1a1f28" stop-opacity="0.95"/></linearGradient>
+    <filter id="sh" x="-10%" y="-10%" width="120%" height="140%"><feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#000" flood-opacity="0.55"/></filter>
+    <marker id="m-w" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#c4cedc"/></marker>
+    <marker id="m-d" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#5c6675"/></marker>
+    <marker id="m-blue" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#4080c0"/></marker>
+    <marker id="m-green" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#40c060"/></marker>
+    <marker id="m-orange" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#c08040"/></marker>
+    <marker id="m-red" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#c04040"/></marker>
+    <marker id="m-purple" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#8040c0"/></marker>
+  </defs>
+  <rect width="1200" height="950" fill="#0a0c10"/>
+  <text x="600" y="40" fill="#e0e6f0" font-size="21" text-anchor="middle" font-weight="bold" xml:space="preserve">发数据和写文件：两条路上形状相同的零件</text>
+  <text x="600" y="64" fill="#a8b3c2" font-size="13" text-anchor="middle" xml:space="preserve">左边是 TCP 发数据，右边是往文件里写；数据都从上往下走，下面是右边这条路上量到的数</text>
+  <rect x="24.0" y="74" width="570.0" height="24" rx="12" fill="#88c0ff" fill-opacity="0.14" stroke="#88c0ff" stroke-opacity="0.75" stroke-width="1"/>
+  <text x="309" y="90.5" fill="#88c0ff" font-size="12.5" text-anchor="middle" xml:space="preserve">TCP：程序发数据</text>
+  <rect x="606.0" y="74" width="570.0" height="24" rx="12" fill="#ffaa55" fill-opacity="0.14" stroke="#ffaa55" stroke-opacity="0.75" stroke-width="1"/>
+  <text x="891" y="90.5" fill="#ffaa55" font-size="12.5" text-anchor="middle" xml:space="preserve">写文件：脏页回写</text>
+  <rect x="40" y="108" width="280" height="52" rx="10" fill="url(#g-blue)" stroke="#4080c0" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="51" y="129" fill="#e0e6f0" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">程序</text>
+  <text x="51" y="146" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">调 write</text>
+  <path d="M 24 176 H 594" stroke="#7a8595" stroke-width="1.6" stroke-dasharray="7,5" fill="none"/>
+  <text x="588" y="172" fill="#a8b3c2" font-size="11.5" text-anchor="end" xml:space="preserve">系统调用</text>
+  <rect x="40" y="190" width="280" height="80" rx="10" fill="url(#g-purple)" stroke="#8040c0" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="51" y="211" fill="#e0e6f0" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">发送队列</text>
+  <text x="51" y="228" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">拷进来就返回</text>
+  <rect x="51" y="246" width="15" height="15" rx="3" fill="#c088ff" fill-opacity="0.92"/>
+  <rect x="70" y="246" width="15" height="15" rx="3" fill="#c088ff" fill-opacity="0.92"/>
+  <rect x="89" y="246" width="15" height="15" rx="3" fill="#c088ff" fill-opacity="0.92"/>
+  <rect x="108" y="246" width="15" height="15" rx="3" fill="#c088ff" fill-opacity="0.92"/>
+  <rect x="127" y="246" width="15" height="15" rx="3" fill="#ffffff" fill-opacity="0.07" stroke="#ffffff" stroke-opacity="0.22" stroke-width="1"/>
+  <rect x="360" y="190" width="218" height="80" rx="10" fill="url(#g-red)" stroke="#c04040" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="371" y="211" fill="#e0e6f0" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">这条连接的发送缓冲区上限</text>
+  <path d="M 469 190 V 134 H 322" fill="none" stroke="#c04040" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6,4" marker-end="url(#m-red)"/>
+  <text x="336" y="126" fill="#ff8888" font-size="11.5" text-anchor="start" xml:space="preserve">满了，write 睡下</text>
+  <rect x="40" y="322" width="280" height="76" rx="10" fill="url(#g-orange)" stroke="#c08040" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="51" y="343" fill="#e0e6f0" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">软中断和定时器</text>
+  <text x="51" y="360" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">程序不在也接着发</text>
+  <rect x="40" y="430" width="280" height="52" rx="10" fill="url(#g-grey)" stroke="#5c6675" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="51" y="451" fill="#e0e6f0" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">网络和对方</text>
+  <path d="M 180 160 V 190" fill="none" stroke="#c4cedc" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-w)"/>
+  <path d="M 274 270 V 322" fill="none" stroke="#c4cedc" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-w)"/>
+  <path d="M 180 398 V 430" fill="none" stroke="#c4cedc" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-w)"/>
+  <path d="M 320 456 H 340 V 235 H 322" fill="none" stroke="#5c6675" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6,4" marker-end="url(#m-d)"/>
+  <text x="352" y="452" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">确认和窗口：对方报</text>
+  <rect x="622" y="108" width="280" height="52" rx="10" fill="url(#g-blue)" stroke="#4080c0" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="633" y="129" fill="#e0e6f0" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">程序</text>
+  <text x="633" y="146" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">调 write</text>
+  <path d="M 606 176 H 1176" stroke="#7a8595" stroke-width="1.6" stroke-dasharray="7,5" fill="none"/>
+  <text x="1170" y="172" fill="#a8b3c2" font-size="11.5" text-anchor="end" xml:space="preserve">系统调用</text>
+  <rect x="622" y="190" width="280" height="80" rx="10" fill="url(#g-purple)" stroke="#8040c0" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="633" y="211" fill="#e0e6f0" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">页缓存里的脏页</text>
+  <text x="633" y="228" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">拷进来、打上脏的记号就返回</text>
+  <rect x="633" y="246" width="15" height="15" rx="3" fill="#c088ff" fill-opacity="0.92"/>
+  <rect x="652" y="246" width="15" height="15" rx="3" fill="#c088ff" fill-opacity="0.92"/>
+  <rect x="671" y="246" width="15" height="15" rx="3" fill="#c088ff" fill-opacity="0.92"/>
+  <rect x="690" y="246" width="15" height="15" rx="3" fill="#c088ff" fill-opacity="0.92"/>
+  <rect x="709" y="246" width="15" height="15" rx="3" fill="#ffffff" fill-opacity="0.07" stroke="#ffffff" stroke-opacity="0.22" stroke-width="1"/>
+  <rect x="942" y="190" width="218" height="80" rx="10" fill="url(#g-red)" stroke="#c04040" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="953" y="211" fill="#e0e6f0" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">全机脏页的上限</text>
+  <path d="M 1051 190 V 134 H 904" fill="none" stroke="#c04040" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6,4" marker-end="url(#m-red)"/>
+  <text x="918" y="126" fill="#ff8888" font-size="11.5" text-anchor="start" xml:space="preserve">超了，写的人睡，一次最多 200 毫秒</text>
+  <rect x="622" y="322" width="280" height="76" rx="10" fill="url(#g-orange)" stroke="#c08040" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="633" y="343" fill="#e0e6f0" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">内核的回写线程</text>
+  <text x="633" y="360" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">wb_workfn</text>
+  <text x="633" y="375.5" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">超过后台线，或者脏了超过 30 秒，就写</text>
+  <rect x="622" y="430" width="280" height="52" rx="10" fill="url(#g-grey)" stroke="#5c6675" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="633" y="451" fill="#e0e6f0" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">盘</text>
+  <path d="M 762 160 V 190" fill="none" stroke="#c4cedc" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-w)"/>
+  <path d="M 856 270 V 322" fill="none" stroke="#c4cedc" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-w)"/>
+  <path d="M 762 398 V 430" fill="none" stroke="#c4cedc" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-w)"/>
+  <path d="M 902 456 H 922 V 360 H 904" fill="none" stroke="#5c6675" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6,4" marker-end="url(#m-d)"/>
+  <text x="934" y="452" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">盘有多快：按最近写下去的量估</text>
+  <text x="622" y="300" fill="#c088ff" font-size="16" text-anchor="start" font-weight="bold" xml:space="preserve">256 MiB，44 毫秒全部返回</text>
+  <rect x="40" y="506" width="262" height="62" rx="10" fill="url(#g-grey)" stroke="#f2f6fc" stroke-width="2.4" filter="url(#sh)"/>
+  <text x="51" y="527" fill="#e0e6f0" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">编号、确认、重发</text>
+  <rect x="316" y="506" width="262" height="62" rx="10" fill="#ffffff" fill-opacity="0.025" stroke="#7a8595" stroke-width="1.5" stroke-dasharray="7,5"/>
+  <text x="327" y="527" fill="#c4cedc" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">没有</text>
+  <text x="327" y="544" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">要确认对方收到，只能让对方回一句</text>
+  <rect x="622" y="506" width="262" height="62" rx="10" fill="#ffffff" fill-opacity="0.025" stroke="#7a8595" stroke-width="1.5" stroke-dasharray="7,5"/>
+  <text x="633" y="527" fill="#c4cedc" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">没有</text>
+  <text x="633" y="544" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">盘在本机，写完会报成败</text>
+  <rect x="898" y="506" width="262" height="62" rx="10" fill="url(#g-grey)" stroke="#f2f6fc" stroke-width="2.4" filter="url(#sh)"/>
+  <text x="909" y="527" fill="#e0e6f0" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">fsync：等落盘了再返回</text>
+  <rect x="24" y="596" width="1152" height="292" rx="14" fill="#ffffff" fill-opacity="0.025" stroke="#4a566a" stroke-width="1.5"/>
+  <text x="42" y="624" fill="#e0e6f0" font-size="13.5" text-anchor="start" font-weight="bold" xml:space="preserve">量到的数（右边这条路，256 MiB，每次 write 64 KiB）</text>
+  <text x="42" y="676" fill="#c4cedc" font-size="12.5" text-anchor="start" font-weight="bold" xml:space="preserve">写完就退出</text>
+  <text x="320" y="677" fill="#e0e6f0" font-size="15.5" text-anchor="start" xml:space="preserve">44.4 毫秒全部返回</text>
+  <path d="M 469.5 671.0 H 497.5" fill="none" stroke="#c4cedc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-w)"/>
+  <text x="509.5" y="677" fill="#e0e6f0" font-size="15.5" text-anchor="start" xml:space="preserve">退出时脏页 262236 kB</text>
+  <path d="M 690.0 671.0 H 718.0" fill="none" stroke="#c4cedc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-w)"/>
+  <text x="730" y="677" fill="#e0e6f0" font-size="15.5" text-anchor="start" xml:space="preserve">退出以后，内核写下去 256.2 MiB</text>
+  <path d="M 42 706.0 H 1158" stroke="#2a3140" stroke-width="1"/>
+  <text x="42" y="746" fill="#c4cedc" font-size="12.5" text-anchor="start" font-weight="bold" xml:space="preserve">上限 16 MiB，盘限到每秒 10 MiB</text>
+  <text x="320" y="747" fill="#e0e6f0" font-size="15.5" text-anchor="start" xml:space="preserve">全部写完用了 24.8 秒</text>
+  <path d="M 494.29999999999995 741.0 H 522.3" fill="none" stroke="#c4cedc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-w)"/>
+  <text x="534.3" y="747" fill="#88ff88" font-size="17" text-anchor="start" font-weight="bold" xml:space="preserve">约每秒 10.3 MiB，和盘一样快</text>
+  <path d="M 789.0999999999999 741.0 H 817.0999999999999" fill="none" stroke="#c4cedc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-w)"/>
+  <text x="829.1" y="747" fill="#e0e6f0" font-size="15.5" text-anchor="start" xml:space="preserve">脏页加正在写的页最高 16592 kB</text>
+  <path d="M 42 776.0 H 1158" stroke="#2a3140" stroke-width="1"/>
+  <text x="42" y="816" fill="#c4cedc" font-size="12.5" text-anchor="start" font-weight="bold" xml:space="preserve">上限用默认值，盘限到每秒 10 MiB</text>
+  <text x="320" y="817" fill="#e0e6f0" font-size="15.5" text-anchor="start" xml:space="preserve">43.4 毫秒全部返回</text>
+  <path d="M 469.5 811.0 H 497.5" fill="none" stroke="#c4cedc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-w)"/>
+  <text x="509.5" y="817" fill="#e0e6f0" font-size="15.5" text-anchor="start" xml:space="preserve">脏页没到线，写的人感觉不到盘慢</text>
+  <text x="42" y="870" fill="#a8b3c2" font-size="12.5" text-anchor="start" xml:space="preserve">只写 8 MiB 就退出：30.5 秒以后才开始写盘；过期时间改成 5 秒：10.0 秒</text>
+  <text x="600" y="926" fill="#e0e6f0" font-size="14" text-anchor="middle" font-weight="bold" xml:space="preserve">程序不一定在场、慢的那头有多快没人报、缓冲是共用的：硬条件形状相同，零件的形状就相同。</text>
+</svg>

@@ -1,0 +1,176 @@
+https://hwbusters.com/news/linux-7-5-is-getting-a-native-in-kernel-quic-stack-after-19-revisions/
+
+抓取日期：2026-12-08
+----
+Linux 7.5 Is Getting a Native In-Kernel QUIC Stack After 19 Revisions - Hardware Busters
+
+ Skip to content
+
+  Search for:
+
+Hardware Busters
+
+More than a YouTube Channel!
+
+Audio
+
+CPU
+
+Cooling
+
+Chassis
+
+Free Style
+
+Gadgets
+
+Gaming
+
+GPU
+
+Mainboards
+
+Monitors
+
+Networking
+
+Systems
+
+Peripherals
+
+PSUs
+
+Storage
+
+Software
+
+Quick Tips
+
+News
+
+Best Picks
+
+Home
+
+News
+
+Linux 7.5 Is Getting a Native In-Kernel QUIC Stack After 19 Revisions
+
+News
+
+Linux 7.5 Is Getting a Native In-Kernel QUIC Stack After 19 Revisions
+
+ December 1, 2026 crmaris
+
+ EN|简体|繁體
+本文有中文版 / This article is available in Chinese×
+
+After more than two and a half years and nineteen revisions, a native QUIC implementation has been accepted into the networking tree and is lined up for Linux 7.5. The TLS handshake stays in user space, but SMB, NFS and HTTP/3 software can now hand the transport to the kernel.
+
+The Linux kernel is about to learn a new transport protocol. Xin Long’s patch series titled “net: introduce QUIC infrastructure and core subcomponents” was applied to the netdev net-next tree on November 30 by networking maintainer Paolo Abeni, which puts it on course for the Linux 7.5 merge window. Phoronix flagged the change this morning as one of the more interesting additions heading into the next cycle, and it is hard to argue with that.
+
+The version that landed is v19 of the series, posted on November 23. It spans 15 patches and roughly 8,600 lines of new code. The first public RFC went to the netdev list back in March 2024, so this has been a long road, with repeated rounds of review from the networking maintainers along the way.
+
+What QUIC is, and why the kernel wants it
+
+QUIC started life at Google and was standardized by the IETF in 2021. It runs over UDP, encrypts by default, multiplexes many streams over one connection without the head-of-line blocking that hurts TCP, and sets up connections faster. It is also the transport underneath HTTP/3, which is why every major browser and CDN already speaks it.
+
+Until now, though, every QUIC stack on Linux has lived in user space: inside a browser, a web server, or a library such as quiche, ngtcp2 or msquic. That works fine for a single application, but it leaves kernel subsystems out. A kernel SMB or NFS client cannot easily borrow a library sitting inside some other process. The new code gives them a proper IPPROTO_QUIC socket type instead, so file-sharing protocols can move to QUIC with relatively small changes.
+
+Handshake in user space, everything else in the kernel
+
+The design splits the work. Building and parsing the raw TLS 1.3 handshake messages stays in user space, handled by a TLS library such as GnuTLS through the companion libquic. Once the keys are agreed, the kernel takes over the rest: packet protection, streams, flow control, loss recovery and congestion control. Kernel consumers that need a handshake request one through the existing net/handshake netlink interface, which hands it to the tlshd daemon, the same mechanism already used for kernel TLS with NFS.
+
+The project is not starting with zero users. According to the project’s repository and the latest cover letter, Samba developer Stefan Metzmacher has wired Linux QUIC into Samba for both client and server roles, Moritz Buhl has HTTP/3 working in a curl branch and in the httpd-portable server, and the stack passes interoperability runs against ngtcp2, quiche and msquic.
+
+Do not expect it to beat TCP yet
+
+The developers are refreshingly upfront about performance. In their own iperf runs over a 100GbE NIC with 64 KB messages, kernel QUIC reached about 8.0 Gbit/s at a 9000-byte MTU against 11.4 Gbit/s for kernel TLS over TCP. At the standard 1500-byte MTU the gap widens to roughly 3.5 versus 10.8 Gbit/s. They put the shortfall down to the lack of GSO support, an extra copy on the transmit path, the cost of QUIC’s header-protection encryption, and longer packet headers. All of those are fixable, and the work has been split into stages, with this first batch covering the infrastructure and core components.
+
+The module is also still marked EXPERIMENTAL, so distributions are unlikely to switch it on by default straight away. Linux 7.4 is at rc5 and expected within about three weeks, after which the 7.5 merge window opens. If nothing goes wrong there, 7.5 will be the first mainline kernel you can open a QUIC socket on without a third-party module. The original design discussion is still worth a read on LWN for anyone who wants the details.
+
+Advertisements
+
+Related Posts
+
+News
+
+  MiniMax Says M4 Matches GB300 Decode Speeds on Huawei Ascend 950DT by Moving Its KV Cache to SSDs
+
+ December 8, 2026 crmaris
+
+News
+
+  Windows 11 File Explorer Will Finally Tell You Which App Is Locking Your Folder
+
+ December 8, 2026 crmaris
+
+Post navigation
+
+Previous: Nvidia’s Kyber Galaxy Shrinks a Vera Rubin NVL72 to a Third of Its Size for SpaceX Satellites
+
+Next: Intel Confirms Nova Lake as Core Ultra Series 4 in First Official “Arriving Soon” Teaser
+
+Leave a Reply Cancel reply
+
+Your email address will not be published. Required fields are marked *
+
+Comment *
+
+Name *
+
+Email *
+
+ Save my name, email, and website in this browser for the next time I comment.
+
+Advertisements
+
+Links
+
+About Us
+
+Aerobatics Atlas – Figures in 3D
+
+Support us on Patreon
+
+Join Our Discord
+
+Privacy Policy
+
+MiniMax Says M4 Matches GB300 Decode Speeds on Huawei Ascend 950DT by Moving Its KV Cache to SSDs
+
+Windows 11 File Explorer Will Finally Tell You Which App Is Locking Your Folder
+
+Yestarry Fined for Fake Efficiency Badges: What PSU Certification Really Costs
+
+NASA’s Roman Telescope Shows Its First Images, Including a 10-Gigapixel Milky Way Core
+
+Samsung and SK hynix May Need a Chinese License to Use YMTC Xtacking Know-How
+
+YouTube
+
+Patreon
+
+Facebook
+
+Twitter
+
+ All Rights Reserved 2022.
+
+ The Hardware Busters Team
+
+ Ask Buster›
+
+Buster
+×
+
+Buster can explain published HWBusters content and public Cybenetics test data, or chat about timeless general topics.
+
+Ask Buster about a review, a test result, or anything timelessAsk
+
+Buster is an AI assistant. Published-site answers cite their sources; timeless general chat may not. No price, stock, or purchase advice.
+
+ Please consider turning off your adblocker to support our work! We work night and day to offer quality content, and ads help us continue our work! Thank you! The Hardware Busters Team
+  Dismiss
+
+ As an Amazon Associate I earn from qualifying purchases.

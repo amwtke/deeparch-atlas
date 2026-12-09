@@ -1,0 +1,211 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1661" font-family="JetBrains Mono, Consolas, monospace" font-size="14">
+  <defs>
+    <linearGradient id="g-blue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4080c0" stop-opacity="0.42"/><stop offset="1" stop-color="#1e3a5f" stop-opacity="0.95"/></linearGradient>
+    <linearGradient id="g-red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c04040" stop-opacity="0.42"/><stop offset="1" stop-color="#5f1e1e" stop-opacity="0.95"/></linearGradient>
+    <linearGradient id="g-green" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#40c060" stop-opacity="0.42"/><stop offset="1" stop-color="#1e5f3a" stop-opacity="0.95"/></linearGradient>
+    <linearGradient id="g-orange" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c08040" stop-opacity="0.42"/><stop offset="1" stop-color="#5f3a1e" stop-opacity="0.95"/></linearGradient>
+    <linearGradient id="g-purple" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8040c0" stop-opacity="0.42"/><stop offset="1" stop-color="#3a1e5f" stop-opacity="0.95"/></linearGradient>
+    <linearGradient id="g-grey" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5c6675" stop-opacity="0.35"/><stop offset="1" stop-color="#1a1f28" stop-opacity="0.95"/></linearGradient>
+    <filter id="sh" x="-10%" y="-10%" width="120%" height="140%"><feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#000" flood-opacity="0.55"/></filter>
+    <marker id="m-w" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#c4cedc"/></marker>
+    <marker id="m-d" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#5c6675"/></marker>
+    <marker id="m-blue" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#4080c0"/></marker>
+    <marker id="m-green" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#40c060"/></marker>
+    <marker id="m-orange" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#c08040"/></marker>
+    <marker id="m-red" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#c04040"/></marker>
+    <marker id="m-purple" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#8040c0"/></marker>
+  </defs>
+  <rect width="1200" height="1661" fill="#0a0c10"/>
+  <text x="600" y="40" fill="#e0e6f0" font-size="21" text-anchor="middle" font-weight="bold" xml:space="preserve">实验一：断网时杀掉客户端进程，TCP 的数据送到了，QUIC 的没有</text>
+  <text x="600" y="64" fill="#a8b3c2" font-size="13" text-anchor="middle" xml:space="preserve">上半是三个命名空间；下半左 TCP、右 QUIC，时间从上往下；时间从 T0 算起，第二遍的数写在括号里</text>
+  <rect x="20" y="84" width="380" height="206" rx="14" fill="#ffffff" fill-opacity="0.045"/>
+  <rect x="500" y="84" width="200" height="206" rx="14" fill="#ffffff" fill-opacity="0.045"/>
+  <rect x="800" y="84" width="380" height="206" rx="14" fill="#ffffff" fill-opacity="0.045"/>
+  <text x="36" y="108" fill="#88c0ff" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">client，10.0.1.2</text>
+  <text x="516" y="108" fill="#88c0ff" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">router</text>
+  <text x="816" y="108" fill="#88c0ff" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">server，10.0.2.2，端口 9000</text>
+  <rect x="34.0" y="144" width="48.0" height="24" rx="12" fill="#88c0ff" fill-opacity="0.14" stroke="#88c0ff" stroke-opacity="0.75" stroke-width="1"/>
+  <text x="58" y="160.5" fill="#88c0ff" font-size="12.5" text-anchor="middle" xml:space="preserve">TCP</text>
+  <rect x="90" y="122" width="140" height="70" rx="11" fill="url(#g-blue)" stroke="#4080c0" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="106" y="152" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">echo_client</text>
+  <text x="106" y="175" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">进程</text>
+  <rect x="34.0" y="230" width="48.0" height="24" rx="12" fill="#ffaa55" fill-opacity="0.14" stroke="#ffaa55" stroke-opacity="0.75" stroke-width="1"/>
+  <text x="58" y="246.5" fill="#ffaa55" font-size="12.5" text-anchor="middle" xml:space="preserve">QUIC</text>
+  <rect x="90" y="204" width="150" height="78" rx="11" fill="url(#g-orange)" stroke="#c08040" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="106" y="234" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">qecho_client</text>
+  <text x="106" y="257" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">进程</text>
+  <text x="106" y="276" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">用 UDP socket</text>
+  <rect x="814.0" y="144" width="48.0" height="24" rx="12" fill="#88c0ff" fill-opacity="0.14" stroke="#88c0ff" stroke-opacity="0.75" stroke-width="1"/>
+  <text x="838" y="160.5" fill="#88c0ff" font-size="12.5" text-anchor="middle" xml:space="preserve">TCP</text>
+  <rect x="870" y="122" width="140" height="70" rx="11" fill="url(#g-blue)" stroke="#4080c0" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="886" y="152" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">echo_server</text>
+  <text x="886" y="175" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">进程</text>
+  <rect x="814.0" y="230" width="48.0" height="24" rx="12" fill="#ffaa55" fill-opacity="0.14" stroke="#ffaa55" stroke-opacity="0.75" stroke-width="1"/>
+  <text x="838" y="246.5" fill="#ffaa55" font-size="12.5" text-anchor="middle" xml:space="preserve">QUIC</text>
+  <rect x="870" y="204" width="150" height="78" rx="11" fill="url(#g-orange)" stroke="#c08040" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="886" y="234" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">qecho_server</text>
+  <text x="886" y="257" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">进程</text>
+  <text x="886" y="276" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">用 UDP socket</text>
+  <rect x="240" y="122" width="136" height="70" rx="11" fill="url(#g-purple)" stroke="#8040c0" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="256" y="152" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">连接记录</text>
+  <text x="256" y="175" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">在内核里</text>
+  <rect x="250" y="204" width="126" height="78" rx="11" fill="url(#g-purple)" stroke="#8040c0" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="266" y="234" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">连接记录</text>
+  <text x="266" y="257" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">在进程里</text>
+  <rect x="516" y="122" width="168" height="70" rx="11" fill="url(#g-red)" stroke="#c04040" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="532" y="152" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">转发开关</text>
+  <text x="532" y="175" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">ip_forward</text>
+  <rect x="634" y="134" width="36" height="17" rx="8.5" fill="#5f1e1e" stroke="#c04040" stroke-width="1.5"/><circle cx="643" cy="142.5" r="6" fill="#ff8888"/>
+  <rect x="516.0" y="212" width="70.0" height="24" rx="12" fill="#ff8888" fill-opacity="0.14" stroke="#ff8888" stroke-opacity="0.75" stroke-width="1"/>
+  <text x="551" y="228.5" fill="#ff8888" font-size="12.5" text-anchor="middle" xml:space="preserve">T0 关</text>
+  <rect x="594.0" y="212" width="90.0" height="24" rx="12" fill="#a8b3c2" fill-opacity="0.14" stroke="#a8b3c2" stroke-opacity="0.75" stroke-width="1"/>
+  <text x="639" y="228.5" fill="#a8b3c2" font-size="12.5" text-anchor="middle" xml:space="preserve">第 30 秒开</text>
+  <path d="M 400 196 H 500" stroke="#7a8595" stroke-width="2.6"/>
+  <text x="450" y="174" fill="#a8b3c2" font-size="12" text-anchor="middle" xml:space="preserve">veth</text>
+  <text x="450" y="216" fill="#a8b3c2" font-size="12" text-anchor="middle" xml:space="preserve">10.0.1.0/24</text>
+  <text x="450" y="236" fill="#8a95a5" font-size="12" text-anchor="middle" xml:space="preserve">没有加延迟</text>
+  <text x="450" y="252" fill="#8a95a5" font-size="12" text-anchor="middle" xml:space="preserve">和限速</text>
+  <path d="M 700 196 H 800" stroke="#7a8595" stroke-width="2.6"/>
+  <text x="750" y="174" fill="#a8b3c2" font-size="12" text-anchor="middle" xml:space="preserve">veth</text>
+  <text x="750" y="216" fill="#a8b3c2" font-size="12" text-anchor="middle" xml:space="preserve">10.0.2.0/24</text>
+  <text x="750" y="236" fill="#8a95a5" font-size="12" text-anchor="middle" xml:space="preserve">没有加延迟</text>
+  <text x="750" y="252" fill="#8a95a5" font-size="12" text-anchor="middle" xml:space="preserve">和限速</text>
+  <text x="22" y="312" fill="#8a95a5" font-size="12" text-anchor="start" xml:space="preserve">实验机内核 7.0.0-38-generic</text>
+  <text x="22" y="330" fill="#8a95a5" font-size="12" text-anchor="start" xml:space="preserve">不是第五篇自己编的内核</text>
+  <text x="504" y="312" fill="#8a95a5" font-size="12" text-anchor="start" xml:space="preserve">QUIC 的空闲超时 60 秒</text>
+  <text x="504" y="330" fill="#8a95a5" font-size="12" text-anchor="start" xml:space="preserve">是实验程序自己设的</text>
+  <text x="800" y="312" fill="#8a95a5" font-size="12" text-anchor="start" xml:space="preserve">QUIC 用 quiche（提交 499e8a28）</text>
+  <text x="800" y="330" fill="#8a95a5" font-size="12" text-anchor="start" xml:space="preserve">只用普通的 UDP socket</text>
+  <rect x="20" y="372" width="550" height="987" rx="14" fill="#ffffff" fill-opacity="0.045"/>
+  <rect x="630" y="372" width="550" height="987" rx="14" fill="#ffffff" fill-opacity="0.045"/>
+  <rect x="34.0" y="382" width="131.5" height="24" rx="12" fill="#88c0ff" fill-opacity="0.14" stroke="#88c0ff" stroke-opacity="0.75" stroke-width="1"/>
+  <text x="99.75" y="398.5" fill="#88c0ff" font-size="12.5" text-anchor="middle" xml:space="preserve">TCP（tcp-kill）</text>
+  <rect x="644.0" y="382" width="146.5" height="24" rx="12" fill="#ffaa55" fill-opacity="0.14" stroke="#ffaa55" stroke-opacity="0.75" stroke-width="1"/>
+  <text x="717.25" y="398.5" fill="#ffaa55" font-size="12.5" text-anchor="middle" xml:space="preserve">QUIC（quic-kill）</text>
+  <path d="M 600 420 V 1315" stroke="#4a5566" stroke-width="2" stroke-dasharray="2,5"/>
+  <path d="M 600 1311 V 1341" fill="none" stroke="#5c6675" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-d)"/>
+  <rect x="564" y="428" width="72" height="29" rx="10" fill="#0a0c10" stroke="#7a8595" stroke-opacity="0.8" stroke-width="1.2"/>
+  <text x="600" y="446" fill="#7a8595" font-size="12" text-anchor="middle" font-weight="bold" xml:space="preserve">T0</text>
+  <g opacity="0.5">
+  <rect x="30" y="430" width="530.0" height="60" rx="11" fill="url(#g-red)" stroke="#c04040" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="45" y="455" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">router 关掉转发</text>
+  <text x="45" y="476" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">client 和 server 之间不通</text>
+  <rect x="640" y="430" width="530.0" height="60" rx="11" fill="url(#g-red)" stroke="#c04040" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="655" y="455" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">router 关掉转发</text>
+  <text x="655" y="476" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">client 和 server 之间不通</text>
+  </g>
+  <path d="M 38 502 H 552 M 648 502 H 1162" stroke="#ffffff" stroke-opacity="0.09" stroke-width="1"/>
+  <rect x="564" y="512" width="72" height="29" rx="10" fill="#0a0c10" stroke="#7a8595" stroke-opacity="0.8" stroke-width="1.2"/>
+  <text x="600" y="530" fill="#7a8595" font-size="12" text-anchor="middle" font-weight="bold" xml:space="preserve">第 10 秒</text>
+  <g opacity="0.5">
+  <rect x="30" y="514" width="275.6" height="78" rx="11" fill="url(#g-blue)" stroke="#4080c0" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="45" y="539" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">客户端写 are you there</text>
+  <text x="45" y="560" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">14 字节，内核第一次发出</text>
+  <text x="45" y="578" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">（第 10.01 秒）</text>
+  <path d="M 313.6 553.0 H 391.6" fill="none" stroke="#c08040" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-orange)"/>
+  <path d="M398.6,546.0 L412.6,560.0 M412.6,546.0 L398.6,560.0" stroke="#c04040" stroke-width="3" stroke-linecap="round"/>
+  <text x="421.6" y="557.5" fill="#ff8888" font-size="12.5" text-anchor="start" font-weight="bold" xml:space="preserve">被卡住</text>
+  <rect x="640" y="514" width="275.6" height="78" rx="11" fill="url(#g-blue)" stroke="#4080c0" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="655" y="539" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">客户端写同一行</text>
+  <text x="655" y="560" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">库发出第一个包</text>
+  <text x="655" y="578" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">（第 10.01 秒）</text>
+  <path d="M 923.6 553.0 H 1001.6" fill="none" stroke="#c08040" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-orange)"/>
+  <path d="M1008.6,546.0 L1022.6,560.0 M1022.6,546.0 L1008.6,560.0" stroke="#c04040" stroke-width="3" stroke-linecap="round"/>
+  <text x="1031.6" y="557.5" fill="#ff8888" font-size="12.5" text-anchor="start" font-weight="bold" xml:space="preserve">被卡住</text>
+  </g>
+  <path d="M 38 604 H 552 M 648 604 H 1162" stroke="#ffffff" stroke-opacity="0.09" stroke-width="1"/>
+  <rect x="564" y="614" width="72" height="29" rx="10" fill="#0a0c10" stroke="#7a8595" stroke-opacity="0.8" stroke-width="1.2"/>
+  <text x="600" y="632" fill="#7a8595" font-size="12" text-anchor="middle" font-weight="bold" xml:space="preserve">第 12 秒</text>
+  <g opacity="0.5">
+  <rect x="30" y="616" width="328.6" height="60" rx="11" fill="url(#g-red)" stroke="#c04040" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="45" y="641" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">kill -9 客户端进程</text>
+  <text x="45" y="662" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">第 12.04 秒</text>
+  <rect x="640" y="616" width="328.6" height="60" rx="11" fill="url(#g-red)" stroke="#c04040" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="655" y="641" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">kill -9 客户端进程</text>
+  <text x="655" y="662" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">第 12.04 秒</text>
+  </g>
+  <path d="M 38 688 H 552 M 648 688 H 1162" stroke="#ffffff" stroke-opacity="0.09" stroke-width="1"/>
+  <rect x="564" y="698" width="72" height="44" rx="10" fill="#0a0c10" stroke="#c4cedc" stroke-opacity="0.8" stroke-width="1.2"/>
+  <text x="600" y="716" fill="#c4cedc" font-size="12" text-anchor="middle" font-weight="bold" xml:space="preserve">第 12 到</text>
+  <text x="600" y="731" fill="#c4cedc" font-size="12" text-anchor="middle" xml:space="preserve">30 秒</text>
+  <rect x="30" y="700" width="530.0" height="78" rx="11" fill="url(#g-purple)" stroke="#8040c0" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="45" y="725" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">连接记录还在内核里</text>
+  <text x="45" y="746" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">FIN-WAIT-1，发送队列 15 字节</text>
+  <text x="45" y="764" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">ss -p 的进程一栏是空的</text>
+  <rect x="30" y="786" width="112" height="34" rx="11" fill="url(#g-orange)" stroke="#c08040" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="86" y="808" fill="#e0e6f0" font-size="12.5" text-anchor="middle" font-weight="bold" xml:space="preserve">第 13.31 秒</text>
+  <rect x="150" y="786" width="112" height="34" rx="11" fill="url(#g-orange)" stroke="#c08040" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="206" y="808" fill="#e0e6f0" font-size="12.5" text-anchor="middle" font-weight="bold" xml:space="preserve">第 16.57 秒</text>
+  <rect x="270" y="786" width="112" height="34" rx="11" fill="url(#g-orange)" stroke="#c08040" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="326" y="808" fill="#e0e6f0" font-size="12.5" text-anchor="middle" font-weight="bold" xml:space="preserve">第 23.48 秒</text>
+  <text x="34" y="846" fill="#ffaa55" font-size="17" text-anchor="start" font-weight="bold" xml:space="preserve">client 网卡上又出现 3 个包</text>
+  <text x="34" y="868" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">内核接着重发，间隔每次翻倍</text>
+  <text x="34" y="886" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">第二遍 13.33、16.60、23.38 秒</text>
+  <rect x="640" y="700" width="530" height="60" rx="11" fill="#ffffff" fill-opacity="0.03" stroke="#c04040" stroke-width="1.6" stroke-dasharray="7,5"/>
+  <text x="655" y="725" fill="#c4cedc" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">UDP socket 没有了</text>
+  <text x="655" y="746" fill="#8a95a5" font-size="12" text-anchor="start" xml:space="preserve">ss -uanp 的输出是空的</text>
+  <path d="M 646 780 H 790" fill="none" stroke="#5c6675" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6,5" marker-end="url(#m-d)"/>
+  <text x="800" y="785" fill="#8a95a5" font-size="12" text-anchor="start" xml:space="preserve">时间线上没有包</text>
+  <text x="644" y="822" fill="#ff8888" font-size="17" text-anchor="start" font-weight="bold" xml:space="preserve">client 网卡上 0 个包</text>
+  <text x="644" y="844" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">两遍都是</text>
+  <path d="M 38 902 H 552 M 648 902 H 1162" stroke="#ffffff" stroke-opacity="0.09" stroke-width="1"/>
+  <rect x="564" y="912" width="72" height="29" rx="10" fill="#0a0c10" stroke="#7a8595" stroke-opacity="0.8" stroke-width="1.2"/>
+  <text x="600" y="930" fill="#7a8595" font-size="12" text-anchor="middle" font-weight="bold" xml:space="preserve">第 30 秒</text>
+  <g opacity="0.5">
+  <rect x="30" y="914" width="212.0" height="39" rx="11" fill="url(#g-green)" stroke="#40c060" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="45" y="939" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">恢复转发</text>
+  <rect x="640" y="914" width="212.0" height="39" rx="11" fill="url(#g-green)" stroke="#40c060" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="655" y="939" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">恢复转发</text>
+  </g>
+  <path d="M 38 965 H 552 M 648 965 H 1162" stroke="#ffffff" stroke-opacity="0.09" stroke-width="1"/>
+  <rect x="564" y="975" width="72" height="44" rx="10" fill="#0a0c10" stroke="#c4cedc" stroke-opacity="0.8" stroke-width="1.2"/>
+  <text x="600" y="993" fill="#c4cedc" font-size="12" text-anchor="middle" font-weight="bold" xml:space="preserve">恢复转发</text>
+  <text x="600" y="1008" fill="#c4cedc" font-size="12" text-anchor="middle" xml:space="preserve">以后</text>
+  <path d="M 36 989 H 180" fill="none" stroke="#c08040" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-orange)"/>
+  <text x="190" y="994" fill="#ffaa55" font-size="12" text-anchor="start" xml:space="preserve">包到了 server</text>
+  <text x="34" y="1031" fill="#88c0ff" font-size="17" text-anchor="start" font-weight="bold" xml:space="preserve">6.78 秒送到（第二遍 6.68 秒）</text>
+  <text x="34" y="1053" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">服务端读到 14 字节</text>
+  <rect x="30" y="1065" width="530.0" height="78" rx="11" fill="url(#g-orange)" stroke="#c08040" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="45" y="1090" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">服务端把 14 字节写回</text>
+  <text x="45" y="1111" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">client 的内核发现没有进程要它，</text>
+  <text x="45" y="1129" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">回了一个 RST</text>
+  <path d="M 646 989 H 790" fill="none" stroke="#5c6675" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6,5" marker-end="url(#m-d)"/>
+  <text x="800" y="994" fill="#8a95a5" font-size="12" text-anchor="start" xml:space="preserve">没有包</text>
+  <text x="644" y="1031" fill="#ff8888" font-size="17" text-anchor="start" font-weight="bold" xml:space="preserve">server 网卡上 0 个包</text>
+  <text x="644" y="1053" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">观察到恢复转发后 80 秒</text>
+  <path d="M 38 1155 H 552 M 648 1155 H 1162" stroke="#ffffff" stroke-opacity="0.09" stroke-width="1"/>
+  <rect x="564" y="1165" width="72" height="29" rx="10" fill="#0a0c10" stroke="#c4cedc" stroke-opacity="0.8" stroke-width="1.2"/>
+  <text x="600" y="1183" fill="#c4cedc" font-size="12" text-anchor="middle" font-weight="bold" xml:space="preserve">最后</text>
+  <rect x="30" y="1167" width="530.0" height="60" rx="11" fill="url(#g-blue)" stroke="#4080c0" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="45" y="1192" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">服务端读到 14 字节</text>
+  <text x="45" y="1213" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">数据送到</text>
+  <text x="644" y="1185" fill="#ff8888" font-size="17" text-anchor="start" font-weight="bold" xml:space="preserve">第 59.02 秒空闲超时结束</text>
+  <text x="644" y="1207" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">两遍都是 59.02 秒</text>
+  <rect x="640" y="1219" width="530.0" height="114" rx="11" fill="url(#g-red)" stroke="#c04040" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="655" y="1244" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">are you there 没有送到</text>
+  <text x="655" y="1265" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">timed_out=true</text>
+  <text x="655" y="1283" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">收到的流数据只有 hello</text>
+  <text x="655" y="1301" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">超时从最后一次收到包算起</text>
+  <text x="655" y="1319" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">所以不是第 72 秒</text>
+  <text x="644" y="1393" fill="#a8b3c2" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">两个对照（只有 QUIC，各跑两遍）</text>
+  <text x="34" y="1393" fill="#8a95a5" font-size="12.5" text-anchor="start" xml:space="preserve">TCP 没有做这两个对照</text>
+  <rect x="634" y="1403" width="272.0" height="178" rx="12" fill="#ffffff" fill-opacity="0.04"/>
+  <rect x="640" y="1409" width="260.0" height="78" rx="11" fill="url(#g-orange)" stroke="#c08040" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="655" y="1434" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">不杀进程（quic-nokill）</text>
+  <text x="655" y="1455" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">进程自己按探测超时重发</text>
+  <text x="655" y="1473" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">间隔每次翻倍</text>
+  <text x="644" y="1529" fill="#ffaa55" font-size="17" text-anchor="start" font-weight="bold" xml:space="preserve">17.65 秒送到</text>
+  <text x="644" y="1551" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">第二遍 3.17 秒</text>
+  <text x="644" y="1569" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">等的是下一次重发</text>
+  <rect x="904.0" y="1403" width="272.0" height="178" rx="12" fill="#ffffff" fill-opacity="0.04"/>
+  <rect x="910.0" y="1409" width="260.0" height="96" rx="11" fill="url(#g-orange)" stroke="#c08040" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="925" y="1434" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">暂停进程（quic-stop）</text>
+  <text x="925" y="1455" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">第 12 秒 kill -STOP</text>
+  <text x="925" y="1473" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">恢复转发后 5 秒 kill -CONT</text>
+  <text x="925" y="1491" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">暂停期间 0 个包</text>
+  <text x="914" y="1529" fill="#88c0ff" font-size="17" text-anchor="start" font-weight="bold" xml:space="preserve">5.02 秒送到</text>
+  <text x="914" y="1551" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">第二遍 5.11 秒</text>
+  <rect x="30.0" y="1601" width="134.0" height="24" rx="12" fill="#c088ff" fill-opacity="0.14" stroke="#c088ff" stroke-opacity="0.75" stroke-width="1"/>
+  <text x="97" y="1617.5" fill="#c088ff" font-size="12.5" text-anchor="middle" xml:space="preserve">C7·进程不一定在场</text>
+  <text x="30" y="1645" fill="#e0e6f0" font-size="14.5" text-anchor="start" xml:space="preserve">连接记录在内核里，进程死了内核接着发，数据送到；连接记录在程序里，进程死了没有谁再发包，对方只能等空闲超时。</text>
+</svg>

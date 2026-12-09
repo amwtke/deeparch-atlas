@@ -1,0 +1,348 @@
+https://en.wikipedia.org/wiki/LwIP
+
+抓取日期：2026-12-08
+----
+lwIP - Wikipedia
+
+Jump to content
+
+   Main menu
+
+Main menu
+ move to sidebar hide
+
+ Navigation
+
+Main page
+
+Contents
+
+Current events
+
+Random article
+
+About Wikipedia
+
+Contact us
+
+ Contribute
+
+Help
+
+Learn to edit
+
+Community portal
+
+Recent changes
+
+Upload file
+
+Special pages
+
+  Search
+
+ Search
+
+   Appearance
+
+Donate
+
+Create account
+
+Log in
+
+   Personal tools
+
+ Donate
+
+ Create account
+
+ Log in
+
+Contents
+ move to sidebar hide
+
+(Top)
+
+ 1 lwIP network stack
+
+ 2 lwIP protocol implementations
+    Toggle lwIP protocol implementations subsection
+
+ 2.1 APIs and sockets
+
+ 2.2 Application layer support
+
+ 3 OS implementations
+
+ 4 See also
+
+ 5 References
+
+ 6 External links
+
+   Toggle the table of contents
+
+lwIP
+
+   8 languages
+
+Català
+
+Français
+
+日本語
+
+한국어
+
+Polski
+
+Русский
+
+Українська
+
+中文
+
+Edit links
+
+Article
+
+Talk
+
+  English
+
+Read
+
+Edit
+
+View history
+
+ Save
+
+   Tools
+
+Tools
+ move to sidebar hide
+
+ Actions
+
+ Read
+
+ Edit
+
+ View history
+
+ Save
+
+ General
+
+What links here
+
+Related changes
+
+Upload file
+
+Permanent link
+
+Page information
+
+Cite this page
+
+Get shortened URL
+
+Switch to legacy parser
+
+ Print/export
+
+Download as PDF
+
+Printable version
+
+ In other projects
+
+Wikidata item
+
+Appearance
+ move to sidebar hide
+
+From Wikipedia, the free encyclopedia
+
+Open-source TCP/IP stack
+
+lwIP
+
+Original author
+
+Adam Dunkels
+
+Developer
+
+lwIP developers group
+
+Release
+
+1.0.0[1] 10 August 2004; 22 years ago (2004-08-10)
+
+Stable release
+
+2.2.1[2] / 6 February 2025; 22 months ago (2025-02-06)
+
+Written in
+
+C
+
+Operating system
+
+multiple
+
+Platform
+
+embedded systems
+
+Type
+
+IP stack
+
+License
+
+Modified BSD license
+
+Website
+
+www.nongnu.org/lwip/
+
+Repository
+
+git.savannah.nongnu.org/cgit/lwip.git
+
+lwIP (lightweight IP) is a widely used open-source TCP/IP stack designed for embedded systems. lwIP was originally developed by Adam Dunkels in 2001[3] at the Swedish Institute of Computer Science and is now developed and maintained by a worldwide network of developers.
+
+lwIP is used by many manufacturers of embedded systems, including Intel/Altera, Analog Devices,[4] Xilinx,[5] TI, ST and Freescale.
+
+lwIP network stack
+[edit]
+
+The focus of the lwIP network stack implementation is to reduce resource usage while still having a full-scale TCP stack.[6] This makes lwIP suitable for use in embedded systems with tens of kilobytes of free RAM and room for around 40 kilobytes of code ROM.
+
+lwIP protocol implementations
+[edit]
+
+Aside from the TCP/IP stack, lwIP has several other important parts, such as a network interface, an operating system emulation layer, buffers and a memory management section. The operating system emulation layer and the network interface allow the network stack to be transplanted into an operating system, as it provides a common interface between lwIP code and the operating system kernel.[6]
+
+The network stack of lwIP includes an IP (Internet Protocol) implementation at the Internet layer that can handle packet forwarding over multiple network interfaces.[6] Both IPv4 and IPv6 are supported dual stack since lwIP v2.0.0 .[7] For network maintenance and debugging, lwIP implements ICMP (Internet Control Message Protocol).[6] IGMP (Internet Group Management Protocol) is supported for multicast traffic management. While ICMPv6 (including MLD) is implemented to support the use of IPv6.[citation needed ]
+
+lwIP includes an implementation of IPv4 ARP (Address Resolution Protocol) and IPv6 Neighbor Discovery Protocol to support Ethernet at the data link layer. lwIP may also be operated on top of a PPP (Point-to-Point Protocol) implementation at the data link layer.[citation needed ]
+
+At the transport layer lwIP implements TCP (Transmission Control Protocol) with congestion control, RTT estimation and fast recovery/fast retransmit.[6] UDP (User Datagram Protocol) is implemented with experimental UDP-Lite extensions.[citation needed ]
+
+APIs and sockets
+[edit]
+
+lwIP provides a specialized no-copy application programming interface (API) for enhanced network stack performance. The Berkeley socket API is optional.[6] Raw sockets, or raw pcbs (protocol control blocks), are provided depending on the API used.[8]
+
+Application layer support
+[edit]
+
+At the application layer the lwIP network stack may be supported through the implementation of the following protocols. The DNS (Domain Name System), an SNMP (Simple Network Management Protocol) agent, in v1, v2 or v3, with private MIB (management information base) support and MIB compiler.
+
+Operating systems that implement the lwIP TCP/IP stack may provide a range of supporting clients and servers at the application layer. Such as an IPv4 DHCP (Dynamic Host Configuration Protocol) client or IPv4 link-local addresses (AutoIP). Specialized raw API applications include: an HTTP server, a SNTP client, a SMTP client, a NetBIOS nameserver, a mDNS responder, a MQTT client and a TFTP server.[citation needed ]
+
+OS implementations
+[edit]
+
+lwIP is used as network stack in ReactOS and Genode[9] and can be used in Minix and GNU Hurd to implement network servers.
+
+See also
+[edit]
+
+uIP (software)
+
+References
+[edit]
+
+↑ "lwIP has arrived!".
+
+↑ "lwIP 2.2.1 released". Archived from the original on 2023-11-27. Retrieved 2025-02-18.
+
+↑ D Adam - Swedish Institute of Computer Science, 2001
+
+↑ "Building Complex VDK/LwIP Applications Using Blackfin Processors ", Kaushal Sanghai, Analog Devices Inc. September 2008 Archived 2012-03-20 at the Wayback Machine
+
+↑ "Siva Velusamy, LightWeight IP (lwIP) Application Examples, Xilinx Inc. June 2009" (PDF). Archived (PDF) from the original on 2012-03-01. Retrieved 2010-11-11.
+
+1 2 3 4 5 6 Wu, Yanwen, ed. (2010). Software engineering and knowledge engineering : theory and practice. Berlin: Springer. p. 639. ISBN 978-3-642-03717-7.
+
+↑ "LwIP: Upgrading". Archived from the original on 2019-03-31. Retrieved 2019-04-03.
+
+↑ "lwIP functions documentation". Archived from the original on 2020-10-30. Retrieved 2007-11-25.
+
+↑ "Release notes for the Genode OS Framework 9.11".
+
+External links
+[edit]
+
+lwIP development
+
+lwIP documentation wiki
+
+lwIP functions documentation
+
+lwIP former homepage (obsolete)
+
+LwIP Usage Guide by Microchip (pdf)
+
+Retrieved from "https://en.wikipedia.org/w/index.php?title=LwIP&oldid=1388544904"
+
+Categories:
+
+Embedded systems
+
+TCP implementations
+
+Hidden categories:
+
+Articles with short description
+
+Short description matches Wikidata
+
+Webarchive template wayback links
+
+All articles with unsourced statements
+
+Articles with unsourced statements from February 2019
+
+ This page was last edited on 28 November 2026, at 18:27 (UTC).
+
+Page was rendered with Parsoid.
+
+Text is available under the Creative Commons Attribution-ShareAlike 4.0 License; additional terms may apply. By using this site, you agree to the Terms of Use and Privacy Policy. Wikipedia® is a registered trademark of the Wikimedia Foundation, Inc., a non-profit organization.
+
+Privacy policy
+
+About Wikipedia
+
+Disclaimers
+
+Contact Wikipedia
+
+Legal & safety contacts
+
+Code of Conduct
+
+Developers
+
+Statistics
+
+Cookie statement
+
+Mobile view
+
+  Search
+
+ Search
+
+   Toggle the table of contents
+
+lwIP
+
+  8 languages   Add topic

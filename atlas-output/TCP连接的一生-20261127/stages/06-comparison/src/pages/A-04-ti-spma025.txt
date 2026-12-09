@@ -1,0 +1,294 @@
+https://ti.com/lit/pdf/spma025
+
+抓取日期：2026-12-08
+----
+                                                                                                               Application Report
+                                                                                            SPMA025C – July 2009 – Revised August 2012
+
+
+
+    Using the Stellaris® Ethernet Controller With Lightweight
+                                                     IP (lwIP)
+Kyle Norman and Bobby Bradford ............................................................................ Stellaris Applications
+
+
+                                                                    ABSTRACT
+       Many of the devices in the Stellaris® family of microcontrollers include an Ethernet controller. The Ethernet
+       controller consists of a fully integrated media access controller (MAC) and a network physical (PHY)
+       interface device. The controller conforms to IEEE 802.3 specifications and fully supports 10BASE-T and
+       100BASE-TX standards.
+       The Lightweight IP (lwIP) stack is an open-source implementation of the TCP/IP stack developed
+       specifically to reduce resource usage while maintaining a full-scale TCP/IP stack. For embedded systems,
+       lwIP makes it possible to connect the system to a local intranet or the Internet. The lwIP stack has been
+       ported to the Stellaris family of microcontrollers. This application report gives an overview of the lwIP
+       TCP/IP stack followed by a discussion of lwIP application examples provided for Stellaris evaluation
+       boards with Ethernet controllers.
+
+
+                                                                     Contents
+       1        lwIP TCP/IP Stack .......................................................................................................... 1
+       2        Features ...................................................................................................................... 2
+       3        Implementation .............................................................................................................. 2
+       4        Application Program Interface (API) ...................................................................................... 3
+       5        lwIP Application Examples ................................................................................................. 3
+       6        Stellaris Peripheral Driver Library Example ............................................................................. 3
+       7        Examples Provided With the lwIP Package ............................................................................. 4
+       8        Conclusion ................................................................................................................... 4
+       9        References ................................................................................................................... 5
+
+                                                                   List of Figures
+       1        TCP/IP Properties ........................................................................................................... 4
+
+
+1      lwIP TCP/IP Stack
+       The lwIP stack was originally developed by Adam Dunkels of the Networked Embedded Systems group at
+       the Swedish Institute of Computer Science. It is now being actively developed by a world-wide team
+       headed by Leon Woestenberg and is being used today in many commercial products. Written in the C
+       programming language, lwIP is an open-source TCP/IP stack developed for embedded systems with a
+       focus on reducing resource usage. lwIP can run with or without an underlying operating system. Typical
+       code size is on the order of 25 to 40 kilobytes while RAM requirements are approximately 15 to a few tens
+       of kilobytes. A basic overview of the lwIP stack is provided below. You can find more information about
+       lwIP by going to one of these web sites: http://www.sics.se/~adam/lwip and
+       http://savannah.nongnu.org/projects/lwip.
+
+
+
+Code Composer Studio is a trademark of Texas Instruments.
+Stellaris, StellarisWare are registered trademarks of Texas Instruments.
+Keil, RealView are trademarks of ARM Ltd.
+IAR Embedded Workbench is a registered trademark of IAR Systems AB.
+Code Red Technologies Red Suite is a registered trademark of Mouser Electronics, Inc.
+All other trademarks are the property of their respective owners.
+
+SPMA025C – July 2009 – Revised August 2012                           Using the Stellaris® Ethernet Controller With Lightweight IP (lwIP)       1
+Submit Documentation Feedback
+                                              Copyright © 2009–2012, Texas Instruments Incorporated
+Features                                                                                                                      www.ti.com
+
+2     Features
+      The lwIP TCP/IP stack has the following features:
+      • Internet Protocol (IP) including packet forwarding over multiple network interfaces
+      • Internet Control Message Protocol (ICMP) for network maintenance and debugging
+      • User Datagram Protocol (UDP) including experimental UDP-lite extensions
+      • Transmission Control Protocol (TCP) with congestion control, RTT estimations, and fast
+         recovery/transmit
+      • Dynamic Host Configuration Protocol (DHCP)
+      • Point-to-Point Protocol (PPP)
+      • Address Resolution Protocol (ARP) for Ethernet
+      • AutoIP automatic link-local IP configuration
+      • Specialized raw API for enhanced performance
+      • Optional Berkeley-like socket API
+      • Supports multiple network interfaces and connections
+
+3     Implementation
+      The lwIP stack is mainly concerned with the TCP/IP protocols, but also provides additional support with an
+      operating system emulation layer, buffer and memory management subsystems, networking interface
+      functions, and functions to compute the Internet checksum. The upper layer protocols are considered to
+      be part of the application. The lower level protocols are handled by the networking hardware's device
+      driver.
+      The TCP/IP suite of protocols are defined in a layered fashion where each layer has a specific function.
+      This layered protocol design has served as a guide for the implementation of the lwIP stack. Each protocol
+      that is implemented has its own module with entry points into each protocol provided with function calls.
+      There are some layer violations made, however, to improve performance in terms of processing speed
+      and memory usage. For example, when calculating the checksum and demultiplexing an incoming TCP
+      segment, the TCP module needs to know the source and destination IP addresses. Instead of the IP
+      module passing these addresses to the TCP module through a function call, the TCP module is aware of
+      the structure of the IP header and, therefore, can extract this information itself.
+      Some TCP/IP implementations divide the protocols into stand alone processes. While this model has
+      advantages, the disadvantage is the context-switching overhead. The lwIP implementation uses a process
+      model where all the protocols reside in a single process and are separated from the operating system
+      kernel. Application programs can reside in the lwIP process, or be in separate processes. Having lwIP
+      implemented outside of an operating system kernel allows the lwIP stack to be portable across operating
+      systems or to be used without an operating system.
+      In order to make lwIP portable, no operating system function calls or data structures are used directly in
+      the code. Instead, an operating system emulation layer is provided that offers a uniform interface to
+      operating system services such as timers, process synchronization, and message-passing mechanisms.
+      The operating system emulation layer provides timer functionality that is used by TCP, process
+      synchronization through the use of semaphores, and message passing through a simple mechanism
+      called mailboxes.
+      The memory and buffer management system in a communication system must be prepared to handle
+      buffers of varying sizes. lwIP uses packet buffers called pbufs. The pbuf structure allows for allocating
+      dynamic memory for packets as well as letting packets reside in static memory. The memory manager
+      supporting the pbuf scheme handles allocations and deallocations of contiguous memory. The memory
+      manager uses a dedicated portion of the total memory system, preventing the networking system from
+      using all of the available memory.
+      The lwIP stack provides a network interface data structure that allows the network interfaces to be saved
+      in a linked list. The data structure provides a pointer to the next network interface structure, name of the
+      interface, and the IP address information. There are also two function pointers provided in the data
+      structure: one points to a function to process incoming data and the other points to the device driver that is
+      used to transmit data on to the physical network.
+
+2     Using the Stellaris® Ethernet Controller With Lightweight IP (lwIP)                       SPMA025C – July 2009 – Revised August 2012
+                                                                                                          Submit Documentation Feedback
+                                            Copyright © 2009–2012, Texas Instruments Incorporated
+www.ti.com                                                                                        Application Program Interface (API)
+
+4      Application Program Interface (API)
+       The lwIP API maximizes effectiveness by using knowledge of the internal structure of lwIP. The API does
+       not require that data be copied between the application program and the TCP/IP stack since the
+       application program can manipulate the internal data directly. Since the Berkeley (BSD) socket API is
+       widely understood, lwIP provides BSD socket functions rewritten using the lwIP API.
+       Due to the process model of the lwIP stack, the implementation of the API is divided into two parts. The
+       first part is a library linked into the application program, and the second part is implemented in the TCP/IP
+       process. Interprocess communication (IPC) mechanisms are provided by the operating system emulation
+       layer.
+
+5      lwIP Application Examples
+       There are lwIP application examples available for the Stellaris the LM3S9B92, LM3S9B90, LM3S8962,
+       and LM3S69652 evaluation boards. The example applications available include the example provided
+       within the Stellaris Firmware Development Package and the application example provided with the lwIP
+       distribution package. These examples are supported by the following tool sets:
+       • Keil™ RealView™ Microcontroller Development Kit
+       • IAR Embedded Workbench®
+       • CodeSourcery Sourcery G++ for Stellaris EABI
+       • Code Red Technologies Red Suite®
+       • Texas Instruments’ Code Composer Studio™
+
+6      Stellaris Peripheral Driver Library Example
+       The Stellaris Peripheral Driver Library is a set of drivers for accessing the peripherals found on the
+       Stellaris family of microcontrollers. The peripheral driver library is available in both source code and binary
+       formats. The peripheral driver library is shipped as part of the Stellaris evaluation and development kits
+       and is available as a free download from http://www.ti.com/stellaris.
+       In addition to the peripheral driver library, the Stellaris Firmware Development Package includes an
+       example application using the lwIP TCP/IP stack that is targeted for all Stellaris evaluation kits with
+       Ethernet including the LM3S9B92, LM3S9B90, LM3S8962, and LM3S6965 evaluation boards. This
+       example application demonstrates an HTTP server running on the lwIP stack. The example first configures
+       the microcontroller and then initializes the lwIP TCP/IP stack and HTTP server. The lwIP initialization
+       starts the DHCP process to dynamically obtain an IP address. If a DHCP time-out occurs, a static IP
+       address is used. The main control loop looks for incoming packets, processes them using the lwIP stack
+       and HTTP server, and transmits packets back onto the network as required. The example also
+       implements a periodic timer that is used for TCP, ARP, and DHCP. The file system code first checks to
+       see if an SD card has been plugged into the microSD slot on the evaluation board. If so, all file requests
+       from the web server are directed to the SD card. Otherwise, a default set of pages from the internal file
+       system is used. The Ethernet controller device drivers provided within the peripheral driver library are
+       used by this example. The source code and project files for the lwIP example are provided in the
+       StellarisWare® software in their respective StellarisWare\boards directories.
+       In this lwIP example, the TCP/IP stack is configured so that it requires approximately 25 Kbytes of flash
+       memory for code and approximately 15 Kbytes of SRAM for data and stack.
+       An Ethernet cable needs to be connected between the evaluation board and a network jack or PC. The
+       integrated PHY on the LM3S9B92, LM3S9B90, LM3S8962, and LM3S6965 microcontrollers has an Auto-
+       MDIX feature that allows the use of a straight-through or cross-over Ethernet cable. Use a web browser to
+       view the web pages served up by the microcontroller.
+       Once an IP address is obtained, either through DHCP or by using the default static IP address due to a
+       DHCP time-out, the address is displayed on the OLED display on the board. The default static IP address
+       of the evaluation board is 169.254.19.63, but is configurable in the enet_lwip.c file if a different IP address
+       is desired. After the IP address of the evaluation board is known, open a web browser and type the IP
+       address into the address bar to view the web pages being served up by the microcontroller. For example,
+       if the default static IP address is used, type http://169.254.19.63 in the address bar.
+
+
+SPMA025C – July 2009 – Revised August 2012                      Using the Stellaris® Ethernet Controller With Lightweight IP (lwIP)   3
+Submit Documentation Feedback
+                                         Copyright © 2009–2012, Texas Instruments Incorporated
+Examples Provided With the lwIP Package                                                                                       www.ti.com
+
+      If the DHCP attempt fails and the static IP address is used, then the PC must be configured to be on the
+      same subnet as the board. In most cases, the PC detects the correct IP address and subnet settings
+      automatically after several seconds. In some cases, the PC's IP address and subnet mask must be
+      configured manually. To do this, disable the PC's wireless network connection and any other internet
+      connections that could interfere with the network being created. Select the Internet Protocol (TCP/IP)
+      connection within the Local Area Connection Properties and click on Properties. Next, manually configure
+      the PC's IP address as 169.254.19.60 and subnet mask to 255.255.0.0, as shown in Figure 1.
+
+
+
+
+                                                   Figure 1. TCP/IP Properties
+
+
+7     Examples Provided With the lwIP Package
+      The lwIP TCP/IP stack package comes with an example application that can be used to run on top of the
+      lwIP stack. This example is an http server and is installed with the peripheral driver library package for the
+      Stellaris family of microcontrollers. In addition, the lwIP reference manual shows some code examples.
+      For more information, visit the lwIP web page at http://www.sics.se/~adam/ lwip.
+
+8     Conclusion
+      Many of the devices in the Stellaris family of microcontrollers include an Ethernet controller consisting of
+      an integrated MAC and PHY. By using the open-source lwIP stack which has been ported to the Stellaris
+      family of microcontrollers, you can reduce resource usage while maintaining a full-scale TCP/IP stack.
+      lwIP application examples for Ethernet-enabled microcontrollers are provided and make it easy to get
+      started on network-connected applications using the evaluation boards.
+
+
+
+
+4     Using the Stellaris® Ethernet Controller With Lightweight IP (lwIP)                       SPMA025C – July 2009 – Revised August 2012
+                                                                                                          Submit Documentation Feedback
+                                            Copyright © 2009–2012, Texas Instruments Incorporated
+www.ti.com                                                                                                                    References
+
+9      References
+       •     Stellaris LM3S6965 Microcontroller Data Sheet (SPMS144)
+       •     Stellaris LM3S8962 Microcontroller Data Sheet (SPMS001)
+       •     Stellaris LM3S9B90 Microcontroller Data Sheet (SPMS179)
+       •     Stellaris LM3S9B92 Microcontroller Data Sheet (SPMS180)
+       •     StellarisWare Driver Library Standalone Package: order number SW-DRL
+       •     Stellaris Peripheral Driver Library User's Guide (SPMU019)
+
+
+
+
+SPMA025C – July 2009 – Revised August 2012                      Using the Stellaris® Ethernet Controller With Lightweight IP (lwIP)    5
+Submit Documentation Feedback
+                                         Copyright © 2009–2012, Texas Instruments Incorporated
+                                                              IMPORTANT NOTICE
+Texas Instruments Incorporated and its subsidiaries (TI) reserve the right to make corrections, enhancements, improvements and other
+changes to its semiconductor products and services per JESD46C and to discontinue any product or service per JESD48B. Buyers should
+obtain the latest relevant information before placing orders and should verify that such information is current and complete. All
+semiconductor products (also referred to herein as “components”) are sold subject to TI’s terms and conditions of sale supplied at the time
+of order acknowledgment.
+TI warrants performance of its components to the specifications applicable at the time of sale, in accordance with the warranty in TI’s terms
+and conditions of sale of semiconductor products. Testing and other quality control techniques are used to the extent TI deems necessary
+to support this warranty. Except where mandated by applicable law, testing of all parameters of each component is not necessarily
+performed.
+TI assumes no liability for applications assistance or the design of Buyers’ products. Buyers are responsible for their products and
+applications using TI components. To minimize the risks associated with Buyers’ products and applications, Buyers should provide
+adequate design and operating safeguards.
+TI does not warrant or represent that any license, either express or implied, is granted under any patent right, copyright, mask work right, or
+other intellectual property right relating to any combination, machine, or process in which TI components or services are used. Information
+published by TI regarding third-party products or services does not constitute a license to use such products or services or a warranty or
+endorsement thereof. Use of such information may require a license from a third party under the patents or other intellectual property of the
+third party, or a license from TI under the patents or other intellectual property of TI.
+Reproduction of significant portions of TI information in TI data books or data sheets is permissible only if reproduction is without alteration
+and is accompanied by all associated warranties, conditions, limitations, and notices. TI is not responsible or liable for such altered
+documentation. Information of third parties may be subject to additional restrictions.
+Resale of TI components or services with statements different from or beyond the parameters stated by TI for that component or service
+voids all express and any implied warranties for the associated TI component or service and is an unfair and deceptive business practice.
+TI is not responsible or liable for any such statements.
+Buyer acknowledges and agrees that it is solely responsible for compliance with all legal, regulatory and safety-related requirements
+concerning its products, and any use of TI components in its applications, notwithstanding any applications-related information or support
+that may be provided by TI. Buyer represents and agrees that it has all the necessary expertise to create and implement safeguards which
+anticipate dangerous consequences of failures, monitor failures and their consequences, lessen the likelihood of failures that might cause
+harm and take appropriate remedial actions. Buyer will fully indemnify TI and its representatives against any damages arising out of the use
+of any TI components in safety-critical applications.
+In some cases, TI components may be promoted specifically to facilitate safety-related applications. With such components, TI’s goal is to
+help enable customers to design and create their own end-product solutions that meet applicable functional safety standards and
+requirements. Nonetheless, such components are subject to these terms.
+No TI components are authorized for use in FDA Class III (or similar life-critical medical equipment) unless authorized officers of the parties
+have executed a special agreement specifically governing such use.
+Only those TI components which TI has specifically designated as military grade or “enhanced plastic” are designed and intended for use in
+military/aerospace applications or environments. Buyer acknowledges and agrees that any military or aerospace use of TI components
+which have not been so designated is solely at the Buyer's risk, and that Buyer is solely responsible for compliance with all legal and
+regulatory requirements in connection with such use.
+TI has specifically designated certain components which meet ISO/TS16949 requirements, mainly for automotive use. Components which
+have not been so designated are neither designed nor intended for automotive use; and TI will not be responsible for any failure of such
+components to meet such requirements.
+Products                                                           Applications
+Audio                        www.ti.com/audio                      Automotive and Transportation www.ti.com/automotive
+Amplifiers                   amplifier.ti.com                      Communications and Telecom www.ti.com/communications
+Data Converters              dataconverter.ti.com                  Computers and Peripherals         www.ti.com/computers
+DLP® Products                www.dlp.com                           Consumer Electronics              www.ti.com/consumer-apps
+DSP                          dsp.ti.com                            Energy and Lighting               www.ti.com/energy
+Clocks and Timers            www.ti.com/clocks                     Industrial                        www.ti.com/industrial
+Interface                    interface.ti.com                      Medical                           www.ti.com/medical
+Logic                        logic.ti.com                          Security                          www.ti.com/security
+Power Mgmt                   power.ti.com                          Space, Avionics and Defense       www.ti.com/space-avionics-defense
+Microcontrollers             microcontroller.ti.com                Video and Imaging                 www.ti.com/video
+RFID                         www.ti-rfid.com
+OMAP Mobile Processors       www.ti.com/omap                       TI E2E Community                  e2e.ti.com
+Wireless Connectivity        www.ti.com/wirelessconnectivity
+
+
+                             Mailing Address: Texas Instruments, Post Office Box 655303, Dallas, Texas 75265
+                                            Copyright © 2012, Texas Instruments Incorporated
+

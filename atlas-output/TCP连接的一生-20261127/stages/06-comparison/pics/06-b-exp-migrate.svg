@@ -1,0 +1,199 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1893" font-family="JetBrains Mono, Consolas, monospace" font-size="14">
+  <defs>
+    <linearGradient id="g-blue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4080c0" stop-opacity="0.42"/><stop offset="1" stop-color="#1e3a5f" stop-opacity="0.95"/></linearGradient>
+    <linearGradient id="g-red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c04040" stop-opacity="0.42"/><stop offset="1" stop-color="#5f1e1e" stop-opacity="0.95"/></linearGradient>
+    <linearGradient id="g-green" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#40c060" stop-opacity="0.42"/><stop offset="1" stop-color="#1e5f3a" stop-opacity="0.95"/></linearGradient>
+    <linearGradient id="g-orange" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c08040" stop-opacity="0.42"/><stop offset="1" stop-color="#5f3a1e" stop-opacity="0.95"/></linearGradient>
+    <linearGradient id="g-purple" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8040c0" stop-opacity="0.42"/><stop offset="1" stop-color="#3a1e5f" stop-opacity="0.95"/></linearGradient>
+    <linearGradient id="g-grey" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5c6675" stop-opacity="0.35"/><stop offset="1" stop-color="#1a1f28" stop-opacity="0.95"/></linearGradient>
+    <filter id="sh" x="-10%" y="-10%" width="120%" height="140%"><feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#000" flood-opacity="0.55"/></filter>
+    <marker id="m-w" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#c4cedc"/></marker>
+    <marker id="m-d" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#5c6675"/></marker>
+    <marker id="m-blue" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#4080c0"/></marker>
+    <marker id="m-green" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#40c060"/></marker>
+    <marker id="m-orange" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#c08040"/></marker>
+    <marker id="m-red" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#c04040"/></marker>
+    <marker id="m-purple" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#8040c0"/></marker>
+  </defs>
+  <rect width="1200" height="1893" fill="#0a0c10"/>
+  <text x="600" y="40" fill="#e0e6f0" font-size="21" text-anchor="middle" font-weight="bold" xml:space="preserve">实验二：连接中途换掉客户端的地址，TCP 的旧连接发不出去，QUIC 接着用</text>
+  <text x="600" y="64" fill="#a8b3c2" font-size="13" text-anchor="middle" xml:space="preserve">上半是三个命名空间和换地址的做法；下半左 TCP、右 QUIC，时间从上往下；两遍的数一致，ID 和端口是第一遍的值</text>
+  <rect x="20" y="84" width="380" height="286" rx="14" fill="#ffffff" fill-opacity="0.045"/>
+  <rect x="500" y="84" width="200" height="286" rx="14" fill="#ffffff" fill-opacity="0.045"/>
+  <rect x="800" y="84" width="380" height="286" rx="14" fill="#ffffff" fill-opacity="0.045"/>
+  <text x="36" y="108" fill="#88c0ff" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">client</text>
+  <text x="516" y="108" fill="#88c0ff" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">router</text>
+  <text x="816" y="108" fill="#88c0ff" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">server，10.0.2.2，端口 9000</text>
+  <rect x="34" y="122" width="112" height="56" rx="11" fill="url(#g-orange)" stroke="#c08040" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="50" y="152" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">网卡</text>
+  <text x="50" y="175" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">eth0</text>
+  <rect x="160.0" y="124" width="88.0" height="24" rx="12" fill="#ff8888" fill-opacity="0.14" stroke="#ff8888" stroke-opacity="0.75" stroke-width="1"/>
+  <text x="204" y="140.5" fill="#ff8888" font-size="12.5" text-anchor="middle" xml:space="preserve">10.0.1.2</text>
+  <text x="256" y="141" fill="#ff8888" font-size="12.5" text-anchor="start" font-weight="bold" xml:space="preserve">删掉</text>
+  <rect x="160.0" y="152" width="88.0" height="24" rx="12" fill="#88c0ff" fill-opacity="0.14" stroke="#88c0ff" stroke-opacity="0.75" stroke-width="1"/>
+  <text x="204" y="168.5" fill="#88c0ff" font-size="12.5" text-anchor="middle" xml:space="preserve">10.0.1.3</text>
+  <text x="256" y="169" fill="#88c0ff" font-size="12.5" text-anchor="start" font-weight="bold" xml:space="preserve">加上</text>
+  <rect x="34.0" y="222" width="48.0" height="24" rx="12" fill="#88c0ff" fill-opacity="0.14" stroke="#88c0ff" stroke-opacity="0.75" stroke-width="1"/>
+  <text x="58" y="238.5" fill="#88c0ff" font-size="12.5" text-anchor="middle" xml:space="preserve">TCP</text>
+  <rect x="90" y="192" width="300" height="84" rx="11" fill="url(#g-blue)" stroke="#4080c0" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="106" y="222" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">echo_client</text>
+  <text x="106" y="245" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">旧连接</text>
+  <text x="106" y="264" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">另起的 echo_client 是新连接</text>
+  <rect x="34.0" y="308" width="48.0" height="24" rx="12" fill="#ffaa55" fill-opacity="0.14" stroke="#ffaa55" stroke-opacity="0.75" stroke-width="1"/>
+  <text x="58" y="324.5" fill="#ffaa55" font-size="12.5" text-anchor="middle" xml:space="preserve">QUIC</text>
+  <rect x="90" y="286" width="300" height="70" rx="11" fill="url(#g-orange)" stroke="#c08040" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="106" y="316" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">qecho_client</text>
+  <text x="106" y="339" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">连接记录在进程里</text>
+  <rect x="814.0" y="222" width="48.0" height="24" rx="12" fill="#88c0ff" fill-opacity="0.14" stroke="#88c0ff" stroke-opacity="0.75" stroke-width="1"/>
+  <text x="838" y="238.5" fill="#88c0ff" font-size="12.5" text-anchor="middle" xml:space="preserve">TCP</text>
+  <rect x="870" y="192" width="300" height="84" rx="11" fill="url(#g-blue)" stroke="#4080c0" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="886" y="222" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">echo_server</text>
+  <text x="886" y="245" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">一次只处理一条连接</text>
+  <rect x="814.0" y="308" width="48.0" height="24" rx="12" fill="#ffaa55" fill-opacity="0.14" stroke="#ffaa55" stroke-opacity="0.75" stroke-width="1"/>
+  <text x="838" y="324.5" fill="#ffaa55" font-size="12.5" text-anchor="middle" xml:space="preserve">QUIC</text>
+  <rect x="870" y="286" width="300" height="70" rx="11" fill="url(#g-orange)" stroke="#c08040" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="886" y="316" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">qecho_server</text>
+  <text x="886" y="339" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">进程里存「连接 ID 到连接」的表</text>
+  <rect x="516" y="122" width="168" height="70" rx="11" fill="url(#g-orange)" stroke="#c08040" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="532" y="152" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">转发</text>
+  <text x="532" y="175" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">一直开着</text>
+  <path d="M 400 156 H 500" stroke="#7a8595" stroke-width="2.6"/>
+  <text x="450" y="138" fill="#a8b3c2" font-size="12" text-anchor="middle" xml:space="preserve">veth</text>
+  <text x="450" y="178" fill="#a8b3c2" font-size="12" text-anchor="middle" xml:space="preserve">10.0.1.0/24</text>
+  <path d="M 700 156 H 800" stroke="#7a8595" stroke-width="2.6"/>
+  <text x="750" y="138" fill="#a8b3c2" font-size="12" text-anchor="middle" xml:space="preserve">veth</text>
+  <text x="750" y="178" fill="#a8b3c2" font-size="12" text-anchor="middle" xml:space="preserve">10.0.2.0/24</text>
+  <text x="22" y="392" fill="#8a95a5" font-size="12" text-anchor="start" xml:space="preserve">换地址的做法：先 sysctl net.ipv4.conf.eth0.promote_secondaries=1</text>
+  <text x="22" y="410" fill="#8a95a5" font-size="12" text-anchor="start" xml:space="preserve">（否则删掉主地址时，同网段的第二个地址会一起被删），</text>
+  <text x="22" y="428" fill="#8a95a5" font-size="12" text-anchor="start" xml:space="preserve">再加 10.0.1.3，再删 10.0.1.2。默认路由没有丢。实验机内核 7.0.0-38-generic。</text>
+  <rect x="20" y="444" width="550" height="1339" rx="14" fill="#ffffff" fill-opacity="0.045"/>
+  <rect x="630" y="444" width="550" height="1339" rx="14" fill="#ffffff" fill-opacity="0.045"/>
+  <rect x="34.0" y="454" width="146.5" height="24" rx="12" fill="#88c0ff" fill-opacity="0.14" stroke="#88c0ff" stroke-opacity="0.75" stroke-width="1"/>
+  <text x="107.25" y="470.5" fill="#88c0ff" font-size="12.5" text-anchor="middle" xml:space="preserve">TCP（tcp-readdr）</text>
+  <rect x="644.0" y="454" width="169.0" height="24" rx="12" fill="#ffaa55" fill-opacity="0.14" stroke="#ffaa55" stroke-opacity="0.75" stroke-width="1"/>
+  <text x="728.5" y="470.5" fill="#ffaa55" font-size="12.5" text-anchor="middle" xml:space="preserve">QUIC（quic-migrate）</text>
+  <path d="M 600 492 V 1739" stroke="#4a5566" stroke-width="2" stroke-dasharray="2,5"/>
+  <path d="M 600 1735 V 1765" fill="none" stroke="#5c6675" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-d)"/>
+  <rect x="564" y="500" width="72" height="29" rx="10" fill="#0a0c10" stroke="#7a8595" stroke-opacity="0.8" stroke-width="1.2"/>
+  <text x="600" y="518" fill="#7a8595" font-size="12" text-anchor="middle" font-weight="bold" xml:space="preserve">之前</text>
+  <g opacity="0.5">
+  <rect x="30" y="502" width="530.0" height="60" rx="11" fill="url(#g-blue)" stroke="#4080c0" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="45" y="527" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">连接已建好，收发过 hello</text>
+  <text x="45" y="548" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">服务端连接记录 1 条</text>
+  <rect x="640" y="502" width="530.0" height="60" rx="11" fill="url(#g-blue)" stroke="#4080c0" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="655" y="527" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">连接已建好，收发过 hello</text>
+  <text x="655" y="548" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">服务端程序的表里 8 个连接 ID</text>
+  </g>
+  <path d="M 38 574 H 552 M 648 574 H 1162" stroke="#ffffff" stroke-opacity="0.09" stroke-width="1"/>
+  <rect x="564" y="584" width="72" height="29" rx="10" fill="#0a0c10" stroke="#7a8595" stroke-opacity="0.8" stroke-width="1.2"/>
+  <text x="600" y="602" fill="#7a8595" font-size="12" text-anchor="middle" font-weight="bold" xml:space="preserve">换地址</text>
+  <g opacity="0.5">
+  <rect x="30" y="586" width="328.6" height="39" rx="11" fill="url(#g-red)" stroke="#c04040" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="45" y="611" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">加 10.0.1.3，删 10.0.1.2</text>
+  <rect x="640" y="586" width="328.6" height="39" rx="11" fill="url(#g-red)" stroke="#c04040" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="655" y="611" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">加 10.0.1.3，删 10.0.1.2</text>
+  </g>
+  <path d="M 38 637 H 552 M 648 637 H 1162" stroke="#ffffff" stroke-opacity="0.09" stroke-width="1"/>
+  <rect x="564" y="647" width="72" height="44" rx="10" fill="#0a0c10" stroke="#c4cedc" stroke-opacity="0.8" stroke-width="1.2"/>
+  <text x="600" y="665" fill="#c4cedc" font-size="12" text-anchor="middle" font-weight="bold" xml:space="preserve">换完后</text>
+  <text x="600" y="680" fill="#c4cedc" font-size="12" text-anchor="middle" xml:space="preserve">第一件事</text>
+  <rect x="30" y="649" width="530.0" height="60" rx="11" fill="url(#g-blue)" stroke="#4080c0" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="45" y="674" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">在旧连接上写 are you there</text>
+  <text x="45" y="695" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">14 字节</text>
+  <rect x="30" y="717" width="530.0" height="96" rx="11" fill="url(#g-purple)" stroke="#8040c0" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="45" y="742" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">client 的连接记录</text>
+  <text x="45" y="763" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">本地地址一直是 10.0.1.2</text>
+  <text x="45" y="781" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">已经不在任何网卡上</text>
+  <text x="45" y="799" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">发送队列 14 字节，backoff 涨到 6</text>
+  <rect x="640" y="649" width="530.0" height="60" rx="11" fill="url(#g-blue)" stroke="#4080c0" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="655" y="674" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">程序收到迁移命令</text>
+  <text x="655" y="695" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">!migrate 10.0.1.3:0</text>
+  <rect x="640" y="717" width="530.0" height="96" rx="11" fill="url(#g-blue)" stroke="#4080c0" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="655" y="742" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">程序自己新开一个 UDP socket</text>
+  <text x="655" y="763" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">绑在 10.0.1.3:34356（第一遍）</text>
+  <text x="655" y="781" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">叫库探测新路径 probe_path</text>
+  <text x="655" y="799" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">库没有自己发现地址变了</text>
+  <path d="M 38 825 H 552 M 648 825 H 1162" stroke="#ffffff" stroke-opacity="0.09" stroke-width="1"/>
+  <rect x="564" y="835" width="72" height="29" rx="10" fill="#0a0c10" stroke="#c4cedc" stroke-opacity="0.8" stroke-width="1.2"/>
+  <text x="600" y="853" fill="#c4cedc" font-size="12" text-anchor="middle" font-weight="bold" xml:space="preserve">接着</text>
+  <path d="M 36 849 H 180" fill="none" stroke="#5c6675" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6,5" marker-end="url(#m-d)"/>
+  <text x="190" y="854" fill="#8a95a5" font-size="12" text-anchor="start" xml:space="preserve">client 网卡上一个包也没有</text>
+  <text x="34" y="891" fill="#ff8888" font-size="17" text-anchor="start" font-weight="bold" xml:space="preserve">20 秒，0 字节，0 个包出网卡</text>
+  <rect x="30" y="907" width="530.0" height="96" rx="11" fill="url(#g-red)" stroke="#c04040" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="45" y="932" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">IpOutNoRoutes 0 → 7</text>
+  <text x="45" y="953" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">TcpOutSegs 4 → 11</text>
+  <text x="45" y="971" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">TcpRetransSegs 0</text>
+  <text x="45" y="989" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">TcpExtTCPTimeouts 0</text>
+  <path d="M 646 849 H 790" fill="none" stroke="#c08040" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-orange)"/>
+  <text x="800" y="854" fill="#ffaa55" font-size="12" text-anchor="start" xml:space="preserve">探测包，1 个来回</text>
+  <text x="644" y="891" fill="#ffaa55" font-size="17" text-anchor="start" font-weight="bold" xml:space="preserve">约 1 毫秒</text>
+  <text x="644" y="913" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">路径验证通过：PATH Validated</text>
+  <path d="M 38 1015 H 552 M 648 1015 H 1162" stroke="#ffffff" stroke-opacity="0.09" stroke-width="1"/>
+  <rect x="564" y="1025" width="72" height="29" rx="10" fill="#0a0c10" stroke="#c4cedc" stroke-opacity="0.8" stroke-width="1.2"/>
+  <text x="600" y="1043" fill="#c4cedc" font-size="12" text-anchor="middle" font-weight="bold" xml:space="preserve">结果</text>
+  <text x="34" y="1045" fill="#ff8888" font-size="17" text-anchor="start" font-weight="bold" xml:space="preserve">服务端读到 0 字节</text>
+  <text x="34" y="1067" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">旧连接发不出去，也改不了地址</text>
+  <text x="34" y="1097" fill="#a8b3c2" font-size="17" text-anchor="start" font-weight="bold" xml:space="preserve">读 7.0 源码得到的解释</text>
+  <text x="34" y="1119" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">第一次发就在 IP 层找不到路由</text>
+  <text x="34" y="1137" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">包留在发送队列里；后面再试的</text>
+  <text x="34" y="1155" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">是零窗口询问用的定时器</text>
+  <text x="34" y="1173" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">不是重发定时器</text>
+  <text x="34" y="1191" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">没有用跟踪验证</text>
+  <rect x="640" y="1027" width="530.0" height="78" rx="11" fill="url(#g-green)" stroke="#40c060" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="655" y="1052" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">MIGRATE ok</text>
+  <text x="655" y="1073" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">从发迁移命令到迁移完成</text>
+  <text x="655" y="1091" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">两遍都是 3.0 毫秒</text>
+  <text x="644" y="1131" fill="#ffaa55" font-size="17" text-anchor="start" font-weight="bold" xml:space="preserve">3.0 毫秒迁移完成</text>
+  <rect x="640" y="1147" width="530.0" height="78" rx="11" fill="url(#g-purple)" stroke="#8040c0" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="655" y="1172" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">客户端的目的连接 ID</text>
+  <text x="655" y="1193" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">c644b245… → 5bc91853…</text>
+  <text x="655" y="1211" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">换成服务端事先给的备用 ID</text>
+  <rect x="640" y="1233" width="530.0" height="60" rx="11" fill="url(#g-purple)" stroke="#8040c0" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="655" y="1258" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">服务端表里的键</text>
+  <text x="655" y="1279" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">迁移前后都是 8 个，没有增减</text>
+  <text x="644" y="1319" fill="#88c0ff" font-size="17" text-anchor="start" font-weight="bold" xml:space="preserve">服务端没有新建连接</text>
+  <text x="644" y="1341" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">NEW 只出现一次，始终是 conn#1</text>
+  <path d="M 38 1357 H 552 M 648 1357 H 1162" stroke="#ffffff" stroke-opacity="0.09" stroke-width="1"/>
+  <rect x="564" y="1367" width="72" height="29" rx="10" fill="#0a0c10" stroke="#c4cedc" stroke-opacity="0.8" stroke-width="1.2"/>
+  <text x="600" y="1385" fill="#c4cedc" font-size="12" text-anchor="middle" font-weight="bold" xml:space="preserve">新的数据</text>
+  <rect x="30" y="1369" width="530.0" height="78" rx="11" fill="url(#g-blue)" stroke="#4080c0" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="45" y="1394" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">另起一条新连接</text>
+  <text x="45" y="1415" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">只能从 10.0.1.3 出去</text>
+  <text x="45" y="1433" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">三次握手成功</text>
+  <rect x="30" y="1455" width="530.0" height="78" rx="11" fill="url(#g-purple)" stroke="#8040c0" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="45" y="1480" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">服务端两条互不相干的记录</text>
+  <text x="45" y="1501" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">10.0.1.2 加端口</text>
+  <text x="45" y="1519" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">10.0.1.3 加端口</text>
+  <rect x="30" y="1541" width="530.0" height="96" rx="11" fill="url(#g-red)" stroke="#c04040" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="45" y="1566" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">新连接上的 hello2 没有回声</text>
+  <text x="45" y="1587" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">echo_server 一次只处理一条连接</text>
+  <text x="45" y="1605" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">7 字节在接收队列里没人读</text>
+  <text x="45" y="1623" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">Recv-Q 是 7，原因不在网络</text>
+  <rect x="640" y="1369" width="530.0" height="60" rx="11" fill="url(#g-blue)" stroke="#4080c0" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="655" y="1394" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">迁移完成后 1 秒</text>
+  <text x="655" y="1415" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">写 are you there</text>
+  <path d="M 646 1449 H 790" fill="none" stroke="#c08040" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-orange)"/>
+  <text x="800" y="1454" fill="#ffaa55" font-size="12" text-anchor="start" xml:space="preserve">源地址 10.0.1.3:34356</text>
+  <text x="644" y="1491" fill="#ffaa55" font-size="17" text-anchor="start" font-weight="bold" xml:space="preserve">1.7 毫秒回声回来</text>
+  <text x="644" y="1513" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">第二遍 2.8 毫秒</text>
+  <text x="644" y="1543" fill="#a8b3c2" font-size="17" text-anchor="start" font-weight="bold" xml:space="preserve">server 网卡上看到的</text>
+  <text x="644" y="1565" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">迁移前的源地址是 10.0.1.2:48311</text>
+  <text x="644" y="1583" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">服务端发往旧地址的一个</text>
+  <text x="644" y="1601" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">43 字节的包没有解码</text>
+  <path d="M 38 1649 H 552 M 648 1649 H 1162" stroke="#ffffff" stroke-opacity="0.09" stroke-width="1"/>
+  <rect x="564" y="1659" width="72" height="29" rx="10" fill="#0a0c10" stroke="#c4cedc" stroke-opacity="0.8" stroke-width="1.2"/>
+  <text x="600" y="1677" fill="#c4cedc" font-size="12" text-anchor="middle" font-weight="bold" xml:space="preserve">结论</text>
+  <rect x="30" y="1661" width="530.0" height="96" rx="11" fill="url(#g-red)" stroke="#c04040" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="45" y="1686" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">TCP 凭四个数认连接</text>
+  <text x="45" y="1707" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">本端地址是其中一个</text>
+  <text x="45" y="1725" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">地址没了，旧连接既发不出去</text>
+  <text x="45" y="1743" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">也改不了</text>
+  <rect x="640" y="1661" width="530.0" height="96" rx="11" fill="url(#g-green)" stroke="#40c060" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="655" y="1686" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">QUIC 凭连接 ID 认连接</text>
+  <text x="655" y="1707" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">地址只是路径</text>
+  <text x="655" y="1725" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">验证新路径，同一条连接接着用</text>
+  <text x="655" y="1743" fill="#a8b3c2" font-size="12" text-anchor="start" xml:space="preserve">没有重新握手</text>
+  <text x="30" y="1821" fill="#8a95a5" font-size="12" text-anchor="start" xml:space="preserve">服务端一侧「TCP 的包换了源地址发到，也对不上原来那条记录」是按第五篇 §6 的查表办法读出来的；</text>
+  <text x="30" y="1839" fill="#8a95a5" font-size="12" text-anchor="start" xml:space="preserve">这次实验里包根本没出网卡，没有量到。也没有试「客户端不通知库、直接换一个 socket 发」的情形。</text>
+  <text x="30" y="1875" fill="#e0e6f0" font-size="14.5" text-anchor="start" xml:space="preserve">TCP 凭四个数认连接，地址没了连接就用不了；QUIC 凭连接 ID 认连接，地址只是路径，验证后接着用。</text>
+</svg>

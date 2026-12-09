@@ -1,0 +1,231 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 990" font-family="JetBrains Mono, Consolas, monospace" font-size="14">
+  <defs>
+    <linearGradient id="g-blue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4080c0" stop-opacity="0.42"/><stop offset="1" stop-color="#1e3a5f" stop-opacity="0.95"/></linearGradient>
+    <linearGradient id="g-red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c04040" stop-opacity="0.42"/><stop offset="1" stop-color="#5f1e1e" stop-opacity="0.95"/></linearGradient>
+    <linearGradient id="g-green" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#40c060" stop-opacity="0.42"/><stop offset="1" stop-color="#1e5f3a" stop-opacity="0.95"/></linearGradient>
+    <linearGradient id="g-orange" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c08040" stop-opacity="0.42"/><stop offset="1" stop-color="#5f3a1e" stop-opacity="0.95"/></linearGradient>
+    <linearGradient id="g-purple" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8040c0" stop-opacity="0.42"/><stop offset="1" stop-color="#3a1e5f" stop-opacity="0.95"/></linearGradient>
+    <linearGradient id="g-grey" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5c6675" stop-opacity="0.35"/><stop offset="1" stop-color="#1a1f28" stop-opacity="0.95"/></linearGradient>
+    <filter id="sh" x="-10%" y="-10%" width="120%" height="140%"><feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#000" flood-opacity="0.55"/></filter>
+    <marker id="m-w" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#c4cedc"/></marker>
+    <marker id="m-d" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#5c6675"/></marker>
+    <marker id="m-blue" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#4080c0"/></marker>
+    <marker id="m-green" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#40c060"/></marker>
+    <marker id="m-orange" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#c08040"/></marker>
+    <marker id="m-red" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#c04040"/></marker>
+    <marker id="m-purple" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L12,5 L0,10 z" fill="#8040c0"/></marker>
+  </defs>
+  <rect width="1200" height="990" fill="#0a0c10"/>
+  <text x="600" y="40" fill="#e0e6f0" font-size="21" text-anchor="middle" font-weight="bold" xml:space="preserve">lxin/quic 整体的样子：连接记录在内核里，三处推着它走</text>
+  <text x="600" y="64" fill="#a8b3c2" font-size="13" text-anchor="middle" xml:space="preserve">左边是 Linux 7.0 TCP，右边是 lxin/quic；同一样东西画在同一个位置，没有的地方留空框写“没有”</text>
+  <rect x="145.0" y="84" width="330.0" height="24" rx="12" fill="#c4cedc" fill-opacity="0.14" stroke="#c4cedc" stroke-opacity="0.75" stroke-width="1"/>
+  <text x="310" y="100.5" fill="#c4cedc" font-size="13" text-anchor="middle" xml:space="preserve">Linux 7.0 TCP</text>
+  <g opacity="0.55">
+  <rect x="30" y="120" width="232" height="80" rx="10" fill="url(#g-blue)" stroke="#4080c0" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="42" y="142" fill="#e0e6f0" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">程序</text>
+  <text x="42" y="160" fill="#88c0ff" font-size="11.5" text-anchor="start" xml:space="preserve">socket、write、read、accept、</text>
+  <text x="42" y="175" fill="#88c0ff" font-size="11.5" text-anchor="start" xml:space="preserve">close</text>
+  </g>
+  <rect x="274" y="120" width="152" height="80" rx="10" fill="#ffffff" fill-opacity="0.025" stroke="#6c7686" stroke-width="1.5" stroke-dasharray="7,5"/>
+  <text x="286" y="142" fill="#9aa4b2" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">没有</text>
+  <text x="286" y="160" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">握手不在用户态</text>
+  <rect x="30" y="250" width="560" height="362" rx="13" fill="url(#g-purple)" fill-opacity="0.5" stroke="#8040c0" stroke-width="1.6" filter="url(#sh)"/>
+  <text x="44" y="274" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">连接记录：struct tcp_sock（四层套起来）</text>
+  <text x="44" y="293" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">第一个成员也是 inet_sock，同一类东西</text>
+  <rect x="42" y="304" width="160" height="84" rx="10" fill="#ffffff" fill-opacity="0.025" stroke="#6c7686" stroke-width="1.5" stroke-dasharray="7,5"/>
+  <text x="54" y="326" fill="#9aa4b2" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">没有</text>
+  <text x="54" y="344" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">流表、连接 ID 集合、</text>
+  <text x="54" y="359" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">路径组</text>
+  <rect x="230" y="304" width="160" height="84" rx="10" fill="#ffffff" fill-opacity="0.025" stroke="#6c7686" stroke-width="1.5" stroke-dasharray="7,5"/>
+  <text x="242" y="326" fill="#9aa4b2" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">没有</text>
+  <text x="242" y="344" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">包号空间、</text>
+  <text x="242" y="359" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">各层级加密状态</text>
+  <rect x="418" y="304" width="160" height="84" rx="10" fill="url(#g-red)" stroke="#c04040" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="430" y="326" fill="#e0e6f0" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">定时器</text>
+  <text x="430" y="344" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">重发、零窗口询问、延迟</text>
+  <text x="430" y="359" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">确认、保活</text>
+  <rect x="42" y="402" width="160" height="84" rx="10" fill="#ffffff" fill-opacity="0.025" stroke="#6c7686" stroke-width="1.5" stroke-dasharray="7,5"/>
+  <text x="54" y="424" fill="#9aa4b2" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">没有</text>
+  <text x="54" y="442" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">工作队列这个入口</text>
+  <g opacity="0.55">
+  <rect x="230" y="402" width="160" height="84" rx="10" fill="url(#g-purple)" stroke="#8040c0" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="242" y="424" fill="#e0e6f0" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">占用标记</text>
+  <text x="242" y="442" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">程序占着时包进待办队列、</text>
+  <text x="242" y="457" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">定时器记一位</text>
+  <rect x="362" y="417" width="16" height="12" rx="2.5" fill="#c088ff" fill-opacity="0.85"/>
+  <path d="M365.5,417 V414 a4.5,4.5 0 0 1 9,0 V417" fill="none" stroke="#c088ff" stroke-width="2"/>
+  </g>
+  <rect x="418" y="402" width="160" height="84" rx="10" fill="url(#g-blue)" stroke="#4080c0" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="430" y="424" fill="#e0e6f0" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">程序 close</text>
+  <text x="430" y="442" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">连接记录留着，把没发完</text>
+  <text x="430" y="457" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">的数据发完</text>
+  <rect x="510.0" y="392" width="60.0" height="19" rx="9.5" fill="#1e5f3a" stroke="#40c060" stroke-width="1.2"/>
+  <text x="540" y="405.5" fill="#88ff88" font-size="11.5" text-anchor="middle" font-weight="bold" xml:space="preserve">孤儿记录</text>
+  <rect x="42" y="500" width="160" height="100" rx="10" fill="url(#g-purple)" stroke="#8040c0" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="54" y="522" fill="#e0e6f0" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">发送队列、重发队列、</text>
+  <text x="54" y="539" fill="#e0e6f0" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">窗口</text>
+  <g opacity="0.55">
+  <rect x="230" y="500" width="160" height="100" rx="10" fill="url(#g-purple)" stroke="#8040c0" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="242" y="522" fill="#e0e6f0" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">接收队列</text>
+  </g>
+  <rect x="418" y="500" width="160" height="100" rx="10" fill="url(#g-purple)" stroke="#e05050" stroke-width="2.4" filter="url(#sh)"/>
+  <text x="430" y="522" fill="#e0e6f0" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">待办队列</text>
+  <text x="430" y="540" fill="#c088ff" font-size="11.5" text-anchor="start" xml:space="preserve">tcp_add_backlog</text>
+  <text x="430" y="555" fill="#ff9a9a" font-size="11.5" text-anchor="start" xml:space="preserve">上限 = 两倍 sk_rcvbuf</text>
+  <text x="430" y="570" fill="#ff9a9a" font-size="11.5" text-anchor="start" xml:space="preserve">加一半 sk_sndbuf 加</text>
+  <text x="430" y="585" fill="#ff9a9a" font-size="11.5" text-anchor="start" xml:space="preserve">64 KB</text>
+  <rect x="502" y="510" width="11" height="11" rx="3" fill="#c088ff" fill-opacity="0.92"/>
+  <rect x="516" y="510" width="11" height="11" rx="3" fill="#c088ff" fill-opacity="0.92"/>
+  <rect x="530" y="510" width="11" height="11" rx="3" fill="#c088ff" fill-opacity="0.92"/>
+  <rect x="544" y="510" width="11" height="11" rx="3" fill="#c088ff" fill-opacity="0.92"/>
+  <rect x="30" y="662" width="136" height="84" rx="10" fill="url(#g-orange)" stroke="#c08040" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="42" y="684" fill="#e0e6f0" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">IP 层</text>
+  <text x="42" y="702" fill="#ffaa55" font-size="11.5" text-anchor="start" xml:space="preserve">交给 tcp_v4_rcv</text>
+  <rect x="234" y="662" width="148" height="84" rx="10" fill="url(#g-purple)" stroke="#8040c0" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="246" y="684" fill="#e0e6f0" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">一张表</text>
+  <text x="246" y="702" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">按四个数查</text>
+  <rect x="438" y="662" width="148" height="84" rx="10" fill="url(#g-purple)" stroke="#8040c0" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="450" y="684" fill="#e0e6f0" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">半连接队列和等</text>
+  <text x="450" y="701" fill="#e0e6f0" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">accept 的队列</text>
+  <path d="M 167 708 H 233" fill="none" stroke="#c08040" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-orange)"/>
+  <rect x="30" y="796" width="560" height="140" rx="12" fill="url(#g-grey)" stroke="#5c6675" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="46" y="832" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">网卡</text>
+  <rect x="100" y="806" width="478" height="58" rx="10" fill="url(#g-orange)" stroke="#c08040" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="112" y="828" fill="#e0e6f0" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">大容器：一个容器装几十个包，到最后才拆（GSO）</text>
+  <text x="112" y="846" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">只给 TCP 开</text>
+  <text x="46" y="892" fill="#e0e6f0" font-size="16" text-anchor="start" font-weight="bold" xml:space="preserve">113 → 6.8 Gbit/s</text>
+  <text x="46" y="916" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">改成一趟一个包后的吞吐；虚拟网卡，只看量级</text>
+  <path d="M 90 202 V 249" fill="none" stroke="#4080c0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-blue)"/>
+  <text x="98" y="220" fill="#88c0ff" font-size="11.5" text-anchor="start" xml:space="preserve">write：</text>
+  <text x="98" y="235" fill="#88c0ff" font-size="11.5" text-anchor="start" xml:space="preserve">拷进发送队列</text>
+  <path d="M 220 249 V 202" fill="none" stroke="#4080c0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-blue)"/>
+  <text x="228" y="230" fill="#88c0ff" font-size="11.5" text-anchor="start" xml:space="preserve">read</text>
+  <path d="M 90 614 V 661" fill="none" stroke="#4080c0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-blue)"/>
+  <text x="98" y="632" fill="#88c0ff" font-size="11.5" text-anchor="start" xml:space="preserve">装包：交给</text>
+  <text x="98" y="647" fill="#88c0ff" font-size="11.5" text-anchor="start" xml:space="preserve">IP 层</text>
+  <path d="M 280 661 V 614" fill="none" stroke="#c08040" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-orange)"/>
+  <text x="272" y="632" fill="#ffaa55" font-size="11.5" text-anchor="end" xml:space="preserve">没占着：</text>
+  <text x="272" y="647" fill="#ffaa55" font-size="11.5" text-anchor="end" xml:space="preserve">当场处理</text>
+  <path d="M 360 661 V 638 H 498 V 614" fill="none" stroke="#c08040" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-orange)"/>
+  <text x="370" y="630" fill="#ffaa55" font-size="11.5" text-anchor="start" xml:space="preserve">程序占着：排队</text>
+  <text x="370" y="653" fill="#ffaa55" font-size="11.5" text-anchor="start" xml:space="preserve">查到连接记录</text>
+  <path d="M 54 795 V 748" fill="none" stroke="#c08040" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-orange)"/>
+  <text x="64" y="766" fill="#ffaa55" font-size="11.5" text-anchor="start" xml:space="preserve">软中断里</text>
+  <text x="64" y="781" fill="#ffaa55" font-size="11.5" text-anchor="start" xml:space="preserve">收包</text>
+  <path d="M 154 748 V 795" fill="none" stroke="#4080c0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-blue)"/>
+  <text x="164" y="766" fill="#88c0ff" font-size="11.5" text-anchor="start" xml:space="preserve">交给网卡</text>
+  <rect x="725.0" y="84" width="330.0" height="24" rx="12" fill="#c4cedc" fill-opacity="0.14" stroke="#c4cedc" stroke-opacity="0.75" stroke-width="1"/>
+  <text x="890" y="100.5" fill="#c4cedc" font-size="13" text-anchor="middle" xml:space="preserve">lxin/quic 这个项目里的实现</text>
+  <g opacity="0.55">
+  <rect x="610" y="120" width="232" height="80" rx="10" fill="url(#g-blue)" stroke="#4080c0" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="622" y="142" fill="#e0e6f0" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">程序</text>
+  <text x="622" y="160" fill="#88c0ff" font-size="11.5" text-anchor="start" xml:space="preserve">socket(…, IPPROTO_QUIC)、</text>
+  <text x="622" y="175" fill="#88c0ff" font-size="11.5" text-anchor="start" xml:space="preserve">sendmsg、recvmsg、accept、close</text>
+  </g>
+  <rect x="854" y="120" width="152" height="80" rx="10" fill="url(#g-blue)" stroke="#4080c0" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="866" y="142" fill="#e0e6f0" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">用户态握手库</text>
+  <text x="866" y="160" fill="#88c0ff" font-size="11.5" text-anchor="start" xml:space="preserve">libquic 加 GnuTLS：</text>
+  <text x="866" y="175" fill="#88c0ff" font-size="11.5" text-anchor="start" xml:space="preserve">做 TLS 握手</text>
+  <rect x="1018" y="120" width="152" height="80" rx="10" fill="url(#g-blue)" stroke="#4080c0" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="1030" y="142" fill="#e0e6f0" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">内核里的使用者</text>
+  <text x="1030" y="160" fill="#88c0ff" font-size="11.5" text-anchor="start" xml:space="preserve">SMB、NFS：经</text>
+  <text x="1030" y="175" fill="#88c0ff" font-size="11.5" text-anchor="start" xml:space="preserve">netlink 找 tlshd</text>
+  <rect x="610" y="250" width="560" height="362" rx="13" fill="url(#g-purple)" fill-opacity="0.5" stroke="#8040c0" stroke-width="1.6" filter="url(#sh)"/>
+  <text x="624" y="274" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">连接记录：struct quic_sock</text>
+  <text x="624" y="293" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">第一个成员是 inet_sock，所以是普通的内核 sock</text>
+  <rect x="622" y="304" width="160" height="84" rx="10" fill="url(#g-purple)" stroke="#8040c0" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="634" y="326" fill="#e0e6f0" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">流表、连接 ID 集合、</text>
+  <text x="634" y="343" fill="#e0e6f0" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">路径组</text>
+  <text x="634" y="361" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">QUIC 有而 TCP 没有</text>
+  <rect x="810" y="304" width="160" height="84" rx="10" fill="url(#g-purple)" stroke="#8040c0" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="822" y="326" fill="#e0e6f0" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">三个包号空间、各层级</text>
+  <text x="822" y="343" fill="#e0e6f0" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">加密状态</text>
+  <rect x="998" y="304" width="160" height="84" rx="10" fill="url(#g-red)" stroke="#c04040" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="1010" y="326" fill="#e0e6f0" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">五个定时器</text>
+  <text x="1010" y="344" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">丢包和探测、确认和空闲、</text>
+  <text x="1010" y="359" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">路径、路径 MTU、发送节</text>
+  <text x="1010" y="374" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">奏</text>
+  <rect x="622" y="402" width="160" height="84" rx="10" fill="url(#g-orange)" stroke="#c08040" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="634" y="424" fill="#e0e6f0" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">工作队列</text>
+  <text x="634" y="442" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">延后解密、密钥更新</text>
+  <text x="634" y="457" fill="#ffaa55" font-size="11.5" text-anchor="start" xml:space="preserve">quic_wq</text>
+  <rect x="702.5" y="392" width="71.5" height="19" rx="9.5" fill="#1e5f3a" stroke="#40c060" stroke-width="1.2"/>
+  <text x="738.25" y="405.5" fill="#88ff88" font-size="11.5" text-anchor="middle" font-weight="bold" xml:space="preserve">多出的入口</text>
+  <g opacity="0.55">
+  <rect x="810" y="402" width="160" height="84" rx="10" fill="url(#g-purple)" stroke="#8040c0" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="822" y="424" fill="#e0e6f0" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">占用标记</text>
+  <text x="822" y="442" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">程序占着时包进待办队列、</text>
+  <text x="822" y="457" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">定时器记一位</text>
+  <rect x="942" y="417" width="16" height="12" rx="2.5" fill="#c088ff" fill-opacity="0.85"/>
+  <path d="M945.5,417 V414 a4.5,4.5 0 0 1 9,0 V417" fill="none" stroke="#c088ff" stroke-width="2"/>
+  </g>
+  <rect x="998" y="402" width="160" height="84" rx="10" fill="url(#g-blue)" stroke="#4080c0" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="1010" y="424" fill="#e0e6f0" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">程序 close</text>
+  <text x="1010" y="442" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">发一个关闭帧，连接记录</text>
+  <text x="1010" y="457" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">当场释放</text>
+  <text x="1010" y="472" fill="#ff9a9a" font-size="11.5" text-anchor="start" xml:space="preserve">没有：孤儿记录</text>
+  <rect x="622" y="500" width="160" height="100" rx="10" fill="url(#g-purple)" stroke="#8040c0" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="634" y="522" fill="#e0e6f0" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">发送队列加没确认的帧</text>
+  <text x="634" y="540" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">重发的是帧</text>
+  <text x="634" y="555" fill="#c088ff" font-size="11.5" text-anchor="start" xml:space="preserve">quic_frame</text>
+  <g opacity="0.55">
+  <rect x="810" y="500" width="160" height="100" rx="10" fill="url(#g-purple)" stroke="#8040c0" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="822" y="522" fill="#e0e6f0" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">接收队列</text>
+  </g>
+  <rect x="998" y="500" width="160" height="100" rx="10" fill="url(#g-purple)" stroke="#e05050" stroke-width="2.4" filter="url(#sh)"/>
+  <text x="1010" y="522" fill="#e0e6f0" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">待办队列</text>
+  <text x="1010" y="540" fill="#c088ff" font-size="11.5" text-anchor="start" xml:space="preserve">sk_add_backlog</text>
+  <text x="1010" y="555" fill="#ff9a9a" font-size="11.5" text-anchor="start" xml:space="preserve">上限 = sk_rcvbuf</text>
+  <rect x="1082" y="510" width="11" height="11" rx="3" fill="#c088ff" fill-opacity="0.92"/>
+  <rect x="1096" y="510" width="11" height="11" rx="3" fill="#c088ff" fill-opacity="0.92"/>
+  <rect x="1110" y="510" width="11" height="11" rx="3" fill="#c088ff" fill-opacity="0.92"/>
+  <rect x="1124" y="510" width="11" height="11" rx="3" fill="#c088ff" fill-opacity="0.92"/>
+  <rect x="610" y="662" width="136" height="84" rx="10" fill="url(#g-orange)" stroke="#c08040" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="622" y="684" fill="#e0e6f0" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">UDP 隧道 socket</text>
+  <text x="622" y="702" fill="#ffaa55" font-size="11.5" text-anchor="start" xml:space="preserve">设了收包钩子</text>
+  <text x="622" y="717" fill="#ffaa55" font-size="11.5" text-anchor="start" xml:space="preserve">quic_udp_rcv</text>
+  <rect x="814" y="662" width="148" height="84" rx="10" fill="url(#g-purple)" stroke="#8040c0" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="826" y="684" fill="#e0e6f0" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">四张表</text>
+  <text x="826" y="702" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">先凭连接 ID，四个数</text>
+  <text x="826" y="717" fill="#a8b3c2" font-size="11.5" text-anchor="start" xml:space="preserve">是后备</text>
+  <rect x="1018" y="662" width="148" height="84" rx="10" fill="#ffffff" fill-opacity="0.025" stroke="#6c7686" stroke-width="1.5" stroke-dasharray="7,5"/>
+  <text x="1030" y="684" fill="#9aa4b2" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">没有</text>
+  <text x="1030" y="702" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">只有一个等 accept</text>
+  <text x="1030" y="717" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">的请求链表</text>
+  <path d="M 747 708 H 813" fill="none" stroke="#c08040" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-orange)"/>
+  <text x="780" y="700" fill="#ffaa55" font-size="11.5" text-anchor="middle" xml:space="preserve">收包钩子</text>
+  <rect x="610" y="796" width="560" height="140" rx="12" fill="url(#g-grey)" stroke="#5c6675" stroke-width="1.4" filter="url(#sh)"/>
+  <text x="626" y="832" fill="#e0e6f0" font-size="14" text-anchor="start" font-weight="bold" xml:space="preserve">网卡</text>
+  <rect x="680" y="806" width="478" height="58" rx="10" fill="#ffffff" fill-opacity="0.025" stroke="#b04a4a" stroke-width="1.5" stroke-dasharray="7,5"/>
+  <text x="692" y="828" fill="#9aa4b2" font-size="13" text-anchor="start" font-weight="bold" xml:space="preserve">没有：网卡一侧的大容器（没有 GSO，没有 GRO）</text>
+  <text x="692" y="852" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">每个 UDP 数据报单独发一次</text>
+  <text x="626" y="892" fill="#e0e6f0" font-size="16" text-anchor="start" font-weight="bold" xml:space="preserve">QUIC 3.48 对 kTLS 10.8 Gbit/s</text>
+  <text x="626" y="916" fill="#8a95a5" font-size="11.5" text-anchor="start" xml:space="preserve">MTU 1500、每次 65536 字节，作者自己量，没有第三方复现</text>
+  <path d="M 670 202 V 249" fill="none" stroke="#4080c0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-blue)"/>
+  <text x="678" y="220" fill="#88c0ff" font-size="11.5" text-anchor="start" xml:space="preserve">sendmsg：</text>
+  <text x="678" y="235" fill="#88c0ff" font-size="11.5" text-anchor="start" xml:space="preserve">拷一次进帧</text>
+  <path d="M 800 249 V 202" fill="none" stroke="#4080c0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-blue)"/>
+  <text x="808" y="230" fill="#88c0ff" font-size="11.5" text-anchor="start" xml:space="preserve">recvmsg</text>
+  <path d="M 902 202 V 249" fill="none" stroke="#4080c0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6,4" marker-end="url(#m-blue)"/>
+  <path d="M 928 249 V 202" fill="none" stroke="#4080c0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6,4" marker-end="url(#m-blue)"/>
+  <text x="940" y="220" fill="#88c0ff" font-size="11.5" text-anchor="start" xml:space="preserve">握手消息走控制消息；</text>
+  <text x="940" y="236" fill="#88c0ff" font-size="11.5" text-anchor="start" xml:space="preserve">密钥用 setsockopt 交给内核</text>
+  <path d="M 670 614 V 661" fill="none" stroke="#4080c0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-blue)"/>
+  <text x="678" y="632" fill="#88c0ff" font-size="11.5" text-anchor="start" xml:space="preserve">装包：再拷一次</text>
+  <text x="678" y="647" fill="#88c0ff" font-size="11.5" text-anchor="start" xml:space="preserve">进 sk_buff</text>
+  <path d="M 860 661 V 614" fill="none" stroke="#c08040" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-orange)"/>
+  <text x="852" y="632" fill="#ffaa55" font-size="11.5" text-anchor="end" xml:space="preserve">没占着：</text>
+  <text x="852" y="647" fill="#ffaa55" font-size="11.5" text-anchor="end" xml:space="preserve">当场处理</text>
+  <path d="M 940 661 V 638 H 1078 V 614" fill="none" stroke="#c08040" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-orange)"/>
+  <text x="950" y="630" fill="#ffaa55" font-size="11.5" text-anchor="start" xml:space="preserve">程序占着：排队</text>
+  <text x="950" y="653" fill="#ffaa55" font-size="11.5" text-anchor="start" xml:space="preserve">查到连接记录</text>
+  <path d="M 634 795 V 748" fill="none" stroke="#c08040" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-orange)"/>
+  <text x="644" y="766" fill="#ffaa55" font-size="11.5" text-anchor="start" xml:space="preserve">UDP 在软中断</text>
+  <text x="644" y="781" fill="#ffaa55" font-size="11.5" text-anchor="start" xml:space="preserve">里收包</text>
+  <path d="M 734 748 V 795" fill="none" stroke="#4080c0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-blue)"/>
+  <text x="744" y="766" fill="#88c0ff" font-size="11.5" text-anchor="start" xml:space="preserve">一个数据报</text>
+  <text x="744" y="781" fill="#88c0ff" font-size="11.5" text-anchor="start" xml:space="preserve">发一次</text>
+  <line x1="600" y1="112" x2="600" y2="936" stroke="#ffffff" stroke-opacity="0.12" stroke-width="1.2"/>
+  <text x="600" y="966" fill="#a8b3c2" font-size="13" text-anchor="middle" xml:space="preserve">两边的入口一样：程序、软中断、定时器；这份代码多两个：工作队列和异步解密回调。</text>
+  <text x="600" y="986" fill="#a8b3c2" font-size="13" text-anchor="middle" xml:space="preserve">放锁时能补做的事，TCP 五位，这份代码八位。</text>
+</svg>
