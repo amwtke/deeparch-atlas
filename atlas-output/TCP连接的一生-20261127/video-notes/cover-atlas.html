@@ -1,0 +1,63 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:NB;src:url(file://HOME_DIR/Library/Fonts/NotoSansCJKsc-Black.otf)}
+@font-face{font-family:NM;src:url(file://HOME_DIR/Library/Fonts/NotoSansCJKsc-Bold.otf)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:1920px;height:1080px;overflow:hidden;background:radial-gradient(ellipse at 30% 40%,#1a1712 0%,#0d0f14 60%);font-family:NM;position:relative}
+.grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:60px 60px}
+.code{position:absolute;left:1000px;top:40px;width:900px;font-family:Menlo,monospace;font-size:22px;line-height:1.55;color:rgba(255,200,61,.07);white-space:pre}
+.photo{position:absolute;right:-30px;top:0;height:1080px;width:880px;background:url(PHOTO) center 18%/cover no-repeat;filter:grayscale(.15) brightness(.86) contrast(1.08);
+ -webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.5) 22%,#000 50%);}
+.vign{position:absolute;inset:0;background:linear-gradient(0deg,rgba(13,15,20,.97) 0%,rgba(13,15,20,0) 36%)}
+.glow{position:absolute;left:-200px;top:60px;width:1100px;height:620px;background:radial-gradient(ellipse,rgba(255,170,40,.16),transparent 65%)}
+.logo{position:absolute;right:56px;top:44px;width:132px;height:132px;border-radius:50%;background:url(file://VIDEO_REPO/assets/bilibili-avatar.jpg) center/cover;box-shadow:0 0 0 4px #0d0f14,0 0 0 7px rgba(255,200,61,.85)}
+.ribbon{position:absolute;left:86px;top:74px;font-family:NB;font-size:50px;color:#fff;background:#e8483f;padding:6px 26px 10px;border-radius:12px;letter-spacing:3px;box-shadow:0 8px 24px rgba(232,72,63,.35)}
+.t1{position:absolute;left:78px;top:170px;font-family:NB;font-size:200px;line-height:1;color:#ffc83d;letter-spacing:-2px;text-shadow:0 6px 0 #7a4a00,0 16px 44px rgba(0,0,0,.65)}
+.t2{position:absolute;left:84px;top:396px;font-family:NB;font-size:124px;line-height:1.05;color:#fff;text-shadow:0 5px 0 #3a3f4a,0 12px 34px rgba(0,0,0,.6)}
+.t2 em{font-style:normal;color:#ffc83d}
+.sub{position:absolute;left:88px;top:570px;font-family:NB;font-size:54px;color:#5fd3ff;letter-spacing:2px}
+.badge{position:absolute;left:88px;top:668px;display:flex;gap:18px}
+.badge span{font-family:NB;font-size:36px;color:#ffc83d;border:3px solid #ffc83d;border-radius:14px;padding:8px 20px;background:rgba(255,200,61,.08)}
+.acts{position:absolute;left:70px;right:70px;bottom:226px;display:grid;grid-template-columns:repeat(6,1fr);column-gap:48px;font-family:NB;font-size:28px;letter-spacing:6px}
+.acts div{border-top:4px solid;padding-top:6px;text-align:center}.s2{grid-column:span 2}
+.chain{position:absolute;left:70px;right:70px;bottom:70px;display:grid;grid-template-columns:repeat(6,1fr);column-gap:48px}
+.chip{position:relative;text-align:center;padding:20px 6px;border-radius:18px;font-family:NB;font-size:42px;color:#0d0f14;box-shadow:0 8px 24px rgba(0,0,0,.45);white-space:nowrap}.chip+.chip::before{content:'▶';position:absolute;left:-40px;top:50%;transform:translateY(-50%);font-size:32px;color:#ffc83d}
+.chip small{display:block;font-family:NM;font-size:24px;opacity:.78;margin-top:4px;letter-spacing:1px}
+.arr{flex:none;font-family:NB;font-size:40px;color:#ffc83d}
+.c1{background:#f4f1ea}.c2{background:#ffe08a}.c3{background:#ffc83d}.c4{background:#ff9f43}.c5{background:#ff6b4f}.c6{background:#ff4f6d;color:#fff}
+
+.t1{font-size:168px!important;top:182px!important}
+.t2{font-size:112px!important}
+
+.tree{position:absolute;left:1230px;top:430px;width:660px;font-family:Menlo,monospace;font-size:25px;line-height:1.42;color:rgba(255,224,138,.38);white-space:pre;display:grid;grid-template-columns:300px 1fr;font-family:NM,Menlo,monospace}
+.tree b{color:rgba(255,200,61,.75);font-weight:700}
+</style></head><body>
+<div class="grid"></div><div class="glow"></div>
+<div class="code">int tcp_v4_rcv(struct sk_buff *skb)
+bool tcp_add_backlog(struct sock *sk, struct sk_buff *skb,
+void tcp_rcv_established(struct sock *sk, struct sk_buff *skb)
+int tcp_sendmsg_locked(struct sock *sk, struct msghdr *msg, size_t size)
+static bool tcp_write_xmit(struct sock *sk, unsigned int mss_now, int nonagle,
+void tcp_retransmit_timer(struct sock *sk)
+struct sock *inet_csk_accept(struct sock *sk, struct proto_accept_arg *arg)
+void tcp_close(struct sock *sk, long timeout)</div>
+<div class="tree"><span>客户端内核</span><b></b><span>└─ 连接记录</span><b>2432 字节</b><span>　　发送队列</span><b>底稿留着等确认</b><span>　　下一个要发的编号</span><b></b><span>路由器</span><b>没有这条连接的记录</b><span>服务端内核</span><b></b><span>└─ 连接记录</span><b>2432 字节</b><span>　　接收队列</span><b>等程序来读</b><span>　　下一个想收的编号</span><b></b></div>
+<div class="vign"></div><div class="logo"></div>
+<div class="ribbon">DURATION 分钟大电影 · 源码级硬核</div>
+<div class="t1">TCP 连接的一生</div>
+<div class="t2">断网 30 秒 <em>连接还在</em></div>
+<div class="sub">深度解读 · 握手 / 重发 / 窗口 / 拥塞 / 关闭</div>
+<div class="badge"><span>Linux 7.0 源码</span><span>7 集 12 段 · 每步实测</span><span>8 条硬条件</span></div>
+<div class="acts">
+ <div style="grid-column:span 1;color:#f4f1ea;border-color:#f4f1ea">建</div>
+ <div style="grid-column:span 4;color:#ffc83d;border-color:#ffc83d">传 · 两端靠编号和确认对齐</div>
+ <div style="grid-column:span 1;color:#ff4f6d;border-color:#ff4f6d">关</div>
+</div>
+<div class="chain">
+ <div class="chip c1">握手<small>两处排队</small></div>
+ <div class="chip c2">编号<small>每个字节一个号</small></div>
+ <div class="chip c3">确认<small>对方报收到哪了</small></div>
+ <div class="chip c4">重发<small>没确认的再发</small></div>
+ <div class="chip c5">窗口<small>对方报的 自己试的</small></div>
+ <div class="chip c6">关闭<small>两边各说一次</small></div>
+</div>
+</body></html>
